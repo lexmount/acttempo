@@ -1,0 +1,10 @@
+[project]
+name = "osstone"
+version = "0.1.0"
+description = "Evidence-based evaluation of computer-use agents"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+[tool.ruff.lint]
+select = ["B", "F", "I", "UP"]
