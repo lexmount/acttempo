@@ -66,3 +66,5 @@ Keep recordings, traces and credentials outside Git. Submit results separately
 to the site with the exact software revision, evidence and task boundaries.
 The code is Apache-2.0. Upstream tasks keep their own licenses, including
 [macOSWorld's noncommercial terms](https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/LICENSE).
+
+[Benchmark selection and scoring](TRACKS.md)
