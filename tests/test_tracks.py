@@ -1,6 +1,6 @@
 import unittest
 
-from osstone.tracks import paired_tasks, pause_split, task_rate
+from ostone.tracks import paired_tasks, pause_split, task_rate
 
 
 class TrackTests(unittest.TestCase):

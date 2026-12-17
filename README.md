@@ -1,9 +1,9 @@
-# OSStone
+# OStone
 
 Evaluate computer-use agents by what changed on screen. Compare typed and spoken
 requests separately, then inspect recordings, transcripts and ordered actions.
 
-[Results](https://github.com/lexmount/osstone-site) · [Webstone](https://github.com/lexmount/webstone)
+[Results](https://github.com/lexmount/ostone-site) · [Webstone](https://github.com/lexmount/webstone)
 
 ## Run offline checks
 
@@ -35,8 +35,8 @@ git -C ../macosworld checkout --detach e2ca8334b3765537e5c1c428ce57990248a1bb5f
 git clone https://github.com/xlang-ai/OSWorld ../osworld
 git -C ../osworld checkout --detach 824274da89357f35f0be3d2dcb5c1f568c0ebf80
 for suite in macosworld osworld; do
-  python -m osstone.collect "$suite" "../$suite" "../$suite-audio"
-  python -m osstone "$suite" "../$suite" "../$suite-audio" "../$suite.json"
+  python -m ostone.collect "$suite" "../$suite" "../$suite-audio"
+  python -m ostone "$suite" "../$suite" "../$suite-audio" "../$suite.json"
 done
 ```
 
@@ -52,12 +52,12 @@ counts as deletion of all words. The local keyword decision is diagnostic only.
 ## Inspect an action trial
 
 Open [the fixture](fixture/index.html) in a clean window. Reset between requests.
-Use the instructions in [fixture.py](osstone/fixture.py) for each repetition.
+Use the instructions in [fixture.py](ostone/fixture.py) for each repetition.
 The three modes are typed, push-to-talk and continuous listening. Record each
 case's `id` (case plus a zero-based repetition, e.g. `blue-0`), `case`, `mode`,
 `reference`, `started`, `clicks` and `note`. Read the ordered button history
 and exact text from the fixture. Pass the rows and repetition count to
-`osstone.fixture.evaluate`. A click followed by an undo remains in the history.
+`ostone.fixture.evaluate`. A click followed by an undo remains in the history.
 A missing trial prevents comparison. An observed ignored request counts as a miss.
 
 ## Data and contributions
@@ -80,11 +80,11 @@ python -m pip install -r workflow.txt
 python -m unittest discover -s workflow_tests -v
 ```
 
-[OSStone's skill](.agents/skills/osstone/SKILL.md) links to the shared benchmark
-report skill. The [batch runner](osstone/batch.py) binds each completed result
+[OStone's skill](.agents/skills/ostone/SKILL.md) links to the shared benchmark
+report skill. The [batch runner](ostone/batch.py) binds each completed result
 to the input bytes, recording ID, run profile and executor revision. The Cekura revision includes hashes of its adapter and batch runner plus the pinned Freefall commit. A restart reuses intact
 results, retries missing recordings and rejects changed inputs. Give each run a
-separate output directory with one writer. The [report layout](osstone/report.py)
+separate output directory with one writer. The [report layout](ostone/report.py)
 uses Webstone's page roles and declares which roles the diagnostic view omits.
 
 ### Replay Cekura public v1
@@ -96,7 +96,7 @@ incurs usage charges. It never executes tool requests.
 
 ```sh
 python -m pip install pyarrow soundfile 'freefall @ git+https://github.com/walidboulanouar/freefall.git@9f629e494186bab87a19731037c3d03981a15d91'
-python -m osstone.cekura public-00000-of-00001.parquet ../cekura-results --workers 4
+python -m ostone.cekura public-00000-of-00001.parquet ../cekura-results --workers 4
 ```
 
 The runner verifies the file digest and replays all 45 caller recordings in

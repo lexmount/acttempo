@@ -3,8 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from osstone.__main__ import evaluate
-from osstone.corpus import digest
+from ostone.__main__ import evaluate
+from ostone.corpus import digest
 
 
 class CorpusTests(unittest.TestCase):

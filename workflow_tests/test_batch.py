@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from osstone.batch import replay
+from ostone.batch import replay
 
 
 class BatchTests(unittest.TestCase):

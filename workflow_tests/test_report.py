@@ -2,7 +2,7 @@ import unittest
 
 from harness.reporting.templates import PAGE_ROLES, recorded_variant
 
-from osstone.report import TEMPLATE, layout
+from ostone.report import TEMPLATE, layout
 
 
 class LayoutTests(unittest.TestCase):

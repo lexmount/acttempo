@@ -1,6 +1,6 @@
 import unittest
 
-from osstone.fixture import CASES, MODES, evaluate
+from ostone.fixture import CASES, MODES, evaluate
 
 
 class TrialTests(unittest.TestCase):
