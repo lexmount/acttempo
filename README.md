@@ -1,9 +1,16 @@
 # OStone
 
-Evaluate computer-use agents by what changed on screen. Compare typed and spoken
-requests separately, then inspect recordings, transcripts and ordered actions.
+**Benchmarking how AI agents see, hear, and act.**
 
-[Results](https://github.com/lexmount/ostone-site) · [Webstone](https://github.com/lexmount/webstone)
+[![CI](https://github.com/lexmount/ostone/actions/workflows/check.yml/badge.svg)](https://github.com/lexmount/ostone/actions/workflows/check.yml)
+[![License](https://img.shields.io/badge/code-Apache--2.0-51735b)](LICENSE)
+[![Reports](https://img.shields.io/badge/Reports-OStone-51735b)](https://lexmount-ostone.pages.dev/)
+
+The **O** in OStone stands for **Omni**. OStone (pronounced *Oh Stone*) evaluates computer use and multimodal interaction. Can an agent follow a spoken correction, find the right control and leave the application in the requested state?
+
+[Webstone](https://github.com/lexmount/webstone) evaluates browsers and web tools. OStone uses its scheduling, evidence and reporting tools for desktop and voice tasks.
+
+[Quickstart](#run-offline-checks) · [Evaluation tracks](TRACKS.md) · [Report source](https://github.com/lexmount/ostone-site)
 
 ## Run offline checks
 

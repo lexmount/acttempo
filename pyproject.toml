@@ -1,8 +1,17 @@
 [project]
 name = "ostone"
 version = "0.1.0"
-description = "Evidence-based evaluation of computer-use agents"
+description = "Computer use and multimodal agent evaluation"
 requires-python = ">=3.11"
+
+readme = "README.md"
+keywords = ["computer-use", "agent-evaluation", "multimodal-agents", "voice-agents", "benchmark"]
+
+[project.urls]
+Homepage = "https://lexmount-ostone.pages.dev/"
+Repository = "https://github.com/lexmount/ostone"
+Issues = "https://github.com/lexmount/ostone/issues"
+Reports = "https://github.com/lexmount/ostone-site"
 
 [tool.ruff]
 line-length = 100
