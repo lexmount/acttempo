@@ -38,7 +38,7 @@ async def run(p):
             if ev.kind == "tool_call":
                 tools.append([t, ev.name])
             if ev.kind == "error":
-                errors.append(ev.text[:140].replace(key, "[redacted]"))
+                errors.append(ev.text.replace(key, "[redacted]")[:140])
             if ev.kind == "closed":
                 errors.append("Connection closed early")
                 break
