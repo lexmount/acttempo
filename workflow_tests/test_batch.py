@@ -26,14 +26,21 @@ class BatchTests(unittest.TestCase):
             return {"text": path.read_text()}
 
         with self.assertRaises(ConnectionError):
-            replay(self.inputs, self.out, "ptt", recognize, workers=1)
-        rows = replay(self.inputs, self.out, "ptt", recognize, workers=2)
+            replay(self.inputs, self.out, "ptt", recognize, revision="r1", workers=1)
+        rows = replay(self.inputs, self.out, "ptt", recognize, revision="r1", workers=2)
         self.assertEqual(calls, ["first", "second", "second"])
         self.assertEqual(rows["second"]["text"], "second")
 
     def test_reject_changed_profile_audio_or_evidence(self):
         def run(profile):
-            replay(self.inputs, self.out, profile, lambda p: {"size": p.stat().st_size}, workers=2)
+            replay(
+                self.inputs,
+                self.out,
+                profile,
+                lambda p: {"size": p.stat().st_size},
+                revision="r1",
+                workers=2,
+            )
 
         run("voice")
         with self.assertRaises(ValueError):
@@ -55,5 +62,23 @@ class BatchTests(unittest.TestCase):
             return {"valid": True}
 
         with self.assertRaises(ValueError):
-            replay(self.inputs, self.out, "ptt", change, workers=1)
+            replay(self.inputs, self.out, "ptt", change, revision="r1", workers=1)
         self.assertFalse(list(self.out.glob("*.json")))
+
+    def test_protocol_change_rejects_cached_results_and_legacy_bindings(self):
+        from harness.record_io import canonical_json_sha256, file_sha256
+
+        def call(_):
+            return {"events": [1]}
+
+        replay(self.inputs, self.out, "live", call, revision="r1", workers=1)
+        with self.assertRaises(ValueError):
+            replay(self.inputs, self.out, "live", call, revision="r2", workers=1)
+        legacy = {
+            "result": call(None),
+            "binding": canonical_json_sha256(["live", "first", file_sha256(self.inputs["first"])]),
+        }
+        legacy["digest"] = canonical_json_sha256(legacy)
+        (self.out / "first.json").write_text(json.dumps(legacy))
+        with self.assertRaises(ValueError):
+            replay(self.inputs, self.out, "live", call, revision="r1", workers=1)

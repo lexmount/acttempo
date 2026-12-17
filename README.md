@@ -82,7 +82,7 @@ python -m unittest discover -s workflow_tests -v
 
 [OSStone's skill](.agents/skills/osstone/SKILL.md) links to the shared benchmark
 report skill. The [batch runner](osstone/batch.py) binds each completed result
-to the input bytes, recording ID and run profile. A restart reuses intact
+to the input bytes, recording ID, run profile and executor revision. The Cekura revision includes hashes of its adapter and batch runner plus the pinned Freefall commit. A restart reuses intact
 results, retries missing recordings and rejects changed inputs. Give each run a
 separate output directory with one writer. The [report layout](osstone/report.py)
 uses Webstone's page roles and declares which roles the diagnostic view omits.

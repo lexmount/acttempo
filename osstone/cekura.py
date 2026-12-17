@@ -12,6 +12,7 @@ import soundfile as sf
 from freefall.audio.sources import resample
 from freefall.live.agent import LIVE_PROMPT, TOOLS
 from freefall.live.openai import OpenAIRealtimeBackend
+from harness.record_io import canonical_json_sha256, file_sha256
 
 from .batch import replay
 
@@ -112,7 +113,14 @@ def main():
         "chunk_ms": 40,
         "tail_ms": 3000,
     }
-    replay(inputs, args.output, profile, call, workers=args.workers)
+    revision = canonical_json_sha256(
+        {
+            "adapter": file_sha256(__file__),
+            "runner": file_sha256(Path(__file__).with_name("batch.py")),
+            "freefall": "9f629e494186bab87a19731037c3d03981a15d91",
+        }
+    )
+    replay(inputs, args.output, profile, call, revision=revision, workers=args.workers)
 
 
 if __name__ == "__main__":

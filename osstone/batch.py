@@ -6,8 +6,10 @@ from harness.benchmark_execution import ExecutionPolicy, Job, run_jobs
 from harness.record_io import canonical_json_sha256, file_sha256, read_json, write_json
 
 
-def replay(inputs, output, profile, execute, *, workers):
+def replay(inputs, output, profile, execute, *, revision, workers):
     """Reuse only intact results bound to the same recording and run profile."""
+    if not isinstance(revision, str) or not revision.strip():
+        raise ValueError("An executor revision is required")
     if not inputs or not profile:
         raise ValueError("Specify a nonempty recording inventory and profile")
     policy = ExecutionPolicy.from_dict(
@@ -26,13 +28,16 @@ def replay(inputs, output, profile, execute, *, workers):
     for key, path in inputs.items():
         if not key or not key.isascii() or not key.replace("-", "").replace("_", "").isalnum():
             raise ValueError("Expected a recording ID")
-        bindings[key] = canonical_json_sha256([profile, key, file_sha256(path)], allow_nan=False)
+        bindings[key] = canonical_json_sha256(
+            [revision, profile, key, file_sha256(path)], allow_nan=False
+        )
         dest = folder / f"{key}.json"
         if dest.exists():
             row = read_json(dest)
             digest = row.pop("digest")
             if (
-                row["binding"] != bindings[key]
+                row.get("revision") != revision
+                or row["binding"] != bindings[key]
                 or canonical_json_sha256(row, allow_nan=False) != digest
             ):
                 raise ValueError(f"Stale or damaged evidence for {key}")
@@ -45,9 +50,12 @@ def replay(inputs, output, profile, execute, *, workers):
             raise error
         if not isinstance(result, dict) or not result:
             raise ValueError("Missing trial evidence")
-        if canonical_json_sha256([profile, job.key, file_sha256(job.payload)]) != bindings[job.key]:
+        if (
+            canonical_json_sha256([revision, profile, job.key, file_sha256(job.payload)])
+            != bindings[job.key]
+        ):
             raise ValueError("Input changed during replay")
-        row = {"binding": bindings[job.key], "result": result}
+        row = {"revision": revision, "binding": bindings[job.key], "result": result}
         row["digest"] = canonical_json_sha256(row, allow_nan=False)
         tmp = folder / f"{job.key}.tmp"
         write_json(tmp, row)
