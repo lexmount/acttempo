@@ -1,0 +1,221 @@
+"""Publish the frozen MiniWoB++ study with Webstone's bound Yours lifecycle."""
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import tempfile
+import time
+from http.client import IncompleteRead
+from pathlib import Path
+from urllib.error import URLError
+
+from bs4 import BeautifulSoup
+from harness.artifact_auth import validate_token
+from harness.record_io import file_sha256
+from harness.reporting.publication import PublicationClient, package_archive
+from harness.reporting.publish import BoundTrack, publish
+
+from ostone.paired import build
+
+BASE = "https://yours.lexmount.cn/artifact-site"
+TITLES = {
+    "en": "Skydive and Freefall on 130 browser tasks · OStone",
+    "zh": "Skydive 与 Freefall 的 130 道浏览器任务对比 · OStone",
+}
+
+
+def entry(page, language):
+    """Open the selected edition directly, retaining links to both editions."""
+    doc = BeautifulSoup(page, "html.parser")
+    if doc.html["lang"] != language:
+        raise ValueError("Wrong edition")
+    for tag in doc.select("[href],[src]"):
+        key = "href" if tag.has_attr("href") else "src"
+        url = tag[key]
+        if not url.startswith(("https://", "#")):
+            tag[key] = url[3:] if url.startswith("../") else language + "/" + url
+    return str(doc)
+
+
+class YoursClient(PublicationClient):
+    """Retry transient errors only on idempotent reads of stored evidence."""
+
+    def request(self, base, path, data=None, content_type=None, **kwargs):
+        if base != BASE:
+            raise ValueError("Unexpected service base")
+        read = data is None and kwargs.get("method") in (None, "GET")
+        for attempt in range(8):
+            try:
+                response = super().request(base, path, data, content_type, **kwargs)
+            except (TimeoutError, ConnectionError, IncompleteRead, URLError):
+                if not read or attempt == 7:
+                    raise
+                delay = 1
+            else:
+                if not read or attempt == 7 or response[0] not in {429, 500, 502, 503, 504}:
+                    return response
+                delay = response[2].get("Retry-After", "1")
+                if not str(delay).isdigit():
+                    return response
+            time.sleep(max(int(delay), min(2**attempt, 30)))
+
+
+def track(folder, language):
+    profile = folder / "profile.json"
+    archive = folder / "report.zip"
+    proof = folder / "attestation.json"
+
+    def validate():
+        config = json.loads(profile.read_bytes())
+        record = json.loads(proof.read_bytes())
+        if (
+            config["publication"]["base_url"] != BASE
+            or config["language"] != language
+            or record["language"] != language
+            or record["profile_sha256"] != file_sha256(profile)
+            or record["archive_sha256"] != file_sha256(archive)
+        ):
+            raise ValueError("Changed publication target or package")
+
+    def preview(status, body):
+        if (
+            status != 200
+            or f'lang="{language}"'.encode() not in body
+            or b'data-page-role="home"' not in body
+        ):
+            raise ValueError("Unexpected public report")
+
+    return BoundTrack(
+        label="OStone",
+        default_title=TITLES[language],
+        archive=archive,
+        attestation=proof,
+        profile=profile,
+        receipt=folder / "receipt.json",
+        operation_journal=folder / "operation.json",
+        binding_journal=folder / "binding.json",
+        inputs=(proof, profile),
+        operation_prefix="ostone-",
+        operation_schema="ostone_operation/1",
+        binding_schema="ostone_binding/1",
+        version_field="versionId",
+        client=YoursClient("OStone/1", return_http_errors=True),
+        public_client=YoursClient("OStone/1", timeout=60),
+        upload_boundary="----ostone",
+        upload_filename="ostone.zip",
+        validate_package=validate,
+        check_preview=preview,
+        receipt_required=True,
+        update_title=True,
+    )
+
+
+def package(source, folder, language):
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    release = track(folder, language)
+    if release.operation_journal.exists() or release.binding_journal.exists():
+        raise ValueError("Resume unfinished publication before rebuilding")
+    if release.receipt.exists() and not json.loads(release.receipt.read_bytes()).get("verified"):
+        raise ValueError("Resume unverified publication first")
+    if not release.profile.exists():
+        release.profile.write_text(
+            json.dumps(
+                {
+                    "language": language,
+                    "publication": {
+                        "base_url": BASE,
+                        "title": TITLES[language],
+                        "visibility": "public",
+                    },
+                }
+            )
+        )
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "report"
+        build(source, root)
+        (root / "index.html").write_text(
+            entry((root / language / "index.html").read_text(), language)
+        )
+        for name in ("NOTICE", "LICENSE"):
+            shutil.copyfile(Path(__file__).resolve().parents[1] / name, root / (name + ".txt"))
+
+        def check():
+            if (root / language / "paired.json").read_bytes() != source.read_bytes():
+                raise ValueError("Input changed during build")
+
+        package_archive(
+            root,
+            release.archive,
+            release.attestation,
+            inputs=(release.profile, source),
+            validate=check,
+            attest=lambda staged: dict(
+                language=language,
+                profile_sha256=file_sha256(release.profile),
+                archive_sha256=file_sha256(staged),
+                evidence_sha256=file_sha256(source),
+            ),
+        )
+    release.validate_package()
+
+
+def metadata(state):
+    item = dict(
+        title="Skydive and Freefall on 130 browser tasks",
+        summary="Compare text and speech on matched MiniWoB++ tasks, including targeted retries.",
+        benchmarkIds=["miniwob"],
+        originalLanguage="en",
+        urls={},
+        versions={},
+        evidenceSha256=None,
+    )
+    for lang in ["en", "zh"]:
+        p = state / lang
+        r = json.load((p / "receipt.json").open())
+        release = track(p, lang)
+        release.validate_package()
+        digest = json.loads(release.attestation.read_bytes())["evidence_sha256"]
+        if (
+            r["verified"] is not True
+            or r["archive_sha256"] != file_sha256(release.archive)
+            or r["base_url"] != BASE
+            or item["evidenceSha256"] not in (None, digest)
+            or r["title"] != TITLES[lang]
+            or not r["versionId"]
+            or r["officialVersionId"] not in (None, r["versionId"])
+        ):
+            raise ValueError("Inconsistent publication receipts")
+        item["evidenceSha256"] = digest
+        item["urls"][lang] = BASE + "/s/" + r["slug"]
+        item["versions"][lang] = r["versionId"]
+    return {"reports": {"miniwob-v1": item}}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=["package", "create", "update", "metadata"])
+    parser.add_argument("language", choices=[*TITLES, "both"])
+    parser.add_argument("state", type=Path)
+    parser.add_argument("--source", type=Path)
+    args = parser.parse_args()
+    if args.mode == "metadata" and args.language == "both":
+        print(json.dumps(metadata(args.state), indent=2))
+        return
+    if args.mode == "metadata" or args.language == "both":
+        parser.error("Use both only for metadata")
+    folder = args.state.resolve() / args.language
+    if args.mode == "package":
+        if not args.source:
+            parser.error("package requires --source")
+        package(args.source, folder, args.language)
+        return
+    # Yours indexes its credentials by the SHA-256 of the full service base URL.
+    token = Path.home() / ".config/yours/tokens" / hashlib.sha256(BASE.encode()).hexdigest()
+    os.environ["ARTIFACT_SITE_TOKEN"] = validate_token(token.read_text().strip())
+    publish(track(folder, args.language), args.mode)
+
+
+if __name__ == "__main__":
+    main()

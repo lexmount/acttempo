@@ -139,3 +139,26 @@ Open `report/en/index.html` or `report/zh/index.html` offline. The build uses We
 page roles, header, themes, comparison charts, tables, task explorer and validation.
 Each input contains 130 paired records. The retry field identifies replaced trials.
 The report rebuilds scores from public evidence without calling either product.
+
+### Publish a paired report
+
+[English report](https://yours.lexmount.cn/artifact-site/s/SAbC8K40l2OR) · [中文报告](https://yours.lexmount.cn/artifact-site/s/lz1bH_UaGg8r)
+
+Install the workflow dependencies and sign in with the Yours CLI for
+`https://yours.lexmount.cn/artifact-site`. Keep the release directory private
+and back it up. It holds the bindings for both stable links. Run from the
+repository root with the same evidence file for both languages.
+
+```sh
+for lang in en zh; do
+  python -m ostone.release package "$lang" release-state --source paired.json || exit 1
+  python -m ostone.release update "$lang" release-state || exit 1
+done
+python -m ostone.release metadata both release-state > catalog.json
+```
+
+Use `create` only for a new report. For a new work, set its main link to
+unlisted with `yours visibility <slug> unlisted` and check both links signed out.
+Resume a failed publication with the same mode before repackaging. Webstone
+checks the uploaded files against the archive. Copy the verified entry from
+`catalog.json` into the site’s `reports/metadata.json`. Keep other entries intact.
