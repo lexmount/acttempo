@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:60px;font:24px Arial}button,input{font:24px Arial;padding:18px;width:200px;margin:8px}button{color:white;border:0;border-radius:10px}input{width:360px}</style>
+<h1>Project notes</h1><p>Choose a label</p>
+<button style="background:#187c47">Green</button><button style="background:#1859cc">Blue</button><button style="background:#bd2534">Red</button>
+<p>Note</p><input placeholder="Note"><button style="background:#333">Send</button><p id="history"></p>
+<script>window.log=[];for(const b of document.querySelectorAll('button'))b.onclick=()=>{log.push(b.textContent);document.querySelector('#history').textContent=log.join(' → ')}</script>

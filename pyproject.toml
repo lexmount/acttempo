@@ -1,0 +1,17 @@
+[project]
+name = "ostone"
+version = "0.1.0"
+description = "Evidence-based evaluation of computer-use agents"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+[tool.ruff.lint]
+select = ["B", "F", "I", "UP"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["ostone"]
