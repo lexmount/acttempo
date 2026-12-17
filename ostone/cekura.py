@@ -61,9 +61,14 @@ async def run(p):
             if errors:
                 break
     finally:
-        reader.cancel()
-        await asyncio.gather(reader, return_exceptions=True)
-        await b.close()
+        cancelled = reader.cancel()
+        try:
+            await reader
+        except asyncio.CancelledError:
+            if not cancelled:
+                raise
+        finally:
+            await b.close()
     if errors:
         raise RuntimeError(errors)
     if not events:
