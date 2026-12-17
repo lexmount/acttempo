@@ -23,3 +23,16 @@ For desktop work, use the suite's native reset and evaluator in an isolated gues
 ## Offline scoring
 
 The functions in [tracks.py](osstone/tracks.py) accept observed outcomes. For pause handling, pass ordered start/end pairs and annotated pause intervals in seconds. For MiniWoB, supply the expected task IDs and both input arms at one seed. Only a terminal raw reward of one counts as full credit. For DuplexWorld, pass scored (task, trial, success) triples for a single system and world. Every task receives one vote regardless of repeat count.
+
+## Coverage for the English comparison
+
+| Track | Three benchmarks | Scope and exclusions |
+|---|---|---|
+| Spoken input and turn-taking | [Talk2AgentBench](https://huggingface.co/datasets/tterumiimurett1/Talk2AgentBench/tree/a521bf8725f37cce415f3f20c790f471b4574fc4), [Full-Duplex-Bench](https://github.com/DanielLin94144/Full-Duplex-Bench), [Cekura](https://huggingface.co/datasets/cekura/turn-taking-bench/tree/f629c591adcd0a94e223e6ea72654400aa9cb8c5) | Count unique audio separately from listening conditions. Distinguish input boundaries, reply packets and audible speech. |
+| Streaming perception | [OVO-Bench](https://github.com/JoeLeelyf/OVO-Bench), [VideoFDB](https://arxiv.org/abs/2605.30256), [AV-DuplexBench](https://arxiv.org/abs/2612.11004) | OVO measures online vision. VideoFDB includes visual generation, which a voice-only output cannot supply. Preserve the original modalities when reporting official scores. |
+| Desktop and GUI actions | [macOSWorld](https://github.com/showlab/macosworld), [OSWorld](https://github.com/xlang-ai/OSWorld), [MiniWoB++](https://github.com/Farama-Foundation/miniwob-plusplus) | Prioritize native Mac state checks. A browser reward is a control. A transcript cannot pass a desktop task. |
+| Spoken tasks with screen feedback | [DuplexWorld-Omni](https://arxiv.org/abs/2612.14354), [VisualWebArena](https://github.com/web-arena-x/visualwebarena), [WorkArena L1](https://github.com/ServiceNow/WorkArena) | Only the first suite natively combines live audio and visual cues. The other two require spoken adaptations. Preserve the original application grader and report adapted results separately. |
+
+A paired result requires both products to receive the same inputs, timing,
+permissions and task budget. Published footage and external system scores
+stay outside that denominator. A missing run earns no score.

@@ -1,0 +1,119 @@
+"""Replay Cekura caller audio on a fixed timeline. No desktop tools are connected."""
+
+import argparse
+import asyncio
+import hashlib
+import os
+import time
+from pathlib import Path
+
+import pyarrow.parquet as pq
+import soundfile as sf
+from freefall.audio.sources import resample
+from freefall.live.agent import LIVE_PROMPT, TOOLS
+from freefall.live.openai import OpenAIRealtimeBackend
+
+from .batch import replay
+
+
+async def run(p):
+    key = os.environ["OPENAI_API_KEY"]
+    b = OpenAIRealtimeBackend(api_key=key, speak=True)
+    events = []
+    stream = []
+    tools = []
+    errors = []
+    responses = []
+
+    async def read():
+        async for ev in b.events():
+            t = round(time.monotonic() - start, 4)
+            if ev.kind in ("interrupted", "turn_complete"):
+                responses.append([t, ev.kind])
+            if ev.kind == "activity":
+                events.append([t, "start" if ev.active else "end"])
+            if ev.kind == "audio_out":
+                stream.append([t, len(ev.audio) // 2])
+            if ev.kind == "tool_call":
+                tools.append([t, ev.name])
+            if ev.kind == "error":
+                errors.append(ev.text[:140].replace(key, "[redacted]"))
+            if ev.kind == "closed":
+                errors.append("Connection closed early")
+                break
+
+    data, rate = sf.read(p, dtype="float64")
+    if data.ndim != 1:
+        raise ValueError("Expected mono caller audio")
+    pcm = resample((data * 32768).round().clip(-32768, 32767).astype("<i2").tobytes(), rate, 24000)
+    await b.connect(LIVE_PROMPT, TOOLS)
+    start = time.monotonic()
+    reader = asyncio.create_task(read())
+    try:
+        wire = pcm + bytes(3 * 48000)
+        lag = []
+        for i in range(0, len(wire), 1920):
+            now = start + i / 48000
+            await asyncio.sleep(max(0, now - time.monotonic()))
+            lag.append(time.monotonic() - now)
+            await b.send_audio(wire[i : i + 1920], 24000)
+            if errors:
+                break
+    finally:
+        reader.cancel()
+        await asyncio.gather(reader, return_exceptions=True)
+        await b.close()
+    if errors:
+        raise RuntimeError(errors)
+    if not events:
+        raise RuntimeError("No speech events")
+    return dict(
+        id=p.parent.name,
+        sha=hashlib.sha256(p.read_bytes()).hexdigest(),
+        seconds=len(pcm) / 48000,
+        events=events,
+        responses=responses,
+        stream=stream,
+        tools=tools,
+        maxLag=max(lag),
+    )
+
+
+def call(p):
+    r = asyncio.run(asyncio.wait_for(run(p), timeout=160))
+    print(r["id"], len(r["stream"]), flush=True)
+    return r
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("parquet", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--workers", type=int, default=1)
+    args = parser.parse_args()
+    if (
+        hashlib.sha256(args.parquet.read_bytes()).hexdigest()
+        != "43cd57a6dfc9365e9919bada49cb331aa41b6213eaa6e88399c2b0f7004d478c"
+    ):
+        raise ValueError("Expected Cekura public v1 caller recordings")
+    table = pq.read_table(args.parquet, columns=["conversation_id", "speaker_1_audio"])
+    inputs = {}
+    for row in table.to_pylist():
+        key = row["conversation_id"]
+        path = args.output / "audio" / key / "input.flac"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(row["speaker_1_audio"]["bytes"])
+        inputs[key] = path
+    if len(inputs) != 45:
+        raise ValueError("Incomplete Cekura public inventory")
+    profile = {
+        "benchmark": "Cekura public f629c591",
+        "route": "Freefall 9f629e4 gpt-realtime-2.1",
+        "chunk_ms": 40,
+        "tail_ms": 3000,
+    }
+    replay(inputs, args.output, profile, call, workers=args.workers)
+
+
+if __name__ == "__main__":
+    main()

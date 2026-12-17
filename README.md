@@ -68,3 +68,39 @@ The code is Apache-2.0. Upstream tasks keep their own licenses, including
 [macOSWorld's noncommercial terms](https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/LICENSE).
 
 [Benchmark selection and scoring](TRACKS.md)
+
+## Shared workflow
+
+Install the pinned Webstone package in a Python 3.13 virtual environment to use
+the scheduler, evidence encoding and report template. The offline scoring suite
+above remains independent of Webstone.
+
+```sh
+python -m pip install -r workflow.txt
+python -m unittest discover -s workflow_tests -v
+```
+
+[OSStone's skill](.agents/skills/osstone/SKILL.md) links to the shared benchmark
+report skill. The [batch runner](osstone/batch.py) binds each completed result
+to the input bytes, recording ID and run profile. A restart reuses intact
+results, retries missing recordings and rejects changed inputs. Give each run a
+separate output directory with one writer. The [report layout](osstone/report.py)
+uses Webstone's page roles and declares which roles the diagnostic view omits.
+
+### Replay Cekura public v1
+
+Use a separate environment from the earlier transcription experiment.
+[Download the public Parquet file](https://huggingface.co/datasets/cekura/turn-taking-bench/resolve/f629c591adcd0a94e223e6ea72654400aa9cb8c5/public-00000-of-00001.parquet).
+Set OPENAI_API_KEY locally. This run sends the caller channel to OpenAI and
+incurs usage charges. It never executes tool requests.
+
+```sh
+python -m pip install pyarrow soundfile 'freefall @ git+https://github.com/walidboulanouar/freefall.git@9f629e494186bab87a19731037c3d03981a15d91'
+python -m osstone.cekura public-00000-of-00001.parquet ../cekura-results --workers 4
+```
+
+The runner verifies the file digest and replays all 45 caller recordings in
+40 ms frames with three seconds of trailing silence. Only the 24 end-of-turn
+calls contribute pause and turn-end windows. The other 21 recordings have fixed
+cue times. They cannot substitute for Cekura's adaptive interruptions. Counts of
+incoming audio packets do not establish the time of audible playback.
