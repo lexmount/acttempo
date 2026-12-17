@@ -111,3 +111,16 @@ The runner verifies the file digest and replays all 45 caller recordings in
 calls contribute pause and turn-end windows. The other 21 recordings have fixed
 cue times. They cannot substitute for Cekura's adaptive interruptions. Counts of
 incoming audio packets do not establish the time of audible playback.
+
+## Reproduce the MiniWoB++ confirmation comparison
+
+What would the recorded plan have done if its confirmation request had been answered? The replay runs each interrupted plan twice on fresh, local Chrome pages at seed 1. In one run the request goes unanswered. In the other, the adapter accepts confirmation prompts only while the same single simulation page is active. Freefall still evaluates every action and its hard denials remain in force.
+
+Use Python 3.13 on macOS, Google Chrome, Playwright with WebSocket routing, and the [Freefall revision used for browser tasks](https://github.com/walidboulanouar/freefall/tree/9f629e494186bab87a19731037c3d03981a15d91). Use the [MiniWoB++ checkout](https://github.com/Farama-Foundation/miniwob-plusplus/tree/63ef788082fc5f51bd8f134ff8135831f6621457) and the [OStone study](https://github.com/lexmount/ostone-site/blob/080532bfebf2f714fa8b9b74ca5382bf780a6b58/results/study.json). Run one process at a time, with no other Freefall session acting.
+
+```sh
+python -m pip install . playwright 'freefall @ git+https://github.com/walidboulanouar/freefall.git@9f629e494186bab87a19731037c3d03981a15d91'
+python scripts/replay_miniwob.py ../ostone-site/results/study.json ../miniwob-plusplus/miniwob/html replay-results
+```
+
+The script uses Freefall’s scripted provider, local decider and dry-run backend. It sends recorded events to the browser page only. Use trusted local inputs. No model call or audio playback occurs. A null reward means the recorded commands ended before the page issued a grade. Only a terminal raw reward of 1 earns full credit. These results describe the available plans. They cannot predict how a new planning turn would respond to a changed page.
