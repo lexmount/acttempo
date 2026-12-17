@@ -10,7 +10,7 @@ The **O** in OStone stands for **Omni**. OStone (pronounced *Oh Stone*) evaluate
 
 [Webstone](https://github.com/lexmount/webstone) evaluates browsers and web tools. OStone uses its scheduling, evidence and reporting tools for desktop and voice tasks.
 
-[Quickstart](#run-offline-checks) · [Evaluation tracks](TRACKS.md) · [Report source](https://github.com/lexmount/ostone-site)
+[Quickstart](#run-offline-checks) · [Evaluation tracks](TRACKS.md) · [Website](https://github.com/lexmount/ostone-site) · [Report generator](ostone/paired.py)
 
 ## Run offline checks
 
@@ -124,3 +124,18 @@ python scripts/replay_miniwob.py ../ostone-site/results/study.json ../miniwob-pl
 ```
 
 The script uses Freefall’s scripted provider, local decider and dry-run backend. It sends recorded events to the browser page only. Use trusted local inputs. No model call or audio playback occurs. A null reward means the recorded commands ended before the page issued a grade. Only a terminal raw reward of 1 earns full credit. These results describe the available plans. They cannot predict how a new planning turn would respond to a changed page.
+
+## Rebuild the MiniWoB++ comparison
+
+Download `paired.json` from the [standalone report](https://lexmount-ostone-reports.pages.dev/en/reproduce.html).
+From a checkout with Python 3.13, choose an unused output directory and run
+
+```sh
+python -m pip install -r workflow.txt
+python -m ostone.paired paired.json report
+```
+
+Open `report/en/index.html` or `report/zh/index.html` offline. The build uses Webstone's
+page roles, header, themes, comparison charts, tables, task explorer and validation.
+Each input contains 130 paired records. The retry field identifies replaced trials.
+The report rebuilds scores from public evidence without calling either product.
