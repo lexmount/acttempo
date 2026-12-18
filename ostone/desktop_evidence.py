@@ -1,6 +1,7 @@
 """Exclude captures with invalid input or unavailable grading permissions."""
 
 WITHDRAWN = {
+    "b2a4037c69e3bb21fdd60f067d02089cfd897145c2501828ff1ced929d47423b",
     "783f9d8539b626891ee7b2e3d645432cc0cb40deba1e24252410c42b303174d1",
     "071b0a72cf6beb156f27c46586e284c9831ff0b82948878740b3491107a6c9dc",
     "22bc9c812836aa330f4414839ec47a325a92c912aa9450d0a97f4a1c636f63bf",

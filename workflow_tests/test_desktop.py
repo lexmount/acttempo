@@ -387,3 +387,18 @@ class DesktopLeaseTests(unittest.TestCase):
                     self.fail("overlapping guest sessions")
             with lock(aliases[1]) as lease:
                 self.assertIsNone(lease.poll())
+
+
+class DesktopGraderTests(unittest.TestCase):
+    def test_denied_apple_events_cannot_be_scored_as_failed_or_passed(self):
+        guest = object.__new__(script["Guest"])
+        guest.lease = None
+        with TemporaryDirectory() as tmp:
+            guest.ssh = Path(tmp) / "guest"
+            guest.ssh.write_text('exec /bin/sh -c "$1"\n')
+            for verdict in ("True", "False"):
+                cmd = f"""(echo 'Not authorized to send Apple events to Finder. (-1743)' >&2) 2>/dev/null | grep -q column || echo {verdict}"""
+                with self.assertRaisesRegex(RuntimeError, "permission"):
+                    guest.grade({"grading_command": [[cmd, 100]]})
+            self.assertEqual(guest.grade({"grading_command": [["echo False", 100]]}), 0)
+            self.assertEqual(guest.grade({"grading_command": [["echo True", 100]]}), 100)

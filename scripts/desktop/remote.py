@@ -136,9 +136,28 @@ class Guest:
 
     def call(self, command, stdin="", timeout=20):
         self.check_lease()
-        return subprocess.check_output(
-            ["/bin/sh", self.ssh, command], input=stdin, text=True, env=ENV, timeout=timeout
-        ).strip()
+        result = subprocess.run(
+            ["/bin/sh", self.ssh, command],
+            input=stdin,
+            text=True,
+            env=ENV,
+            timeout=timeout,
+            capture_output=True,
+        )
+        if any(
+            error in result.stderr
+            for error in (
+                "(-1743)",
+                "(-25211)",
+                "not allowed assistive access",
+                "not allowed to send keystrokes",
+                "Operation not permitted",
+                "Permission denied",
+            )
+        ):
+            raise RuntimeError("Guest permission denied")
+        result.check_returncode()
+        return result.stdout.strip()
 
     def reset(self):
         if self.call("echo reset | ~/ostone/guest") != "ok":
@@ -464,7 +483,8 @@ end tell"""
         for command, points in task["grading_command"]:
             if points != 100:
                 continue
-            value = self.call(command)
+            # A shell pipeline can hide an Apple Events denial behind either verdict.
+            value = self.call(command.replace("2>/dev/null", ""))
             answer = value.splitlines()[-1].strip().lower() if value else ""
             if answer == "true":
                 return 100
