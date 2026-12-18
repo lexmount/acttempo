@@ -76,6 +76,12 @@ while let line = readLine() {
   case "esc": key(53)
   case "select": key(0, .maskCommand)
   case "delete": key(51)
+  case "note-copy", "note-paste":
+    guard let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+      ["com.apple.Safari", "com.apple.Notes"].contains(app) else {
+      print("unavailable"); fflush(stdout); continue
+    }
+    key(line == "note-copy" ? 8 : 9, .maskCommand)
   case "preview", "trash", "folder", "copy", "paste":
     guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder" else {
       print("unavailable"); fflush(stdout); continue

@@ -312,6 +312,29 @@ class NavigationPublicationTests(unittest.TestCase):
             guest.call.return_value = reading
             self.assertEqual(script["Guest"].chengdu(guest), match)
 
+    def test_metar_matches_only_complete_recent_observations(self):
+        from ostone.metar import metar_score
+
+        first = "WSSS 182130Z 32003KT 9999 SCT016 BKN160 28/26 Q1010 NOSIG"
+        second = "WSSS 182100Z VRB02KT 9999 SCT016 27/26 Q1010 NOSIG"
+        expected = [first, second]
+        for text in (first, "METAR " + second, "2026/12/18 21:30\n" + first + "   "):
+            self.assertEqual(metar_score(expected, text), 100)
+        for text in (
+            "",
+            first[:-1],
+            first.replace("182130Z", "182000Z"),
+            first.replace("WSSS", "KJFK"),
+            "404 Not Found",
+        ):
+            self.assertEqual(metar_score(expected, text), 0)
+        for bad in ([], ["", second], [first, first], ["<html>", second]):
+            with self.assertRaises(ValueError):
+                metar_score(bad, first)
+
+    def test_metar_drilldown(self):
+        self.check_release("handoff", 2, "HANDOFF_PROFILES")
+
     def test_feeds_drilldown(self):
         self.check_release("feeds", 6, "FEEDS_PROFILES")
 
@@ -388,6 +411,12 @@ class NavigationPublicationTests(unittest.TestCase):
                     score=100 if product == "skydive" else 0,
                     actions=[[0.25, "screen", "f" * 64]],
                 )
+                if suite == "handoff" and key.startswith("252f44"):
+                    reports = [
+                        "WSSS 182130Z 32003KT 9999 SCT016 BKN160 28/26 Q1010 NOSIG",
+                        "WSSS 182100Z VRB02KT 9999 SCT016 27/26 Q1010 NOSIG",
+                    ]
+                    row.update(reports=reports, observed=reports[1] if row["score"] else "")
                 if suite == "feeds" and key.startswith(("125631", "e88568")):
                     row.update(local_chengdu=bool(row["score"]), upstream_score=0)
                 if suite == "feeds" and key.startswith(("125631", "8c67c0")):

@@ -262,3 +262,13 @@ sh scripts/desktop/run.sh out/macosworld out/results/feeds scripts/desktop/ssh.s
 ```
 
 The stock checks read the window title. The Boeing task requests a one-day chart, but the grader accepts any period. Weather checks the last location viewed. On the test image, adding Chengdu returned 30.572961, 104.066301. The upstream script expects the latitude to contain 30.66. For both Chengdu tasks, the adjusted score also accepts that exact local coordinate pair. Each record keeps the original score and the separate coordinate match.
+
+## Music playback and airport weather
+
+Both tasks start on a fresh copy with empty local Music and Notes libraries. Music opens the original Multimedia folder. The grader reads the playhead position. It accepts any position above 5 and below 16 seconds and does not verify that playback has paused.
+
+The weather task starts with the original [WSSS observation link](https://tgftp.nws.noaa.gov/data/observations/metar/stations/WSSS.TXT) in Notes. The grader uses the [current NOAA endpoint](https://aviationweather.gov/api/data/metar?ids=WSSS&hours=2&format=raw) because the original CGI URL returns HTTP 404. The runner checks the station file against the two most recent observations before the trial. At grading time it saves those two reference reports and the note text. A full report must match after whitespace normalization and removal of the optional METAR or SPECI prefix. A missing feed stops the run. Offline verification uses the saved observations.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/handoff scripts/desktop/ssh.sh handoff freefall
+```

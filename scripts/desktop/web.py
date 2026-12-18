@@ -90,7 +90,7 @@ class Tunnel(socketserver.StreamRequestHandler):
 
 
 @contextmanager
-def access(ip, ssh, env, *, feeds=False):
+def access(ip, ssh, env, *, feeds=False, handoff=None):
     guest = ipaddress.IPv4Address(ip)
     if guest not in ipaddress.IPv4Network("192.168.128.0/17") or guest.packed[-1] != 2:
         raise ValueError("Unexpected host-only address")
@@ -98,6 +98,18 @@ def access(ip, ssh, env, *, feeds=False):
     with socketserver.ThreadingTCPServer((host, 0), Tunnel) as server:
         server.guest = ip
         server.hosts = FEEDS if feeds else HOSTS
+        if handoff is not None:
+            server.hosts = {
+                "252f44": {"tgftp.nws.noaa.gov", "aviationweather.gov"},
+                "ab24c2": {
+                    "bag.itunes.apple.com",
+                    "init.itunes.apple.com",
+                    "amp-api.music.apple.com",
+                    "music.apple.com",
+                    "is1-ssl.mzstatic.com",
+                    "s.mzstatic.com",
+                },
+            }[handoff]
         server.daemon_threads = True
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()

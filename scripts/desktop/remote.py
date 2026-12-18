@@ -58,7 +58,7 @@ def tasks(root, suite="navigation"):
         snapshot = (
             "snapshot_usedApps_en"
             if (DIALOGS[task["id"][:6]][0] if suite == "dialogs" else suite)
-            in ("music", "editor", "quicktime", "assets", "authoring")
+            in ("music", "editor", "quicktime", "assets", "authoring", "handoff")
             or (suite == "web" and not task["id"].startswith("0cbfca"))
             or (suite == "sharing" and task["id"].startswith("ce4957"))
             or (suite == "lookup" and task["id"].startswith("09a146"))
@@ -93,6 +93,7 @@ def tasks(root, suite="navigation"):
             "sharing": 5,
             "web": 6,
             "feeds": 6,
+            "handoff": 2,
         }[suite]
     ):
         raise ValueError("Missing tasks")
@@ -367,6 +368,52 @@ end tell"""
             )
             == "LocationID:30.572961:104.066301"
         )
+
+    def handoff(self, key, *, initial):
+        if not initial:
+            return
+        self.call("scutil --proxy | grep -q 'HTTPSEnable : 1'")
+        if key.startswith("ab24c2"):
+            self.baseline("music")
+            self.reset()
+            self.finder(key, initial=True)
+            return
+        from ostone.metar import STATION, metar_score
+
+        self.baseline("notes")
+        raw = self.public_text(STATION)
+        if not metar_score(self.observations(), raw):
+            raise RuntimeError("Station and grading feed disagree")
+        self.call(f"""osascript -e 'tell application "Notes"
+if (count notes) is not 0 then error "Expected empty Notes"
+set n to make new note with properties {{name:"METAR API",body:"{STATION}"}}
+if plaintext of n does not contain "{STATION}" then error "Missing station link"
+quit
+end tell'""")
+        self.reset()
+
+    def public_text(self, url):
+        return self.call(
+            """set -e
+proxy=$(networksetup -getsecurewebproxy Ethernet | awk '/Server:/{s=$2}/Port:/{print s ":" $2}')
+curl -q -fsSL --max-filesize 16384 --proto '=https' --max-time 20 --proxy "http://$proxy" """
+            + shlex.quote(url),
+            timeout=25,
+        )
+
+    def observations(self):
+        from ostone.metar import REFERENCE, normalize
+
+        return [normalize(line) for line in self.public_text(REFERENCE).splitlines()[:2]]
+
+    def station_note(self):
+        return self.call("""osascript -e 'tell application "Notes"
+set allText to ""
+repeat with n in notes
+set allText to allText & linefeed & (plaintext of n)
+end repeat
+return allText
+end tell'""")
 
     def feeds(self, key, *, initial):
         if not initial:
@@ -974,6 +1021,7 @@ async def free(page, request):
 
 
 async def drive(browser, guest, task, launcher, suite):
+    station = suite == "handoff" and task["id"].startswith("252f44")
     calc = suite == "calculator"
     page = await browser.new_page(
         viewport={"width": 1100, "height": 800}, accept_downloads=False, service_workers="block"
@@ -1007,12 +1055,12 @@ async def drive(browser, guest, task, launcher, suite):
             or page.url != "about:blank"
             or not valid(
                 cmd,
-                web=suite == "web",
+                web=suite == "web" or station,
                 editor=suite == "editor",
                 calculator=calc,
                 lookup=suite == "lookup",
                 authoring=suite == "authoring",
-                finder=suite in ("finder", "quicktime", "transfers", "assets", "web"),
+                finder=suite in ("finder", "quicktime", "transfers", "assets", "web", "handoff"),
             )
             or len(actions) >= 100
         ):
@@ -1025,7 +1073,9 @@ async def drive(browser, guest, task, launcher, suite):
                 if guest.front() not in ("Script Editor", "Automator"):
                     return None
                 cmd = "source " + base64.b64encode(cmd[5:].encode()).decode()
-            if suite == "web" and cmd.startswith("text ") and not valid(cmd):
+            if station and cmd in ("copy", "paste"):
+                cmd = "note-" + cmd
+            if (suite == "web" or station) and cmd.startswith("text ") and not valid(cmd):
                 if guest.front() == "Calculator" and valid(cmd, calculator=True):
                     cmd = "math " + cmd[5:]
                 elif guest.front() == "Safari":
@@ -1078,13 +1128,13 @@ async def drive(browser, guest, task, launcher, suite):
               document.querySelector('aside p:nth-of-type(2)').textContent=
                 'Use the Calculator or send arithmetic with digits and . + - * / ( ) ^ =. End with = to evaluate.';
             }""")
-        if suite == "web":
+        if suite == "web" or station:
             await page.evaluate("""() => {
               document.querySelector('input').maxLength=256;
               document.querySelector('#goal').style.overflowWrap='anywhere';
               document.querySelector('#goal').style.fontSize='14px';
             }""")
-        if suite in ("finder", "quicktime", "transfers", "assets", "web"):
+        if suite in ("finder", "quicktime", "transfers", "assets", "web", "handoff"):
             await page.evaluate("""() => {
               for(const [key,text] of Object.entries({preview:"Quick Look",folder:"New folder",copy:"Copy",paste:"Paste",trash:"Move to Trash"})){
                 const b=document.createElement("button");
@@ -1159,9 +1209,11 @@ def build_profile(suite, product):
         "sharing",
     ):
         assets.append(HERE / "fixtures.json")
-    if suite in ("cold", "authoring", "sharing", "web", "feeds"):
+    if suite in ("cold", "authoring", "sharing", "web", "feeds", "handoff"):
         assets.append(HERE / "fresh.py")
-    if suite in ("web", "feeds"):
+    if suite == "handoff":
+        assets.extend([HERE / "fixtures.json", HERE.parents[1] / "ostone" / "metar.py"])
+    if suite in ("web", "feeds", "handoff"):
         assets.append(HERE / "web.py")
     if sky:
         assets.append(src)
@@ -1268,7 +1320,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         task["grading_command"] = [
             (c.replace("/Users/ec2-user/", "/Users/admin/"), p) for c, p in task["grading_command"]
         ]
-    if suite in ("cold", "authoring", "sharing", "web", "feeds"):
+    if suite in ("cold", "authoring", "sharing", "web", "feeds", "handoff"):
         guest.call("""set -e
 rmdir ~/.ostone-new-guest
 test "$HOME" = /Users/admin
@@ -1290,6 +1342,7 @@ test ! -e ~/Documents/Empty.dmg.cdr""")
         "authoring": guest.authoring,
         "sharing": guest.sharing,
         "feeds": guest.feeds,
+        "handoff": guest.handoff,
         "music": guest.music,
         "editor": guest.editor,
         "dock": guest.dock,
@@ -1354,6 +1407,11 @@ end tell'""")
         if recording:
             if guest.recording_dimensions()[1] != "none":
                 raise ValueError("Recording already open")
+        elif key.startswith("252f44"):
+            from ostone.metar import metar_score
+
+            if metar_score(guest.observations(), guest.station_note()):
+                raise ValueError("Pre-existing observation")
         elif guest.grade(task) != 0:
             raise ValueError("Pre-existing success")
         if suite in (
@@ -1376,6 +1434,7 @@ end tell'""")
             "sharing",
             "web",
             "feeds",
+            "handoff",
         ):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
@@ -1391,7 +1450,12 @@ end tell'""")
             )
         if suite == "finder" and key.startswith("4c9711"):
             guest.call("ls -A ~/.Trash >/dev/null")
-        grade = guest.grade(task)
+        if key.startswith("252f44"):
+            observed = guest.station_note()
+            reports = guest.observations()
+            grade = metar_score(reports, observed)
+        else:
+            grade = guest.grade(task)
         row = dict(
             id=key,
             profile=profile,
@@ -1403,6 +1467,8 @@ end tell'""")
         if suite == "notebooks" and "\x01" in task["grading_command"][0][0]:
             repaired = task["grading_command"][0][0].replace("\x01", r"\1")
             row["table_check"] = guest.grade({"grading_command": [(repaired, 100)]})
+        if key.startswith("252f44"):
+            row.update(reports=reports, observed=observed)
         if suite == "calculator":
             row["display"] = guest.display()
             row["last_result"] = guest.call("defaults read com.apple.calculator LastResultValue")
@@ -1491,6 +1557,7 @@ async def main(args):
             "sharing",
             "web",
             "feeds",
+            "handoff",
         ):
             guest.fixtures = args.checkout.resolve().parent / "benchmark_files"
             guest.file_tasks = {key: json.loads(raw) for key, raw in files.items()}
@@ -1547,6 +1614,7 @@ if __name__ == "__main__":
             "sharing",
             "web",
             "feeds",
+            "handoff",
         ),
         default="navigation",
     )
