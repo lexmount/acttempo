@@ -1,0 +1,32 @@
+# macOSWorld navigation
+
+These 12 English tasks check macOS app windows and settings. Each product sees the same remote display in Chrome. The product can click the image, scroll and use the page controls. The guest returns a fresh screenshot after each action. The recording keeps the command, elapsed time and image digest.
+
+## Test machine
+
+Use a dedicated Mac with Chrome, Python 3.13, uv and the Xcode command line tools. Sign in to Skydive build 1002552 and enable screen capture and Accessibility for the app. Freefall uses revision 9f629e4 and the OpenAI Responses API with gpt-6-luna. Supply OPENAI_API_KEY to the Freefall process.
+
+Run a disposable English Sequoia 15.7.7 Tart guest (VirtualMac2,1) with one 1024 × 768 display, a logged-in admin desktop, Remote Login and Swift. Keep the guest off the internet. Leave personal accounts, shared folders and clipboard integration disabled. Allow the guest SSH session to use screen recording, Accessibility and System Events. Install Klee from Apple in Font Book and verify that STHeiti is present. Dismiss first-run dialogs before saving the clean image.
+
+The example SSH wrapper expects the guest on 192.168.128.2, a dedicated key at ~/.ssh/ostone-guest and a verified guest host key in ~/.ssh/ostone-known-hosts. If provisioning differs, supply a wrapper that accepts one shell command, preserves stdin and checks the guest host key. Use only a trusted, disposable guest.
+
+## Run from the repository root
+
+```sh
+sh scripts/setup-standalone.sh
+git clone https://github.com/showlab/macosworld.git out/macosworld
+git -C out/macosworld checkout e2ca8334b3765537e5c1c428ce57990248a1bb5f
+tart run ostone-sequoia --no-graphics --no-audio --no-clipboard --net-host &
+```
+
+Once the guest desktop is ready, run both products and export the comparison.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/desktop scripts/desktop/ssh.sh
+```
+
+Repeat the runner command to resume missing cases. To check existing records without a guest, replace the final wrapper path with `--offline`. A different adapter requires an explicit `--prior-profile` digest to reuse records.
+
+Each task begins with Finder in front and the target window closed. The runner verifies that the full-credit check fails before the trial. It waits the specified grading delay and evaluates the upstream 100-point checks inside the guest. A partial match earns zero on this binary measure. A timeout or a click on Finish still requires an independent guest check.
+
+This subset uses a local guest with a restricted remote control panel. The full macOSWorld suite also requires prepared files, applications and snapshot state. The subset score applies only to these 12 tasks.

@@ -1,0 +1,233 @@
+"""Build a binary navigation comparison from a frozen macOSWorld inventory."""
+
+import argparse
+import hashlib
+import json
+import re
+from html import escape
+from pathlib import Path
+
+from harness.reporting import charts
+
+from .paired import case_link, table, task_view
+
+SOURCE = "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/"
+PRODUCTS = {"skydive": "Skydive", "freefall": "Freefall"}
+PROFILES = {
+    "skydive": {"ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c"},
+    "freefall": {
+        "5a1e192f218a37b3a4b8bb8589edc5e8c7ed745cde7e06609cdc396bb9e82c73",
+        "1def2e27bb9d19b1c7fec48acf6d2dd75ada18879ba838d55cfe6dae1d0b26d1",
+        "3dd32ede02759633670caa8c8eb0e588e5d8da9b0880987f11a281e8fe3cc9f3",
+    },
+}
+LABELS = [
+    "Chess",
+    "Activity Monitor",
+    "System Report",
+    "Voice Memos",
+    "Dictionary",
+    "Maps",
+    "Stickies",
+    "Regulatory Certification",
+    "STHeiti",
+    "Klee",
+    "ColorSync Utility",
+    "Siri",
+]
+
+
+def sign(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+def pair(data):
+    inventory = data["inventory"]
+    if (
+        hashlib.sha256(inventory.encode()).hexdigest()
+        != "8e789907f2cfac6ef048ce761c9d4779242bfe4c19e6ad08929666f081503914"
+    ):
+        raise ValueError("Different navigation inventory")
+    runs = data["runs"]
+    rows = []
+    if set(runs) != set(PRODUCTS) or any(len(records) != len(LABELS) for records in runs.values()):
+        raise ValueError("Expected both complete navigation runs")
+    for label, line in zip(LABELS, inventory.splitlines(), strict=True):
+        path, digest = line.split()
+        key = Path(path).stem
+        row = dict(
+            id=label.replace(" ", "-"),
+            arm=path.split("/")[1],
+            url=SOURCE + path,
+            done=True,
+            key=key,
+        )
+        for p, code in zip(PRODUCTS, ("sky", "free"), strict=True):
+            r = dict(runs[p][key])
+            checksum = r.pop("digest")
+            if (
+                checksum != sign(r)
+                or r["id"] != key
+                or r["task"] != digest
+                or sign(r["profile"]) not in PROFILES[p]
+                or r["status"] not in {"timeout", "finish", "stopped", "output_limit", "done"}
+                or type(r["score"]) is not int
+                or r["score"] not in (0, 100)
+                or not r["actions"]
+                or r["actions"][0][1] != "screen"
+            ):
+                raise ValueError(f"Invalid guest result for {p}/{key}")
+            last = 0
+            for seconds, command, image in r["actions"]:
+                if seconds < last or not command or not re.fullmatch("[a-f0-9]{64}", image):
+                    raise ValueError("Invalid guest action")
+                last = seconds
+            row[p] = r
+            row[code] = int(r["score"] == 100)
+        rows.append(row)
+    return rows
+
+
+def export(root, output, inventory):
+    data = dict(
+        edition="navigation-1",
+        inventory=inventory.read_text(),
+        runs={
+            p: {f.stem: json.loads(f.read_bytes()) for f in (root / p).glob("*.json")}
+            for p in PRODUCTS
+        },
+    )
+    pair(data)
+    output.write_text(json.dumps(data, sort_keys=True, allow_nan=False))
+
+
+def detail(r, t):
+    return dict(
+        lead=f'<a href="tasks.html">← {t("Tasks", "任务列表")}</a><h1>{r["id"]}</h1><a href="{r["url"]}">{r["key"]}</a>',
+        comparison=table(
+            [t("Product", "产品"), t("Exit", "结束状态"), t("Full credit", "满分")],
+            [[name, r[p]["status"], r[p]["score"]] for p, name in PRODUCTS.items()],
+        ),
+        notes="<p>"
+        + t(
+            "Seconds from opening the control panel, command and resulting frame SHA-256.",
+            "每条记录依次列出打开控制面板后的秒数、发出的指令和返回画面的 SHA-256。",
+        )
+        + "</p>"
+        + "".join(
+            f"<h3>{name}</h3><pre>{escape(json.dumps(r[p]['actions'], indent=1))}</pre>"
+            for p, name in PRODUCTS.items()
+        ),
+    )
+
+
+def sections(rows, t, digest):
+    def matrix(items):
+        return table(
+            [t("Task", "任务"), *PRODUCTS.values()],
+            [[f'<a href="{case_link(r)}">{r["id"]}</a>', r["sky"], r["free"]] for r in items],
+        )
+
+    sky, free = (sum(r[k] for r in rows) for k in ("sky", "free"))
+    both = sum(r["sky"] * r["free"] for r in rows)
+    yield {
+        "lead": "<h1>"
+        + t("Navigating a remote Mac", "在远程 Mac 上查找应用和设置")
+        + "</h1><p>"
+        + t(
+            f"Skydive passed {sky} of 12 navigation tasks and Freefall passed {free}. Both passed {both}.",
+            f"12 道导航题中，Skydive 通过 {sky} 道，Freefall 通过 {free} 道，双方都通过的有 {both} 道。",
+        )
+        + "</p>",
+        "core-comparison": charts.charts(charts.ranked_bars(
+            [charts.Bar.rate("Skydive",sky,12,"tasks.html"),charts.Bar.rate("Freefall",free,12,"tasks.html")],
+            title=t("Full credit","满分任务"),caption=t("12 app and settings tasks","12 道应用与设置任务")
+        ))+matrix(rows),
+        "summary": "<p>"
+        + t(
+            "A 1 means the guest passed a 100-point check. A 0 means it did not.",
+            "1 表示虚拟机状态通过满分检查，0 表示未通过。",
+        )
+        + "</p>",
+        "findings": "<p>"
+        + t(
+            "These results cover 12 English macOSWorld tasks on a local Sequoia guest. They exclude file and account workflows.",
+            "本组仅覆盖本地 Sequoia 虚拟机上的 12 道英文 macOSWorld 导航题，未涉及文件和账号任务。",
+        )
+        + "</p>",
+    }
+    yield dict(
+        lead="<h1>" + t("Compare tasks", "逐题比较") + "</h1>",
+        inventory=task_view(
+            rows,
+            t,
+            modes=[("sys_apps", t("Apps", "应用")), ("sys_and_interface", t("System", "系统"))],
+        ),
+    )
+    yield dict(
+        lead="<h1>" + t("Where the products differed", "双方结果不同的任务") + "</h1>",
+        summary=matrix([r for r in rows if r["sky"] != r["free"]]),
+        findings=table(
+            [t("Product", "产品"), t("Only this product passed", "仅该产品通过")],
+            [["Skydive", sky - both], ["Freefall", free - both]],
+        ),
+        notes="<p>"
+        + t("Each task has one retained attempt per product.", "每题每款产品保留一次有效测试。")
+        + "</p>",
+    )
+    yield dict(
+        lead="<h1>macOSWorld</h1>",
+        definition="<p>showlab/macosworld · e2ca833</p>",
+        inventory=table(
+            [t("Task", "任务"), t("Source", "来源")],
+            [[r["id"], f'<a href="{r["url"]}">{r["key"]}</a>'] for r in rows],
+        ),
+    )
+    yield dict(
+        lead="<h1>" + t("Guest checks", "虚拟机评分") + "</h1>",
+        protocol="<p>"
+        + t(
+            "Skydive build 1002552 and Freefall 9f629e4 with gpt-6-luna used a Chrome control panel linked to a 1024 × 768 macOS 15.7.7 guest. Each task began in Finder. The outer time limit was 105 seconds. Freefall also had a 25-turn, 100-second planner limit.",
+            "Skydive 1002552 和 Freefall 9f629e4（gpt-6-luna）通过 Chrome 控制同一台 1024 × 768 的 macOS 15.7.7 虚拟机。每题从访达开始，外层时限为 105 秒。Freefall 的规划器还设有 25 轮和 100 秒的上限。",
+        )
+        + "</p>",
+        notes="<p>"
+        + t(
+            "The target must fail its check before the trial. After the specified delay we execute the original full-credit checks. Partial credit is excluded. Earlier Freefall sessions had fewer input controls. We retained their completed results. The guest initially lacked Klee. Both products repeated that task after we installed the Apple font.",
+            "测试前先确认目标尚未达成。操作结束后，按原题指定的时间等待，再执行原题的满分检查。部分得分按未通过计。早期 Freefall 测试支持的输入操作较少，已完成的成绩保留。虚拟机最初缺少原题要求的 Klee 字体。安装 Apple 提供的字体后，两款产品都重新测试了该题。",
+        )
+        + "</p>",
+    )
+    yield dict(
+        summary="<h1>"
+        + t("How each run ended", "任务结束状态")
+        + "</h1>"
+        + table(
+            [t("Task", "任务"), *PRODUCTS.values()],
+            [[r["id"], *[r[p]["status"] for p in PRODUCTS]] for r in rows],
+        ),
+        notes="<p>"
+        + t(
+            "Finish records a button click. Only the guest determines success.",
+            "Finish 表示点击了结束按钮。是否通过以虚拟机内的检查结果为准。",
+        )
+        + "</p>",
+    )
+    yield dict(
+        commands=f'<h1>SHA-256</h1><a href="paired.json">paired.json</a><p>{digest}</p><pre>python -m ostone.paired paired.json report</pre>',
+        notes='<a href="https://github.com/lexmount/ostone/tree/main/scripts/desktop">OStone</a>',
+    )
+    yield dict(
+        history="<h1>"
+        + t("Navigation · first edition", "导航任务 · 第一版")
+        + "</h1><p>macOS 15.7.7 · 12 × 2</p>"
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--inventory", type=Path, default=Path("scripts/desktop/navigation.tsv"))
+    args = parser.parse_args()
+    export(args.root, args.output, args.inventory)

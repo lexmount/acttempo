@@ -249,3 +249,9 @@ unlisted with `yours visibility <slug> unlisted` and check both links signed out
 Resume a failed publication with the same mode before repackaging. Webstone
 checks the uploaded files against the archive. Copy the verified entry from
 `catalog.json` into the site’s `reports/metadata.json`. Keep other entries intact.
+
+### Remote Mac navigation
+
+[Run the 12 English macOSWorld navigation tasks](scripts/desktop/README.md)
+on an isolated Sequoia guest. The paired command controls both products, checks
+native window state in the guest and saves the commands and frame digests.
