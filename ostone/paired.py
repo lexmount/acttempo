@@ -674,7 +674,11 @@ def build(source, output):
     data = json.loads(raw)
     profiles = None
     action = isinstance(data, dict) and data.get("edition") == "action-1"
-    desktop = isinstance(data, dict) and data.get("edition") in ("navigation-1", "settings-1")
+    desktop = isinstance(data, dict) and data.get("edition") in (
+        "navigation-1",
+        "settings-1",
+        "chess-1",
+    )
     if desktop:
         from .desktop_report import pair
 
@@ -729,8 +733,10 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
         pages = desktop_report.sections(rows, t, digest)
         render_detail = desktop_report.detail
         stamp = (
-            t("System settings", "系统设置")
-            if len(rows) == len(desktop_report.SETTINGS)
+            t("Chess", "国际象棋")
+            if rows[0]["edition"] == "chess-1"
+            else t("System settings", "系统设置")
+            if rows[0]["edition"] == "settings-1"
             else t("Navigation", "导航任务")
         )
         suite = "macOSWorld"

@@ -1,4 +1,4 @@
-"""Build a binary navigation comparison from a frozen macOSWorld inventory."""
+"""Build a binary desktop comparison from a frozen macOSWorld inventory."""
 
 import argparse
 import hashlib
@@ -15,11 +15,13 @@ SOURCE = "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce5
 PRODUCTS = {"skydive": "Skydive", "freefall": "Freefall"}
 PROFILES = {
     "skydive": {
+        "96e55786b251cf0eca63258c4531846302c5d35057023cea4f92fd882ec621ff",
         "5951968cc16dc98ac36c733abf9f836d214381f5e404692bfe09f3073cdf4f20",
         "7d7f26e297f1ac3ca873a5899bfd21e254027bf0ef39fa1a41f945c8c461bf63",
         "ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c",
     },
     "freefall": {
+        "b5f4687a6fd36f88e5a964740ac2c8e934ac2269449268fe4ed8f3d96a65908f",
         "f71e85c54f69903c5056d4a8cbe000d0a3585916acb841ebd6aede8ac399149c",
         "1229768862d4f1b07a4a2cc55407662f3a8b75fd708aaad9d18ff41c36c18154",
         "5a1e192f218a37b3a4b8bb8589edc5e8c7ed745cde7e06609cdc396bb9e82c73",
@@ -64,10 +66,12 @@ SETTINGS = [
 ]
 SETTINGS_PROFILES = {
     "skydive": {
+        "e2177442e5e6035d3a65c5070bc055194695f7b929449cdcbf3970422305f60c",
         "bb8654d423a52464d307ea9de48e1ca456b9cfcc690b509a3dcedf3da582b92b",
         "a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57",
     },
     "freefall": {
+        "ab0b3c1b9f102e2f0ecc6e04c46b104a9d5735c6bdceab7f5d0c4f2950399852",
         "a994e77704a4b559efa23696f17c619be47f53f602a2dc304f157b4b6553c365",
         "8b9dfcf827224e6cbf120608ff1831c2264e170b427da3af1a28a2f768eb6526",
         "057fbba0f885693e2795e2126c5465943983ab500fb1ea985cc320a41fcf0f08",
@@ -80,16 +84,30 @@ def sign(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
+CHESS = ["Metal board", "Three moves ahead", "Computer vs human"]
+CHESS_PROFILES = {
+    "skydive": {"9f83ed9a9b55acf6f86c7362c6f44dcdee93d4e75a8b98583cb774035f1baf0e"},
+    "freefall": {"43f090f9c234360dd2c8f4530edf1b90ada097daf689b7cece17ec8064a56adb"},
+}
+
+
+def suite_info(edition):
+    if edition == "chess-1":
+        return (
+            CHESS,
+            CHESS_PROFILES,
+            "a1fc1ef42b03bfe172a76c119b486d84b52c5bed938b5911e427b11dde63239a",
+        )
+    if edition == "settings-1":
+        return SETTINGS, SETTINGS_PROFILES, SETTINGS_SHA
+    if edition == "navigation-1":
+        return LABELS, PROFILES, "8e789907f2cfac6ef048ce761c9d4779242bfe4c19e6ad08929666f081503914"
+    raise ValueError("Unknown desktop suite")
+
+
 def pair(data):
     inventory = data["inventory"]
-    settings = data["edition"] == "settings-1"
-    labels = SETTINGS if settings else LABELS
-    profiles = SETTINGS_PROFILES if settings else PROFILES
-    expected = (
-        SETTINGS_SHA
-        if settings
-        else "8e789907f2cfac6ef048ce761c9d4779242bfe4c19e6ad08929666f081503914"
-    )
+    labels, profiles, expected = suite_info(data["edition"])
     if hashlib.sha256(inventory.encode()).hexdigest() != expected:
         raise ValueError("Different desktop inventory")
     runs = data["runs"]
@@ -100,6 +118,7 @@ def pair(data):
         path, digest = line.split()
         key = Path(path).stem
         row = dict(
+            edition=data["edition"],
             id=label.replace(" ", "-"),
             arm=path.split("/")[1],
             url=SOURCE + path,
@@ -135,7 +154,7 @@ def pair(data):
 
 def export(root, output, inventory):
     data = dict(
-        edition="settings-1" if inventory.name == "settings.tsv" else "navigation-1",
+        edition=inventory.stem + "-1",
         inventory=inventory.read_text(),
         runs={
             p: {f.stem: json.loads(f.read_bytes()) for f in (root / p).glob("*.json")}
@@ -168,8 +187,12 @@ def detail(r, t):
 
 def sections(rows, t, digest):
     total = len(rows)
-    settings = total == len(SETTINGS)
+    settings = rows[0]["edition"] == "settings-1"
+    chess = rows[0]["edition"] == "chess-1"
     name = t("System settings", "系统设置") if settings else t("Navigation", "导航任务")
+
+    if chess:
+        name = t("Chess", "国际象棋")
 
     def matrix(items):
         return table(
@@ -182,7 +205,9 @@ def sections(rows, t, digest):
     yield {
         "lead": "<h1>"
         + (
-            t("Changing settings on a remote Mac", "在远程 Mac 上更改系统设置")
+            t("Setting up a game in Apple Chess", "在 Mac 国际象棋中设置对局")
+            if chess
+            else t("Changing settings on a remote Mac", "在远程 Mac 上更改系统设置")
             if settings
             else t("Navigating a remote Mac", "在远程 Mac 上查找应用和设置")
         )
@@ -212,6 +237,11 @@ def sections(rows, t, digest):
         "findings": "<p>"
         + (
             t(
+                "These tasks test the board style, search depth and choice of players. They do not measure how well either product plays chess.",
+                "三道题分别检查棋盘样式、电脑思考步数和对局双方的设置，不涉及棋力。",
+            )
+            if chess
+            else t(
                 "The guest checks the resulting system preference. An open settings window alone earns no credit.",
                 "虚拟机直接检查设置的最终值。仅打开设置窗口不得分。",
             )
@@ -254,13 +284,18 @@ def sections(rows, t, digest):
         lead="<h1>" + t("Guest checks", "虚拟机评分") + "</h1>",
         protocol="<p>"
         + t(
-            "Skydive build 1002552 and Freefall 9f629e4 with gpt-6-luna used a Chrome control panel linked to a 1024 × 768 macOS 15.7.7 guest. Each task began in Finder. The outer time limit was 105 seconds. Freefall also had a 25-turn, 100-second planner limit.",
-            "Skydive 1002552 和 Freefall 9f629e4（gpt-6-luna）通过 Chrome 控制同一台 1024 × 768 的 macOS 15.7.7 虚拟机。每题从访达开始，外层时限为 105 秒。Freefall 的规划器还设有 25 轮和 100 秒的上限。",
+            "Skydive build 1002552 and Freefall 9f629e4 with gpt-6-luna used a Chrome control panel linked to a 1024 × 768 macOS 15.7.7 guest. The outer time limit was 105 seconds. Freefall also had a 25-turn, 100-second planner limit.",
+            "Skydive 1002552 和 Freefall 9f629e4（gpt-6-luna）通过 Chrome 控制同一台 1024 × 768 的 macOS 15.7.7 虚拟机。外层时限为 105 秒。Freefall 的规划器还设有 25 轮和 100 秒的上限。",
         )
         + "</p>",
         notes="<p>"
         + (
             t(
+                "The board and search tasks start in Chess. The player task starts in Finder. The upstream checks read preferences 30 seconds after the trial. They cannot verify the route through Launchpad or whether a game was played.",
+                "棋盘和思考步数两题从国际象棋应用开始，对局双方设置题从访达开始。原题在操作结束 30 秒后读取偏好设置，无法确认是否经由启动台进入，也无法确认是否实际下过棋。",
+            )
+            if chess
+            else t(
                 "Each trial starts with the target preference unset or at its prescribed baseline. The guest runs the upstream full-credit checks after the grading delay and resets the preference between trials. The sample covers 17 English tasks.",
                 "每题开始前，虚拟机将对应设置恢复为初始值，确认尚未达标。操作结束后，按原题的等待时间执行满分检查。本组共有 17 道英文题。",
             )
