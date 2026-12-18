@@ -123,7 +123,7 @@ Run this command against the output tree created by `all`. It also works during 
 .venv/controller/bin/python -I scripts/desktop/coverage.py out/macosworld out/results out/coverage.csv
 ```
 
-The CSV includes every upstream task. A blank score means there is no verified standalone result for that product. Zero means the trial ran and did not receive full credit. A row counts as paired only when both products have valid records for the same task. Pilot runs are excluded.
+The CSV includes every upstream task. A blank score means there is no verified standalone result for that product. Zero means the trial ran and did not receive full credit. A row counts as paired only when both products have valid records for the same task. Pilot runs are excluded. Add `--require-paired` to write the audit and exit with an error if either product is missing a result on any of the 231 tasks.
 
 ## Editing existing notes
 

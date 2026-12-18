@@ -8,6 +8,16 @@ script = runpy.run_path(str(ROOT / "remote.py"))
 
 
 class DesktopCoverageTests(unittest.TestCase):
+    def test_full_comparison_requires_every_task_on_both_products(self):
+        require = runpy.run_path(str(ROOT / "coverage.py"))["require_paired"]
+        both = {"skydive_score": 0, "freefall_score": 0}
+        require([both])
+        for missing in ("skydive_score", "freefall_score"):
+            with self.assertRaisesRegex(ValueError, "1/2"):
+                require([both, {**both, missing: ""}])
+        with self.assertRaises(ValueError):
+            require([])
+
     def test_zero_is_a_run_and_missing_is_not(self):
         import hashlib
         import json

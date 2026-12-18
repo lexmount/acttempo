@@ -71,14 +71,28 @@ def coverage(checkout, root):
     return list(tasks.values())
 
 
+def require_paired(rows):
+    paired = sum(all(r[p + "_score"] != "" for p in PRODUCTS) for r in rows)
+    if not rows or paired != len(rows):
+        raise ValueError(f"Only {paired}/{len(rows)} tasks have verified scores for both products")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkout", type=Path)
     parser.add_argument("results", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--require-paired", action="store_true", help="Fail if any upstream task lacks either score"
+    )
     args = parser.parse_args()
     rows = coverage(args.checkout, args.results)
     with args.output.open("w", newline="", encoding="utf-8-sig") as out:
         writer = csv.DictWriter(out, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+    if args.require_paired:
+        try:
+            require_paired(rows)
+        except ValueError as exc:
+            parser.exit(1, f"{exc}\n")
