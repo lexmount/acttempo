@@ -89,6 +89,7 @@ def titles(edition):
         },
         "navigation-1": DESKTOP_TITLES,
         "settings-1": SETTINGS_TITLES,
+        "transfers-1": {"en":"Moving information between Mac apps · OStone","zh":"在 Mac 应用间传递信息 · OStone"},
         "quicktime-1": {"en":"Playing and editing video on a Mac · OStone","zh":"在 Mac 上播放和编辑视频 · OStone"},
         "finder-1": {
             "en": "Managing files in Finder · OStone",
@@ -280,6 +281,7 @@ def metadata(state):
         "chess-1": "Compare three Apple Chess tasks on a local macOS Sequoia guest.",
         "settings-1": "Compare 17 preference changes on a local macOS Sequoia guest.",
         "navigation-1": "Compare app and settings navigation on a local macOS Sequoia guest.",
+        "transfers-1": "Compare five macOSWorld tasks across Notes, Reminders and Contacts.",
         "quicktime-1": "Compare five macOSWorld tasks in QuickTime Player.",
         "finder-1": "Compare 25 file management tasks in the Mac Finder.",
         "notebooks-1": "Compare eleven macOSWorld tasks in Apple Notes, including edits to an existing article and table.",

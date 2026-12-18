@@ -153,3 +153,11 @@ sh scripts/desktop/run.sh out/macosworld out/results/quicktime scripts/desktop/s
 ```
 
 Each trial starts in Finder. The player closes its documents after grading. The pause check accepts any position between 58 and 65 seconds, including a video that is still playing.
+
+## Cross-app tasks
+
+The transfers suite uses the Finder sample files, an empty local Notes account, the default local Reminders list and the original Tart contact. Keep Desktop/TODO.txt and Documents/John Doe.vcf absent. The runner creates these two files from the task definitions and checks the receiving account before each trial.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/transfers scripts/desktop/ssh.sh transfers
+```

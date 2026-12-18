@@ -34,6 +34,7 @@ def tasks(root, suite="navigation"):
         snapshot = (
             "snapshot_usedApps_en"
             if suite in ("music", "editor", "quicktime")
+            or (suite == "transfers" and not task["id"].startswith("9fe98f"))
             else "snapshot_used_en"
         )
         if task.get("force_ec2") or task["snapshot"]["en"] != snapshot:
@@ -55,6 +56,7 @@ def tasks(root, suite="navigation"):
             "notebooks": 11,
             "finder": 25,
             "quicktime": 5,
+            "transfers": 5,
         }[suite]
     ):
         raise ValueError("Missing tasks")
@@ -347,6 +349,35 @@ if test -f ~/Desktop/unzipped_contents.zip; then mv ~/Desktop/unzipped_contents.
 if test -f ~/.Trash/unzipped_contents.zip; then mv ~/.Trash/unzipped_contents.zip {root}/trashed.zip; fi
 """)
             self.file_trial = None
+
+    def transfers(self, key, *, initial):
+        store = {"notes": self.notes, "reminders": self.reminders, "contacts": self.contacts}[
+            self.original[0]
+        ]
+        if initial:
+            self.file_trial = self.transfer_path = None
+            store(key, initial=True)
+            self.reset()
+            if key.startswith(("705121", "9fe98f")):
+                self.finder(key, initial=True)
+            elif key.startswith(("48a166", "f01471")):
+                target = (
+                    "Desktop/TODO.txt" if key.startswith("48a166") else "Documents/John Doe.vcf"
+                )
+                path = shlex.quote("/Users/admin/" + target)
+                body = shlex.split(self.file_tasks[key]["pre_command"])[1].replace(r"\n", "\n")
+                self.call(f'set -e; test "$HOME" = /Users/admin; set -C; cat > {path}', body + "\n")
+                self.transfer_path = path
+        else:
+            try:
+                if self.file_trial:
+                    self.finder(key, initial=False)
+                if self.transfer_path:
+                    self.call(
+                        f'set -e; dest=$(mktemp -d "$HOME/ostone/trial.XXXXXXXX"); if test -f {self.transfer_path}; then mv {self.transfer_path} "$dest/"; fi'
+                    )
+            finally:
+                store(key, initial=False)
 
     def quicktime(self, key, *, initial):
         if initial:
@@ -714,7 +745,7 @@ async def drive(browser, guest, task, launcher, suite):
                 cmd,
                 editor=suite == "editor",
                 calculator=calc,
-                finder=suite in ("finder", "quicktime"),
+                finder=suite in ("finder", "quicktime", "transfers"),
             )
             or len(actions) >= 100
         ):
@@ -754,7 +785,7 @@ async def drive(browser, guest, task, launcher, suite):
               document.querySelector('aside p:nth-of-type(2)').textContent=
                 'Use the Calculator or send arithmetic with digits and . + - * / ( ) ^ =. End with = to evaluate.';
             }""")
-        if suite in ("finder", "quicktime"):
+        if suite in ("finder", "quicktime", "transfers"):
             await page.evaluate("""() => {
               for(const [key,text] of Object.entries({preview:"Quick Look",folder:"New folder",copy:"Copy",paste:"Paste",trash:"Move to Trash"})){
                 const b=document.createElement("button");
@@ -818,7 +849,7 @@ def build_profile(suite, product):
     sky = product == "skydive"
     src = HERE.parents[1] / "ostone" / "Launcher.swift"
     assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", suite + ".tsv")]
-    if suite in ("finder", "quicktime"):
+    if suite in ("finder", "quicktime", "transfers"):
         assets.append(HERE / "fixtures.json")
     if sky:
         assets.append(src)
@@ -839,7 +870,7 @@ def sign(data):
 async def run_case(suite, guest, file, path, profile, browser, launcher):
     task = json.loads(file)
     key = task["id"]
-    if suite in ("finder", "quicktime"):
+    if suite in ("finder", "quicktime", "transfers"):
         task["grading_command"] = [
             (c.replace("/Users/ec2-user/", "/Users/admin/"), p) for c, p in task["grading_command"]
         ]
@@ -853,12 +884,16 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         "notebooks": guest.notes,
         "finder": guest.finder,
         "quicktime": guest.quicktime,
+        "transfers": guest.transfers,
         "music": guest.music,
         "editor": guest.editor,
         "dock": guest.dock,
         "calculator": guest.calculator,
     }.get(suite)
-    guest.baseline("notes" if suite == "notebooks" else suite)
+    store = "notes" if suite == "notebooks" else suite
+    if suite == "transfers":
+        store = {"48a166": "reminders", "f01471": "contacts"}.get(key[:6], "notes")
+    guest.baseline(store)
     try:
         if setup:
             setup(key, initial=True)
@@ -887,6 +922,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
             "notebooks",
             "finder",
             "quicktime",
+            "transfers",
         ):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
@@ -976,7 +1012,7 @@ async def main(args):
             stack.enter_context(device_lock())
         lease = stack.enter_context(guest_lock(args.ssh.resolve()))
         guest = Guest(args.ssh.resolve(), lease)
-        if args.suite in ("finder", "quicktime"):
+        if args.suite in ("finder", "quicktime", "transfers"):
             guest.fixtures = args.checkout.resolve().parent / "benchmark_files"
             guest.file_tasks = {key: json.loads(raw) for key, raw in files.items()}
         tmp = Path(stack.enter_context(tempfile.TemporaryDirectory()))
@@ -1023,6 +1059,7 @@ if __name__ == "__main__":
             "notebooks",
             "finder",
             "quicktime",
+            "transfers",
         ),
         default="navigation",
     )

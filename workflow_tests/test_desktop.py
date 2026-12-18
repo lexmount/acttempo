@@ -203,6 +203,9 @@ class NavigationPublicationTests(unittest.TestCase):
     def test_reminders_drilldown_checks_completion(self):
         self.check_release("reminders", 5, "REMINDER_PROFILES")
 
+    def test_transfer_drilldown(self):
+        self.check_release("transfers", 5, "TRANSFER_PROFILES")
+
     def test_quicktime_drilldown(self):
         self.check_release("quicktime", 5, "QUICKTIME_PROFILES")
 
@@ -291,6 +294,7 @@ class NavigationPublicationTests(unittest.TestCase):
                                 {
                                     "editor": "advanced-*.html",
                                     "notes": "productivity-*.html",
+                                    "transfers": "*_*-*.html",
                                     "quicktime": "media-*.html",
                                     "finder": "file_management-*.html",
                                     "notebooks": "productivity-*.html",
