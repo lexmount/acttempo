@@ -15,6 +15,8 @@ class GuestTests(unittest.TestCase):
             "click 1023 767",
             "text Activity Monitor",
             "text 96910380",
+            "text Agenda: Project Update",
+            "text - 192.168.0.1",
             "open",
             "apps",
         ):
@@ -98,6 +100,9 @@ class NavigationPublicationTests(unittest.TestCase):
     def test_reminders_drilldown_checks_completion(self):
         self.check_release("reminders", 5, "REMINDER_PROFILES")
 
+    def test_notes_drilldown(self):
+        self.check_release("notes", 5, "NOTE_PROFILES")
+
     def test_contacts_drilldown_checks_membership(self):
         self.check_release("contacts", 4, "CONTACT_PROFILES")
 
@@ -147,7 +152,16 @@ class NavigationPublicationTests(unittest.TestCase):
                     )
                 if suite in ("settings", "chess"):
                     self.assertNotIn("Klee", (target / lang / "methods.html").read_text())
-                self.assertEqual(len(list((target / lang).glob("sys_*.html"))), count)
+                self.assertEqual(
+                    len(
+                        list(
+                            (target / lang).glob(
+                                "productivity-*.html" if suite == "notes" else "sys_*.html"
+                            )
+                        )
+                    ),
+                    count,
+                )
                 self.assertEqual((target / lang / "paired.json").read_bytes(), source.read_bytes())
             row["score"] = 100
             with self.assertRaises(ValueError):
@@ -171,11 +185,22 @@ class GuestRecoveryTests(unittest.IsolatedAsyncioTestCase):
     async def test_no_cleanup_on_unverified_account(self):
         from unittest.mock import Mock
 
-        guest = Mock()
-        guest.baseline.side_effect = ValueError("nonempty account")
-        with self.assertRaisesRegex(ValueError, "nonempty"):
-            await script["run_case"]("contacts", guest, b'{"id":"test"}', None, {}, None, None)
-        guest.contacts.assert_not_called()
+        for suite in ("contacts", "reminders", "notes"):
+            guest = Mock()
+            guest.baseline.side_effect = ValueError("nonempty account")
+            with self.assertRaisesRegex(ValueError, "nonempty"):
+                await script["run_case"](suite, guest, b'{"id":"test"}', None, {}, None, None)
+            getattr(guest, suite).assert_not_called()
+
+    def test_notes_cleanup_requires_its_own_verified_account(self):
+        from unittest.mock import Mock
+
+        guest = object.__new__(script["Guest"])
+        guest.call = Mock()
+        guest.original = ("contacts", "account")
+        with self.assertRaisesRegex(RuntimeError, "baseline"):
+            guest.notes("trial", initial=False)
+        guest.call.assert_not_called()
 
     async def test_partial_preparation_rolls_back(self):
         from unittest.mock import Mock, call
@@ -218,7 +243,9 @@ class DesktopLeaseTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             aliases = [Path(tmp) / name for name in ("one", "two")]
             for shell in aliases:
-                shell.write_text('export HOME="$(dirname "$0")"\nexec /bin/sh -c "$1" 2>/dev/null\n')
+                shell.write_text(
+                    'export HOME="$(dirname "$0")"\nexec /bin/sh -c "$1" 2>/dev/null\n'
+                )
             lock = script["guest_lock"]
             with lock(aliases[0]):
                 with self.assertRaisesRegex(RuntimeError, "busy"), lock(aliases[1]):

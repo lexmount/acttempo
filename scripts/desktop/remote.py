@@ -34,7 +34,14 @@ def tasks(root, suite="navigation"):
         out[task["id"]] = raw
     if (
         len(out)
-        != {"navigation": 12, "settings": 17, "chess": 3, "reminders": 5, "contacts": 4}[suite]
+        != {
+            "navigation": 12,
+            "settings": 17,
+            "chess": 3,
+            "reminders": 5,
+            "contacts": 4,
+            "notes": 5,
+        }[suite]
     ):
         raise ValueError("Missing tasks")
     return out
@@ -55,7 +62,7 @@ def valid(cmd):
         "settings",
     }:
         return True
-    if re.fullmatch(r"text [A-Za-z0-9 ]{1,48}", cmd):
+    if re.fullmatch(r"text [A-Za-z0-9 .:-]{1,48}", cmd):
         return True
     pos = re.fullmatch(r"(?:click|double|up|down) ([0-9]{1,4}) ([0-9]{1,3})", cmd)
     return bool(pos and int(pos[1]) < 1024 and int(pos[2]) < 768)
@@ -170,6 +177,11 @@ class Guest:
 if (name of accounts) is not {"Local"} or (count reminders) is not 0 or (name of lists) is not {"Reminders"} then error "Expected empty local account"
 return id of default list
 end tell"""
+        elif suite == "notes":
+            script = """tell application "Notes"
+if (name of accounts) is not {"On My Mac"} or (count notes) is not 0 or (name of folders) is not {"Notes"} then error "Expected empty local Notes"
+return id of first account
+end tell"""
         elif suite == "contacts":
             script = """tell application "Contacts"
 if (count people) is not 1 or (count groups) is not 0 or (name of first person) is not "Managed via Tart" then error "Expected empty Tart address book"
@@ -231,6 +243,24 @@ if not (exists group "Shopping") then error "Fixture unavailable"
         script += "quit\nend tell"
         self.call("osascript -e " + shlex.quote(script))
         self.call("sleep 1; if pgrep -x Contacts >/dev/null; then exit 1; fi")
+
+    def notes(self, key, *, initial):
+        account = self.retained_id("notes")
+        script = f'''tell application "Notes"
+if (name of accounts) is not {{"On My Mac"}} or (id of first account) is not "{account}" then error "Changed account"
+'''
+        if not initial:
+            script += """if (count notes) > 6 then error "Unexpected note count"
+repeat with f in folders
+ if (name of f) is not in {"Notes", "Recently Deleted"} then error "Unexpected folder"
+end repeat
+delete every note in folder "Notes"
+if exists folder "Recently Deleted" then delete every note in folder "Recently Deleted"
+"""
+        script += """if (count notes) is not 0 then error "Notes not empty"
+quit
+end tell"""
+        self.call("osascript -e " + shlex.quote(script))
 
     def front(self):
         return self.call(
@@ -498,6 +528,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         "chess": guest.chess,
         "reminders": guest.reminders,
         "contacts": guest.contacts,
+        "notes": guest.notes,
     }.get(suite)
     guest.baseline(suite)
     try:
@@ -512,7 +543,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         await asyncio.sleep(task["before_action_delay_seconds"])
         if guest.grade(task) != 0:
             raise ValueError("Pre-existing success")
-        if suite in ("chess", "reminders", "contacts"):
+        if suite in ("chess", "reminders", "contacts", "notes"):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
         status, actions = await drive(browser, guest, task, launcher)
@@ -616,7 +647,7 @@ if __name__ == "__main__":
     p.add_argument("--case")
     p.add_argument(
         "--suite",
-        choices=("navigation", "settings", "chess", "reminders", "contacts"),
+        choices=("navigation", "settings", "chess", "reminders", "contacts", "notes"),
         default="navigation",
     )
     p.add_argument("--prior-profile", action="append", default=[])

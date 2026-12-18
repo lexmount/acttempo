@@ -16,6 +16,7 @@ SOURCE = "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce5
 PRODUCTS = {"skydive": "Skydive", "freefall": "Freefall"}
 PROFILES = {
     "skydive": {
+        "1a49ff27d6608871bb304d1696518a2e68c2a2df5829af72ab5529f2ca4f1a6b",
         "6e17f8ab8ec3102c8c4b3ac8711d940ed8fce478149b2a51a34cdfe2018112be",
         "f87af54f4dc9080766c3f4650cd0ed485211fa5592f0bd8924ee693182870d10",
         "7932e80161df89c185962eb0809dc6c59f4a47e48f3581c773267b4a7d9e8761",
@@ -28,6 +29,7 @@ PROFILES = {
         "ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c",
     },
     "freefall": {
+        "561dc3d60707b0959187d48b05844e72ee0d6b33c121cb5acfabdf5b62a63194",
         "fc3c39607c1aad4644773dc5286d10bdb101d86dd12e39f3d6491928bbff107c",
         "7cedcbc057657e3c12636316a858c774fe95f4a9e8c433070384b76de304b71d",
         "4bf5a2703a24bd571cd5d9ece5d2ec0816f97904c09ca9cff2b21f163e9a1acd",
@@ -79,6 +81,7 @@ SETTINGS = [
 ]
 SETTINGS_PROFILES = {
     "skydive": {
+        "2111ef720ca9d710b1337aac3cb03bac7d153161ade0164a54438de7767ddb54",
         "8c1b47f19e481cf64e79e394e1b32df1633f1c9eb13b6331ed7665de19702173",
         "24b6ca1a727ed09be85279dadb4408f971b447f42546e5dd518bd612f4d6bc4b",
         "72260ec764033a49d33eda15cee59abc3897ec058e17629edfbf9988d54fbc47",
@@ -90,6 +93,7 @@ SETTINGS_PROFILES = {
         "a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57",
     },
     "freefall": {
+        "a6fb1bd8a123ffd521011dd1cc95cfc1714053ffe3d569b69ebd210673754487",
         "57c35494f37e783a1e7d8197a2b40924c599d8a5f2e71e478fce8dacec4809e5",
         "0ea4560ca6f83398769e963684683accf3facfefcc0327fe3b61940624450fda",
         "fc1adab7eb6d04b5f2c4891047279b07e70648cb50cd76d9b3a40a1d8ea1c25e",
@@ -112,6 +116,7 @@ def sign(value):
 CHESS = ["Metal board", "Three moves ahead", "Computer vs human"]
 CHESS_PROFILES = {
     "skydive": {
+        "ea1f1b4c091ddca83103f5344672528c1f8f325075153549b054c4ddfe783987",
         "e7c06c8665f048255e6c1714384cff6a40823b7ad7954978d81a15310c519f83",
         "cf270da4040bdffff5b219f5f61f26e7f519ba50b2d758b977502b431880136f",
         "f3788a1fceaf65cae68f62c102ee56926dbe951a5421947cae8ee248cbdc8411",
@@ -121,6 +126,7 @@ CHESS_PROFILES = {
         "9f83ed9a9b55acf6f86c7362c6f44dcdee93d4e75a8b98583cb774035f1baf0e",
     },
     "freefall": {
+        "1105e3597c8ed618f1712cc30ccfdaef07f5fe4e6c6237d7c807c8f7af416a01",
         "c993fb6e0573f091c89a067c0d8f307e80e5b8e314c0008097f813eec61d2464",
         "3c270669ab1ed15a1327195d0714d93be976db92fbfee4a51708e1912d7f5cec",
         "a69888b143dc8da4c341fd8f22f90e5594fb6c260c8235716d79abcd09a5548c",
@@ -141,6 +147,7 @@ REMINDERS = [
 ]
 REMINDER_PROFILES = {
     "skydive": {
+        "caeae460df32d80c5441a1880f79fb585e7832712c102416faa20f0cadd15858",
         "55d6ef021940d4f4a1b716ce80baecf4db6ae452b13519c1d22e3f34808e1299",
         "708c4af91e86c83249829ae5be5b9bd838a9eb3ce4c9be98b0b9c0bab8ab7723",
         "301c8f8438d735d10c432849f6b4a8c420934f15d4d4067214ec08edd43f8a3e",
@@ -149,6 +156,7 @@ REMINDER_PROFILES = {
         "3f04c1fbf108866d52d3273a72a4d4d279888a012fa7b9bbc34b1fb9718fdf7e",
     },
     "freefall": {
+        "912d90943b18bd68d4af6eabf2f7dc82ef0f8edf3099f92adc68b2596d99fe7c",
         "5f64c7b8f730b7703ceb2b930b5a179036821a1aeb060a0f3d2445613f889f6b",
         "776d658804c23e9684b6a8f8f3e876d7eae4ee78d04d02c110c91fb66ff42eaa",
         "761b5a22cf4da5dd9839c174ec6fba05a9adbd117aab0ab5209dc4294bc9ec27",
@@ -162,6 +170,7 @@ REMINDER_PROFILES = {
 CONTACTS = ["Ong KC", "Yumi Asai in Work", "Create Work", "Delete Shopping"]
 CONTACT_PROFILES = {
     "skydive": {
+        "d88cf654ca7a1a7760f6e480841817e57b09281fe7c62f3fb73ec56a221d348e",
         "cd07023d03512992a1e09cf2a538ebe14818559e66518fc59238001a5a3275be",
         "c1ca4ebb0479312629c89896ade50d8cc50e098d3e8da067c38cc56f94099f50",
         "4ffd4530e3d062e0a91da3b914b0b2c855267ffa5a1c686b5c592d25afac29c9",
@@ -169,6 +178,7 @@ CONTACT_PROFILES = {
         "4047a1d07587e214790bec2aa3b0188d00ab8c553cf8b0803a59a0eebdda92c3",
     },
     "freefall": {
+        "01b65ea8afa10df3b2db908f781c482c43bc281a780d93b088f381e7639da9fb",
         "e8bb1971bfeec4fc7cb56b0024cad1ec4d47b314c16afe24327482b661b30dfd",
         "4e061334d1c9b7c36943557cf9ee665afba6b929bb74d350ab33795ff8c480f3",
         "d3308e1ad5658eec25e4580971e6e7455face1d62606dd025d036faf666c4d34",
@@ -178,7 +188,24 @@ CONTACT_PROFILES = {
 }
 
 
+NOTES = ["My Journey", "Meeting Minutes", "Five titles", "Grocery List", "Address checklist"]
+NOTE_PROFILES = {
+    "skydive": {
+        "e17f8b8be844331bedd12f51ae9d58d07f6877f62fde7d85bfda3543d678e6a9",
+    },
+    "freefall": {
+        "ae01de8f1cfad43686427cda5e604ca85b9564201f546e4c992b2cbf742664ce",
+    },
+}
+
+
 def suite_info(edition):
+    if edition == "notes-1":
+        return (
+            NOTES,
+            NOTE_PROFILES,
+            "9b11f9202f7c4139a8b7fb864f7724723fc2baa1ace8a02a7bc2ab1261bcaafe",
+        )
     if edition == "contacts-1":
         return (
             CONTACTS,
@@ -300,6 +327,19 @@ def detail(r, t):
 
 
 def copy_for(edition, t):
+    if edition == "notes-1":
+        return (
+            t("Notes", "备忘录"),
+            t("Writing and formatting notes on a Mac", "在 Mac 上创建备忘录并排版"),
+            t(
+                "The grocery task checks list formatting. The address checklist accepts the five addresses in order even when the list has no checkboxes.",
+                "购物清单题会检查列表格式。地址清单题只检查五个地址的顺序，普通列表也能通过。",
+            ),
+            t(
+                "Each task starts with an empty local Notes account. The macOSWorld checks read the saved HTML. For My Journey and Meeting Minutes, the first line must be a heading.",
+                "每题开始时，本地备忘录均为空。macOSWorld 读取保存后的 HTML。旅行和会议纪要两题要求首行采用标题格式。",
+            ),
+        )
     if edition == "contacts-1":
         return (
             t("Contacts", "通讯录"),
@@ -413,7 +453,9 @@ def sections(rows, t, digest):
         inventory=task_view(
             rows,
             t,
-            modes=[("sys_apps", t("Apps", "应用")), ("sys_and_interface", t("System", "系统"))],
+            modes=[("productivity", t("Productivity", "效率工具"))]
+            if rows[0]["edition"] == "notes-1"
+            else [("sys_apps", t("Apps", "应用")), ("sys_and_interface", t("System", "系统"))],
         ),
     )
     yield dict(
