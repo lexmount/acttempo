@@ -48,7 +48,7 @@ def pair(data, suite="cekura"):
             ):
                 raise ValueError("Missing video or incomplete audio stream")
             metrics = measure(trace, kind, offset)
-            row[p] = dict(**metrics, trace=trace, early=revision in history)
+            row[p] = dict(**metrics, trace=trace, early=suite == "cekura" and revision in history)
             row[code] = int(metrics["success"])
         if row["skydive"]["trace"]["duration"] != row["freefall"]["trace"]["duration"]:
             raise ValueError("Different playback lengths")

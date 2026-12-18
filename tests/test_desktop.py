@@ -1,3 +1,4 @@
+import asyncio
 import runpy
 import tempfile
 import unittest
@@ -20,6 +21,17 @@ class DesktopTests(unittest.TestCase):
                     with device_lock():
                         self.fail("acquired global input on a shared Mac")
 
+    def test_native_workers_refuse_shared_input_before_starting_a_browser(self):
+        from ostone import action_live, browser_live
+
+        with patch("subprocess.check_output", return_value="Mac16,10\n"):
+            for trial in (
+                action_live.trial(None, None, 0, "launcher"),
+                browser_live.trial(None, "typed", None, None, "launcher"),
+            ):
+                with self.assertRaisesRegex(RuntimeError, "dedicated"):
+                    asyncio.run(trial)
+
     def test_unavailable_model_fails_closed(self):
         with patch("subprocess.check_output", side_effect=FileNotFoundError):
             with self.assertRaisesRegex(RuntimeError, "Cannot verify"), device_lock():
@@ -37,6 +49,16 @@ class DesktopTests(unittest.TestCase):
                     device_lock(),
                 ):
                     self.fail("two simultaneous controllers")
+
+    def test_only_headless_fdb_records_can_resume_from_shared_hardware(self):
+        from ostone.interruption import versions
+
+        _, current, native = versions("skydive", "fdb")
+        _, _, headless = versions("freefall", "fdb")
+        shared = "1803429522be5177a011fd5d69e44721582769ccc9fd47d59ea98d4f956ed03c"
+        safe = "01c0dde8833b9437e61601b14c0b2929391ab3c871f798d68febba6ff05a840a"
+        self.assertNotIn(shared, (current, *native))
+        self.assertIn(safe, headless)
 
     def test_settings_can_be_initialized_and_restored(self):
         guest = runpy.run_path(str(DESKTOP / "remote.py"))["Guest"]

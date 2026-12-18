@@ -98,6 +98,11 @@ async def freefall(page):
 
 
 async def trial(start, clip, offset, launcher):
+    if launcher:
+        from .worker import require_vm
+
+        require_vm()
+
     import soundfile as sf
     from playwright.async_api import async_playwright
 

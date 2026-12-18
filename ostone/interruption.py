@@ -117,7 +117,10 @@ def versions(product, suite="cekura"):
     )
     if suite == "fdb":
         profile["dataset"] = sha(HERE / "fdb_events.tsv")
-        return profile, revision, ()
+        # The previous headless worker used the same fixture and event clock.
+        # Never resume native captures made before desktop isolation.
+        headless = "01c0dde8833b9437e61601b14c0b2929391ab3c871f798d68febba6ff05a840a"
+        return profile, revision, () if sky else (headless,)
     prior = (
         "2e8549cb063aa2dbea2462a33b5c4569c531aca6413a08e07fbad8ce63d26ac7"
         if sky
