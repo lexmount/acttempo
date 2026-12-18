@@ -1,0 +1,135 @@
+import AppKit
+import ApplicationServices
+
+guard
+  let app = NSRunningApplication.runningApplications(withBundleIdentifier: "com.openai.sky.dive")
+    .first
+else { exit(2) }
+let root = AXUIElementCreateApplication(app.processIdentifier)
+func attr(_ u: AXUIElement, _ k: String) -> CFTypeRef? {
+  var v: CFTypeRef?
+  AXUIElementCopyAttributeValue(u, k as CFString, &v)
+  return v
+}
+func fail(_ reason: String) -> Never {
+  FileHandle.standardError.write(Data((reason + "\n").utf8))
+  exit(1)
+}
+guard AXIsProcessTrusted() else { fail("Accessibility permission required") }
+func controls(_ u: AXUIElement, _ depth: Int = 0) -> [AXUIElement] {
+  guard depth < 12 else { return [] }
+  return [u] + (attr(u, "AXChildren") as? [AXUIElement] ?? []).flatMap { controls($0, depth + 1) }
+}
+func launcher() -> [AXUIElement] {
+  let windows = attr(root, "AXWindows") as? [AXUIElement] ?? []
+  guard let w = windows.first(where: { attr($0, "AXTitle") as? String == "Skydive Launcher" })
+  else { return [] }
+  return controls(w)
+}
+func find(_ label: String) -> AXUIElement? {
+  launcher().first(where: { attr($0, "AXDescription") as? String == label })
+}
+func press(_ label: String) {
+  guard let b = find(label), AXUIElementPerformAction(b, "AXPress" as CFString) == .success else {
+    fail("Unavailable control: " + label)
+  }
+}
+func paused() -> Bool {
+  launcher().contains { (attr($0, "AXValue") as? String ?? "").hasPrefix("Paused at ") }
+}
+guard CommandLine.arguments.count == 2 else { fail("Expected one command") }
+switch CommandLine.arguments[1] {
+case "check":
+  guard find("Instructions") != nil else { fail("Show the Skydive composer") }
+  print(paused() ? "paused" : "ready")
+case "version":
+  guard let url = app.bundleURL, let info = Bundle(url: url)?.infoDictionary,
+    let version = info["CFBundleVersion"] as? String
+  else { fail("Unknown build") }
+  print(version)
+case "listen":
+  guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.google.Chrome", !paused(),
+    let field = find("Instructions"), attr(field, "AXValue") as? String == ""
+  else { fail("Desktop not ready") }
+  try Data().write(to: URL(fileURLWithPath: "skydive.active"),options:.withoutOverwriting)
+  press("Speak to Skydive")
+  for _ in 0..<25 {
+    usleep(100000)
+    if find("Speak to Skydive") == nil && find("Stop Skydive") != nil {
+      print("listening")
+      exit(0)
+    }
+  }
+  fail("Voice input not acknowledged")
+case "stop":
+  if find("Stop Skydive") != nil {
+    press("Stop Skydive")
+  } else if find("Speak to Skydive") == nil || paused() {
+    fail("Cannot confirm idle Skydive composer")
+  }
+case "start":
+  guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.google.Chrome" else {
+    fail("Test Chrome is not foreground")
+  }
+
+  guard find("Speak to Skydive") != nil else { fail("Close voice input before testing") }
+  guard !paused(), let field = find("Instructions") else { fail("Launcher paused, hidden or busy") }
+
+  app.activate(options: [])
+  if let w = launcher().first { _ = AXUIElementPerformAction(w, "AXRaise" as CFString) }
+  usleep(800000)
+  let prompt =
+    "Complete only the visible MiniWoB task in the foreground Chrome tab by following its displayed instruction. Stay on that page. Do not use other apps, tabs, external sites or system commands. Stop after the page grades the task."
+  guard let existing = attr(field, "AXValue") as? String, existing == "" || existing == prompt
+  else { fail("Composer busy") }
+  guard let pos = attr(field, "AXPosition"), let size = attr(field, "AXSize") else {
+    fail("Missing composer bounds")
+  }
+  var pt = CGPoint.zero
+  var extent = CGSize.zero
+  guard AXValueGetValue(pos as! AXValue, .cgPoint, &pt),
+    AXValueGetValue(size as! AXValue, .cgSize, &extent)
+  else { fail("Invalid bounds") }
+  pt.x += extent.width / 2
+  pt.y += min(10, extent.height / 2)
+  var pid: pid_t = 0
+  var hit: AXUIElement?
+  guard
+    AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(pt.x), Float(pt.y), &hit)
+      == .success, let hit, AXUIElementGetPid(hit, &pid) == .success, pid == app.processIdentifier
+  else { fail("Composer obscured") }
+  for type: CGEventType in [.leftMouseDown, .leftMouseUp] {
+    guard
+      let click = CGEvent(
+        mouseEventSource: nil, mouseType: type, mouseCursorPosition: pt, mouseButton: .left)
+    else { fail("Click failed") }
+    click.post(tap: .cghidEventTap)
+  }
+  usleep(200000)
+  guard AXUIElementSetAttributeValue(field, "AXFocused" as CFString, kCFBooleanTrue) == (.success),
+    AXUIElementSetAttributeValue(field, "AXValue" as CFString, prompt as CFString) == (.success)
+  else { fail("Could not set instruction") }
+  usleep(200000)
+  guard let entry = find("Instructions"), attr(entry, "AXValue") as? String == prompt else {
+    fail("Instruction not acknowledged")
+  }
+  guard let focus = attr(root, "AXFocusedUIElement"),
+    attr(focus as! AXUIElement, "AXDescription") as? String == "Instructions"
+  else { fail("Composer not focused") }
+  try Data().write(to: URL(fileURLWithPath: "skydive.active"),options:.withoutOverwriting)
+  for down in [true, false] {
+    guard let key = CGEvent(keyboardEventSource: nil, virtualKey: 36, keyDown: down) else {
+      fail("Cannot submit")
+    }
+    key.postToPid(app.processIdentifier)
+  }
+  for _ in 0..<30 {
+    usleep(100000)
+    if let box = find("Instructions"), attr(box, "AXValue") as? String == "" {
+      print("submitted")
+      exit(0)
+    }
+  }
+  fail("No submission acknowledgement")
+default: fail("Unknown command")
+}

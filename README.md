@@ -12,6 +12,49 @@ The **O** in OStone stands for **Omni**. OStone (pronounced *Oh Stone*) evaluate
 
 [Quickstart](#run-offline-checks) · [Evaluation tracks](TRACKS.md) · [Website](https://github.com/lexmount/ostone-site) · [Report generator](ostone/paired.py)
 
+## Run a paired browser evaluation
+
+Use a dedicated macOS test login with Chrome, Swift command line tools, uv and a signed-in Skydive app. Grant the terminal Accessibility access and Skydive the screen and microphone permissions it needs. Show the English composer with voice input off. Use BlackHole 2ch as the default input and a separate device as output. Keep private windows closed. Skydive controls the desktop and has access beyond the browser.
+
+Set `OPENAI_API_KEY` for Freefall and `MODEL` to a Responses model with vision access. Run these commands from the repository root. Setup installs the scheduler and product in separate Python 3.13 environments. Their dependency constraints differ.
+
+```sh
+sh scripts/setup-standalone.sh
+.venv/worker/bin/freefall speech-model install whisper:small
+git clone https://github.com/Farama-Foundation/miniwob-plusplus ../miniwob-plusplus
+git -C ../miniwob-plusplus checkout 63ef788082fc5f51bd8f134ff8135831f6621457
+curl -fL https://github.com/lexmount/ostone/releases/download/miniwob-inputs-v1/OStone-inputs.zip -o ../OStone-inputs.zip
+echo "60046a09d0d542ffebc25748899f465b0b7cd6bd028a858506506530f10770b2  ../OStone-inputs.zip" | shasum -a 256 -c -
+unzip ../OStone-inputs.zip -d ../inputs
+sh scripts/run-paired.sh ../miniwob-plusplus ../inputs/wob ../results "$MODEL" click-button
+```
+
+Omit the last argument to run all 130 tasks in each of four conditions. The study input pack contains one English WAV per task and the spoken scope instruction for Skydive. OStone checks their hashes before playback. Each task runs at seed 1 with a 65-second episode limit. Only a terminal raw reward of 1 earns full credit. The native driver submits a fixed instruction or plays the recording. Freefall uses the Responses API, local Whisper for speech and a simulated desktop that passes actions to the local page. The older published Freefall run used a different provider. Keep those results separate.
+
+Rerun the same command after an interruption. Webstone checks each saved result against its input, adapter and run profile. A completed failure stays in the denominator. Use a fresh output directory for changed settings. Only one run may own the desktop or audio loopback at a time. The machine login, product credentials and device configuration are prerequisites. No chat session is required.
+
+### Test an interrupted desktop run
+
+On the dedicated test Mac, run the following fault injection separately from any scored batch. It stops Skydive before MiniWoB++ grades the page, waits for the episode to expire and checks that restarting with a missing worker reuses the failed grade. Its temporary output is discarded.
+
+```sh
+.venv/controller/bin/python -I scripts/check-early-stop.py ../miniwob-plusplus .venv/worker/bin/python
+```
+
+## Measure Freefall playback
+
+Extract [Full-Duplex-Bench](https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench/tree/800e9b2d5493880fdd9e3396e9586344ed707ea8) v1.0 synthetic_user_interruption and v1.5 user_interruption into `../fdb/<suite>/<number>/input.wav`. Keep other audio producers off the loopback device.
+
+```sh
+for suite in synthetic_user_interruption user_interruption; do
+  .venv/controller/bin/python -I -m ostone.playback run "$suite" ../captures \
+    --worker .venv/worker/bin/python --audio ../fdb
+done
+.venv/controller/bin/python -I -m ostone.playback_report ../captures ../report
+```
+
+The report command also works offline on a saved evidence pack. It requires 200 captures per cohort. To check one recording, use `python -I -m ostone.playback score user_interruption ../captures --ids 1` in the controller environment. The timing covers Freefall's realtime backend and Swift player. It excludes physical speaker acoustics and the full app's internal transport. A text response never qualifies as a stop.
+
 ## Run offline checks
 
 Use Python 3.11 or newer. No model or API key is required.
@@ -102,8 +145,8 @@ Set OPENAI_API_KEY locally. This run sends the caller channel to OpenAI and
 incurs usage charges. It never executes tool requests.
 
 ```sh
-python -m pip install pyarrow soundfile 'freefall @ git+https://github.com/walidboulanouar/freefall.git@9f629e494186bab87a19731037c3d03981a15d91'
-python -m ostone.cekura public-00000-of-00001.parquet ../cekura-results --workers 4
+sh scripts/setup-standalone.sh
+.venv/controller/bin/python -I -m ostone.cekura public-00000-of-00001.parquet ../cekura-results --worker .venv/worker/bin/python --workers 4
 ```
 
 The runner verifies the file digest and replays all 45 caller recordings in

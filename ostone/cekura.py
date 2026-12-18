@@ -7,19 +7,15 @@ import os
 import time
 from pathlib import Path
 
-import pyarrow.parquet as pq
-import soundfile as sf
-from freefall.audio.sources import resample
-from freefall.live.agent import LIVE_PROMPT, TOOLS
-from freefall.live.openai import OpenAIRealtimeBackend
-from harness.record_io import canonical_json_sha256, file_sha256
 
-from .batch import replay
+async def run(p, *, playback=None, model=None):
+    import soundfile as sf
+    from freefall.audio.sources import resample
+    from freefall.live.agent import LIVE_PROMPT, TOOLS
+    from freefall.live.openai import OpenAIRealtimeBackend
 
-
-async def run(p):
     key = os.environ["OPENAI_API_KEY"]
-    b = OpenAIRealtimeBackend(api_key=key, speak=True)
+    b = OpenAIRealtimeBackend(api_key=key, speak=True, **({"model": model} if model else {}))
     events = []
     stream = []
     tools = []
@@ -29,6 +25,8 @@ async def run(p):
     async def read():
         async for ev in b.events():
             t = round(time.monotonic() - start, 4)
+            if playback and ev.kind in ("audio_out", "interrupted"):
+                playback(ev)
             if ev.kind in ("interrupted", "turn_complete"):
                 responses.append([t, ev.kind])
             if ev.kind == "activity":
@@ -71,9 +69,10 @@ async def run(p):
             await b.close()
     if errors:
         raise RuntimeError(errors)
-    if not events:
+    if not events and not playback:
         raise RuntimeError("No speech events")
     return dict(
+        **({"started": start} if playback else {}),
         id=p.parent.name,
         sha=hashlib.sha256(p.read_bytes()).hexdigest(),
         seconds=len(pcm) / 48000,
@@ -86,15 +85,18 @@ async def run(p):
 
 
 def call(p):
-    r = asyncio.run(asyncio.wait_for(run(p), timeout=160))
-    print(r["id"], len(r["stream"]), flush=True)
-    return r
+    return asyncio.run(asyncio.wait_for(run(p), timeout=160))
 
 
 def main():
+    from harness.record_io import canonical_json_sha256, file_sha256
+
+    from .batch import replay
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("parquet", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--worker", type=Path)
     parser.add_argument("--workers", type=int, default=1)
     args = parser.parse_args()
     if (
@@ -102,6 +104,8 @@ def main():
         != "43cd57a6dfc9365e9919bada49cb331aa41b6213eaa6e88399c2b0f7004d478c"
     ):
         raise ValueError("Expected Cekura public v1 caller recordings")
+    import pyarrow.parquet as pq
+
     table = pq.read_table(args.parquet, columns=["conversation_id", "speaker_1_audio"])
     inputs = {}
     for row in table.to_pylist():
@@ -121,11 +125,20 @@ def main():
     revision = canonical_json_sha256(
         {
             "adapter": file_sha256(__file__),
+            "worker": file_sha256(Path(__file__).with_name("worker.py")),
             "runner": file_sha256(Path(__file__).with_name("batch.py")),
             "freefall": "9f629e494186bab87a19731037c3d03981a15d91",
         }
     )
-    replay(inputs, args.output, profile, call, revision=revision, workers=args.workers)
+
+    def execute(p):
+        if args.worker:
+            from .worker import invoke
+
+            return invoke(args.worker, "cekura", path=p.absolute())
+        return call(p)
+
+    replay(inputs, args.output, profile, execute, revision=revision, workers=args.workers)
 
 
 if __name__ == "__main__":
