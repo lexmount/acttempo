@@ -51,6 +51,7 @@ case "listen":
   guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.google.Chrome", !paused(),
     let field = find("Instructions"), attr(field, "AXValue") as? String == ""
   else { fail("Desktop not ready") }
+  try Data().write(to: URL(fileURLWithPath: "skydive.active"),options:.withoutOverwriting)
   press("Speak to Skydive")
   for _ in 0..<25 {
     usleep(100000)
@@ -59,7 +60,6 @@ case "listen":
       exit(0)
     }
   }
-  press("Stop Skydive")
   fail("Voice input not acknowledged")
 case "stop": press("Stop Skydive")
 case "start":
@@ -111,6 +111,7 @@ case "start":
   guard let focus = attr(root, "AXFocusedUIElement"),
     attr(focus as! AXUIElement, "AXDescription") as? String == "Instructions"
   else { fail("Composer not focused") }
+  try Data().write(to: URL(fileURLWithPath: "skydive.active"),options:.withoutOverwriting)
   for down in [true, false] {
     guard let key = CGEvent(keyboardEventSource: nil, virtualKey: 36, keyDown: down) else {
       fail("Cannot submit")
@@ -124,7 +125,6 @@ case "start":
       exit(0)
     }
   }
-  press("Stop Skydive")
   fail("No submission acknowledgement")
 default: fail("Unknown command")
 }

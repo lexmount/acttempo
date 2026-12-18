@@ -49,3 +49,10 @@ class PlaybackTests(unittest.TestCase):
         row["frames"][125][0] = 1.238
         with self.assertRaises(ValueError):
             measure(row, 1)
+
+    def test_missing_blocks_cannot_advance_stop(self):
+        for missing in (1, 3):
+            row = sample()
+            del row["frames"][125 - missing : 125]
+            with self.assertRaises(ValueError):
+                measure(row, 1)

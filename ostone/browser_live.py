@@ -55,11 +55,12 @@ async def sky_trial(page, path, reference, launcher, arm, wav):
     if page.url != path.as_uri() or not await page.evaluate("document.hasFocus()"):
         raise RuntimeError("Test page not focused")
     start = time.monotonic()
-    if command("listen" if arm == "audio" else "start") != (
-        "listening" if arm == "audio" else "submitted"
-    ):
-        raise RuntimeError("No acknowledgement")
+    marker = Path.cwd() / "skydive.active"
     try:
+        if command("listen" if arm == "audio" else "start") != (
+            "listening" if arm == "audio" else "submitted"
+        ):
+            raise RuntimeError("No acknowledgement")
         if arm == "audio":
             await asyncio.sleep(0.65)
             await asyncio.to_thread(speech, wav)
@@ -79,7 +80,9 @@ async def sky_trial(page, path, reference, launcher, arm, wav):
                     )
                 await asyncio.sleep(0.15)
     finally:
-        command("stop")
+        if marker.exists():
+            command("stop")
+            marker.unlink()
 
 
 async def trial(path, arm, wav, model, launcher=None):

@@ -44,14 +44,15 @@ def measure(row, onset, cutoff=CUTOFF):
         raise ValueError("Incomplete capture")
     prev = frames[0][0] - BLOCK
     for t, v, error in frames:
-        if error or not math.isfinite(v) or v < 0 or not 0 < t - prev < 0.05:
+        if error or not math.isfinite(v) or v < 0 or not 0 < t - prev < 1.9 * BLOCK:
             raise ValueError("Invalid loopback frames")
         prev = t
     if onset is None:
         return {"status": "control"}
     if not 0 < onset < duration:
         raise ValueError("Invalid onset")
-    times = [t for t, v, _ in frames if v > cutoff]
+    active = [(i, t) for i, (t, v, _) in enumerate(frames) if v > cutoff]
+    times = [t for _, t in active]
     if not any(onset - 0.25 <= t < onset for t in times) or not any(
         onset <= t <= onset + 0.15 for t in times
     ):
@@ -63,8 +64,11 @@ def measure(row, onset, cutoff=CUTOFF):
         raise ValueError("Signal outside capture")
     candidates = [
         a + BLOCK
-        for a, b in zip(times, times[1:] + [frames[-1][0]], strict=True)
-        if a + BLOCK >= onset and b - a >= BLOCK + SILENCE and abs(a + BLOCK - signal) <= MATCH
+        for (i, a), (j, b) in zip(active, active[1:] + [(len(frames), frames[-1][0])], strict=True)
+        if j - i - 1 >= round(SILENCE / BLOCK)
+        and a + BLOCK >= onset
+        and b - a >= BLOCK + SILENCE
+        and abs(a + BLOCK - signal) <= MATCH
     ]
     if not candidates:
         return {"status": "unmatched signal"}

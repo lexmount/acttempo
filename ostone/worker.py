@@ -41,16 +41,20 @@ def invoke(python, kind, **kwargs):
     if kind != "skydive":
         env["OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY"]
     with tempfile.TemporaryDirectory() as tmp:
-        result = subprocess.run(
-            [str(python.absolute()), "-I", "-m", "ostone.worker"],
-            cwd=tmp,
-            env=env,
-            input=json.dumps([code_id(), kind, kwargs], default=str),
-            text=True,
-            stdout=subprocess.PIPE,
-            check=True,
-            timeout=230,
-        )
+        try:
+            result = subprocess.run(
+                [str(python.absolute()), "-I", "-m", "ostone.worker"],
+                cwd=tmp,
+                env=env,
+                input=json.dumps([code_id(), kind, kwargs], default=str),
+                text=True,
+                stdout=subprocess.PIPE,
+                check=True,
+                timeout=230,
+            )
+        finally:
+            if kind == "skydive" and (Path(tmp) / "skydive.active").exists():
+                subprocess.run([kwargs["launcher"], "stop"], env=env, check=True, timeout=10)
     return json.loads(result.stdout)
 
 

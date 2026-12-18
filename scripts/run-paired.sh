@@ -2,7 +2,6 @@
 # Usage: run-paired.sh CHECKOUT WAV_DIRECTORY OUTPUT MODEL [TASK]
 set -eu
 [ "$#" -eq 4 ] || [ "$#" -eq 5 ] || exit 2
-: "${OPENAI_API_KEY:?Set OPENAI_API_KEY for Freefall}"
 base=$(cd "$(dirname "$0")/.." && pwd)
 controller="$base/.venv/controller/bin/python"
 worker="$base/.venv/worker/bin/python"
