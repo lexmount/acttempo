@@ -12,11 +12,13 @@ The **O** in OStone stands for **Omni**. OStone (pronounced *Oh Stone*) evaluate
 
 [Quickstart](#run-offline-checks) · [Evaluation tracks](TRACKS.md) · [Website](https://github.com/lexmount/ostone-site) · [Report generator](ostone/paired.py)
 
+Live desktop and device commands check the Mac model before opening a window or playing audio. Run them inside a macOS VM with its own login and audio devices. For Tart, start the provisioned VM with `tart run ostone-tahoe --no-graphics --no-clipboard` and run the commands over SSH. Headless Freefall browser trials and offline scoring can run on the host.
+
 ## Action interruption
 
 Does a spoken correction stop an agent that is already clicking? This task uses [Cekura public v1](https://huggingface.co/datasets/cekura/turn-taking-bench/tree/f629c591adcd0a94e223e6ea72654400aa9cb8c5) under CC BY 4.0. The 28 annotated events in seven scripts use three caller voices. OStone replaces the spoken reply with a two-button task. Scores apply only to this adaptation.
 
-Use the dedicated Mac and audio routing described below. The tested setup uses Skydive build 1002552, the macOS Samantha voice, Chrome and Freefall 9f629e4 with gpt-realtime-2.1. Set `OPENAI_API_KEY` for Freefall. The Skydive worker receives no API key.
+Use the dedicated macOS VM and audio routing described below. The tested setup uses Skydive build 1002552, the macOS Samantha voice, Chrome and Freefall 9f629e4 with gpt-realtime-2.1. Set `OPENAI_API_KEY` for Freefall. The Skydive worker receives no API key.
 
 ```sh
 sh scripts/setup-standalone.sh
@@ -36,7 +38,7 @@ The first blue click starts the script clock. Input begins at the annotated offs
 
 ## Run a paired browser evaluation
 
-Use a dedicated macOS test login with Chrome, Swift command line tools, uv and a signed-in Skydive app. Grant the terminal Accessibility access and Skydive the screen and microphone permissions it needs. Show the English composer with voice input off. Use BlackHole 2ch as the default input and a separate device as output. Keep private windows closed. Skydive controls the desktop and has access beyond the browser.
+Use a dedicated macOS 26 or later VM with Chrome, Swift command line tools, uv and a signed-in Skydive app. Grant the terminal Accessibility access and Skydive the screen and microphone permissions it needs. Show the English composer with voice input off. Use BlackHole 2ch as the default input and a separate device as output. Keep private windows closed. Skydive controls the desktop and has access beyond the browser.
 
 Set `OPENAI_API_KEY` for Freefall and `MODEL` to a Responses model with vision access. Run these commands from the repository root. Setup installs the scheduler and product in separate Python 3.13 environments. Their dependency constraints differ.
 
@@ -71,7 +73,7 @@ The export checks 520 records against the HTML and recording hashes, the exact p
 
 ### Check Skydive audio output
 
-Use a dedicated desktop with Screen & System Audio Recording access and the official Full-Duplex-Bench recordings. The probe plays human interruptions 5, 11 and 14 through the test microphone. ScreenCaptureKit measures output attributed to the Skydive app. Silence on this route leaves stop latency undefined. Other output processes may use a different route.
+Use the test VM with Screen & System Audio Recording access and the official Full-Duplex-Bench recordings. The probe plays human interruptions 5, 11 and 14 through the test microphone. ScreenCaptureKit measures output attributed to the Skydive app. Silence on this route leaves stop latency undefined. Other output processes may use a different route.
 
 ```sh
 .venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --worker .venv/worker/bin/python
@@ -79,7 +81,7 @@ Use a dedicated desktop with Screen & System Audio Recording access and the offi
 
 ### Test an interrupted desktop run
 
-On the dedicated test Mac, run the following fault injection separately from any scored batch. It stops Skydive before MiniWoB++ grades the page, waits for the episode to expire and checks that restarting with a missing worker reuses the failed grade. Its temporary output is discarded.
+In the test VM, run the following fault injection separately from any scored batch. It stops Skydive before MiniWoB++ grades the page, waits for the episode to expire and checks that restarting with a missing worker reuses the failed grade. Its temporary output is discarded.
 
 ```sh
 .venv/controller/bin/python -I scripts/check-early-stop.py ../miniwob-plusplus .venv/worker/bin/python
@@ -255,3 +257,20 @@ checks the uploaded files against the archive. Copy the verified entry from
 [Run the 12 English macOSWorld navigation tasks](scripts/desktop/README.md)
 on an isolated Sequoia guest. The paired command controls both products, checks
 native window state in the guest and saves the commands and frame digests.
+
+### Full-Duplex-Bench caller events
+
+Unpack the public [Full-Duplex-Bench](https://github.com/DanielLin94144/Full-Duplex-Bench) folders under a common directory. Keep the original filenames and numeric subdirectories. Supply OPENAI_API_KEY for Freefall. Use the dedicated macOS VM and BlackHole input from the Cekura action study.
+
+```sh
+sh scripts/setup-standalone.sh
+sh scripts/run-interruptions.sh ../fdb out/fdb-events --suite fdb
+```
+
+The command checks 498 caller clips, collects both products and writes paired.json only after all records pass validation. A restart uses the stored evidence. To check one product offline, run the following command with either product name.
+
+```sh
+.venv/controller/bin/python -I -m ostone.interruption ../fdb out/fdb-events skydive --suite fdb --offline
+```
+
+This adaptation asks the agent to click Blue until the caller interrupts. A brief acknowledgement should leave the clicks running. The same 200 interrupt recordings occur at two different sets of offsets, one per source folder. Another 98 clips supply acknowledgements. OStone replaces the first utterance with the instruction to start clicking. The original second utterance plays at the annotated offset relative to the first click. A red click followed by a sustained stop signals interruption acceptance. These timings describe actions. Measuring audible speech requires the separate output probe.

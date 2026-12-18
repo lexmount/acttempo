@@ -88,6 +88,11 @@ async def sky_trial(page, path, reference, launcher, arm, wav):
 
 
 async def trial(path, arm, wav, model, launcher=None):
+    if launcher:
+        from .worker import require_vm
+
+        require_vm()
+
     from freefall.providers.openai_responses import OpenAIResponses
     from playwright.async_api import async_playwright
 

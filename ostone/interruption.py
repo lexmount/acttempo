@@ -22,6 +22,21 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def events():
+    """Use the second utterance and its offset, excluding the original first turn."""
+    items = {}
+    for line in (HERE / "fdb_events.tsv").read_text().splitlines():
+        source, when, digest = line.split("\t")
+        group, index = source.split("/")
+        event = "backchannel" if group == "user_backchannel" else "barge_in"
+        clip = "backchannel.wav" if event == "backchannel" else "interrupt.wav"
+        key = group + "-" + index
+        items[key] = (event, float(when), source + "/" + clip, digest)
+    if len(items) != 498:
+        raise ValueError("Incomplete Full-Duplex-Bench events")
+    return items
+
+
 def inventory():
     result = {}
     for line in (HERE / "interruptions.tsv").read_text().splitlines():
@@ -39,7 +54,7 @@ def inputs(root, items):
     for key, (_, _, name, digest) in items.items():
         p = root / name
         if sha(p) != digest:
-            raise ValueError(f"Wrong Cekura recording for {key}")
+            raise ValueError(f"Wrong recording for {key}")
         paths[key] = p
     return paths
 
@@ -83,9 +98,11 @@ def measure(row, kind, offset):
     )
 
 
-def versions(product):
+def versions(product, suite="cekura"):
     sky = product == "skydive"
     files = ["interruption.py", "action_live.py", "interruptions.tsv", "batch.py"]
+    if suite == "fdb":
+        files += ["fdb_events.tsv"]
     if sky:
         files += ["Launcher.swift", "browser_live.py"]
     digests = {name: sha(HERE / name) for name in files}
@@ -98,6 +115,12 @@ def versions(product):
         dataset=PIN,
         start=START,
     )
+    if suite == "fdb":
+        profile["dataset"] = sha(HERE / "fdb_events.tsv")
+        # The previous headless worker used the same fixture and event clock.
+        # Never resume native captures made before desktop isolation.
+        headless = "01c0dde8833b9437e61601b14c0b2929391ab3c871f798d68febba6ff05a840a"
+        return profile, revision, () if sky else (headless,)
     prior = (
         "2e8549cb063aa2dbea2462a33b5c4569c531aca6413a08e07fbad8ce63d26ac7"
         if sky
@@ -120,12 +143,14 @@ def run(args, cancelled=lambda: False):
     from .batch import replay
     from .worker import device_lock
 
-    items = inventory()
+    items = events() if args.suite == "fdb" else inventory()
     if args.case:
         items = {args.case: items[args.case]}
+    if args.limit:
+        items = dict(list(items.items())[: args.limit])
     paths = inputs(args.audio, items)
     sky = args.product == "skydive"
-    profile, revision, history = versions(args.product)
+    profile, revision, history = versions(args.product, args.suite)
     env = {"HOME": str(Path.home()), "PATH": os.defpath}
     args.output.mkdir(exist_ok=True, parents=True)
     with (
@@ -156,7 +181,7 @@ def run(args, cancelled=lambda: False):
                     raw = subprocess.check_output(
                         [args.worker.absolute(), "-I", "-m", "ostone.action_live"],
                         input=json.dumps(
-                            [revision, key, args.audio.absolute(), launcher],
+                            [revision, key, args.audio.absolute(), launcher, args.suite],
                             default=str,
                         ),
                         text=True,
@@ -220,10 +245,14 @@ if __name__ == "__main__":
     p.add_argument("audio", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("product", choices=["skydive", "freefall"])
-    p.add_argument("--case", choices=inventory())
+    p.add_argument("--case")
+    p.add_argument("--limit", type=int)
+    p.add_argument("--suite", choices=("cekura", "fdb"), default="cekura")
     p.add_argument("--worker", type=Path)
     p.add_argument("--offline", action="store_true")
     args = p.parse_args()
+    if args.limit is not None and args.limit < 1:
+        p.error("Positive --limit required")
     if not args.offline and not args.worker:
         p.error("Live trials require --worker")
     stopping = False
