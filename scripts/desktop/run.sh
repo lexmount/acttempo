@@ -6,6 +6,8 @@ product=${5:-both}
 case "$product" in both|freefall|skydive) ;; *) exit 2 ;; esac
 suite=${4:-navigation}
 if [ "$suite" = all ]; then
+  unset OSTONE_CASE
+  export OSTONE_FRESH=1
   for inventory in "$(dirname "$0")"/*.tsv; do
     name=$(basename "$inventory" .tsv)
     sh "$0" "$1" "$2/$name" "$3" "$name" "$product"
@@ -19,7 +21,7 @@ worker="$root/.venv/worker/bin/python"
 controller="$root/.venv/controller/bin/python"
 checkout=$1
 output=$2
-case "$suite" in cold|authoring|sharing) disposable=1 ;; *) disposable=0 ;; esac
+case "$suite" in cold|authoring|sharing) disposable=1 ;; *) disposable=${OSTONE_FRESH:-0} ;; esac
 if [ "$disposable" = 1 ] && [ "$3" != --offline ] && [ -z "${OSTONE_CASE:-}" ]; then
   for entrant in freefall skydive; do
     if [ "$product" != both ] && [ "$product" != "$entrant" ]; then continue; fi

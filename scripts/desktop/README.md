@@ -16,10 +16,11 @@ The example SSH wrapper expects the guest on 192.168.128.2, a dedicated key at ~
 sh scripts/setup-standalone.sh
 git clone https://github.com/showlab/macosworld.git out/macosworld
 git -C out/macosworld checkout e2ca8334b3765537e5c1c428ce57990248a1bb5f
-tart run ostone-sequoia --no-graphics --no-audio --no-clipboard --net-host &
+export TART_HOME="$HOME/.tart"
+export OSTONE_TART="$(command -v tart)"
 ```
 
-Use `all` to run every registered suite. The final argument selects `freefall`, `skydive` or `both`. The default is `both`. Only the Freefall run needs an API key. The Skydive run requires the dedicated controller VM. Run one product at a time per guest.
+Keep the base VM stopped. The `all` command starts a disposable copy for each missing trial across all registered suites. Offline verification needs neither Tart nor a provider credential. The final argument selects `freefall`, `skydive` or `both`. The default is `both`. Only the Freefall run needs an API key. The Skydive run requires the dedicated controller VM. Run one product at a time per guest.
 
 ```sh
 sh scripts/desktop/run.sh out/macosworld out/results scripts/desktop/ssh.sh all freefall
@@ -29,10 +30,10 @@ sh scripts/desktop/run.sh out/macosworld out/results --offline all both
 
 To split the work between controllers, copy the first controller's result tree to the second before starting its run. Each suite keeps separate product directories. A restart skips verified records and stops on changed or withdrawn evidence. The offline command requires complete records for both products and writes a paired JSON file per suite.
 
-For the 12 navigation tasks alone, omit the suite name.
+For a single suite, set `OSTONE_FRESH=1` to use the same disposable copies. The default suite is navigation.
 
 ```sh
-sh scripts/desktop/run.sh out/macosworld out/desktop scripts/desktop/ssh.sh
+OSTONE_FRESH=1 sh scripts/desktop/run.sh out/macosworld out/desktop scripts/desktop/ssh.sh navigation freefall
 ```
 
 Repeat the runner command to resume missing cases. To check existing records without a guest, replace the final wrapper path with `--offline`. A different adapter requires an explicit `--prior-profile` digest to reuse records.
