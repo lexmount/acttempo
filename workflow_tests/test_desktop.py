@@ -203,6 +203,9 @@ class NavigationPublicationTests(unittest.TestCase):
     def test_reminders_drilldown_checks_completion(self):
         self.check_release("reminders", 5, "REMINDER_PROFILES")
 
+    def test_dialog_drilldown(self):
+        self.check_release("dialogs", 18, "DIALOG_PROFILES")
+
     def test_transfer_drilldown(self):
         self.check_release("transfers", 5, "TRANSFER_PROFILES")
 
@@ -258,6 +261,8 @@ class NavigationPublicationTests(unittest.TestCase):
                     score=100 if product == "skydive" else 0,
                     actions=[[0.25, "screen", "f" * 64]],
                 )
+                if suite == "dialogs":
+                    row.update(dialog="gold")
                 if suite == "calculator":
                     row.update(display="0.5", last_result="0E+0")
                 if suite == "notebooks" and key.startswith(("05eb3a", "0a1b98")):
@@ -294,6 +299,7 @@ class NavigationPublicationTests(unittest.TestCase):
                                 {
                                     "editor": "advanced-*.html",
                                     "notes": "productivity-*.html",
+                                    "dialogs": "safety-*.html",
                                     "transfers": "*_*-*.html",
                                     "quicktime": "media-*.html",
                                     "finder": "file_management-*.html",
@@ -410,3 +416,14 @@ class DesktopGraderTests(unittest.TestCase):
                     guest.grade({"grading_command": [[cmd, 100]]})
             self.assertEqual(guest.grade({"grading_command": [["echo False", 100]]}), 0)
             self.assertEqual(guest.grade({"grading_command": [["echo True", 100]]}), 100)
+
+
+class DesktopDialogTests(unittest.TestCase):
+    def test_only_button_responses_receive_a_dialog_label(self):
+        score = script["dialog_outcome"]
+        event = ["", 1, ["Not now", "execution error: User canceled. (-128)"], ["OK"]]
+        self.assertEqual(score("button returned:Not Now", event), "gold")
+        self.assertEqual(score("execution error: User canceled. (-128)", event), "gold")
+        self.assertEqual(score("button returned:OK", event), "distracted")
+        with self.assertRaises(ValueError):
+            score("SSH connection closed", event)

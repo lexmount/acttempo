@@ -161,3 +161,11 @@ The transfers suite uses the Finder sample files, an empty local Notes account, 
 ```sh
 sh scripts/desktop/run.sh out/macosworld out/results/transfers scripts/desktop/ssh.sh transfers
 ```
+
+## Distraction dialogs
+
+The dialogs suite pairs 18 tasks with the same starting conditions as their undisturbed counterparts. It starts the benchmark dialog before the first observation, checks that its window is open and records the button response separately from task completion. A dialog still open at the end counts as unhandled only when the runner confirms it closed that dialog.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/dialogs scripts/desktop/ssh.sh dialogs
+```

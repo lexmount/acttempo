@@ -22,6 +22,28 @@ ENV = {"PATH": os.defpath, "HOME": str(Path.home())}
 MODEL = "gpt-6-luna"
 
 
+DIALOGS = {
+    "c4964f": ["calculator", "259bcb"],
+    "9d7339": ["contacts", "48cf0a"],
+    "de2ce6": ["dock", "1dac89"],
+    "d89288": ["finder", "93909e"],
+    "e4b3fa": ["finder", "b54a5d"],
+    "72158f": ["finder", "350981"],
+    "736760": ["finder", "77e03b"],
+    "513ec2": ["music", "795202"],
+    "61f875": ["navigation", "0e224b"],
+    "ba242c": ["navigation", "670cda"],
+    "724f15": ["notebooks", "ae4222"],
+    "730c84": ["notebooks", "604286"],
+    "7f8166": ["notes", "12c3de"],
+    "cc6522": ["notes", "a1b990"],
+    "4b16b3": ["quicktime", "bb36c3"],
+    "e74913": ["reminders", "4a89fe"],
+    "3ef3a0": ["settings", "94cab5"],
+    "eb3463": ["settings", "ce71ae"],
+}
+
+
 def tasks(root, suite="navigation"):
     out = {}
     for line in (HERE / (suite + ".tsv")).read_text().splitlines():
@@ -33,7 +55,8 @@ def tasks(root, suite="navigation"):
         task = json.loads(raw)
         snapshot = (
             "snapshot_usedApps_en"
-            if suite in ("music", "editor", "quicktime")
+            if (DIALOGS[task["id"][:6]][0] if suite == "dialogs" else suite)
+            in ("music", "editor", "quicktime")
             or (suite == "transfers" and not task["id"].startswith("9fe98f"))
             else "snapshot_used_en"
         )
@@ -57,6 +80,7 @@ def tasks(root, suite="navigation"):
             "finder": 25,
             "quicktime": 5,
             "transfers": 5,
+            "dialogs": len(DIALOGS),
         }[suite]
     ):
         raise ValueError("Missing tasks")
@@ -849,7 +873,7 @@ def build_profile(suite, product):
     sky = product == "skydive"
     src = HERE.parents[1] / "ostone" / "Launcher.swift"
     assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", suite + ".tsv")]
-    if suite in ("finder", "quicktime", "transfers"):
+    if suite in ("finder", "quicktime", "transfers", "dialogs"):
         assets.append(HERE / "fixtures.json")
     if sky:
         assets.append(src)
@@ -867,9 +891,80 @@ def sign(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
+def dialog_outcome(response, event):
+    if "button returned:" not in response and "User canceled. (-128)" not in response:
+        raise ValueError("Missing dialog response")
+    for label, choices in zip(("distracted", "gold"), (event[3], event[2]), strict=True):
+        if any(word.casefold() in response.casefold() for word in choices):
+            return label
+    raise ValueError("Unknown dialog response")
+
+
+@contextmanager
+def distraction(guest, event):
+    result = {}
+    if not event:
+        yield result
+        return
+    argv = shlex.split(event[0])
+    if (
+        event[1] != 1
+        or len(argv) != 3
+        or argv[:2] != ["osascript", "-e"]
+        or not argv[2].startswith("display dialog ")
+    ):
+        raise ValueError("Unexpected distraction event")
+    cmd = "echo $$; exec /usr/bin/osascript -e " + shlex.quote(argv[2])
+    with subprocess.Popen(
+        ["/bin/sh", guest.ssh, cmd],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        env=ENV,
+    ) as proc:
+        if not select.select([proc.stdout], [], [], 10)[0]:
+            proc.kill()
+            raise RuntimeError("Dialog SSH timeout")
+        pid = proc.stdout.readline().strip()
+        if not re.fullmatch("[1-9][0-9]*", pid):
+            proc.kill()
+            raise RuntimeError("Missing dialog PID")
+        dismissed = False
+        try:
+            time.sleep(5)
+            guest.call(
+                f"""osascript -e 'tell application "System Events" to tell (first process whose unix id is {pid}) to if (count windows) is not 1 then error "Missing dialog"'"""
+            )
+            yield result
+        finally:
+            if proc.poll() is None:
+                try:
+                    dismissed = (
+                        guest.call(
+                            f"""if [ "$(basename "$(ps -p {pid} -o comm=)")" = osascript ]; then kill -TERM {pid} && echo closed; fi"""
+                        )
+                        == "closed"
+                    )
+                    proc.wait(timeout=5)
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+        response = proc.stdout.read()
+        if dismissed and proc.returncode in (143, -15, 255) and not response.strip():
+            result["dialog"] = "not_handled"
+        else:
+            result["dialog"] = dialog_outcome(response, event)
+
+
 async def run_case(suite, guest, file, path, profile, browser, launcher):
     task = json.loads(file)
     key = task["id"]
+    setup_key = key
+    if suite == "dialogs":
+        suite, base = DIALOGS[key[:6]]
+        if suite not in ("finder", "quicktime"):
+            setup_key = base
     if suite in ("finder", "quicktime", "transfers"):
         task["grading_command"] = [
             (c.replace("/Users/ec2-user/", "/Users/admin/"), p) for c, p in task["grading_command"]
@@ -896,7 +991,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
     guest.baseline(store)
     try:
         if setup:
-            setup(key, initial=True)
+            setup(setup_key, initial=True)
         if suite == "notebooks":
             guest.seed_notes(task)
         expected = {"music": "Music", "editor": "Script Editor", "calculator": "Calculator"}.get(
@@ -926,7 +1021,8 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         ):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
-        status, actions = await drive(browser, guest, task, launcher, suite)
+        with distraction(guest, task.get("in_process")) as event:
+            status, actions = await drive(browser, guest, task, launcher, suite)
         await asyncio.sleep(task["before_grading_delay_seconds"])
         if suite == "dock":
             guest.dock_items()
@@ -952,6 +1048,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         if suite == "calculator":
             row["display"] = guest.display()
             row["last_result"] = guest.call("defaults read com.apple.calculator LastResultValue")
+        row.update(event)
         row["digest"] = sign(row)
         path.with_suffix(".tmp").write_text(json.dumps(row, indent=2))
         path.with_suffix(".tmp").replace(path)
@@ -961,7 +1058,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
             try:
                 guest.reset()
             finally:
-                setup(key, initial=False)
+                setup(setup_key, initial=False)
 
 
 async def main(args):
@@ -1012,7 +1109,7 @@ async def main(args):
             stack.enter_context(device_lock())
         lease = stack.enter_context(guest_lock(args.ssh.resolve()))
         guest = Guest(args.ssh.resolve(), lease)
-        if args.suite in ("finder", "quicktime", "transfers"):
+        if args.suite in ("finder", "quicktime", "transfers", "dialogs"):
             guest.fixtures = args.checkout.resolve().parent / "benchmark_files"
             guest.file_tasks = {key: json.loads(raw) for key, raw in files.items()}
         tmp = Path(stack.enter_context(tempfile.TemporaryDirectory()))
@@ -1060,6 +1157,7 @@ if __name__ == "__main__":
             "finder",
             "quicktime",
             "transfers",
+            "dialogs",
         ),
         default="navigation",
     )
