@@ -21,3 +21,16 @@ class TestCapture(unittest.TestCase):
         del lines[48]
         with self.assertRaises(ValueError):
             measure("\n".join(lines), 100, 101, 1, 0.5)
+
+    def test_playback_rejects_underflow_and_closes_stream(self):
+        from unittest.mock import MagicMock
+
+        play = runpy.run_path(str(Path(__file__).parents[1] / "scripts/check-voice.py"))["play"]
+        stream = MagicMock()
+        stream.return_value.__enter__.return_value.write.return_value = True
+        with self.assertRaisesRegex(RuntimeError, "underflow"):
+            play(stream, 7, b"audio")
+        stream.return_value.__exit__.assert_called_once()
+        stream.return_value.__enter__.return_value.write.return_value = False
+        begin, end = play(stream, 7, b"audio")
+        self.assertLessEqual(begin, end)

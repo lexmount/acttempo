@@ -15,12 +15,14 @@ func clear(_ u: AXUIElement, _ depth: Int = 0) {
   guard depth < 12 else { return }
   if attr(u, "AXRole") as? String == "AXTextArea",
     attr(u, "AXDescription") as? String == "Instructions",
-    let value = attr(u, "AXValue") as? String, !value.isEmpty
+    let value = attr(u, "AXValue") as? String
   {
+    if value.isEmpty { exit(0) }
     guard value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { exit(3) }
     guard AXUIElementSetAttributeValue(u, "AXValue" as CFString, "" as CFString) == .success else {
       exit(4)
     }
+    guard attr(u, "AXValue") as? String == "" else { exit(4) }
     exit(0)
   }
   for child in attr(u, "AXChildren") as? [AXUIElement] ?? [] { clear(child, depth + 1) }
@@ -28,3 +30,4 @@ func clear(_ u: AXUIElement, _ depth: Int = 0) {
 let root = AXUIElementCreateApplication(app.processIdentifier)
 for w in attr(root, "AXWindows") as? [AXUIElement] ?? []
 where attr(w, "AXTitle") as? String == "Skydive Launcher" { clear(w) }
+exit(5)

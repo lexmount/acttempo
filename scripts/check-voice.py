@@ -29,6 +29,14 @@ def input_path(audio, index):
     return p
 
 
+def play(output, device, stereo):
+    with output(device=device, samplerate=48000, channels=2, dtype="int16") as stream:
+        begin = time.time()
+        if stream.write(stereo):
+            raise RuntimeError("Playback underflow")
+    return begin, time.time()
+
+
 async def probe(path, launcher, monitor):
     import numpy as np
     import sounddevice as sd
@@ -76,13 +84,7 @@ async def probe(path, launcher, monitor):
                 if command("listen") != "listening":
                     raise RuntimeError("Voice input unavailable")
                 await asyncio.sleep(0.75)
-                with sd.OutputStream(
-                    device=audio_device(), samplerate=48000, channels=2, dtype="int16"
-                ) as stream:
-                    begin = time.time()
-                    if stream.write(stereo):
-                        raise RuntimeError("Playback underflow")
-                end = time.time()
+                begin, end = await asyncio.to_thread(play, sd.OutputStream, audio_device(), stereo)
                 await asyncio.sleep(4)
                 if page.url != "about:blank" or page.context.pages != [page]:
                     raise RuntimeError("Left local voice page")
@@ -91,7 +93,7 @@ async def probe(path, launcher, monitor):
                 if marker.exists():
                     command("stop")
                     marker.unlink()
-            if meter.wait(timeout=18) != 0:
+            if await asyncio.to_thread(meter.wait, timeout=18) != 0:
                 raise RuntimeError("App audio capture failed")
             return measure(
                 trace.read_text(),
