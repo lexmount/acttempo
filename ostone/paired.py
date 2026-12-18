@@ -678,6 +678,7 @@ def build(source, output):
         "navigation-1",
         "settings-1",
         "chess-1",
+        "reminders-1",
     )
     if desktop:
         from .desktop_report import pair
@@ -732,13 +733,7 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
 
         pages = desktop_report.sections(rows, t, digest)
         render_detail = desktop_report.detail
-        stamp = (
-            t("Chess", "国际象棋")
-            if rows[0]["edition"] == "chess-1"
-            else t("System settings", "系统设置")
-            if rows[0]["edition"] == "settings-1"
-            else t("Navigation", "导航任务")
-        )
+        stamp = desktop_report.copy_for(rows[0]["edition"], t)[0]
         suite = "macOSWorld"
     elif action:
         from . import action_report

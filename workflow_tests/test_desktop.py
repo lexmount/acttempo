@@ -73,6 +73,9 @@ class NavigationPublicationTests(unittest.TestCase):
     def test_chess_drilldown_uses_the_apple_chess_checks(self):
         self.check_release("chess", 3, "CHESS_PROFILES")
 
+    def test_reminders_drilldown_checks_completion(self):
+        self.check_release("reminders", 5, "REMINDER_PROFILES")
+
     def check_release(self, suite, count, registry):
         import json
         from unittest.mock import patch
@@ -110,6 +113,8 @@ class NavigationPublicationTests(unittest.TestCase):
                 home = (target / lang / "index.html").read_text()
                 self.assertIn("macOSWorld", home)
                 self.assertIn(str(count), home)
+                if suite == "reminders":
+                    self.assertIn("Call him", (target / lang / "methods.html").read_text())
                 if suite == "chess":
                     self.assertIn(
                         "Launchpad" if lang == "en" else "启动台",

@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import subprocess
 import tempfile
 import time
@@ -29,7 +30,7 @@ def tasks(root, suite="navigation"):
         if task.get("force_ec2") or task["snapshot"]["en"] != "snapshot_used_en":
             raise ValueError("Unsupported guest")
         out[task["id"]] = raw
-    if len(out) != {"navigation": 12, "settings": 17, "chess": 3}[suite]:
+    if len(out) != {"navigation": 12, "settings": 17, "chess": 3, "reminders": 5}[suite]:
         raise ValueError("Missing tasks")
     return out
 
@@ -120,6 +121,30 @@ class Guest:
         )
         if initial and key.startswith(("d516fd", "ea12a7")):
             self.call("open -F -a Chess")
+
+    def reminders(self, key, *, initial):
+        # Reminders may open in the background during grading. Use only the empty local store.
+        script = """tell application "Reminders"
+if (name of accounts) is not {"Local"} then error "Expected local test account"
+"""
+        if not initial:
+            script += """repeat with fixture in {"Call him", "Easter egg", "Remember to check out at Oslo", "Bring home the cards"}
+    set labelText to contents of fixture
+    delete (every reminder whose name is labelText)
+end repeat
+if exists list "Shopping" then delete list "Shopping"
+"""
+        script += """if (count reminders) is not 0 or (name of lists) is not {"Reminders"} then error "Expected empty disposable account"
+"""
+        if initial and key.startswith("2f72db"):
+            script += """make new reminder at end of reminders of default list with properties {name:"Call him"}
+if (count (every reminder whose completed is false and name is "Call him")) is not 1 then error "Missing fixture"
+"""
+        script += "quit\nend tell"
+        self.call("osascript -e " + shlex.quote(script))
+        self.call("sleep 1; if pgrep -x Reminders >/dev/null; then exit 1; fi")
+        if initial and key.startswith("e8bc0b"):
+            self.call("open -F -a Reminders")
 
     def front(self):
         return self.call(
@@ -401,10 +426,14 @@ async def main(args):
             for key, file, path in todo:
                 task = json.loads(file)
                 guest.reset()
-                setup = {"settings": guest.preferences, "chess": guest.chess}.get(args.suite)
+                setup = {
+                    "settings": guest.preferences,
+                    "chess": guest.chess,
+                    "reminders": guest.reminders,
+                }.get(args.suite)
+                if setup:
+                    setup(key, initial=True)
                 try:
-                    if setup:
-                        setup(key, initial=True)
                     await asyncio.sleep(task["before_action_delay_seconds"])
                     if args.suite == "chess":
                         expected = "Finder" if key.startswith("bdbe89") else "Chess"
@@ -412,6 +441,10 @@ async def main(args):
                             raise ValueError("Wrong initial application")
                     if guest.grade(task) != 0:
                         raise ValueError("Pre-existing success")
+                    if args.suite == "reminders":
+                        expected = "Reminders" if key.startswith("e8bc0b") else "Finder"
+                        if guest.front() != expected:
+                            raise ValueError("Wrong initial application")
                     status, actions = await drive(browser, guest, task, launcher)
                     await asyncio.sleep(task["before_grading_delay_seconds"])
                     grade = guest.grade(task)
@@ -442,7 +475,9 @@ if __name__ == "__main__":
     p.add_argument("product", choices=["skydive", "freefall"])
     p.add_argument("--ssh", type=Path)
     p.add_argument("--case")
-    p.add_argument("--suite", choices=("navigation", "settings", "chess"), default="navigation")
+    p.add_argument(
+        "--suite", choices=("navigation", "settings", "chess", "reminders"), default="navigation"
+    )
     p.add_argument("--prior-profile", action="append", default=[])
     p.add_argument("--offline", action="store_true")
     args = p.parse_args()
