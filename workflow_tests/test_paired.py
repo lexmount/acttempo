@@ -89,3 +89,21 @@ class PairedTests(unittest.TestCase):
                     self.assertTrue((d / tag["href"]).is_file(), tag)
                 self.assertIn("&lt;untrusted&gt;", (d / "typed-task-0.html").read_text())
                 self.assertEqual((d / "paired.json").read_bytes(), source.read_bytes())
+
+
+class BreakdownTest(unittest.TestCase):
+    def test_comparable_latency_and_full_inventory(self):
+        from bs4 import BeautifulSoup
+
+        from ostone.paired import breakdown, timing
+
+        rows = example()[:3]
+        rows[0].update(free=1, free_ms=4500)
+        rows[1].update(free_ms=98000)
+        t = lambda en, zh: en
+        html = BeautifulSoup(timing(rows, t) + breakdown(rows, t), "html.parser")
+        self.assertEqual([a.text for a in html.select("details a")], [r["id"] for r in rows])
+        self.assertEqual(
+            [c.text for c in html.select("table")[0].select("tr")[-1].select("td")][-3:],
+            ["4.50"] * 3,
+        )
