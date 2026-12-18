@@ -120,7 +120,13 @@ def versions(product, suite="cekura"):
         # The previous headless worker used the same fixture and event clock.
         # Never resume native captures made before desktop isolation.
         headless = "01c0dde8833b9437e61601b14c0b2929391ab3c871f798d68febba6ff05a840a"
-        return profile, revision, () if sky else (headless,)
+        return (
+            profile,
+            revision,
+            ()
+            if sky
+            else (headless, "a98d06c4d8ce451173372aaf073ee36015eb075508fff2e65df6976270810504"),
+        )
     prior = (
         "2e8549cb063aa2dbea2462a33b5c4569c531aca6413a08e07fbad8ce63d26ac7"
         if sky
@@ -227,7 +233,14 @@ def run(args, cancelled=lambda: False):
                 {key: path}, destination, profile, collect, revision=allowed, workers=1
             )[key]
             metrics = measure(result, *items[key][:2])
-            if args.suite == "fdb" and allowed in history and not metrics["started"]:
+            if (
+                args.suite == "fdb"
+                and allowed in history
+                and (
+                    (allowed == history[0] and not metrics["started"])
+                    or any(t - result["start"] < 4162 for t, _ in result["events"])
+                )
+            ):
                 raise ValueError(f"Repeat {key} with the enabled controls visible")
             return metrics
 

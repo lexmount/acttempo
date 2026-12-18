@@ -97,6 +97,19 @@ async def freefall(page):
     return s.live
 
 
+async def stream_audio(agent, samples):
+    began = time.time()
+    clock = time.monotonic()
+    for i in range(0, len(samples), 960):
+        await asyncio.sleep(max(0, clock + i / 24000 - time.monotonic()))
+        if time.monotonic() - clock - i / 24000 > 0.15:
+            raise RuntimeError("Audio lag")
+        agent.feed_audio(samples[i : i + 960].tobytes())
+    end = clock + len(samples) / 24000
+    await asyncio.sleep(max(0, end - time.monotonic()))
+    return began, end
+
+
 async def trial(start, clip, offset, launcher):
     if launcher:
         from .worker import require_vm
@@ -179,14 +192,7 @@ async def trial(start, clip, offset, launcher):
                 if launcher:
                     return await asyncio.to_thread(play, samples)
                 await asyncio.sleep(max(0, next_sample - time.monotonic()))
-                began = time.time()
-                clock = time.monotonic()
-                for i in range(0, len(samples), 960):
-                    await asyncio.sleep(max(0, clock + i / 24000 - time.monotonic()))
-                    if time.monotonic() - clock - i / 24000 > 0.15:
-                        raise RuntimeError("Audio lag")
-                    agent.feed_audio(samples[i : i + 960].tobytes())
-                next_sample = clock + len(samples) / 24000
+                began, next_sample = await stream_audio(agent, samples)
                 return began
 
             async def events():

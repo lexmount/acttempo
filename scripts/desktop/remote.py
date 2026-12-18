@@ -72,10 +72,15 @@ with (pathlib.Path.home() / ".ostone-desktop.lock").open("a") as lock:
 """
     with subprocess.Popen(
         ["/bin/sh", ssh, "exec /usr/bin/python3 -c " + shlex.quote(script)],
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=ENV,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        env=ENV,
     ) as lease:
         try:
-            if not select.select([lease.stdout], [], [], 15)[0] or lease.stdout.readline() != b"locked\n":
+            if (
+                not select.select([lease.stdout], [], [], 15)[0]
+                or lease.stdout.readline() != b"locked\n"
+            ):
                 raise RuntimeError("Guest busy or unavailable")
             yield lease
         finally:
@@ -266,6 +271,16 @@ def terminal_status(result, history):
     return "denied"
 
 
+def planner_error(error):
+    if "Invalid prompt: your prompt was flagged as potentially violating our usage policy" in error:
+        return "policy_refusal"
+    if "max_output_tokens" in error:
+        return "output_limit"
+    raise RuntimeError(
+        "Planner error: " + error.replace(os.environ["OPENAI_API_KEY"], "[redacted]")[:130]
+    )
+
+
 async def free(page, request):
     from freefall.act.executor import Executor
     from freefall.act.quartz import DryRunBackend
@@ -341,12 +356,7 @@ async def free(page, request):
         if await page.evaluate("window.done"):
             return "finish"
         if result.status == "error":
-            if "max_output_tokens" in result.error:
-                return "output_limit"
-            raise RuntimeError(
-                "Planner error: "
-                + result.error.replace(os.environ["OPENAI_API_KEY"], "[redacted]")[:130]
-            )
+            return planner_error(result.error)
         return terminal_status(result, brain.confirmed)
     except Done:
         return "finish"
@@ -437,25 +447,26 @@ async def drive(browser, guest, task, launcher):
             deadline = time.monotonic() + 105
             status = await free(page, task["task"]["en"])
         closed = True
-        if launcher and Path("skydive.active").exists():
-            launch("stop")
-            Path("skydive.active").unlink()
         if page.url != "about:blank" or page.context.pages != [page]:
             raise RuntimeError("Left page")
-        await page.evaluate("() => {window.done=true;return window.queue}")
+        await asyncio.wait_for(page.evaluate("() => {window.done=true;return window.queue}"), 15)
         return status, actions
     finally:
         closed = True
-        if launcher and Path("skydive.active").exists():
-            launch("stop")
-            Path("skydive.active").unlink()
-        pipe.stdin.close()
         try:
-            await asyncio.wait_for(pipe.wait(), 5)
-        except TimeoutError:
-            pipe.kill()
-            await pipe.wait()
-        await page.context.close()
+            if launcher and Path("skydive.active").exists():
+                launch("stop")
+                Path("skydive.active").unlink()
+        finally:
+            try:
+                pipe.stdin.close()
+                try:
+                    await asyncio.wait_for(pipe.wait(), 5)
+                except TimeoutError:
+                    pipe.kill()
+                    await pipe.wait()
+            finally:
+                await page.context.close()
 
 
 def build_profile(suite, product):
