@@ -83,6 +83,10 @@ SETTINGS_TITLES = {
 def titles(edition):
     return {
         "action-1": ACTION_TITLES,
+        "fdb-action-1": {
+            "en": "When agents stop clicking on Full-Duplex-Bench · OStone",
+            "zh": "Full-Duplex-Bench 操作打断评测 · OStone",
+        },
         "navigation-1": DESKTOP_TITLES,
         "settings-1": SETTINGS_TITLES,
         "contacts-1": {
@@ -257,6 +261,13 @@ def metadata(state):
             benchmarkIds=["macosworld"],
         )
         return {"reports": {"macosworld-" + edition.removesuffix("-1"): item}}
+    if editions == {"fdb-action-1"}:
+        item.update(
+            title=titles("fdb-action-1")["en"],
+            summary="Compare action responses to 400 cut-ins and 98 acknowledgements.",
+            benchmarkIds=["full-duplex-bench"],
+        )
+        return {"reports": {"fdb-action": item}}
     if editions == {"action-1"}:
         item.update(
             title=ACTION_TITLES["en"],

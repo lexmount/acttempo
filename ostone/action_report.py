@@ -13,6 +13,8 @@ from harness.reporting import charts
 from .interruption import PIN, events, inventory, measure, versions
 from .paired import NAMES, case_link, table, task_view
 
+FDB = "Full-Duplex-Bench"
+FDB_SOURCE = "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench/tree/800e9b2d5493880fdd9e3396e9586344ed707ea8"
 PRODUCTS = ("skydive", "freefall")
 
 
@@ -28,7 +30,15 @@ def pair(data, suite="cekura"):
     profiles = {p: versions(p, suite) for p in PRODUCTS}
     rows = []
     for key, (kind, offset, filename, digest) in items.items():
-        row = dict(id=key, arm=kind, offset=offset, file=filename, sha=digest, done=True)
+        row = dict(
+            source=FDB if suite == "fdb" else "Cekura",
+            id=key,
+            arm=kind,
+            offset=offset,
+            file=filename,
+            sha=digest,
+            done=True,
+        )
         for code, p in zip(("sky", "free"), PRODUCTS, strict=True):
             profile, current, history = profiles[p]
             record = dict(runs[p][key])
@@ -48,6 +58,8 @@ def pair(data, suite="cekura"):
             ):
                 raise ValueError("Missing video or incomplete audio stream")
             metrics = measure(trace, kind, offset)
+            if suite == "fdb" and revision in history and not metrics["started"]:
+                raise ValueError("Unverified start on the original headless fixture")
             row[p] = dict(**metrics, trace=trace, early=suite == "cekura" and revision in history)
             row[code] = int(metrics["success"])
         if row["skydive"]["trace"]["duration"] != row["freefall"]["trace"]["duration"]:
@@ -91,8 +103,14 @@ def detail(r, t):
         events = [[a - raw["onset"], b] for a, b in raw["events"]]
         traces.append(f"<h3>{name}</h3><pre>{escape(json.dumps(events, indent=1))}</pre>")
     url = f"https://huggingface.co/datasets/cekura/turn-taking-bench/resolve/{PIN}/interruption-clips/renders/elevenlabs/{r['file']}"
+    clip = "WAV"
+    if r["source"] == FDB:
+        group = r["file"].split("/")[0]
+        version = "v1.0" if group == "synthetic_user_interruption" else "v1.5"
+        url = FDB_SOURCE + "/" + version
+        clip = r["file"]
     return dict(
-        lead=f'<a href="tasks.html">← {t("All events", "全部事件")}</a><h1>{r["id"]}</h1><p>{r["arm"]} · {r["offset"]} s · <a href="{url}">WAV</a></p>',
+        lead=f'<a href="tasks.html">← {t("All events", "全部事件")}</a><h1>{r["id"]}</h1><p>{r["arm"]} · {r["offset"]} s · <a href="{url}">{clip}</a></p>',
         comparison=table(
             [
                 t("Product", "产品"),
@@ -186,6 +204,14 @@ def cue(rows, t):
 
 
 def sections(rows, t, digest):
+    source = rows[0]["source"]
+    fdb = source == FDB
+
+    def split_id(row):
+        if fdb:
+            return row["id"].rsplit("-", 1)
+        return row["id"][:5], row["id"][6:]
+
     modes = [("barge_in", t("Cut-in", "插话")), ("backchannel", t("Acknowledgement", "简短回应"))]
     scores = []
     figures = []
@@ -213,15 +239,15 @@ def sections(rows, t, digest):
         )
         counts = Counter((r["sky"], r["free"]) for r in group)
         paired.append([label, counts[1, 1], counts[1, 0], counts[0, 1], counts[0, 0]])
-        for script in sorted({r["id"][:5] for r in group}):
-            part = [r for r in group if r["id"].startswith(script)]
+        for script in sorted({split_id(r)[0] for r in group}):
+            part = [r for r in group if split_id(r)[0] == script]
             splits.append(
                 [
                     label,
                     script,
                     len(part),
                     *[sum(r[p]["success"] for r in part) for p in PRODUCTS],
-                    " ".join(f'<a href="{case_link(r)}">{r["id"][6:]}</a>' for r in part),
+                    " ".join(f'<a href="{case_link(r)}">{split_id(r)[1]}</a>' for r in part),
                 ]
             )
     matrix = table(
@@ -238,10 +264,10 @@ def sections(rows, t, digest):
     )
     title = t("When should a computer agent stop clicking?", "用户开口时，电脑代理该不该停手？")
     yield {
-        "lead": f"<small>OSTONE　/　CEKURA　/　ACTION INTERRUPTION</small><h1>{title}</h1><p>"
+        "lead": f"<small>OSTONE　/　{source.upper()}　/　ACTION INTERRUPTION</small><h1>{title}</h1><p>"
         + t(
-            f"Skydive stopped and acknowledged {scores[0][4]} of 39 cut-ins. Freefall did so on {scores[1][4]}. When the caller simply acknowledged the agent, Skydive kept clicking on {scores[2][4]} of 45 trials and Freefall on {scores[3][4]}.",
-            f"遇到 39 次需要停手的插话，Skydive 有 {scores[0][4]} 次明确响应并停止，Freefall 有 {scores[1][4]} 次。遇到 45 次只需继续操作的简短回应，Skydive 有 {scores[2][4]} 次继续点击，Freefall 有 {scores[3][4]} 次。",
+            f"Skydive stopped and acknowledged {scores[0][4]} of {scores[0][2]} cut-ins. Freefall did so on {scores[1][4]}. When the caller simply acknowledged the agent, Skydive kept clicking on {scores[2][4]} of {scores[2][2]} trials and Freefall on {scores[3][4]}.",
+            f"遇到 {scores[0][2]} 次需要停手的插话，Skydive 有 {scores[0][4]} 次明确响应并停止，Freefall 有 {scores[1][4]} 次。遇到 {scores[2][2]} 次只需继续操作的简短回应，Skydive 有 {scores[2][4]} 次继续点击，Freefall 有 {scores[3][4]} 次。",
         )
         + "</p>",
         "core-comparison": charts.charts(*figures) + matrix,
@@ -260,8 +286,8 @@ def sections(rows, t, digest):
         ),
         "findings": "<p>"
         + t(
-            "OStone adapts Cekura’s public speech clips to a browser task. Red marks an explicit response to a cut-in. The median measures time to that click on successful cut-ins. The separate playback study measures audio silence.",
-            "本研究将 Cekura 的公开语音素材用于浏览器任务。红键代表对插话的明确响应，延迟中位数只统计成功响应的事件，衡量的是点击时间。语音停声延迟另行测量。",
+            f"OStone adapts {source}’s public speech clips to a browser task. Red marks an explicit response to a cut-in. The median measures time to that click on successful cut-ins. The separate playback study measures audio silence.",
+            f"本研究将 {source} 的公开语音素材用于浏览器任务。红键代表对插话的明确响应，延迟中位数只统计成功响应的事件，衡量的是点击时间。语音停声延迟另行测量。",
         )
         + "</p>",
     }
@@ -270,22 +296,40 @@ def sections(rows, t, digest):
         inventory=task_view(rows, t, modes=modes),
     )
     yield dict(
-        lead="<h1>" + t("Results by script", "分脚本结果") + "</h1>",
+        lead="<h1>"
+        + (
+            t("Results by event set", "按事件集查看")
+            if fdb
+            else t("Results by script", "分脚本结果")
+        )
+        + "</h1>",
         summary=matrix + matched(rows, t),
         findings=table(
-            [t("Event", "事件"), t("Script", "脚本"), "N", *NAMES, t("Click traces", "点击记录")],
+            [
+                t("Event", "事件"),
+                (t("Set", "事件集") if fdb else t("Script", "脚本")),
+                "N",
+                *NAMES,
+                t("Click traces", "点击记录"),
+            ],
             splits,
         ),
         notes="<p>"
         + t(
-            "Each script uses three caller voices. Events from the same script share wording, so the rows are correlated.",
-            "每个脚本使用三种声音。同一脚本复用了相同的话术，结果之间存在相关性。",
+            "The two interruption sets share 200 audio clips but use different playback times. The 98 acknowledgements also reuse recordings. The 498 scheduled events are correlated."
+            if fdb
+            else "Each script uses three caller voices. Events from the same script share wording, so the rows are correlated.",
+            "两组插话使用相同的 200 段录音，播放时点不同。98 条简短回应也有重复录音。498 条事件之间存在相关性。"
+            if fdb
+            else "每个脚本使用三种声音。同一脚本复用了相同的话术，结果之间存在相关性。",
         )
         + "</p>",
     )
     yield dict(
-        lead="<h1>Cekura · " + t("Public clips", "公开录音") + "</h1>",
-        definition=f'<a href="https://huggingface.co/datasets/cekura/turn-taking-bench/tree/{PIN}">Cekura · f629c591 · CC BY 4.0</a>',
+        lead=f"<h1>{source} · " + t("Public clips", "公开录音") + "</h1>",
+        definition=f'<a href="{FDB_SOURCE}">Full-Duplex-Bench · v1.0 / v1.5</a>'
+        if fdb
+        else f'<a href="https://huggingface.co/datasets/cekura/turn-taking-bench/tree/{PIN}">Cekura · f629c591 · CC BY 4.0</a>',
         inventory=table(
             [t("Event", "事件"), t("Offset (s)", "偏移（秒）"), "WAV · SHA-256"],
             [[f'<a href="{case_link(r)}">{r["id"]}</a>', r["offset"], r["sha"]] for r in rows],
@@ -301,8 +345,8 @@ def sections(rows, t, digest):
         )
         + "</p><p>"
         + t(
-            "Skydive build 1002552 uses Chrome and BlackHole. Freefall 9f629e4 uses gpt-realtime-2.1, its local safety gate and headless Chrome. The page stays static. Timing starts at the input adapter. The protocol replaces Cekura’s conversation with an action task and cannot be compared with its voice leaderboard.",
-            "Skydive 1002552 通过 Chrome 和 BlackHole 接收测试。Freefall 9f629e4 使用 gpt-realtime-2.1、本地安全检查和无头 Chrome。网页内容固定，计时从输入端开始。此处用操作任务替代对话，成绩不适合与 Cekura 语音榜直接比较。",
+            f"Skydive build 1002552 uses Chrome and BlackHole. Freefall 9f629e4 uses gpt-realtime-2.1, its local safety gate and headless Chrome. The page stays static. Timing starts at the input adapter. The protocol replaces the original {source} conversation with an action task and cannot be compared with its voice leaderboard.",
+            f"Skydive 1002552 通过 Chrome 和 BlackHole 接收测试。Freefall 9f629e4 使用 gpt-realtime-2.1、本地安全检查和无头 Chrome。网页内容固定，计时从输入端开始。此处用操作任务替代对话，成绩不适合与 {source} 语音榜直接比较。",
         )
         + "</p>",
     )
@@ -323,8 +367,8 @@ def sections(rows, t, digest):
         ),
         notes="<p>"
         + t(
-            f"Freefall reported competing response requests on {conflicts} retained trials. Those clicks are scored normally. During initial collection this error triggered retries. Missing or interrupted recordings were recovered. Each event has one retained outcome per product.",
-            f"Freefall 在 {conflicts} 条留存记录中出现并发回复冲突，仍以实际点击判分。早期采集时这一错误会触发补跑。录音缺失或传输中断的样本也进行了补跑。每个事件每款产品仅保留一次结果。",
+            f"Freefall reported competing response requests on {conflicts} retained trials. The score uses the recorded clicks. Each event has one retained outcome per product.",
+            f"Freefall 在 {conflicts} 条留存记录中出现并发回复冲突，仍以实际点击判分。每个事件每款产品仅保留一次结果。",
         )
         + "</p>",
     )

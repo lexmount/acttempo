@@ -23,15 +23,35 @@ window.done=false;window.queue=Promise.resolve();
 function act(cmd){
  if(window.done)return;
  queue=queue.then(async()=>{
+  if(typeof cmd!=="string")cmd=await cmd;
+  if(window.done||!cmd)return;
   label.textContent="Working…";
   const data=await window.remote(cmd);
+  if(window.done)return;
   if(data){img.src="data:image/jpeg;base64,"+data;await img.decode();label.textContent="Ready"}
   else label.textContent="Unavailable";
  });
 }
 document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>act(b.dataset.key));
 img.onwheel=e=>{e.preventDefault();act((e.deltaY<0?"up ":"down ")+Math.floor(e.offsetX*1024/img.clientWidth)+' '+Math.floor(e.offsetY*768/img.clientHeight))};
-img.onclick=e=>act((e.detail===2?"double ":"click ")+Math.floor(e.offsetX*1024/img.clientWidth)+' '+Math.floor(e.offsetY*768/img.clientHeight));
+let pending;
+img.onclick=e=>{
+ const point=Math.floor(e.offsetX*1024/img.clientWidth)+' '+Math.floor(e.offsetY*768/img.clientHeight);
+ if(e.detail===2 && pending){
+  pending("double "+point);
+  return;
+ }
+ if(pending)pending();
+ act(new Promise(resolve=>{
+  const timer=setTimeout(()=>settle(),300);
+  function settle(cmd="click "+point){
+   clearTimeout(timer);
+   pending=null;
+   resolve(cmd);
+  }
+  pending=settle;
+ }));
+};
 document.querySelector('#send').onclick=()=>{act("text "+field.value);field.value=''};
 document.querySelector('#finish').onclick=()=>{window.done=true;label.textContent='Finished'};
 </script>

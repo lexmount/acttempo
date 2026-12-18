@@ -226,7 +226,10 @@ def run(args, cancelled=lambda: False):
             result = replay(
                 {key: path}, destination, profile, collect, revision=allowed, workers=1
             )[key]
-            return measure(result, *items[key][:2])
+            metrics = measure(result, *items[key][:2])
+            if args.suite == "fdb" and allowed in history and not metrics["started"]:
+                raise ValueError(f"Repeat {key} with the enabled controls visible")
+            return metrics
 
         if sky or args.offline:
             return {k: score(k) for k in items}

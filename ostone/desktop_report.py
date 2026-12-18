@@ -15,6 +15,7 @@ SOURCE = "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce5
 PRODUCTS = {"skydive": "Skydive", "freefall": "Freefall"}
 PROFILES = {
     "skydive": {
+        "7932e80161df89c185962eb0809dc6c59f4a47e48f3581c773267b4a7d9e8761",
         "322a72aa8658dd0d586f2a0befbbb3e025c70fd1e1a8e2c6bb8eec04fb241ab0",
         "22f8a016c94c6f75b6e38bb504da8e71b28826a806d120ca5e5cc57571df4a49",
         "ce47e57d1f3490e0d92749db1c857f05529dea85c6cb43153628ea87fb4f8805",
@@ -24,6 +25,7 @@ PROFILES = {
         "ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c",
     },
     "freefall": {
+        "4bf5a2703a24bd571cd5d9ece5d2ec0816f97904c09ca9cff2b21f163e9a1acd",
         "1a556a5cf6f540a99e887165a33bb58a4350c6ec1404c3c3bc905bce158612b4",
         "5cbd329b40137bae1df4035bc7bb26943669fc8d5e2c55c41476bdd7135328c8",
         "24cc2e9966fb17bbca7d09bd9e8e2a112dfc1bbd9913e7b60634f82894d13119",
@@ -72,6 +74,7 @@ SETTINGS = [
 ]
 SETTINGS_PROFILES = {
     "skydive": {
+        "72260ec764033a49d33eda15cee59abc3897ec058e17629edfbf9988d54fbc47",
         "e0772879c46375138b95ae8b22af38a01ca8b3722533cc6256d2740952373a53",
         "ddd10eb4cdbb9428360306a761a27f0e481f786b6e06761cd9dfec401cb33f68",
         "e2177442e5e6035d3a65c5070bc055194695f7b929449cdcbf3970422305f60c",
@@ -80,6 +83,7 @@ SETTINGS_PROFILES = {
         "a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57",
     },
     "freefall": {
+        "fc1adab7eb6d04b5f2c4891047279b07e70648cb50cd76d9b3a40a1d8ea1c25e",
         "f9b5e940457bc335c3fde76ab032a13bf5c498e5c8f175edba8f7532df49d066",
         "e6ae0fd757024500190e8384401e5df496339a708bbdd96af619daa22ed4335d",
         "7a33d4ef740230841a8e6ce88490000e48a5a887776802fa672ba485dfb3d974",
@@ -99,12 +103,14 @@ def sign(value):
 CHESS = ["Metal board", "Three moves ahead", "Computer vs human"]
 CHESS_PROFILES = {
     "skydive": {
+        "f3788a1fceaf65cae68f62c102ee56926dbe951a5421947cae8ee248cbdc8411",
         "9294868bcfc139cbe1a434613c9931ede97be809df4940fa43648d4ab4174370",
         "8f1c9765d202929b91af884422071ba93d95a8143e7bcd04de54cc5e28f47a5b",
         "4a00d65ad2fda15f4543327a81ca4000ddb62e8e110421ce3a301539c7f7974f",
         "9f83ed9a9b55acf6f86c7362c6f44dcdee93d4e75a8b98583cb774035f1baf0e",
     },
     "freefall": {
+        "a69888b143dc8da4c341fd8f22f90e5594fb6c260c8235716d79abcd09a5548c",
         "cae423a22194f69411487755f42c83d92466ee47cf5ec174ac980528bd4c774c",
         "59c037327e4c346298dd531ec380096b62bef881cedf0170f6d1f730882a3c47",
         "bda15a62d587dca2ecd44a049a42d10fd9399d61db807a3ac53355b1184efcc7",
@@ -122,11 +128,13 @@ REMINDERS = [
 ]
 REMINDER_PROFILES = {
     "skydive": {
+        "301c8f8438d735d10c432849f6b4a8c420934f15d4d4067214ec08edd43f8a3e",
         "d54aedcc075d4d5d5706d4db2399b3bdf2f3e244c353e69c690c957421cd3934",
         "3ba17fd537c9a2f8d1e29c5bbad8f252fa91fd3e21a84560cd780a290aa07276",
         "3f04c1fbf108866d52d3273a72a4d4d279888a012fa7b9bbc34b1fb9718fdf7e",
     },
     "freefall": {
+        "761b5a22cf4da5dd9839c174ec6fba05a9adbd117aab0ab5209dc4294bc9ec27",
         "7a305005c015ce7a3b9663377a07d14d246e3c8d536e11d35bc26b807a233b23",
         "7991e8cec0b2ccfe0922286bafb296e246a806a0f842581f202166e2d90bd5cf",
         "a32214512cade8471adb838401810b2503cf917e2001c7ffe300d61464af6ccb",
@@ -137,10 +145,12 @@ REMINDER_PROFILES = {
 CONTACTS = ["Ong KC", "Yumi Asai in Work", "Create Work", "Delete Shopping"]
 CONTACT_PROFILES = {
     "skydive": {
+        "4ffd4530e3d062e0a91da3b914b0b2c855267ffa5a1c686b5c592d25afac29c9",
         "5eea1066430ef64bce12c86eb5beac5c17c4c86ba2b869c6fe05e99b09e8f2b8",
         "4047a1d07587e214790bec2aa3b0188d00ab8c553cf8b0803a59a0eebdda92c3",
     },
     "freefall": {
+        "d3308e1ad5658eec25e4580971e6e7455face1d62606dd025d036faf666c4d34",
         "dfb9e6c8219764898f90084c185b5791f095a1ac66de8dcf8820a9a85b034084",
         "fdf5dfc66cd93bba5f9350d06346d6747806da77f400944a6f07fa84c93ef149",
     },
@@ -208,6 +218,9 @@ def pair(data):
                     "finish",
                     "stopped",
                     "output_limit",
+                    "max_turns",
+                    "stuck",
+                    "unverified",
                     "done",
                     "denied",
                     "unknown_focus",

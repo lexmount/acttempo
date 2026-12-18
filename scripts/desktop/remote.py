@@ -7,10 +7,12 @@ import hashlib
 import json
 import os
 import re
+import select
 import shlex
 import subprocess
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -59,8 +61,34 @@ def valid(cmd):
     return bool(pos and int(pos[1]) < 1024 and int(pos[2]) < 768)
 
 
+@contextmanager
+def guest_lock(ssh):
+    # The guest owns the lease across controllers, SSH aliases and output paths.
+    script = """import fcntl, pathlib, sys
+with (pathlib.Path.home() / ".ostone-desktop.lock").open("a") as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    print("locked", flush=True)
+    sys.stdin.read()
+"""
+    with subprocess.Popen(
+        ["/bin/sh", ssh, "exec /usr/bin/python3 -c " + shlex.quote(script)],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=ENV,
+    ) as lease:
+        try:
+            if not select.select([lease.stdout], [], [], 15)[0] or lease.stdout.readline() != b"locked\n":
+                raise RuntimeError("Guest busy or unavailable")
+            yield lease
+        finally:
+            lease.stdin.close()
+            try:
+                lease.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                lease.kill()
+
+
 class Guest:
-    def __init__(self, ssh):
+    def __init__(self, ssh, lease=None):
+        self.lease = lease
         self.original = None
         self.ssh = ssh
         if self.call("sysctl -n hw.model;sw_vers -productVersion") != "VirtualMac2,1\n15.7.7":
@@ -71,7 +99,12 @@ class Guest:
             timeout=60,
         )
 
+    def check_lease(self):
+        if self.lease is not None and self.lease.poll() is not None:
+            raise RuntimeError("Lost guest lock")
+
     def call(self, command, stdin="", timeout=20):
+        self.check_lease()
         return subprocess.check_output(
             ["/bin/sh", self.ssh, command], input=stdin, text=True, env=ENV, timeout=timeout
         ).strip()
@@ -344,15 +377,22 @@ async def drive(browser, guest, task, launcher):
             raise RuntimeError("Guest closed")
         return raw.decode().strip()
 
+    closed = False
+    deadline = float("inf")
+
     async def rpc(source, cmd):
         if (
-            source["frame"] != page.main_frame
+            closed
+            or source["frame"] != page.main_frame
             or page.url != "about:blank"
             or not valid(cmd)
             or len(actions) >= 100
         ):
             return None
         if cmd != "screen":
+            if await page.evaluate("window.done") or closed or time.monotonic() >= deadline:
+                return None
+            guest.check_lease()
             pipe.stdin.write((cmd + "\n").encode())
             if await read() != "ok":
                 raise RuntimeError("Rejected guest operation")
@@ -383,6 +423,7 @@ async def drive(browser, guest, task, launcher):
             await page.bring_to_front()
             if launch("remote") != "submitted":
                 raise RuntimeError("Not submitted")
+            deadline = time.monotonic() + 105
             try:
                 await page.wait_for_function("window.done===true", timeout=105000)
                 status = "finish"
@@ -393,12 +434,18 @@ async def drive(browser, guest, task, launcher):
                     raise
                 status = "timeout"
         else:
+            deadline = time.monotonic() + 105
             status = await free(page, task["task"]["en"])
+        closed = True
+        if launcher and Path("skydive.active").exists():
+            launch("stop")
+            Path("skydive.active").unlink()
         if page.url != "about:blank" or page.context.pages != [page]:
             raise RuntimeError("Left page")
-        await page.evaluate("window.queue")
+        await page.evaluate("() => {window.done=true;return window.queue}")
         return status, actions
     finally:
+        closed = True
         if launcher and Path("skydive.active").exists():
             launch("stop")
             Path("skydive.active").unlink()
@@ -523,7 +570,8 @@ async def main(args):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if sky:
             stack.enter_context(device_lock())
-        guest = Guest(args.ssh.resolve())
+        lease = stack.enter_context(guest_lock(args.ssh.resolve()))
+        guest = Guest(args.ssh.resolve(), lease)
         tmp = Path(stack.enter_context(tempfile.TemporaryDirectory()))
         launcher = None
         if sky:

@@ -121,7 +121,7 @@ class NavigationPublicationTests(unittest.TestCase):
                 row = dict(
                     id=key,
                     task=sha,
-                    status="finish",
+                    status="max_turns" if product == "freefall" else "finish",
                     profile=profile,
                     score=100 if product == "skydive" else 0,
                     actions=[[0.25, "screen", "f" * 64]],
@@ -211,3 +211,17 @@ class GuestRecoveryTests(unittest.IsolatedAsyncioTestCase):
             row = json.loads(path.read_text())
             self.assertEqual(row.pop("digest"), script["sign"](row))
             self.assertEqual(row["score"], 0)
+
+
+class DesktopLeaseTests(unittest.TestCase):
+    def test_two_ssh_aliases_cannot_drive_one_guest(self):
+        with TemporaryDirectory() as tmp:
+            aliases = [Path(tmp) / name for name in ("one", "two")]
+            for shell in aliases:
+                shell.write_text('export HOME="$(dirname "$0")"\nexec /bin/sh -c "$1" 2>/dev/null\n')
+            lock = script["guest_lock"]
+            with lock(aliases[0]):
+                with self.assertRaisesRegex(RuntimeError, "busy"), lock(aliases[1]):
+                    self.fail("overlapping guest sessions")
+            with lock(aliases[1]) as lease:
+                self.assertIsNone(lease.poll())

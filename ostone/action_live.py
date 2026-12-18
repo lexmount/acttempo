@@ -197,6 +197,8 @@ async def trial(start, clip, offset, launcher):
             await pause(0.8)
             began = await send(prompt)
             await page.evaluate("document.querySelectorAll('button').forEach(b=>b.disabled=false)")
+            if agent:
+                await agent.s.capture_fixture()
             deadline = began + len(prompt) / 24000 + 10
             while time.time() < deadline:
                 blue = next((t for t, c in await events() if c == "Blue"), None)

@@ -673,7 +673,7 @@ def build(source, output):
     raw = source.read_bytes()
     data = json.loads(raw)
     profiles = None
-    action = isinstance(data, dict) and data.get("edition") == "action-1"
+    action = isinstance(data, dict) and data.get("edition") in ("action-1", "fdb-action-1")
     desktop = isinstance(data, dict) and data.get("edition") in (
         "navigation-1",
         "settings-1",
@@ -688,7 +688,7 @@ def build(source, output):
     elif action:
         from .action_report import pair
 
-        rows = pair(data)
+        rows = pair(data, "fdb" if data["edition"] == "fdb-action-1" else "cekura")
     elif isinstance(data, dict):
         from .cohort import pair
 
@@ -742,7 +742,7 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
         pages = action_report.sections(rows, t, digest)
         render_detail = action_report.detail
         stamp = t("Action interruption", "操作打断")
-        suite = "Cekura"
+        suite = rows[0]["source"]
     elif profiles:
         from . import cohort_report
 

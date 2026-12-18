@@ -268,3 +268,55 @@ class DuplexEvents(unittest.TestCase):
             cekura, other, _ = versions(product)
             self.assertNotEqual(profile, cekura)
             self.assertNotIn(other, (digest, *history))
+
+
+class FullDuplexReportTests(unittest.TestCase):
+    def test_all_scheduled_calls_build_in_both_languages(self):
+        import json
+
+        from harness.record_io import canonical_json_sha256 as sign
+
+        from ostone.interruption import events, versions
+        from ostone.paired import build
+        from ostone.release import titles
+
+        data = {"edition": "fdb-action-1", "runs": {}}
+        for product in ("skydive", "freefall"):
+            profile, revision, _ = versions(product, "fdb")
+            runs = data["runs"][product] = {}
+            for key, (kind, offset, _, sha) in events().items():
+                onset = 2000 + round(offset * 1000)
+                trace = dict(
+                    start=500,
+                    onset=onset,
+                    duration=1000,
+                    end=onset + 7000,
+                    frames=2,
+                    audio_s=60,
+                    events=[
+                        [2000, "Blue"],
+                        [onset - 50, "Blue"],
+                        [onset + 1200, "Red" if kind == "barge_in" else "Blue"],
+                    ],
+                )
+                record = dict(
+                    revision=revision, binding=sign([revision, profile, key, sha]), result=trace
+                )
+                record["digest"] = sign(record)
+                runs[key] = record
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp) / "paired.json"
+            source.write_text(json.dumps(data))
+            target = Path(tmp) / "report"
+            build(source, target)
+            for lang in ("en", "zh"):
+                folder = target / lang
+                home = (folder / "index.html").read_text()
+                self.assertIn("400", home)
+                self.assertIn("98", home)
+                self.assertIn("Full-Duplex-Bench", titles(data["edition"])[lang])
+                self.assertEqual(len(list(folder.glob("barge_in-*.html"))), 400)
+                self.assertEqual(len(list(folder.glob("backchannel-*.html"))), 98)
+                text = " ".join(p.read_text() for p in folder.glob("*.html"))
+                self.assertNotIn("cekura", text.lower())
+                self.assertIn("synthetic_user_interruption/200/interrupt.wav", text)
