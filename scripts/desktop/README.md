@@ -6,7 +6,7 @@ The runner covers a subset of the English tasks in macOSWorld. Each TSV file lis
 
 Run Skydive in a dedicated macOS 26 or later VM with Chrome, Python 3.13, uv and the Xcode command line tools. Sign in to Skydive build 1002552 and enable screen capture and Accessibility for the app. Freefall uses revision 9f629e4 and the OpenAI Responses API with gpt-6-luna. Supply OPENAI_API_KEY to the Freefall process.
 
-Use a separate, disposable English Sequoia 15.7.7 Tart guest (VirtualMac2,1) with one 1024 × 768 display, a logged-in admin desktop, Remote Login and Swift. Keep the guest off the internet. Leave personal accounts, shared folders and clipboard integration disabled. Allow the guest SSH session to use screen recording, Accessibility and System Events. Enable Finder under Privacy & Security → Automation for the guest SSH service. The view checks need permission to read Finder windows. Install Klee from Apple in Font Book and verify that STHeiti is present. Dismiss first-run dialogs before saving the clean image.
+Use a separate, disposable English Sequoia 15.7.7 Tart guest (VirtualMac2,1) with one 1024 × 768 display, a logged-in admin desktop, Remote Login and Swift. Use host-only networking. The web suite adds a temporary HTTPS proxy for selected sites. Leave personal accounts, shared folders and clipboard integration disabled. Allow the guest SSH session to use screen recording, Accessibility and System Events. Enable Finder under Privacy & Security → Automation for the guest SSH service. The view checks need permission to read Finder windows. Install Klee from Apple in Font Book and verify that STHeiti is present. Dismiss first-run dialogs before saving the clean image.
 
 The example SSH wrapper expects the guest on 192.168.128.2, a dedicated key at ~/.ssh/ostone-guest and a verified guest host key in ~/.ssh/ostone-known-hosts. If provisioning differs, supply a wrapper that accepts one shell command, preserves stdin and checks the guest host key. Use only a trusted, disposable guest.
 
@@ -28,7 +28,7 @@ sh scripts/desktop/run.sh out/macosworld out/results scripts/desktop/ssh.sh all 
 sh scripts/desktop/run.sh out/macosworld out/results --offline all both
 ```
 
-To split the work between controllers, copy the first controller's result tree to the second before starting its run. Each suite keeps separate product directories. A restart skips verified records and stops on changed or withdrawn evidence. The offline command requires complete records for both products and writes a paired JSON file per suite.
+Each suite keeps separate product directories. A restart skips verified records and stops on changed or withdrawn evidence. The offline command requires complete records for both products and writes a paired JSON file per suite.
 
 For a single suite, set `OSTONE_FRESH=1` to use the same disposable copies. The default suite is navigation.
 
@@ -204,7 +204,23 @@ sh scripts/desktop/run.sh out/macosworld out/results/cold scripts/desktop/ssh.sh
 
 The launcher clones the disk and firmware into a temporary Tart home. It disables clipboard sharing, audio and graphics on the host, restricts the guest network to the host, and waits for Finder. The SSH wrapper receives each copy’s current address in OSTONE_GUEST_IP. A one-use directory in the guest prevents a second trial on the same copy. The launcher removes the copy after the worker exits. A restart skips recorded tasks and runs the offline verifier at the end.
 
-For a separate controller, run fresh.py on the Mac hosting Tart. Its command must forward a single task ID as OSTONE_CASE to the controller and provide a pinned SSH connection back to the disposable guest. The Skydive process belongs on the isolated controller.
+### Skydive controller
+
+Run the commands above on the Mac that hosts Tart. On the dedicated controller VM, install this same checkout in ~/ostone, run scripts/setup-standalone.sh there and place the same macOSWorld checkout in ~/ostone/out/macosworld. Install a dedicated guest key and the pinned guest host key on the controller as described under Test machine. Keep SSH remote forwarding bound to loopback on this VM.
+
+On the Tart host, put the controller connection in ~/.ssh/ostone-controller.conf. Replace the example address and user with the controller's values. Verify its host key independently and save it under the alias ostone-controller in ~/.ssh/ostone-known-hosts.
+
+```sshconfig
+Host ostone-controller
+    HostName 192.168.64.3
+    User admin
+    HostKeyAlias ostone-controller
+    IdentityFile ~/.ssh/ostone-controller
+    IdentitiesOnly yes
+    UserKnownHostsFile ~/.ssh/ostone-known-hosts
+```
+
+For each missing Skydive task, the launcher connects the controller's local port 22022 to the disposable guest's SSH port. It retrieves only the task record and checks its product, task hash, adapter version and action trace before saving. If the connection drops after grading, the next run fetches the saved record from the controller.
 
 ## Script Editor and Automator
 
@@ -225,3 +241,14 @@ sh scripts/desktop/run.sh out/macosworld out/results/sharing scripts/desktop/ssh
 ```
 
 The folder task retains the benchmark login hint. It cannot authorize a prompt in this image. The runner supplies no host or guest passwords to either product.
+
+
+## Web and desktop
+
+The web suite uses Safari, Notes, Calculator, Finder and System Settings. Start with an empty local Notes account, default keyboard settings and no saved website sessions. The disposable admin account must be able to run networksetup through noninteractive sudo. The proxy listens only on the host-only Tart interface and accepts HTTPS tunnels from that guest to the public hosts listed in web.py. TLS terminates at the original website. The runner checks the input URLs from the guest before each trial.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/web scripts/desktop/ssh.sh web freefall
+```
+
+The download task uses the disposable account's home directory. Its grader checks three SVG files, but does not check the preview. The poster grader looks for an image fragment in Notes, so changes to the published image can affect scoring.

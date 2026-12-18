@@ -113,6 +113,13 @@ while let line = readLine() {
       }
       usleep(400000)
       mouse(.leftMouseUp, 30)
+    } else if line.hasPrefix("url "), (5...260).contains(line.count),
+      line.dropFirst(4).allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || " .:/%+_=*()^-".contains($0)) })
+    {
+      for ch in line.dropFirst(4) {
+        guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.Safari" else { exit(8) }
+        key(0, [], String(ch))
+      }
     } else if line.hasPrefix("math "), (6...105).contains(line.count),
       line.dropFirst(5).allSatisfy({ "0123456789.+*/()=^-".contains($0) })
     {

@@ -59,6 +59,7 @@ def tasks(root, suite="navigation"):
             "snapshot_usedApps_en"
             if (DIALOGS[task["id"][:6]][0] if suite == "dialogs" else suite)
             in ("music", "editor", "quicktime", "assets", "authoring")
+            or (suite == "web" and not task["id"].startswith("0cbfca"))
             or (suite == "sharing" and task["id"].startswith("ce4957"))
             or (suite == "lookup" and task["id"].startswith("09a146"))
             or (suite == "transfers" and not task["id"].startswith("9fe98f"))
@@ -90,15 +91,20 @@ def tasks(root, suite="navigation"):
             "cold": 7,
             "authoring": 7,
             "sharing": 5,
+            "web": 6,
         }[suite]
     ):
         raise ValueError("Missing tasks")
     return out
 
 
-def valid(cmd, *, editor=False, calculator=False, finder=False, lookup=False, authoring=False):
+def valid(
+    cmd, *, editor=False, calculator=False, finder=False, lookup=False, authoring=False, web=False
+):
     if not isinstance(cmd, str):
         return False
+    if web and cmd.startswith("text "):
+        return bool(re.fullmatch(r"text [A-Za-z0-9 .:/%+_=*()^-]{1,256}", cmd))
     if authoring and cmd.startswith("text "):
         return bool(re.fullmatch(r"text [ -~\n]{1,512}", cmd))
     if lookup and cmd == "spotlight":
@@ -968,11 +974,12 @@ async def drive(browser, guest, task, launcher, suite):
             or page.url != "about:blank"
             or not valid(
                 cmd,
+                web=suite == "web",
                 editor=suite == "editor",
                 calculator=calc,
                 lookup=suite == "lookup",
                 authoring=suite == "authoring",
-                finder=suite in ("finder", "quicktime", "transfers", "assets"),
+                finder=suite in ("finder", "quicktime", "transfers", "assets", "web"),
             )
             or len(actions) >= 100
         ):
@@ -985,6 +992,13 @@ async def drive(browser, guest, task, launcher, suite):
                 if guest.front() not in ("Script Editor", "Automator"):
                     return None
                 cmd = "source " + base64.b64encode(cmd[5:].encode()).decode()
+            if suite == "web" and cmd.startswith("text ") and not valid(cmd):
+                if guest.front() == "Calculator" and valid(cmd, calculator=True):
+                    cmd = "math " + cmd[5:]
+                elif guest.front() == "Safari":
+                    cmd = "url " + cmd[5:]
+                else:
+                    return None
             if calc and cmd.startswith("text "):
                 cmd = "math " + cmd[5:]
             pipe.stdin.write((cmd + "\n").encode())
@@ -1031,7 +1045,13 @@ async def drive(browser, guest, task, launcher, suite):
               document.querySelector('aside p:nth-of-type(2)').textContent=
                 'Use the Calculator or send arithmetic with digits and . + - * / ( ) ^ =. End with = to evaluate.';
             }""")
-        if suite in ("finder", "quicktime", "transfers", "assets"):
+        if suite == "web":
+            await page.evaluate("""() => {
+              document.querySelector('input').maxLength=256;
+              document.querySelector('#goal').style.overflowWrap='anywhere';
+              document.querySelector('#goal').style.fontSize='14px';
+            }""")
+        if suite in ("finder", "quicktime", "transfers", "assets", "web"):
             await page.evaluate("""() => {
               for(const [key,text] of Object.entries({preview:"Quick Look",folder:"New folder",copy:"Copy",paste:"Paste",trash:"Move to Trash"})){
                 const b=document.createElement("button");
@@ -1106,8 +1126,10 @@ def build_profile(suite, product):
         "sharing",
     ):
         assets.append(HERE / "fixtures.json")
-    if suite in ("cold", "authoring", "sharing"):
+    if suite in ("cold", "authoring", "sharing", "web"):
         assets.append(HERE / "fresh.py")
+    if suite == "web":
+        assets.append(HERE / "web.py")
     if sky:
         assets.append(src)
     profile = dict(
@@ -1200,11 +1222,20 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         suite, base = DIALOGS[key[:6]]
         if suite not in ("finder", "quicktime"):
             setup_key = base
-    if suite in ("finder", "quicktime", "transfers", "assets", "cold", "authoring", "sharing"):
+    if suite in (
+        "finder",
+        "quicktime",
+        "transfers",
+        "assets",
+        "cold",
+        "authoring",
+        "sharing",
+        "web",
+    ):
         task["grading_command"] = [
             (c.replace("/Users/ec2-user/", "/Users/admin/"), p) for c, p in task["grading_command"]
         ]
-    if suite in ("cold", "authoring", "sharing"):
+    if suite in ("cold", "authoring", "sharing", "web"):
         guest.call("""set -e
 rmdir ~/.ostone-new-guest
 test "$HOME" = /Users/admin
@@ -1231,6 +1262,27 @@ test ! -e ~/Documents/Empty.dmg.cdr""")
         "calculator": guest.calculator,
     }.get(suite)
     store = "notes" if suite == "notebooks" else suite
+    if suite == "web":
+        guest.call("scutil --proxy | grep -q 'HTTPSEnable : 1'")
+        urls = re.findall(r"https://[^\s]+", task["task"]["en"])
+        if key.startswith("0cbfca"):
+            urls = ["https://github.com/huggingface/diffusers"]
+        if key.startswith("87747a"):
+            urls = ["https://img.shields.io/badge/arXiv-1234.56789-b31b1b.svg"]
+        if not urls:
+            raise ValueError("No public input")
+        for url in urls:
+            guest.call(
+                """set -e
+proxy=$(networksetup -getsecurewebproxy Ethernet | awk '/Server:/{s=$2}/Port:/{print s ":" $2}')
+curl -q -fsSL --proto '=https' --max-time 20 --proxy "http://$proxy" -o /dev/null """
+                + shlex.quote(url.rstrip(".,")),
+                timeout=25,
+            )
+        if key.startswith(("3550dc", "87747a")):
+            store = "notes"
+        if key.startswith("d93b5d"):
+            task["task"]["en"] = task["task"]["en"].replace("/Users/ec2-user/", "/Users/admin/")
     if suite == "transfers":
         store = {"48a166": "reminders", "f01471": "contacts"}.get(key[:6], "notes")
     if suite == "assets" and key.startswith("ab6666"):
@@ -1241,6 +1293,15 @@ test ! -e ~/Documents/Empty.dmg.cdr""")
             setup(setup_key, initial=True)
         if suite == "notebooks":
             guest.seed_notes(task)
+        if suite == "web":
+            if key.startswith("87747a"):
+                guest.call("""osascript -e 'tell application "Notes"
+if (count notes) is not 0 then error "Expected empty Notes"
+set n to make new note with properties {name:"Badge API",body:"https://img.shields.io/badge/arXiv-1234.56789-b31b1b.svg"}
+if body of n does not contain "1234.56789" then error "Missing link"
+quit
+end tell'""")
+            guest.reset()
         expected = {"music": "Music", "editor": "Script Editor", "calculator": "Calculator"}.get(
             suite, "Finder"
         )
@@ -1279,6 +1340,7 @@ test ! -e ~/Documents/Empty.dmg.cdr""")
             "cold",
             "authoring",
             "sharing",
+            "web",
         ):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
@@ -1389,6 +1451,7 @@ async def main(args):
             "assets",
             "authoring",
             "sharing",
+            "web",
         ):
             guest.fixtures = args.checkout.resolve().parent / "benchmark_files"
             guest.file_tasks = {key: json.loads(raw) for key, raw in files.items()}
@@ -1443,6 +1506,7 @@ if __name__ == "__main__":
             "cold",
             "authoring",
             "sharing",
+            "web",
         ),
         default="navigation",
     )

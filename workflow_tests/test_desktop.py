@@ -213,6 +213,92 @@ class NavigationPublicationTests(unittest.TestCase):
     def test_reminders_drilldown_checks_completion(self):
         self.check_release("reminders", 5, "REMINDER_PROFILES")
 
+    def test_disconnected_controller_recovers_only_a_matching_trial(self):
+        import hashlib
+        import json
+        import subprocess
+        from unittest.mock import patch
+
+        from ostone.desktop_report import sign
+
+        module = runpy.run_path(str(ROOT / "controller.py"))
+        dispatch = module["dispatch"]
+        key = "12345678-1234-1234-1234-123456789abc"
+        digest = hashlib.sha256(b"trial").hexdigest()
+        profile = {"product": "skydive"}
+        record = dict(
+            id=key,
+            task=digest,
+            profile=profile,
+            actions=[[0, "screen", "0" * 64]],
+            score=0,
+            status="finish",
+        )
+        record["digest"] = sign(record)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            inventory = f"trial/{key}.json {digest}".encode()
+            (root / "test.tsv").write_bytes(inventory)
+            (root / "trial").mkdir()
+            (root / f"trial/{key}.json").write_bytes(b"trial")
+            args = (root, root, "test", key, "192.168.153.2")
+
+            def info(edition):
+                return [], {"skydive": {sign(profile)}}, hashlib.sha256(inventory).hexdigest()
+
+            with (
+                patch.dict(
+                    dispatch.__globals__,
+                    {"__file__": str(root / "controller.py"), "suite_info": info},
+                ),
+                patch.object(subprocess, "check_output") as ssh,
+            ):
+                ssh.side_effect = [
+                    subprocess.TimeoutExpired("ssh", 10),
+                    json.dumps({**record, "score": 100}).encode(),
+                    json.dumps(record).encode(),
+                ]
+                with self.assertRaises(ValueError):
+                    dispatch(*args[:-1], "127.0.0.1")
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    dispatch(*args)
+                with self.assertRaises(ValueError):
+                    dispatch(*args)
+                result = root / f"skydive/{key}.json"
+                self.assertFalse(result.exists())
+                dispatch(*args)
+                self.assertEqual(json.loads(result.read_bytes()), record)
+                dispatch(*args)
+                self.assertEqual(ssh.call_count, 3)
+                self.assertEqual(set(ssh.call_args.kwargs["env"]), {"HOME", "PATH"})
+
+    def test_web_drilldown(self):
+        self.check_release("web", 6, "WEB_PROFILES")
+
+    def test_web_access_rejects_local_targets_other_ports_and_unlisted_sites(self):
+        from unittest.mock import patch
+
+        destination = runpy.run_path(str(ROOT / "web.py"))["destination"]
+        with patch("socket.gethostbyname", return_value="140.82.113.3"):
+            self.assertEqual(destination(b"CONNECT github.com:443 HTTP/1.1"), ("140.82.113.3", 443))
+            for target in (
+                "github.com:22",
+                "github.com.evil.test:443",
+                "127.0.0.1:443",
+                "user@github.com:443",
+            ):
+                with self.assertRaises(ValueError):
+                    destination(f"CONNECT {target} HTTP/1.1".encode())
+        for ip in ("127.0.0.1", "192.168.1.1", "169.254.169.254", "224.0.0.1"):
+            with patch("socket.gethostbyname", return_value=ip), self.assertRaises(ValueError):
+                destination(b"CONNECT github.com:443 HTTP/1.1")
+
+    def test_web_input_is_single_line(self):
+        url = "text https://img.shields.io/badge/arXiv-1234.56789-b31b1b.svg"
+        self.assertTrue(script["valid"](url, web=True))
+        self.assertFalse(script["valid"](url))
+        self.assertFalse(script["valid"](url + "\nreturn", web=True))
+
     def test_sharing_drilldown(self):
         self.check_release("sharing", 5, "SHARING_PROFILES")
 
