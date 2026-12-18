@@ -252,3 +252,13 @@ sh scripts/desktop/run.sh out/macosworld out/results/web scripts/desktop/ssh.sh 
 ```
 
 The download task uses the disposable account's home directory. Its grader checks three SVG files, but does not check the preview. The poster grader looks for an image fragment in Notes, so changes to the published image can affect scoring.
+
+## Stocks and Weather
+
+The feeds suite runs three Stocks tasks and three Weather tasks. The guest needs the default watchlist and a Weather sidebar without Chengdu or Squamish. The launcher opens the Stocks welcome screen, dismisses it and verifies the toolbar before closing the app. Weather uses the local map service to find cities. No Apple account is required.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/feeds scripts/desktop/ssh.sh feeds freefall
+```
+
+The stock checks read the window title. The Boeing task requests a one-day chart, but the grader accepts any period. Weather checks the last location viewed. On the test image, adding Chengdu returned 30.572961, 104.066301. The upstream script expects the latitude to contain 30.66. For both Chengdu tasks, the adjusted score also accepts that exact local coordinate pair. Each record keeps the original score and the separate coordinate match.

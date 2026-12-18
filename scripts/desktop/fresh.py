@@ -119,6 +119,7 @@ def fresh(tart, home, name, ssh):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--web", action="store_true")
+    parser.add_argument("--feeds", action="store_true")
     parser.add_argument("tart", type=Path)
     parser.add_argument("home", type=Path)
     parser.add_argument("name")
@@ -131,7 +132,7 @@ if __name__ == "__main__":
         from contextlib import nullcontext
 
         access = nullcontext()
-        if args.web:
+        if args.web or args.feeds:
             import runpy
 
             web = runpy.run_path(str(Path(__file__).with_name("web.py")))
@@ -139,6 +140,7 @@ if __name__ == "__main__":
                 ip,
                 args.ssh.resolve(),
                 {"HOME": str(Path.home()), "PATH": os.defpath, "OSTONE_GUEST_IP": ip},
+                feeds=args.feeds,
             )
         with access:
             subprocess.run(args.command, check=True, env=dict(os.environ, OSTONE_GUEST_IP=ip))

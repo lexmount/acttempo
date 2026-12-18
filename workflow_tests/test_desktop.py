@@ -299,6 +299,22 @@ class NavigationPublicationTests(unittest.TestCase):
         self.assertFalse(script["valid"](url))
         self.assertFalse(script["valid"](url + "\nreturn", web=True))
 
+    def test_weather_location_requires_exact_chengdu_pin(self):
+        from unittest.mock import Mock
+
+        guest = Mock()
+        for reading, match in [
+            ("LocationID:30.572961:104.066301", True),
+            ("LocationID:49.6979338:-123.1555981", False),
+            ("LocationID:30.572961:104.066311", False),
+            ("", False),
+        ]:
+            guest.call.return_value = reading
+            self.assertEqual(script["Guest"].chengdu(guest), match)
+
+    def test_feeds_drilldown(self):
+        self.check_release("feeds", 6, "FEEDS_PROFILES")
+
     def test_sharing_drilldown(self):
         self.check_release("sharing", 5, "SHARING_PROFILES")
 
@@ -372,6 +388,10 @@ class NavigationPublicationTests(unittest.TestCase):
                     score=100 if product == "skydive" else 0,
                     actions=[[0.25, "screen", "f" * 64]],
                 )
+                if suite == "feeds" and key.startswith(("125631", "e88568")):
+                    row.update(local_chengdu=bool(row["score"]), upstream_score=0)
+                if suite == "feeds" and key.startswith(("125631", "8c67c0")):
+                    row["dialog"] = "gold"
                 if suite == "sharing" and key.startswith("c3ab7a"):
                     row["dialog"] = "gold"
                 if suite == "authoring" and key.startswith("b6a5e0"):

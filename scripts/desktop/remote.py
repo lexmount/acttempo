@@ -92,6 +92,7 @@ def tasks(root, suite="navigation"):
             "authoring": 7,
             "sharing": 5,
             "web": 6,
+            "feeds": 6,
         }[suite]
     ):
         raise ValueError("Missing tasks")
@@ -358,6 +359,38 @@ if exists folder "Recently Deleted" then delete every note in folder "Recently D
 quit
 end tell"""
         self.call("osascript -e " + shlex.quote(script))
+
+    def chengdu(self):
+        return (
+            self.call(
+                "defaults read com.apple.weather modules.location.lastViewedLocation 2>/dev/null || true"
+            )
+            == "LocationID:30.572961:104.066301"
+        )
+
+    def feeds(self, key, *, initial):
+        if not initial:
+            return
+        self.call("scutil --proxy | grep -q 'HTTPSEnable : 1'")
+        if key.startswith(("e88568", "125631")) and self.chengdu():
+            raise ValueError("Existing city selection")
+        if key.startswith(("6ddeb5", "523621", "8c67c0")):
+            self.call(
+                """set -e
+open -a Stocks
+sleep 10
+osascript -e 'tell application "System Events" to tell process "Stocks"
+if not frontmost or name of window 1 is not "Business News" then error "Unexpected Stocks window"
+end tell'
+echo 'click 515 655' | ~/ostone/guest >/dev/null
+sleep 6
+osascript -e 'tell application "System Events" to tell process "Stocks"
+if not (exists toolbar 1 of window 1) then error "No stock list"
+end tell'
+osascript -e 'tell application "Stocks" to quit'""",
+                timeout=35,
+            )
+            self.reset()
 
     def sharing(self, key, *, initial):
         if not initial:
@@ -1126,9 +1159,9 @@ def build_profile(suite, product):
         "sharing",
     ):
         assets.append(HERE / "fixtures.json")
-    if suite in ("cold", "authoring", "sharing", "web"):
+    if suite in ("cold", "authoring", "sharing", "web", "feeds"):
         assets.append(HERE / "fresh.py")
-    if suite == "web":
+    if suite in ("web", "feeds"):
         assets.append(HERE / "web.py")
     if sky:
         assets.append(src)
@@ -1235,7 +1268,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         task["grading_command"] = [
             (c.replace("/Users/ec2-user/", "/Users/admin/"), p) for c, p in task["grading_command"]
         ]
-    if suite in ("cold", "authoring", "sharing", "web"):
+    if suite in ("cold", "authoring", "sharing", "web", "feeds"):
         guest.call("""set -e
 rmdir ~/.ostone-new-guest
 test "$HOME" = /Users/admin
@@ -1256,6 +1289,7 @@ test ! -e ~/Documents/Empty.dmg.cdr""")
         "assets": guest.assets,
         "authoring": guest.authoring,
         "sharing": guest.sharing,
+        "feeds": guest.feeds,
         "music": guest.music,
         "editor": guest.editor,
         "dock": guest.dock,
@@ -1341,6 +1375,7 @@ end tell'""")
             "authoring",
             "sharing",
             "web",
+            "feeds",
         ):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
@@ -1381,6 +1416,9 @@ end tell'""")
             )
         if key.startswith("09a146"):
             row["files_panel"] = guest.music_files()
+        if suite == "feeds" and key.startswith(("e88568", "125631")):
+            local = guest.chengdu()
+            row.update(local_chengdu=local, upstream_score=grade, score=100 if local else grade)
         row.update(event)
         row["digest"] = sign(row)
         path.with_suffix(".tmp").write_text(json.dumps(row, indent=2))
@@ -1452,6 +1490,7 @@ async def main(args):
             "authoring",
             "sharing",
             "web",
+            "feeds",
         ):
             guest.fixtures = args.checkout.resolve().parent / "benchmark_files"
             guest.file_tasks = {key: json.loads(raw) for key, raw in files.items()}
@@ -1507,6 +1546,7 @@ if __name__ == "__main__":
             "authoring",
             "sharing",
             "web",
+            "feeds",
         ),
         default="navigation",
     )

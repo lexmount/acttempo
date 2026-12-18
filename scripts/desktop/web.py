@@ -26,13 +26,31 @@ HOSTS = frozenset(
 )
 
 
-def destination(line):
+FEEDS = frozenset(
+    {
+        "stocks-data-service.apple.com",
+        "stocks-sparkline.apple.com",
+        "stocks.apple.com",
+        "stocks-edge.apple.com",
+        "bag.itunes.apple.com",
+        "dispatcher.is.autonavi.com",
+        "gspe35-ssl.ls.apple.com",
+        "gsp64-ssl.ls.apple.com",
+        "api.smoot.apple.cn",
+        "weather-data.apple.com",
+        "weatherkit.apple.com",
+        "weather-map.apple.com",
+    }
+)
+
+
+def destination(line, hosts=HOSTS):
     method, target, protocol = line.decode("ascii").split()
     host, port = target.split(":")
     if (
         method != "CONNECT"
         or protocol not in ("HTTP/1.0", "HTTP/1.1")
-        or host not in HOSTS
+        or host not in hosts
         or port != "443"
     ):
         raise ValueError("Outside the benchmark")
@@ -50,7 +68,7 @@ class Tunnel(socketserver.StreamRequestHandler):
         if self.client_address[0] != self.server.guest:
             return
         try:
-            addr = destination(self.rfile.readline(512))
+            addr = destination(self.rfile.readline(512), self.server.hosts)
             for _ in range(40):
                 if self.rfile.readline(2048) == b"\r\n":
                     break
@@ -72,13 +90,14 @@ class Tunnel(socketserver.StreamRequestHandler):
 
 
 @contextmanager
-def access(ip, ssh, env):
+def access(ip, ssh, env, *, feeds=False):
     guest = ipaddress.IPv4Address(ip)
     if guest not in ipaddress.IPv4Network("192.168.128.0/17") or guest.packed[-1] != 2:
         raise ValueError("Unexpected host-only address")
     host = str(guest - 1)
     with socketserver.ThreadingTCPServer((host, 0), Tunnel) as server:
         server.guest = ip
+        server.hosts = FEEDS if feeds else HOSTS
         server.daemon_threads = True
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()

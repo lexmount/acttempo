@@ -14,14 +14,14 @@ if [ "$suite" = all ]; then
   done
   exit 0
 fi
-case "$suite" in navigation|settings|chess|reminders|contacts|notes|music|editor|dock|calculator|notebooks|finder|quicktime|transfers|dialogs|lookup|assets|cold|authoring|sharing|web) ;; *) exit 2 ;; esac
+case "$suite" in navigation|settings|chess|reminders|contacts|notes|music|editor|dock|calculator|notebooks|finder|quicktime|transfers|dialogs|lookup|assets|cold|authoring|sharing|web|feeds) ;; *) exit 2 ;; esac
 scripts=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$scripts/../.." && pwd)
 worker="$root/.venv/worker/bin/python"
 controller="$root/.venv/controller/bin/python"
 checkout=$1
 output=$2
-case "$suite" in cold|authoring|sharing|web) disposable=1 ;; *) disposable=${OSTONE_FRESH:-0} ;; esac
+case "$suite" in cold|authoring|sharing|web|feeds) disposable=1 ;; *) disposable=${OSTONE_FRESH:-0} ;; esac
 if [ "$disposable" = 1 ] && [ "$3" != --offline ] && [ -z "${OSTONE_CASE:-}" ]; then
   for entrant in freefall skydive; do
     if [ "$product" != both ] && [ "$product" != "$entrant" ]; then continue; fi
@@ -29,7 +29,7 @@ if [ "$disposable" = 1 ] && [ "$3" != --offline ] && [ -z "${OSTONE_CASE:-}" ]; 
       id=$(basename "$path" .json)
       if [ -f "$output/$entrant/$id.json" ]; then continue; fi
       mode=
-      if [ "$suite" = web ]; then mode=--web; fi
+      case "$suite" in web|feeds) mode=--"$suite" ;; esac
       OSTONE_CASE=$id "$controller" -I "$scripts/fresh.py" $mode "${OSTONE_TART:?Set OSTONE_TART}" \
         "${TART_HOME:?Set TART_HOME}" "${OSTONE_BASE:-ostone-sequoia}" "$3" \
         sh "$0" "$checkout" "$output" "$3" "$suite" "$entrant" </dev/null
