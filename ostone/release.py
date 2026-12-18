@@ -89,6 +89,10 @@ def titles(edition):
         },
         "navigation-1": DESKTOP_TITLES,
         "settings-1": SETTINGS_TITLES,
+        "calculator-1": {
+            "en": "Six calculations in the Mac Calculator · OStone",
+            "zh": "用 Mac 计算器完成六道题 · OStone",
+        },
         "dock-1": {
             "en": "Rearranging apps in the Mac Dock · OStone",
             "zh": "调整 Mac 程序坞里的应用 · OStone",
@@ -267,6 +271,7 @@ def metadata(state):
         "chess-1": "Compare three Apple Chess tasks on a local macOS Sequoia guest.",
         "settings-1": "Compare 17 preference changes on a local macOS Sequoia guest.",
         "navigation-1": "Compare app and settings navigation on a local macOS Sequoia guest.",
+        "calculator-1": "Compare the displayed and saved results for six macOSWorld Calculator tasks.",
         "dock-1": "Compare four macOSWorld tasks in the Mac Dock.",
         "editor-1": "Compare two macOSWorld tasks in Script Editor.",
         "music-1": "Compare four macOSWorld tasks in Apple Music, from volume to playlists.",

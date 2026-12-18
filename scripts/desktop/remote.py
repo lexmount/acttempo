@@ -45,15 +45,18 @@ def tasks(root, suite="navigation"):
             "music": 4,
             "editor": 2,
             "dock": 4,
+            "calculator": 6,
         }[suite]
     ):
         raise ValueError("Missing tasks")
     return out
 
 
-def valid(cmd, *, editor=False):
+def valid(cmd, *, editor=False, calculator=False):
     if not isinstance(cmd, str):
         return False
+    if calculator and cmd.startswith("text "):
+        return bool(re.fullmatch(r"text [0-9.+*/()=^-]{1,100}", cmd))
     if editor and cmd.startswith("text "):
         return bool(re.fullmatch(r"text [0-9]{1,2}", cmd))
     if cmd in {
@@ -332,6 +335,37 @@ defaults write com.apple.ScriptEditor2 TabWidth -int 4
 defaults write com.apple.ScriptEditor2 LastPreferencesIdentifier -string SEGeneralPreferences
 {open_editor}""")
 
+    def calculator(self, key, *, initial):
+        if not initial:
+            self.call("""osascript -e 'tell application "Calculator" to quit'""")
+            return
+        self.call("""set -e
+open -F -a Calculator
+sleep 2
+osascript -e 'tell application "System Events" to tell process "Calculator"
+ if not frontmost then error "Calculator not active"
+ keystroke "1" using command down
+ delay 0.4
+ key code 53
+ key code 53
+ keystroke "0+0"
+ key code 36
+ delay 0.4
+ key code 53
+end tell'""")
+        if (
+            self.display() != "0"
+            or float(self.call("defaults read com.apple.calculator LastResultValue")) != 0
+        ):
+            raise ValueError("Calculator failed to reset")
+
+    def display(self):
+        script = """tell application "System Events" to tell process "Calculator"
+set panel to group 1 of group 1 of group 1 of splitter group 1 of group 1 of window 1
+return value of last static text of last scroll area of panel
+end tell"""
+        return self.call("osascript -e " + shlex.quote(script)).replace("\u200e", "").strip()
+
     def dock(self, key, *, initial):
         if initial:
             self.dock_backup = None
@@ -492,7 +526,8 @@ async def free(page, request):
         return "timeout"
 
 
-async def drive(browser, guest, task, launcher):
+async def drive(browser, guest, task, launcher, suite):
+    calc = suite == "calculator"
     page = await browser.new_page(
         viewport={"width": 1100, "height": 800}, accept_downloads=False, service_workers="block"
     )
@@ -523,7 +558,7 @@ async def drive(browser, guest, task, launcher):
             closed
             or source["frame"] != page.main_frame
             or page.url != "about:blank"
-            or not valid(cmd, editor=task["id"].startswith(("5a219d", "75ae61")))
+            or not valid(cmd, editor=suite == "editor", calculator=calc)
             or len(actions) >= 100
         ):
             return None
@@ -531,6 +566,8 @@ async def drive(browser, guest, task, launcher):
             if await page.evaluate("window.done") or closed or time.monotonic() >= deadline:
                 return None
             guest.check_lease()
+            if calc and cmd.startswith("text "):
+                cmd = "math " + cmd[5:]
             pipe.stdin.write((cmd + "\n").encode())
             if await read() != "ok":
                 raise RuntimeError("Rejected guest operation")
@@ -551,6 +588,12 @@ async def drive(browser, guest, task, launcher):
     try:
         await page.expose_binding("remote", rpc)
         await page.set_content((HERE / "remote.html").read_text())
+        if calc:
+            await page.evaluate("""() => {
+              document.querySelector('input').maxLength=100;
+              document.querySelector('aside p:nth-of-type(2)').textContent=
+                'Use the Calculator or send arithmetic with digits and . + - * / ( ) ^ =. End with = to evaluate.';
+            }""")
         await page.evaluate(
             "text=>{document.querySelector('#goal').textContent=text;act('screen');return queue}",
             task["task"]["en"],
@@ -630,12 +673,15 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         "music": guest.music,
         "editor": guest.editor,
         "dock": guest.dock,
+        "calculator": guest.calculator,
     }.get(suite)
     guest.baseline(suite)
     try:
         if setup:
             setup(key, initial=True)
-        expected = {"music": "Music", "editor": "Script Editor"}.get(suite, "Finder")
+        expected = {"music": "Music", "editor": "Script Editor", "calculator": "Calculator"}.get(
+            suite, "Finder"
+        )
         if suite in ("chess", "reminders", "contacts") and task.get("pre_command"):
             expected = {"open -a Chess": "Chess", "open -a Reminders": "Reminders"}[
                 task["pre_command"].strip()
@@ -644,10 +690,19 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         await asyncio.sleep(task["before_action_delay_seconds"])
         if guest.grade(task) != 0:
             raise ValueError("Pre-existing success")
-        if suite in ("chess", "reminders", "contacts", "notes", "music", "editor", "dock"):
+        if suite in (
+            "chess",
+            "reminders",
+            "contacts",
+            "notes",
+            "music",
+            "editor",
+            "dock",
+            "calculator",
+        ):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
-        status, actions = await drive(browser, guest, task, launcher)
+        status, actions = await drive(browser, guest, task, launcher, suite)
         await asyncio.sleep(task["before_grading_delay_seconds"])
         if suite == "dock":
             guest.dock_items()
@@ -660,6 +715,9 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
             status=status,
             score=grade,
         )
+        if suite == "calculator":
+            row["display"] = guest.display()
+            row["last_result"] = guest.call("defaults read com.apple.calculator LastResultValue")
         row["digest"] = sign(row)
         path.with_suffix(".tmp").write_text(json.dumps(row, indent=2))
         path.with_suffix(".tmp").replace(path)
@@ -760,6 +818,7 @@ if __name__ == "__main__":
             "music",
             "editor",
             "dock",
+            "calculator",
         ),
         default="navigation",
     )

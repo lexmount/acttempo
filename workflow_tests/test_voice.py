@@ -47,3 +47,48 @@ class TestCapture(unittest.TestCase):
             with capture(command, subprocess.DEVNULL) as child:
                 raise TimeoutError("no ready signal")
         self.assertIsNotNone(child.returncode)
+
+    def test_pause_needs_an_annotated_overlap_and_250ms_of_quiet(self):
+        def levels(active):
+            return "\n".join(
+                [
+                    "ready,100,20",
+                    *[f"{20 + i / 50},0.02,{0.2 if active(i) else 0}" for i in range(-30, 211)],
+                    "end",
+                ]
+            )
+
+        text = levels(lambda i: 20 <= i < 30 or 40 <= i < 50)
+        # 200 ms of quiet at 0.6 s does not count. Sustained quiet begins at 1 s.
+        self.assertEqual(measure(text, 100, 101, 1, 0.5)["quiet_ms"], 500)
+        for other, onset in (
+            (text, None),
+            (levels(lambda i: i < 20), 0.5),
+            (self.sample(0.2), 0.5),
+        ):
+            if isinstance(other, list):
+                other = "\n".join(other)
+            self.assertNotIn("quiet_ms", measure(other, 100, 101, 1, onset))
+
+    def test_voice_waveform_preserves_levels_and_duration(self):
+        from tempfile import TemporaryDirectory
+
+        import numpy as np
+        import soundfile as sf
+
+        waveform = runpy.run_path(str(Path(__file__).parents[1] / "scripts/check-voice.py"))[
+            "waveform"
+        ]
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "speech.wav"
+            for rate in (16000, 24000, 48000):
+                for subtype in ("PCM_16", "FLOAT"):
+                    data = np.tile([0.0, 0.5, 0, -0.5], rate // 40)
+                    sf.write(path, data, rate, subtype=subtype)
+                    pcm = waveform(path)
+                    self.assertEqual(len(pcm), 4800)
+                    self.assertEqual((pcm.min(), pcm.max()), (-16384, 16384))
+                    np.testing.assert_array_equal(pcm[:: 48000 // rate], data * 32768)
+            sf.write(path, np.zeros(1000), 24000)
+            with self.assertRaisesRegex(ValueError, "silent"):
+                waveform(path)

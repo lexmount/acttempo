@@ -7,7 +7,71 @@ ROOT = Path(__file__).resolve().parents[1] / "scripts/desktop"
 script = runpy.run_path(str(ROOT / "remote.py"))
 
 
+class DesktopCoverageTests(unittest.TestCase):
+    def test_zero_is_a_run_and_missing_is_not(self):
+        import hashlib
+        import json
+        from unittest.mock import patch
+
+        from ostone.desktop_report import sign
+
+        audit = runpy.run_path(str(ROOT / "coverage.py"))["coverage"]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "tasks/sys_apps/example.json"
+            source.parent.mkdir(parents=True)
+            source.write_text('{"id":"example","snapshot":{"en":"snapshot_used_en"}}')
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            line = f"tasks/sys_apps/example.json {digest}\n"
+            (root / "example.tsv").write_text(line)
+            pin = hashlib.sha256(line.encode()).hexdigest()
+            products = ("freefall", "skydive")
+            profiles = {p: {sign({"product": p})} for p in products}
+            with patch.dict(
+                audit.__globals__,
+                {
+                    "__file__": str(root / "coverage.py"),
+                    "TASKS_SHA": pin,
+                    "suite_info": lambda _: (["Example"], profiles, pin),
+                },
+            ):
+                for product in products:
+                    result = root / "example" / product / "example.json"
+                    result.parent.mkdir(parents=True)
+                    record = dict(
+                        id="example",
+                        task=digest,
+                        profile={"product": product},
+                        status="finish",
+                        score=0,
+                        actions=[[0, "screen", "0" * 64]],
+                    )
+                    record["digest"] = sign(record)
+                    result.write_text(json.dumps(record))
+                    (row,) = audit(root, root)
+                    self.assertEqual(row["freefall_score"], 0)
+                    if product == "freefall":
+                        self.assertEqual(row["coverage"], "only freefall")
+                        self.assertEqual(row["skydive_score"], "")
+                    else:
+                        self.assertEqual(row["coverage"], "paired")
+                record["score"] = 100
+                result.write_text(json.dumps(record))
+                with self.assertRaises(ValueError):
+                    audit(root, root)
+                source.unlink()
+                with self.assertRaisesRegex(ValueError, "checkout"):
+                    audit(root, root)
+
+
 class GuestTests(unittest.TestCase):
+    def test_arithmetic_is_limited_to_calculator(self):
+        valid = script["valid"]
+        self.assertTrue(valid("text 2^(1/2)=", calculator=True))
+        self.assertFalse(valid("text 2^(1/2)="))
+        for entry in ("open", "0\nreturn", "3;4", "1" * 101):
+            self.assertFalse(valid("text " + entry, calculator=True))
+
     def test_editor_accepts_width_but_no_source_text(self):
         valid = script["valid"]
         self.assertTrue(valid("text 2", editor=True))
@@ -111,6 +175,9 @@ class NavigationPublicationTests(unittest.TestCase):
     def test_reminders_drilldown_checks_completion(self):
         self.check_release("reminders", 5, "REMINDER_PROFILES")
 
+    def test_calculator_drilldown(self):
+        self.check_release("calculator", 6, "CALCULATOR_PROFILES")
+
     def test_dock_drilldown(self):
         self.check_release("dock", 4, "DOCK_PROFILES")
 
@@ -151,6 +218,8 @@ class NavigationPublicationTests(unittest.TestCase):
                     score=100 if product == "skydive" else 0,
                     actions=[[0.25, "screen", "f" * 64]],
                 )
+                if suite == "calculator":
+                    row.update(display="0.5", last_result="0E+0")
                 row["digest"] = report.sign(row)
                 runs[product][key] = row
         data = dict(edition=suite + "-1", inventory=inventory, runs=runs)
@@ -160,6 +229,10 @@ class NavigationPublicationTests(unittest.TestCase):
             source.write_text(json.dumps(data))
             build(source, target)
             for lang in ("en", "zh"):
+                if suite == "calculator":
+                    for detail in (target / lang).glob("sys_apps-*.html"):
+                        self.assertIn("0E+0", detail.read_text())
+                        self.assertIn("0.5", detail.read_text())
                 home = (target / lang / "index.html").read_text()
                 self.assertIn("macOSWorld", home)
                 self.assertIn(str(count), home)

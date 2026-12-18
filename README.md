@@ -73,11 +73,16 @@ The export checks 520 records against the HTML and recording hashes, the exact p
 
 ### Check Skydive audio output
 
-Use the test VM with Screen & System Audio Recording access and the official Full-Duplex-Bench recordings. The probe plays human interruptions 5, 11 and 14 through the test microphone. ScreenCaptureKit measures output attributed to the Skydive app. Silence on this route leaves stop latency undefined. Other output processes may use a different route.
+Use the test VM with Screen & System Audio Recording access and the official Full-Duplex-Bench recordings. By default the probe plays human interruptions 5, 11 and 14 through the test microphone. The full run covers all 890 recordings. A completed probe in the same output directory is reused when its audio and runner match. ScreenCaptureKit measures output attributed to the Skydive app. Silence on this route leaves stop latency undefined. Other output processes may use a different route.
 
 ```sh
+.venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --all --preflight
 .venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --worker .venv/worker/bin/python
+.venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --all --worker .venv/worker/bin/python
+.venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --all --offline
 ```
+
+Preflight verifies the recordings and converts them to 48 kHz without opening an audio device. The offline command checks saved captures. For the 400 annotated interruptions, `quiet_ms` measures the time from the caller’s interruption to the first 250 ms of sustained silence after overlapping audio. A pause can also occur naturally. The measurement alone cannot establish that Skydive accepted the interruption. The other 490 recordings contribute only to output detection.
 
 ### Test an interrupted desktop run
 

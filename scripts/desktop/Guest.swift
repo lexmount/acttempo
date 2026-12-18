@@ -99,6 +99,14 @@ while let line = readLine() {
       }
       usleep(400000)
       mouse(.leftMouseUp, 30)
+    } else if line.hasPrefix("math "), (6...105).contains(line.count),
+      line.dropFirst(5).allSatisfy({ "0123456789.+*/()=^-".contains($0) })
+    {
+      for ch in line.dropFirst(5) {
+        guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.calculator"
+        else { exit(8) }
+        if ch == "=" { key(36) } else { key(0, [], String(ch)) }
+      }
     } else if line.hasPrefix("text "), line.count <= 53,
       line.dropFirst(5).allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || " .:-".contains($0)) })
     {

@@ -108,3 +108,19 @@ Use `music` with an empty Music library and the app volume at 100%. Dismiss the 
 Use `editor` with Script Editor closed. Each task opens a blank document with AppleScript selected and a tab width of four spaces. Text input is limited to two digits. Both tasks require leaving the settings panel open.
 
 Use `dock` with Safari and Freeform in the Dock, FaceTime followed by Calendar and Contacts, and Console absent. The guest uses its own layout in place of the AWS Dock backup. Each trial saves the guest preferences and checks the pinned icons after restoring them. The upstream Console check also accepts a temporary icon.
+
+## Calculator
+
+Use `calculator` for the six arithmetic tasks. Each trial opens Calculator in basic mode and verifies that the display and last saved result both read zero. The control panel accepts clicks and arithmetic expressions. Only Calculator can receive an expression. The guest reads the display and the saved value after the 30-second grading delay.
+
+The upstream score uses the saved value. Entering a number directly can leave the previous saved result unchanged. The negative result in the precedence task also triggers an option parsing error in the upstream grep command. Each task page shows the two readings alongside the original score.
+
+## Coverage
+
+Run this command against the output tree created by `all`. It also works during a partial run.
+
+```sh
+.venv/controller/bin/python -I scripts/desktop/coverage.py out/macosworld out/results out/coverage.csv
+```
+
+The CSV includes every upstream task. A blank score means there is no verified standalone result for that product. Zero means the trial ran and did not receive full credit. A row counts as paired only when both products have valid records for the same task. Pilot runs are excluded.

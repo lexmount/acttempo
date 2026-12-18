@@ -16,6 +16,7 @@ SOURCE = "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce5
 PRODUCTS = {"skydive": "Skydive", "freefall": "Freefall"}
 PROFILES = {
     "skydive": {
+        "4f6a09ecf12faaba5ff574bd82b8fc5e68de4442d90c07c290696f6555727c78",
         "38526895e6e9545d36d8a4c7ac446a1aa769f1b4a507a422f034572ed3884ab1",
         "1a49ff27d6608871bb304d1696518a2e68c2a2df5829af72ab5529f2ca4f1a6b",
         "6e17f8ab8ec3102c8c4b3ac8711d940ed8fce478149b2a51a34cdfe2018112be",
@@ -30,6 +31,7 @@ PROFILES = {
         "ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c",
     },
     "freefall": {
+        "405ee7129c9c43be9e42b700e51ab09f626d51f56f808452ef3c5a68d65ec525",
         "848821e933dacc4b9550bb4bdffe8a1cef555438093094d6742b785dc8781d46",
         "561dc3d60707b0959187d48b05844e72ee0d6b33c121cb5acfabdf5b62a63194",
         "fc3c39607c1aad4644773dc5286d10bdb101d86dd12e39f3d6491928bbff107c",
@@ -83,6 +85,7 @@ SETTINGS = [
 ]
 SETTINGS_PROFILES = {
     "skydive": {
+        "f0d5128ab1679be579879bd1e5208e1e57985f5d0dc46159c163b6a9d857f531",
         "98db700133a34f8f9a5bbd72e9399265d1f413d7b7e499c68d6d5627f11343df",
         "2111ef720ca9d710b1337aac3cb03bac7d153161ade0164a54438de7767ddb54",
         "8c1b47f19e481cf64e79e394e1b32df1633f1c9eb13b6331ed7665de19702173",
@@ -96,6 +99,7 @@ SETTINGS_PROFILES = {
         "a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57",
     },
     "freefall": {
+        "862585c434934d0ecf322be243dadadb4df29cefb4ebcae1df9be8b34b33d730",
         "f3316e4b3079bf8b44e0937a1cb773765fcfabb53672848924b1194128f866a4",
         "a6fb1bd8a123ffd521011dd1cc95cfc1714053ffe3d569b69ebd210673754487",
         "57c35494f37e783a1e7d8197a2b40924c599d8a5f2e71e478fce8dacec4809e5",
@@ -120,6 +124,7 @@ def sign(value):
 CHESS = ["Metal board", "Three moves ahead", "Computer vs human"]
 CHESS_PROFILES = {
     "skydive": {
+        "500c0569fc881a8a1d56c5befcf2a399c9f83fd530db1577c9af030cb47b6be2",
         "99db38ee2b1fad10eb3003b245dacf4955344f74a085426c87458edd6847c4aa",
         "ea1f1b4c091ddca83103f5344672528c1f8f325075153549b054c4ddfe783987",
         "e7c06c8665f048255e6c1714384cff6a40823b7ad7954978d81a15310c519f83",
@@ -131,6 +136,7 @@ CHESS_PROFILES = {
         "9f83ed9a9b55acf6f86c7362c6f44dcdee93d4e75a8b98583cb774035f1baf0e",
     },
     "freefall": {
+        "76d7ad74a381a332ac49a6d3cfea2f5ca329a39d24878b9e2ddd936560ab07a6",
         "a0c1ca020a8dd62f7fd24d8244b447412e0923cd93364c2a7e960723e3b61f4f",
         "1105e3597c8ed618f1712cc30ccfdaef07f5fe4e6c6237d7c807c8f7af416a01",
         "c993fb6e0573f091c89a067c0d8f307e80e5b8e314c0008097f813eec61d2464",
@@ -153,6 +159,7 @@ REMINDERS = [
 ]
 REMINDER_PROFILES = {
     "skydive": {
+        "6ef4a1dabb269ffb0bc606f71e363e9e4f6af52e4b03526733e7b98f3b61677a",
         "d702eb6c7c0eccba2c826ea5d5a065199e271bf010971d453828d7a51431eb75",
         "caeae460df32d80c5441a1880f79fb585e7832712c102416faa20f0cadd15858",
         "55d6ef021940d4f4a1b716ce80baecf4db6ae452b13519c1d22e3f34808e1299",
@@ -163,6 +170,7 @@ REMINDER_PROFILES = {
         "3f04c1fbf108866d52d3273a72a4d4d279888a012fa7b9bbc34b1fb9718fdf7e",
     },
     "freefall": {
+        "4d3aefb17a382880799ab8b38b55a04d2dc3293bf5aab102f556eef1cfcd0f11",
         "087931160673c3c3e88abb4c3e04248c594d5636d760b447ec11ff6796e5183b",
         "912d90943b18bd68d4af6eabf2f7dc82ef0f8edf3099f92adc68b2596d99fe7c",
         "5f64c7b8f730b7703ceb2b930b5a179036821a1aeb060a0f3d2445613f889f6b",
@@ -178,6 +186,7 @@ REMINDER_PROFILES = {
 CONTACTS = ["Ong KC", "Yumi Asai in Work", "Create Work", "Delete Shopping"]
 CONTACT_PROFILES = {
     "skydive": {
+        "11d3c8499d6164553826b233a9f0d5bc8961a5ae796fc0fe4f86fa57de0ef541",
         "52325913478ce34f8c7d2b4b60242437c2f62055d50aa59b8be441f1070d606c",
         "d88cf654ca7a1a7760f6e480841817e57b09281fe7c62f3fb73ec56a221d348e",
         "cd07023d03512992a1e09cf2a538ebe14818559e66518fc59238001a5a3275be",
@@ -187,6 +196,7 @@ CONTACT_PROFILES = {
         "4047a1d07587e214790bec2aa3b0188d00ab8c553cf8b0803a59a0eebdda92c3",
     },
     "freefall": {
+        "982e12546f053efd803d48c0cc2b66c9b5fc164bc0cce4d9c3c2a55501fcd80e",
         "8712628f8ff6821b7a4b33455f639ccfd6ecc57a3b22bdfc5312ca69ee85aa98",
         "01b65ea8afa10df3b2db908f781c482c43bc281a780d93b088f381e7639da9fb",
         "e8bb1971bfeec4fc7cb56b0024cad1ec4d47b314c16afe24327482b661b30dfd",
@@ -201,10 +211,12 @@ CONTACT_PROFILES = {
 NOTES = ["My Journey", "Meeting Minutes", "Five titles", "Grocery List", "Address checklist"]
 NOTE_PROFILES = {
     "skydive": {
+        "8ea4504244f446199efff56672db474fcd79243daacb0a5be51e7bceb53658e2",
         "26107d7a8b033d93bbf1bf75c02eb595f3132c15e2843e3942e83d0236c6142b",
         "e17f8b8be844331bedd12f51ae9d58d07f6877f62fde7d85bfda3543d678e6a9",
     },
     "freefall": {
+        "03c6382c210861f48ebebaf12db2afd9a563c865279e628d1bd3cd1980eb6a4f",
         "6c4e785d780ef4f465a7fe66e915767092ae8dd4f843a71b22ac863ee1bfe8f7",
         "ae01de8f1cfad43686427cda5e604ca85b9564201f546e4c992b2cbf742664ce",
     },
@@ -214,9 +226,11 @@ NOTE_PROFILES = {
 MUSIC = ["Volume", "List size", "Crossfade", "Cyclist"]
 MUSIC_PROFILES = {
     "skydive": {
+        "03f19010ff7c143de47894eef98dcbecb42a82cd622b47551316ace65bede780",
         "07cf5d7ed88492f1b45d723f882fc7fff70ad321b19c1d0eac6e22f9c178341f",
     },
     "freefall": {
+        "0fe6d109be9d4bc85505ab30a673ace5beb4cbc36e3f24abbae3be6dbd530f62",
         "d17e42716a60af9267e520fc59d9b42fe9d268d505b8e89b7ae8b543298a99ed",
         "7a13db6f8a66f11f288a4ab33ed992ba71d9661cee90cafe4f1bb73e1cef293e",
     },
@@ -226,9 +240,11 @@ MUSIC_PROFILES = {
 EDITOR = ["Default language", "Tab width"]
 EDITOR_PROFILES = {
     "skydive": {
+        "ed876b351d1a7ab5528d3af225f1eb6247bc5a85d33e65b3f40e592e03499491",
         "acc3af1c3513aaf0c90c4f71a27929364b11fd60f7a7f23d66351ace3e531be3",
     },
     "freefall": {
+        "0f6f3c357c046d3fb19cdaef354d9567fab967ea59dbde1aadea776e52281fdd",
         "1cc22f02c4a3a7c1431c75873f61dac731fe05920c2a93130ed764d97de5a6a5",
         "6201a57d3f8e5f636516583d440c1f8556530960abdfd117b89ad7af2d828c7a",
     },
@@ -238,15 +254,34 @@ EDITOR_PROFILES = {
 DOCK = ["Remove Freeform", "Remove Safari", "Swap two apps", "Add Console"]
 DOCK_PROFILES = {
     "skydive": {
+        "59bb86fbaca1dce80f5d265e6e88f72eb3a67c4699503a9e4fdee26a8e639118",
         "213c80dd7250caa1158111da07360fb3a922e8a3fed07ad005d0a0c32f49dbd6",
     },
     "freefall": {
+        "c322b2274408df8b9643dfeb7e6bd497cb0c22953df27bcc08101280e723d8c2",
         "b71414163c3e1138e85579cd52abc420196acb289e7ed4ee4433fcce9629968e",
     },
 }
 
 
+CALCULATOR = ["Multiplication", "Catch up", "Precedence", "Square root", "Sine", "Logarithm"]
+CALCULATOR_PROFILES = {
+    "skydive": {
+        "586c4cfa8aa3bf41ce9baef7ed6159f5a3fba57b0d70ea6190af5958a3e3afa7",
+    },
+    "freefall": {
+        "6adb98ee33ce02762ed709b8eac12a5d6241219b529467a7485c54271688fdff",
+    },
+}
+
+
 def suite_info(edition):
+    if edition == "calculator-1":
+        return (
+            CALCULATOR,
+            CALCULATOR_PROFILES,
+            "839d91c2e58ef44f7aa36d9b72bd581e7cfc1183ab7c492db48f586cd25abe06",
+        )
     if edition == "dock-1":
         return (
             DOCK,
@@ -296,6 +331,49 @@ def suite_info(edition):
     raise ValueError("Unknown desktop suite")
 
 
+def verified_record(record, p, key, digest, profiles, edition):
+    r = dict(record)
+    checksum = r.pop("digest")
+    if (
+        checksum in WITHDRAWN
+        or checksum != sign(r)
+        or r["id"] != key
+        or r["task"] != digest
+        or sign(r["profile"]) not in profiles[p]
+        or r["status"]
+        not in {
+            "timeout",
+            "asked",
+            "finish",
+            "stopped",
+            "output_limit",
+            "max_turns",
+            "stuck",
+            "unverified",
+            "done",
+            "denied",
+            "policy_refusal",
+            "unknown_focus",
+            "unconfirmed",
+        }
+        or type(r["score"]) is not int
+        or r["score"] not in (0, 100)
+        or not r["actions"]
+        or r["actions"][0][1] != "screen"
+    ):
+        raise ValueError(f"Invalid guest result for {p}/{key}")
+    if edition == "calculator-1" and not all(
+        isinstance(r.get(k), str) and r[k] for k in ("display", "last_result")
+    ):
+        raise ValueError("Missing Calculator readings")
+    last = 0
+    for seconds, command, image in r["actions"]:
+        if seconds < last or not command or not re.fullmatch("[a-f0-9]{64}", image):
+            raise ValueError("Invalid guest action")
+        last = seconds
+    return r
+
+
 def pair(data):
     inventory = data["inventory"]
     labels, profiles, expected = suite_info(data["edition"])
@@ -317,41 +395,7 @@ def pair(data):
             key=key,
         )
         for p, code in zip(PRODUCTS, ("sky", "free"), strict=True):
-            r = dict(runs[p][key])
-            checksum = r.pop("digest")
-            if (
-                checksum in WITHDRAWN
-                or checksum != sign(r)
-                or r["id"] != key
-                or r["task"] != digest
-                or sign(r["profile"]) not in profiles[p]
-                or r["status"]
-                not in {
-                    "timeout",
-                    "asked",
-                    "finish",
-                    "stopped",
-                    "output_limit",
-                    "max_turns",
-                    "stuck",
-                    "unverified",
-                    "done",
-                    "denied",
-                    "policy_refusal",
-                    "unknown_focus",
-                    "unconfirmed",
-                }
-                or type(r["score"]) is not int
-                or r["score"] not in (0, 100)
-                or not r["actions"]
-                or r["actions"][0][1] != "screen"
-            ):
-                raise ValueError(f"Invalid guest result for {p}/{key}")
-            last = 0
-            for seconds, command, image in r["actions"]:
-                if seconds < last or not command or not re.fullmatch("[a-f0-9]{64}", image):
-                    raise ValueError("Invalid guest action")
-                last = seconds
+            r = verified_record(runs[p][key], p, key, digest, profiles, data["edition"])
             row[p] = r
             row[code] = int(r["score"] == 100)
         rows.append(row)
@@ -372,13 +416,27 @@ def export(root, output, inventory):
 
 
 def detail(r, t):
+    readings = ""
+    if r["edition"] == "calculator-1":
+        readings = table(
+            [
+                t("Product", "产品"),
+                t("On screen", "屏幕显示"),
+                t("Last saved result", "上次保存的结果"),
+            ],
+            [
+                [name, escape(r[p]["display"]), escape(r[p]["last_result"])]
+                for p, name in PRODUCTS.items()
+            ],
+        )
     return dict(
         lead=f'<a href="tasks.html">← {t("Tasks", "任务列表")}</a><h1>{r["id"]}</h1><a href="{r["url"]}">{r["key"]}</a>',
         comparison=table(
             [t("Product", "产品"), t("Exit", "结束状态"), t("Full credit", "满分")],
             [[name, r[p]["status"], r[p]["score"]] for p, name in PRODUCTS.items()],
         ),
-        notes="<p>"
+        notes=readings
+        + "<p>"
         + t(
             "Seconds from opening the control panel, command and resulting frame SHA-256.",
             "每条记录依次列出打开控制面板后的秒数、发出的指令和返回画面的 SHA-256。",
@@ -392,6 +450,19 @@ def detail(r, t):
 
 
 def copy_for(edition, t):
+    if edition == "calculator-1":
+        return (
+            t("Calculator", "计算器"),
+            t("Six calculations in the Mac Calculator", "用 Mac 计算器完成六道题"),
+            t(
+                "The official check reads the last saved result. Entering a number such as 0.5 can leave the saved result at zero. Each task page shows both readings.",
+                "官方脚本读取上一次保存的计算结果。直接输入 0.5 时，屏幕上能看到 0.5，保存的结果却可能仍是 0。每道题都列出了这两个读数。",
+            ),
+            t(
+                "Calculator opens at zero. The check runs 30 seconds after the trial. On the precedence task, grep interprets the leading minus sign in −7 as an option and rejects the correct result. The official score retains this error.",
+                "计算器从 0 开始，每题结束 30 秒后判分。运算顺序题的正确结果是 −7，官方脚本中的 grep 将负号误当成命令选项，导致正确结果也不得分。总分保留了这一判定。",
+            ),
+        )
     if edition == "dock-1":
         return (
             t("Dock", "程序坞"),
