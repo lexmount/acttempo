@@ -8,9 +8,32 @@ import time
 from pathlib import Path
 
 
-def supervise(jobs):
+def notify_group(pgid, sig):
+    try:
+        os.killpg(pgid, sig)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def cleanup(children, grace):
+    # A worker can outlive its controller. The group ID remains valid in that case.
+    groups = {p.pid for p in children if notify_group(p.pid, signal.SIGTERM)}
+    deadline = time.monotonic() + grace
+    while groups and time.monotonic() < deadline:
+        for p in children:
+            p.poll()
+        groups = {g for g in groups if notify_group(g, 0)}
+        if groups:
+            time.sleep(0.05)
+    for g in groups:
+        notify_group(g, signal.SIGKILL)
+    for p in children:
+        p.wait()
+
+
+def supervise(jobs, grace=20):
     cancelled = 0
-    children = []
 
     def stop(signum, _frame):
         nonlocal cancelled
@@ -18,34 +41,25 @@ def supervise(jobs):
 
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(sig, stop)
-    try:
-        for stage in jobs:
+    for stage in jobs:
+        children = []
+        try:
             for cmd, env in stage:
                 if cancelled:
                     return 128 + cancelled
                 children.append(subprocess.Popen(cmd, env=env, start_new_session=True))
-            while any(child.poll() is None for child in children):
+            while True:
                 if cancelled:
                     return 128 + cancelled
+                statuses = [p.poll() for p in children]
+                if any(statuses):
+                    return next(s for s in statuses if s)
+                if None not in statuses:
+                    break
                 time.sleep(0.1)
-            for child in children:
-                if child.returncode:
-                    return child.returncode
-            children.clear()
-        return 0
-    finally:
-        for child in children:
-            if child.poll() is None:
-                try:
-                    os.killpg(child.pid, signal.SIGTERM)
-                except ProcessLookupError:
-                    pass
-        for child in children:
-            try:
-                child.wait(timeout=20)
-            except subprocess.TimeoutExpired:
-                os.killpg(child.pid, signal.SIGKILL)
-                child.wait()
+        finally:
+            cleanup(children, grace)
+    return 128 + cancelled if cancelled else 0
 
 
 if __name__ == "__main__":

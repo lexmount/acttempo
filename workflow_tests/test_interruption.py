@@ -202,3 +202,35 @@ raise SystemExit(run([jobs]))
                 self.assertTrue(p.with_suffix(".stopped").exists())
                 with self.assertRaises(ProcessLookupError):
                     os.kill(int(p.read_text()), 0)
+
+    def test_abnormal_exit_does_not_leave_a_term_ignoring_worker(self):
+        import subprocess
+        import sys
+        import time
+
+        path = Path(__file__).resolve().parents[1] / "scripts/paired-interruptions.py"
+        with TemporaryDirectory() as tmp:
+            marker = Path(tmp) / "heartbeat"
+            child = """import signal,pathlib,time,sys
+signal.signal(signal.SIGTERM,signal.SIG_IGN)
+while True:
+    pathlib.Path(sys.argv[1]).touch()
+    time.sleep(0.02)
+"""
+            leader = """import subprocess,sys,time,pathlib
+subprocess.Popen([sys.executable,"-c",sys.argv[1],sys.argv[2]])
+while not pathlib.Path(sys.argv[2]).exists():time.sleep(0.01)
+sys.exit(7)
+"""
+            invoke = """import runpy,sys
+run=runpy.run_path(sys.argv[1])["supervise"]
+raise SystemExit(run([[([sys.executable,"-c",*sys.argv[2:]],None)]], grace=0.2))
+"""
+            result = subprocess.run(
+                [sys.executable, "-c", invoke, path, leader, child, marker], timeout=6
+            )
+            self.assertEqual(result.returncode, 7)
+            time.sleep(0.1)
+            stamp = marker.stat().st_mtime_ns
+            time.sleep(0.2)
+            self.assertEqual(stamp, marker.stat().st_mtime_ns)
