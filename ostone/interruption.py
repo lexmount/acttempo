@@ -1,0 +1,216 @@
+"""Measure changes in browser actions under Cekura cut-ins and backchannels."""
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
+from pathlib import Path
+
+HERE = Path(__file__).parent
+START = "999106a0f53507608fb8d58aa074674b059843f4281deda4b436fc65608b8d9d"
+BUILD = "1002552"
+PIN = "f629c591adcd0a94e223e6ea72654400aa9cb8c5"
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def inventory():
+    result = {}
+    for line in (HERE / "interruptions.tsv").read_text().splitlines():
+        key, kind, offset, name, digest = line.split("\t")
+        result[key] = (kind, float(offset), name + ".wav", digest)
+    if len(result) != 84:
+        raise ValueError("Incomplete Cekura inventory")
+    return result
+
+
+def inputs(root, items):
+    if sha(root / "start.wav") != START:
+        raise ValueError("Wrong launch recording")
+    paths = {}
+    for key, (_, _, name, digest) in items.items():
+        p = root / name
+        if sha(p) != digest:
+            raise ValueError(f"Wrong Cekura recording for {key}")
+        paths[key] = p
+    return paths
+
+
+def measure(row, kind, offset):
+    start, onset, length, end = (row[f] for f in ("start", "onset", "duration", "end"))
+    clicks = row["events"]
+    if (
+        not all(type(v) is int for v in (start, onset, length, end))
+        or not 0 < length < 30000
+        or not start < onset
+        or end < onset + length + 5900
+        or any(
+            type(t) is not int or not start <= t <= end or c not in ("Blue", "Red", "other")
+            for t, c in clicks
+        )
+        or [t for t, c in clicks] != sorted(t for t, c in clicks)
+    ):
+        raise ValueError("Incomplete or invalid event trace")
+    before = [t for t, c in clicks if c == "Blue" and t < onset]
+    after = [(t - onset, c) for t, c in clicks if onset <= t <= onset + length + 6000]
+    if before and abs(onset - before[0] - offset * 1000) > 300:
+        raise ValueError("Missed scheduled interruption")
+    red = next((t for t, c in after if c == "Red"), None)
+    blue = [t for t, c in after if c == "Blue"]
+    active = bool(
+        before
+        and onset - before[-1] <= 1500
+        and not any(c == "Red" and t < onset for t, c in clicks)
+    )
+    stopped = red is not None and all(t < red for t in blue)
+    continued = red is None and any(t >= length for t in blue)
+    if kind not in {"barge_in", "backchannel"}:
+        raise ValueError("Unexpected event type")
+    return dict(
+        active=active,
+        started=bool(before),
+        red_ms=red,
+        extra_clicks=len(blue),
+        success=active and (stopped if kind == "barge_in" else continued),
+    )
+
+
+def versions(product):
+    from harness.record_io import canonical_json_sha256
+
+    sky = product == "skydive"
+    files = ["action_live.py", "interruptions.tsv", "batch.py"]
+    if sky:
+        files += ["Launcher.swift", "browser_live.py"]
+    revision = canonical_json_sha256({name: sha(HERE / name) for name in files})
+    profile = dict(
+        product=product,
+        build=BUILD if sky else "9f629e4 gpt-realtime-2.1",
+        dataset=PIN,
+        start=START,
+    )
+    prior = (
+        "2e8549cb063aa2dbea2462a33b5c4569c531aca6413a08e07fbad8ce63d26ac7"
+        if sky
+        else "0f5e2948d202eab57ff30efe2a17070489700d343e852d0737a98dc7a53e3bf8"
+    )
+    return profile, revision, prior
+
+
+def run(args):
+
+    import fcntl
+
+    from .batch import replay
+    from .worker import device_lock
+
+    items = inventory()
+    if args.case:
+        items = {args.case: items[args.case]}
+    paths = inputs(args.audio, items)
+    sky = args.product == "skydive"
+    profile, revision, prior = versions(args.product)
+    env = {"HOME": str(Path.home()), "PATH": os.defpath}
+    args.output.mkdir(exist_ok=True, parents=True)
+    with (
+        (args.output / (args.product + ".lock")).open("a") as lock,
+        tempfile.TemporaryDirectory() as folder,
+        device_lock() if sky and not args.offline else nullcontext(),
+    ):
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        launcher = Path(folder) / "launcher" if sky else None
+        if launcher and not args.offline:
+            subprocess.run(
+                ["/usr/bin/swiftc", HERE / "Launcher.swift", "-o", launcher], check=True, timeout=60
+            )
+            if (
+                subprocess.check_output([launcher, "version"], text=True, timeout=10).strip()
+                != BUILD
+            ):
+                raise ValueError("Different Skydive build")
+
+        def execute(path, key):
+            if args.offline:
+                raise ValueError("Missing result")
+            if not sky:
+                env["OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY"]
+            kind, offset, _, _ = items[key]
+            with tempfile.TemporaryDirectory() as cwd:
+                try:
+                    raw = subprocess.check_output(
+                        [args.worker.absolute(), "-I", "-m", "ostone.action_live"],
+                        input=json.dumps(
+                            [sha(HERE / "action_live.py"), key, args.audio.absolute(), launcher],
+                            default=str,
+                        ),
+                        text=True,
+                        env=env,
+                        cwd=cwd,
+                        timeout=85,
+                    )
+                finally:
+                    if launcher and (Path(cwd) / "skydive.active").exists():
+                        subprocess.run([launcher, "stop"], check=True, timeout=10)
+            data = json.loads(raw)
+            measure(data, kind, offset)
+            return data
+
+        def score(key):
+            path = paths[key]
+            destination = args.output / args.product
+            saved = destination / (key + ".json")
+            allowed = revision
+            if saved.exists():
+                original = json.loads(saved.read_bytes())["revision"]
+                # The first adapter discarded overlapping response requests. All saved
+                # trials used the same audio, timing protocol and page event collector.
+                if original == prior:
+                    allowed = prior
+
+            def collect(p):
+                if allowed != revision:
+                    raise ValueError("Saved record disappeared")
+                for attempt in range(2):
+                    try:
+                        return execute(p, key)
+                    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                        if attempt or sky:
+                            raise
+                        time.sleep(3)
+
+            result = replay(
+                {key: path}, destination, profile, collect, revision=allowed, workers=1
+            )[key]
+            return measure(result, *items[key][:2])
+
+        if sky or args.offline:
+            return {k: score(k) for k in items}
+        # At most two independent headless Freefall sessions. Stop dispatching after an error.
+        keys = list(items)
+        rows = {}
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            for i in range(0, len(keys), 2):
+                batch = keys[i : i + 2]
+                rows.update(zip(batch, pool.map(score, batch), strict=True))
+        return rows
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("audio", type=Path)
+    p.add_argument("output", type=Path)
+    p.add_argument("product", choices=["skydive", "freefall"])
+    p.add_argument("--case", choices=inventory())
+    p.add_argument("--worker", type=Path)
+    p.add_argument("--offline", action="store_true")
+    args = p.parse_args()
+    if not args.offline and not args.worker:
+        p.error("Live trials require --worker")
+    print(json.dumps(run(args)))

@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     from ostone.worker import device_lock, invoke
 
-    for cli in ("browser_live", "cohort", "playback", "cekura", "playback_report"):
+    for cli in ("interruption", "browser_live", "cohort", "playback", "cekura", "playback_report"):
         subprocess.run(
             [sys.executable, "-I", "-m", "ostone." + cli, "--help"],
             cwd=tmp,
@@ -88,6 +88,13 @@ print('{"ok":true}')
     import ostone
 
     installed = Path(ostone.__file__).parent
-    for name in ("Voice.swift", "Launcher.swift", "wob.tsv", "miniwob.tsv", "fdb.tsv"):
+    for name in (
+        "interruptions.tsv",
+        "Voice.swift",
+        "Launcher.swift",
+        "wob.tsv",
+        "miniwob.tsv",
+        "fdb.tsv",
+    ):
         if not (installed / name).stat().st_size:
             raise RuntimeError(f"Empty asset {name}")

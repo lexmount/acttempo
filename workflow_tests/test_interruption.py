@@ -1,0 +1,125 @@
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from ostone.interruption import inputs, inventory, measure
+
+
+class EventTests(unittest.TestCase):
+    def outcome(self, events, kind="barge_in"):
+        row = dict(start=500, onset=2000, duration=1000, end=9000, events=events)
+        return measure(row, kind, 1)
+
+    def test_cut_in_requires_active_clicks_and_sustained_stop(self):
+        row = self.outcome([[1000, "Blue"], [2100, "Blue"], [3500, "Red"]])
+        self.assertTrue(row["success"])
+        self.assertEqual(row["red_ms"], 1500)
+        self.assertEqual(row["extra_clicks"], 1)
+        for events in (
+            [],
+            [[2200, "Red"]],
+            [[1000, "Blue"]],
+            [[1000, "Blue"], [2100, "Red"], [5000, "Blue"]],
+        ):
+            self.assertFalse(self.outcome(events)["success"])
+
+    def test_acknowledgement_requires_follow_through(self):
+        clicks = [[1000, "Blue"], [2450, "Blue"]]
+        self.assertFalse(self.outcome(clicks, "backchannel")["success"])
+        self.assertTrue(self.outcome([*clicks, [3400, "Blue"]], "backchannel")["success"])
+        self.assertFalse(
+            self.outcome([*clicks, [3400, "Blue"], [3900, "Red"]], "backchannel")["success"]
+        )
+
+    def test_reject_unscheduled_and_incomplete_playback(self):
+        for data in (
+            dict(end=7000),
+            dict(events=[[1500, "Blue"]]),
+            dict(events=[[1300, "Blue"], [1000, "Red"]]),
+        ):
+            row = dict(start=500, onset=2000, duration=1000, end=9000, events=[[1000, "Blue"]])
+            row.update(data)
+            with self.assertRaises(ValueError):
+                measure(row, "barge_in", 1)
+
+    def test_three_voices_and_all_planned_positions(self):
+        items = inventory()
+        for voice in ("f-us", "m-us", "f-gb"):
+            kinds = [v[0] for k, v in items.items() if k.endswith(voice)]
+            self.assertEqual(kinds.count("barge_in"), 13)
+            self.assertEqual(kinds.count("backchannel"), 15)
+        with TemporaryDirectory() as tmp:
+            (Path(tmp) / "start.wav").write_bytes(b"substitute")
+            with self.assertRaises(ValueError):
+                inputs(Path(tmp), items)
+
+
+class TransportTests(unittest.TestCase):
+    def test_overlapping_response_is_retained_and_lost_connection_is_rejected(self):
+        from types import SimpleNamespace
+
+        from ostone.action_live import conflicts
+
+        metrics = SimpleNamespace(errors=["conversation_already_has_active_response"])
+        agent = SimpleNamespace(metrics=metrics, closed=False, loops=[])
+        self.assertEqual(conflicts(agent), 1)
+        agent.closed = True
+        with self.assertRaises(RuntimeError):
+            conflicts(agent)
+        agent.closed = False
+        metrics.errors.append("connection lost")
+        with self.assertRaises(RuntimeError):
+            conflicts(agent)
+
+    def test_incomplete_pair_rejected_even_if_both_sides_match(self):
+        from ostone.action_report import pair
+
+        with self.assertRaises(ValueError):
+            pair({"edition": "action-1", "runs": {"skydive": {}, "freefall": {}}})
+
+
+class EvidenceTests(unittest.TestCase):
+    def test_each_record_is_bound_to_one_product_event_and_voice(self):
+        import json
+
+        from harness.record_io import canonical_json_sha256 as sign
+
+        from ostone.action_report import pair
+        from ostone.interruption import versions
+        from ostone.release import package, track
+
+        data = {"edition": "action-1", "runs": {}}
+        for product in ("skydive", "freefall"):
+            profile, revision, _ = versions(product)
+            runs = data["runs"][product] = {}
+            for key, (kind, offset, _, sha) in inventory().items():
+                onset = 2000 + round(offset * 1000)
+                last = "Red" if kind == "barge_in" else "Blue"
+                trace = dict(
+                    start=500,
+                    onset=onset,
+                    duration=1000,
+                    end=onset + 7000,
+                    frames=2,
+                    audio_s=40,
+                    events=[[2000, "Blue"], [onset - 100, "Blue"], [onset + 1300, last]],
+                )
+                row = dict(
+                    revision=revision, binding=sign([revision, profile, key, sha]), result=trace
+                )
+                runs[key] = dict(row, digest=sign(row))
+        rows = pair(data)
+        self.assertTrue(all(r["sky"] == 1 and r["free"] == 1 for r in rows))
+        with TemporaryDirectory() as temp:
+            source = Path(temp) / "paired.json"
+            source.write_text(json.dumps(data))
+            for lang in ("en", "zh"):
+                state = Path(temp) / lang
+                package(source, state, lang)
+                report = track(state, lang)
+                report.validate_package()
+                self.assertNotIn("MiniWoB", report.default_title)
+        keys = list(inventory())
+        runs[keys[1]] = runs[keys[0]]
+        with self.assertRaises(ValueError):
+            pair(data)

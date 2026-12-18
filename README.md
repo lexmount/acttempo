@@ -12,6 +12,28 @@ The **O** in OStone stands for **Omni**. OStone (pronounced *Oh Stone*) evaluate
 
 [Quickstart](#run-offline-checks) · [Evaluation tracks](TRACKS.md) · [Website](https://github.com/lexmount/ostone-site) · [Report generator](ostone/paired.py)
 
+## Action interruption
+
+Does a spoken correction stop an agent that is already clicking? This task uses [Cekura public v1](https://huggingface.co/datasets/cekura/turn-taking-bench/tree/f629c591adcd0a94e223e6ea72654400aa9cb8c5) under CC BY 4.0. The 28 annotated events in seven scripts use three caller voices. OStone replaces the spoken reply with a two-button task. Scores apply only to this adaptation.
+
+Use the dedicated Mac and audio routing described below. The tested setup uses Skydive build 1002552, the macOS Samantha voice, Chrome and Freefall 9f629e4 with gpt-realtime-2.1. Set `OPENAI_API_KEY` for Freefall. The Skydive worker receives no API key.
+
+```sh
+sh scripts/setup-standalone.sh
+sh scripts/run-interruptions.sh ../audio ../actions
+.venv/controller/bin/python -I -m ostone.paired ../actions/paired.json ../report
+```
+
+The command checks the start cue and every recording against SHA-256, then runs one desktop and up to two headless sessions concurrently. Run it again with the same paths to resume. To audit saved evidence with no live worker, run the following commands with the original recordings and records.
+
+```sh
+for product in skydive freefall; do
+  .venv/controller/bin/python -I -m ostone.interruption ../audio ../actions "$product" --offline
+done
+```
+
+The first blue click starts the script clock. Input begins at the annotated offset. A blue click within the previous 1.5 seconds and no earlier red click establish activity. Without a first click the recording starts ten seconds after the cue ends and the trial counts as a miss. Cut-ins require an explicit red click with no subsequent blue click through six seconds after playback. Acknowledgements require another blue click after playback and no red click. Timing uses the audio adapter and browser events. It does not measure audible silence.
+
 ## Run a paired browser evaluation
 
 Use a dedicated macOS test login with Chrome, Swift command line tools, uv and a signed-in Skydive app. Grant the terminal Accessibility access and Skydive the screen and microphone permissions it needs. Show the English composer with voice input off. Use BlackHole 2ch as the default input and a separate device as output. Keep private windows closed. Skydive controls the desktop and has access beyond the browser.

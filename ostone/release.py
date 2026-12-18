@@ -1,4 +1,4 @@
-"""Publish the frozen MiniWoB++ study with Webstone's bound Yours lifecycle."""
+"""Publish paired studies with Webstone's bound Yours lifecycle."""
 
 import argparse
 import hashlib
@@ -62,10 +62,19 @@ class YoursClient(PublicationClient):
             time.sleep(max(int(delay), min(2**attempt, 30)))
 
 
+ACTION_TITLES = {
+    "en": "When should a computer agent stop clicking? · OStone",
+    "zh": "用户开口时，电脑代理该不该停手？ · OStone",
+}
+
+
 def track(folder, language):
     profile = folder / "profile.json"
     archive = folder / "report.zip"
     proof = folder / "attestation.json"
+
+    action = proof.exists() and json.loads(proof.read_bytes()).get("edition") == "action-1"
+    title = (ACTION_TITLES if action else TITLES)[language]
 
     def validate():
         config = json.loads(profile.read_bytes())
@@ -89,7 +98,7 @@ def track(folder, language):
 
     return BoundTrack(
         label="OStone",
-        default_title=TITLES[language],
+        default_title=title,
         archive=archive,
         attestation=proof,
         profile=profile,
@@ -119,6 +128,14 @@ def package(source, folder, language):
         raise ValueError("Resume unfinished publication before rebuilding")
     if release.receipt.exists() and not json.loads(release.receipt.read_bytes()).get("verified"):
         raise ValueError("Resume unverified publication first")
+    data = json.loads(source.read_bytes())
+    edition = data.get("edition", "standalone-1") if isinstance(data, dict) else "legacy"
+    title = (ACTION_TITLES if edition == "action-1" else TITLES)[language]
+    if (
+        release.profile.exists()
+        and json.loads(release.profile.read_bytes())["publication"]["title"] != title
+    ):
+        raise ValueError("Use a separate publication state for each study")
     if not release.profile.exists():
         release.profile.write_text(
             json.dumps(
@@ -126,7 +143,7 @@ def package(source, folder, language):
                     "language": language,
                     "publication": {
                         "base_url": BASE,
-                        "title": TITLES[language],
+                        "title": title,
                         "visibility": "public",
                     },
                 }
@@ -156,9 +173,7 @@ def package(source, folder, language):
                 profile_sha256=file_sha256(release.profile),
                 archive_sha256=file_sha256(staged),
                 evidence_sha256=file_sha256(source),
-                edition="standalone-1"
-                if isinstance(json.loads(source.read_bytes()), dict)
-                else "legacy",
+                edition=edition,
             ),
         )
     release.validate_package()
@@ -188,7 +203,7 @@ def metadata(state):
             or r["archive_sha256"] != file_sha256(release.archive)
             or r["base_url"] != BASE
             or item["evidenceSha256"] not in (None, digest)
-            or r["title"] != TITLES[lang]
+            or r["title"] != release.default_title
             or not r["versionId"]
             or r["officialVersionId"] not in (None, r["versionId"])
         ):
@@ -196,6 +211,13 @@ def metadata(state):
         item["evidenceSha256"] = digest
         item["urls"][lang] = BASE + "/s/" + r["slug"]
         item["versions"][lang] = r["versionId"]
+    if editions == {"action-1"}:
+        item.update(
+            title=ACTION_TITLES["en"],
+            summary="Compare responses to 39 cut-ins and 45 acknowledgements across three caller voices.",
+            benchmarkIds=["cekura"],
+        )
+        return {"reports": {"cekura-action": item}}
     if editions == {"standalone-1"}:
         item["summary"] = (
             "Compare 520 Chrome trials across text and speech, with scores for every matched task."

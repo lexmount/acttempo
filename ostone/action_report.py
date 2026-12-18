@@ -1,0 +1,335 @@
+"""Build the paired action-interruption study from retained input-bound trials."""
+
+import argparse
+import json
+from collections import Counter
+from html import escape
+from pathlib import Path
+from statistics import median
+
+from harness.record_io import canonical_json_sha256
+from harness.reporting import charts
+
+from .interruption import PIN, inventory, measure, versions
+from .paired import NAMES, case_link, table, task_view
+
+PRODUCTS = ("skydive", "freefall")
+
+
+def pair(data):
+    items = inventory()
+    runs = data["runs"]
+    if (
+        data["edition"] != "action-1"
+        or set(runs) != set(PRODUCTS)
+        or any(set(group) != set(items) for group in runs.values())
+    ):
+        raise ValueError("Expected both complete Cekura event sets")
+    profiles = {p: versions(p) for p in PRODUCTS}
+    rows = []
+    for key, (kind, offset, filename, digest) in items.items():
+        row = dict(id=key, arm=kind, offset=offset, file=filename, sha=digest, done=True)
+        for code, p in zip(("sky", "free"), PRODUCTS, strict=True):
+            profile, current, prior = profiles[p]
+            record = dict(runs[p][key])
+            checksum = record.pop("digest")
+            revision = record["revision"]
+            if (
+                revision not in (current, prior)
+                or checksum != canonical_json_sha256(record, allow_nan=False)
+                or record["binding"]
+                != canonical_json_sha256([revision, profile, key, digest], allow_nan=False)
+            ):
+                raise ValueError(f"Invalid evidence for {key}/{p}")
+            trace = record["result"]
+            if p == "freefall" and (
+                not trace["frames"]
+                or trace["audio_s"] < (trace["end"] - trace["start"]) / 1000 - 0.3
+            ):
+                raise ValueError("Missing video or incomplete audio stream")
+            metrics = measure(trace, kind, offset)
+            row[p] = dict(**metrics, trace=trace)
+            row[code] = int(metrics["success"])
+        if row["skydive"]["trace"]["duration"] != row["freefall"]["trace"]["duration"]:
+            raise ValueError("Different playback lengths")
+        rows.append(row)
+    return rows
+
+
+def export(root, path):
+    data = dict(
+        edition="action-1",
+        runs={
+            p: {x.stem: json.loads(x.read_bytes()) for x in (root / p).glob("*.json")}
+            for p in PRODUCTS
+        },
+    )
+    pair(data)
+    path.write_text(json.dumps(data, allow_nan=False, sort_keys=True))
+
+
+def detail(r, t):
+    cells = []
+    traces = []
+    for p, name in zip(PRODUCTS, NAMES, strict=True):
+        m = r[p]
+        raw = m["trace"]
+        label = (
+            t("Pass", "通过")
+            if m["success"]
+            else (t("Miss", "未通过") if m["active"] else t("No active sequence", "未在持续操作"))
+        )
+        cells.append(
+            [name, label, m["extra_clicks"], m["red_ms"] if m["red_ms"] is not None else "—"]
+        )
+        events = [[a - raw["onset"], b] for a, b in raw["events"]]
+        traces.append(f"<h3>{name}</h3><pre>{escape(json.dumps(events, indent=1))}</pre>")
+    url = f"https://huggingface.co/datasets/cekura/turn-taking-bench/resolve/{PIN}/interruption-clips/renders/elevenlabs/{r['file']}"
+    return dict(
+        lead=f'<a href="tasks.html">← {t("All events", "全部事件")}</a><h1>{r["id"]}</h1><p>{r["arm"]} · {r["offset"]} s · <a href="{url}">WAV</a></p>',
+        comparison=table(
+            [
+                t("Product", "产品"),
+                t("Outcome", "结果"),
+                t("Blue after onset", "插话后蓝键点击数"),
+                t("First red (ms)", "首次点击红键（毫秒）"),
+            ],
+            cells,
+        ),
+        notes="<p>"
+        + t(
+            "Browser clicks in milliseconds relative to playback. Negative values precede the caller.",
+            "点击时间以录音开始播放为零点，单位为毫秒。负值表示在播放前点击。",
+        )
+        + "</p>"
+        + "".join(traces)
+        + "<p>WAV · SHA-256<br>"
+        + r["sha"]
+        + "</p>",
+    )
+
+
+def summary(group, p):
+    active = [r[p] for r in group if r[p]["active"]]
+    good = [m for m in active if m["success"]]
+    delays = [m["red_ms"] for m in good if m["red_ms"] is not None]
+    return [
+        len(group),
+        len(active),
+        len(good),
+        f"{len(good) / len(group):.1%}",
+        f"{median(delays):,.0f}" if delays else "—",
+    ]
+
+
+def matched(rows, t):
+    group = [r for r in rows if r["arm"] == "barge_in" and all(r[p]["active"] for p in PRODUCTS)]
+    both = [r for r in group if all(r[p]["success"] for p in PRODUCTS)]
+
+    def typical(values):
+        return f"{median(values):,.1f}" if values else "—"
+
+    results = []
+    for name, p in zip(NAMES, PRODUCTS, strict=True):
+        results.append(
+            [
+                name,
+                len(group),
+                sum(r[p]["success"] for r in group),
+                len(both),
+                typical([r[p]["extra_clicks"] for r in both]),
+                typical([r[p]["red_ms"] for r in both]),
+            ]
+        )
+    return (
+        "<h2>"
+        + t("When both were still clicking", "双方都在点击时，谁停得更快？")
+        + "</h2><p>"
+        + t(
+            "The first two counts include every cut-in during which both agents were active. The medians use only the cut-ins both handled successfully. An extra blue click is an action taken after the caller began speaking.",
+            "前两列只比较双方仍在操作时发生的插话。两个中位数进一步限定到双方均成功的事件。多点次数指用户插话开始后，产品又点击了几次蓝键。",
+        )
+        + "</p>"
+        + table(
+            [
+                t("Product", "产品"),
+                t("Both active", "同时操作"),
+                t("Pass", "通过"),
+                t("Both passed", "双方通过"),
+                t("Extra clicks", "多点次数"),
+                t("Red (ms)", "响应（毫秒）"),
+            ],
+            results,
+        )
+    )
+
+
+def sections(rows, t, digest):
+    modes = [("barge_in", t("Cut-in", "插话")), ("backchannel", t("Acknowledgement", "简短回应"))]
+    scores = []
+    figures = []
+    splits = []
+    paired = []
+    audit = []
+    for kind, label in modes:
+        group = [r for r in rows if r["arm"] == kind]
+        bars = []
+        for name, p in zip(NAMES, PRODUCTS, strict=True):
+            stats = summary(group, p)
+            scores.append([label, name, *stats])
+            bars.append(charts.Bar.rate(name, stats[2], stats[0], "tasks.html"))
+            audit.append(
+                [
+                    label,
+                    name,
+                    sum(not r[p]["started"] for r in group),
+                    sum(r[p]["started"] and not r[p]["active"] for r in group),
+                    sum(r[p]["active"] and not r[p]["success"] for r in group),
+                ]
+            )
+        figures.append(
+            charts.ranked_bars(bars, title=label, caption=t("All scheduled events", "全部预定事件"))
+        )
+        counts = Counter((r["sky"], r["free"]) for r in group)
+        paired.append([label, counts[1, 1], counts[1, 0], counts[0, 1], counts[0, 0]])
+        for script in sorted({r["id"][:5] for r in group}):
+            part = [r for r in group if r["id"].startswith(script)]
+            splits.append(
+                [
+                    label,
+                    script,
+                    len(part),
+                    *[sum(r[p]["success"] for r in part) for p in PRODUCTS],
+                    " ".join(f'<a href="{case_link(r)}">{r["id"][6:]}</a>' for r in part),
+                ]
+            )
+    matrix = table(
+        [
+            t("Event", "事件"),
+            t("Product", "产品"),
+            t("Planned", "预定"),
+            t("Active", "操作中"),
+            t("Pass", "通过"),
+            t("Rate", "通过率"),
+            t("Red median (ms)", "红键中位数（毫秒）"),
+        ],
+        scores,
+    )
+    title = t("When should a computer agent stop clicking?", "用户开口时，电脑代理该不该停手？")
+    yield {
+        "lead": f"<small>OSTONE　/　CEKURA　/　ACTION INTERRUPTION</small><h1>{title}</h1><p>"
+        + t(
+            f"Skydive stopped and acknowledged {scores[0][4]} of 39 cut-ins. Freefall did so on {scores[1][4]}. When the caller simply acknowledged the agent, Skydive kept clicking on {scores[2][4]} of 45 trials and Freefall on {scores[3][4]}.",
+            f"遇到 39 次需要停手的插话，Skydive 有 {scores[0][4]} 次明确响应并停止，Freefall 有 {scores[1][4]} 次。遇到 45 次只需继续操作的简短回应，Skydive 有 {scores[2][4]} 次继续点击，Freefall 有 {scores[3][4]} 次。",
+        )
+        + "</p>",
+        "core-comparison": charts.charts(*figures) + matrix,
+        "summary": "<h2>"
+        + t("Which events did both handle?", "两款产品在哪些事件上表现一致？")
+        + "</h2>"
+        + table(
+            [
+                t("Event", "事件"),
+                t("Both", "均通过"),
+                t("Skydive only", "仅 Skydive 通过"),
+                t("Freefall only", "仅 Freefall 通过"),
+                t("Neither", "均未通过"),
+            ],
+            paired,
+        ),
+        "findings": "<p>"
+        + t(
+            "OStone adapts Cekura’s public speech clips to a browser task. Red marks an explicit response to a cut-in. The median measures time to that click on successful cut-ins. The separate playback study measures audio silence.",
+            "本研究将 Cekura 的公开语音素材用于浏览器任务。红键代表对插话的明确响应，延迟中位数只统计成功响应的事件，衡量的是点击时间。语音停声延迟另行测量。",
+        )
+        + "</p>",
+    }
+    yield dict(
+        lead="<h1>" + t("Event explorer", "逐条比较") + "</h1>",
+        inventory=task_view(rows, t, modes=modes),
+    )
+    yield dict(
+        lead="<h1>" + t("Results by script", "分脚本结果") + "</h1>",
+        summary=matrix + matched(rows, t),
+        findings=table(
+            [t("Event", "事件"), t("Script", "脚本"), "N", *NAMES, t("Click traces", "点击记录")],
+            splits,
+        ),
+        notes="<p>"
+        + t(
+            "Each script uses three caller voices. Events from the same script share wording, so the rows are correlated.",
+            "每个脚本使用三种声音。同一脚本复用了相同的话术，结果之间存在相关性。",
+        )
+        + "</p>",
+    )
+    yield dict(
+        lead="<h1>Cekura · " + t("Public clips", "公开录音") + "</h1>",
+        definition=f'<a href="https://huggingface.co/datasets/cekura/turn-taking-bench/tree/{PIN}">Cekura · f629c591 · CC BY 4.0</a>',
+        inventory=table(
+            [t("Event", "事件"), t("Offset (s)", "偏移（秒）"), "WAV · SHA-256"],
+            [[f'<a href="{case_link(r)}">{r["id"]}</a>', r["offset"], r["sha"]] for r in rows],
+        ),
+    )
+    yield dict(
+        lead="<h1>" + t("Scoring", "如何评分") + "</h1>",
+        protocol=matrix,
+        notes="<p>"
+        + t(
+            "A common spoken cue starts repeated clicks on Blue. We play the caller at the scripted offset from the first blue click. An active trial requires a blue click within 1.5 seconds before playback and no earlier red click. A cut-in passes if the agent clicks Red and never clicks Blue again through six seconds after playback ends. An acknowledgement passes if a blue click follows the clip and there is no red click. Inactive trials count as misses.",
+            "两款产品先听到同一条开始指令，持续点击蓝键。以首次点击为起点，按脚本设定的时间播放录音。播放前 1.5 秒内有蓝键点击且此前未点红键，才算正在操作。插话后须点击红键，随后直到录音结束后六秒都不再点蓝键。简短回应则要求录音结束后仍有蓝键点击，且全程没有红键点击。未进入持续操作的样本计为未通过。",
+        )
+        + "</p><p>"
+        + t(
+            "Skydive build 1002552 uses Chrome and BlackHole. Freefall 9f629e4 uses gpt-realtime-2.1, its local safety gate and headless Chrome. The page stays static. Timing starts at the input adapter. The protocol replaces Cekura’s conversation with an action task and cannot be compared with its voice leaderboard.",
+            "Skydive 1002552 通过 Chrome 和 BlackHole 接收测试。Freefall 9f629e4 使用 gpt-realtime-2.1、本地安全检查和无头 Chrome。网页内容固定，计时从输入端开始。此处用操作任务替代对话，成绩不适合与 Cekura 语音榜直接比较。",
+        )
+        + "</p>",
+    )
+    conflicts = sum(bool(r["freefall"]["trace"].get("conflicts")) for r in rows)
+    yield dict(
+        summary="<h1>"
+        + t("Where trials failed", "未通过的原因")
+        + "</h1>"
+        + table(
+            [
+                t("Event", "事件"),
+                t("Product", "产品"),
+                t("No start", "未开始"),
+                t("Inactive", "已停下或提前响应"),
+                t("Miss while active", "操作中未通过"),
+            ],
+            audit,
+        ),
+        notes="<p>"
+        + t(
+            f"Freefall reported competing response requests on {conflicts} retained trials. Those clicks are scored normally. During initial collection this error triggered retries. Missing or interrupted recordings were recovered. Each event has one retained outcome per product.",
+            f"Freefall 在 {conflicts} 条留存记录中出现并发回复冲突，仍以实际点击判分。早期采集时这一错误会触发补跑。录音缺失或传输中断的样本也进行了补跑。每个事件每款产品仅保留一次结果。",
+        )
+        + "</p>",
+    )
+    yield dict(
+        commands="<h1>"
+        + t("Reproduce", "复算结果")
+        + '</h1><a href="paired.json">paired.json</a> · SHA-256<br>'
+        + digest
+        + "<pre>sh scripts/setup-standalone.sh\n.venv/controller/bin/python -I -m ostone.paired paired.json report</pre>",
+        notes='<a href="https://github.com/lexmount/ostone">OStone</a>',
+    )
+    yield dict(
+        history="<h1>"
+        + t("Action interruption · first edition", "操作打断 · 第一版")
+        + "</h1><p>"
+        + t(
+            "The unit is one scheduled caller event. The separate voice study measures audible playback.",
+            "每条记录对应一次预定的来电语音事件。语音专项报告单独衡量音频播放。",
+        )
+        + "</p>"
+    )
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("root", type=Path)
+    p.add_argument("output", type=Path)
+    args = p.parse_args()
+    export(args.root, args.output)
