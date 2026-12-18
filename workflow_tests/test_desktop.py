@@ -10,9 +10,19 @@ script = runpy.run_path(str(ROOT / "remote.py"))
 class GuestTests(unittest.TestCase):
     def test_guest_input_is_limited_to_remote_controls(self):
         valid = script["valid"]
-        for command in ("click 0 0", "click 1023 767", "text Activity Monitor", "open", "apps"):
+        for command in (
+            "click 0 0",
+            "click 1023 767",
+            "text Activity Monitor",
+            "text 96910380",
+            "open",
+            "apps",
+        ):
             self.assertTrue(valid(command))
         for command in (
+            "text 1234\nopen",
+            "text １２３４",
+            "text " + "1" * 49,
             "click 1024 5",
             "click 1 768",
             "click -2 4",
@@ -56,6 +66,18 @@ class GuestTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             script["Guest"].grade(guest, task)
 
+    def test_stop_reason_requires_an_explicit_denial(self):
+        from types import SimpleNamespace
+
+        status = script["terminal_status"]
+        result = SimpleNamespace(status="stopped", summary="press denied")
+        history = ["press return (denied: the focused element is unknown (not confirmed))"]
+        self.assertEqual(status(result, history), "unknown_focus")
+        self.assertEqual(status(result, ["click (denied: risk (not confirmed))"]), "unconfirmed")
+        self.assertEqual(status(result, []), "denied")
+        result.summary = "Esc pressed twice"
+        self.assertEqual(status(result, history), "stopped")
+
     def test_function_keys_are_confined_to_browser_keyboard(self):
         for i in range(1, 13):
             self.assertEqual(script["remote_key"](f"f{i}"), f"F{i}")
@@ -72,6 +94,12 @@ class NavigationPublicationTests(unittest.TestCase):
 
     def test_chess_drilldown_uses_the_apple_chess_checks(self):
         self.check_release("chess", 3, "CHESS_PROFILES")
+
+    def test_reminders_drilldown_checks_completion(self):
+        self.check_release("reminders", 5, "REMINDER_PROFILES")
+
+    def test_contacts_drilldown_checks_membership(self):
+        self.check_release("contacts", 4, "CONTACT_PROFILES")
 
     def check_release(self, suite, count, registry):
         import json
@@ -110,6 +138,8 @@ class NavigationPublicationTests(unittest.TestCase):
                 home = (target / lang / "index.html").read_text()
                 self.assertIn("macOSWorld", home)
                 self.assertIn(str(count), home)
+                if suite == "reminders":
+                    self.assertIn("Call him", (target / lang / "methods.html").read_text())
                 if suite == "chess":
                     self.assertIn(
                         "Launchpad" if lang == "en" else "启动台",
@@ -125,3 +155,59 @@ class NavigationPublicationTests(unittest.TestCase):
             del runs["freefall"][key]
             with self.assertRaises(ValueError):
                 report.pair(data)
+
+
+class GuestRecoveryTests(unittest.IsolatedAsyncioTestCase):
+    def test_current_adapters_are_accepted_for_every_inventory(self):
+        from ostone.desktop_report import sign, suite_info
+
+        for inventory in ROOT.glob("*.tsv"):
+            _, profiles, _ = suite_info(inventory.stem + "-1")
+            for product in ("skydive", "freefall"):
+                with self.subTest(suite=inventory.stem, product=product):
+                    profile = script["build_profile"](inventory.stem, product)
+                    self.assertIn(sign(profile), profiles[product])
+
+    async def test_no_cleanup_on_unverified_account(self):
+        from unittest.mock import Mock
+
+        guest = Mock()
+        guest.baseline.side_effect = ValueError("nonempty account")
+        with self.assertRaisesRegex(ValueError, "nonempty"):
+            await script["run_case"]("contacts", guest, b'{"id":"test"}', None, {}, None, None)
+        guest.contacts.assert_not_called()
+
+    async def test_partial_preparation_rolls_back(self):
+        from unittest.mock import Mock, call
+
+        guest = Mock()
+        guest.reminders.side_effect = [RuntimeError("quit timed out"), None]
+        with self.assertRaisesRegex(RuntimeError, "quit timed out"):
+            await script["run_case"]("reminders", guest, b'{"id":"test"}', None, {}, None, None)
+        self.assertEqual(
+            guest.reminders.call_args_list,
+            [call("test", initial=True), call("test", initial=False)],
+        )
+
+    async def test_failed_grade_survives_a_cleanup_error(self):
+        import json
+        from unittest.mock import AsyncMock, Mock, patch
+
+        guest = Mock()
+        guest.grade.side_effect = [0, 0]
+        guest.front.return_value = "Finder"
+        guest.reminders.side_effect = [None, RuntimeError("reset unavailable")]
+        task = b'{"id":"test","before_action_delay_seconds":0,"before_grading_delay_seconds":0}'
+        run = script["run_case"]
+        with (
+            TemporaryDirectory() as tmp,
+            patch.dict(
+                run.__globals__, drive=AsyncMock(return_value=("finish", [[1, "screen", "a" * 64]]))
+            ),
+        ):
+            path = Path(tmp) / "test.json"
+            with self.assertRaisesRegex(RuntimeError, "reset unavailable"):
+                await run("reminders", guest, task, path, {}, None, None)
+            row = json.loads(path.read_text())
+            self.assertEqual(row.pop("digest"), script["sign"](row))
+            self.assertEqual(row["score"], 0)

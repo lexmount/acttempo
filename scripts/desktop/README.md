@@ -54,3 +54,27 @@ sh scripts/desktop/run.sh out/macosworld out/chess --offline chess
 ```
 
 The original grader reads the preferences after 30 seconds. A passing score on player selection says nothing about which menu the agent used to open Chess.
+
+## Reminders
+
+Use the disposable guest with iCloud disabled. Open Reminders once, finish setup and grant the guest SSH session permission to automate Reminders and read local reminders. The only account must be Local, with one empty list named Reminders.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/reminders scripts/desktop/ssh.sh reminders
+sh scripts/desktop/run.sh out/macosworld out/reminders --offline reminders
+.venv/controller/bin/python -I -m ostone.paired out/reminders/paired.json out/reminders-report
+```
+
+One task starts with a reminder named Call him. The other four start with an empty account. Each grader reads the local store after 30 seconds. The runner records the original list ID before each task. It saves the grade before cleanup and removes additions even when the agent used an unexpected name. A changed account or a missing default list stops the run.
+
+## Contacts
+
+Use an offline Tart guest with just the default Managed via Tart card and no lists. Allow the guest SSH session to automate Contacts and access this local address book. The deletion task starts with a Shopping list. Its initial check must fail before the agent can act.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/contacts scripts/desktop/ssh.sh contacts
+sh scripts/desktop/run.sh out/macosworld out/contacts --offline contacts
+.venv/controller/bin/python -I -m ostone.paired out/contacts/paired.json out/contacts-report
+```
+
+The remote text field accepts ASCII letters, digits and spaces. A full-credit check reads the saved card or group. The Work task requires both the phone number and group membership. A correct phone number alone earns partial credit upstream and counts as a miss in this comparison.

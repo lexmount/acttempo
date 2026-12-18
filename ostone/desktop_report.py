@@ -15,12 +15,18 @@ SOURCE = "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce5
 PRODUCTS = {"skydive": "Skydive", "freefall": "Freefall"}
 PROFILES = {
     "skydive": {
+        "322a72aa8658dd0d586f2a0befbbb3e025c70fd1e1a8e2c6bb8eec04fb241ab0",
+        "22f8a016c94c6f75b6e38bb504da8e71b28826a806d120ca5e5cc57571df4a49",
+        "ce47e57d1f3490e0d92749db1c857f05529dea85c6cb43153628ea87fb4f8805",
         "96e55786b251cf0eca63258c4531846302c5d35057023cea4f92fd882ec621ff",
         "5951968cc16dc98ac36c733abf9f836d214381f5e404692bfe09f3073cdf4f20",
         "7d7f26e297f1ac3ca873a5899bfd21e254027bf0ef39fa1a41f945c8c461bf63",
         "ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c",
     },
     "freefall": {
+        "1a556a5cf6f540a99e887165a33bb58a4350c6ec1404c3c3bc905bce158612b4",
+        "5cbd329b40137bae1df4035bc7bb26943669fc8d5e2c55c41476bdd7135328c8",
+        "24cc2e9966fb17bbca7d09bd9e8e2a112dfc1bbd9913e7b60634f82894d13119",
         "b5f4687a6fd36f88e5a964740ac2c8e934ac2269449268fe4ed8f3d96a65908f",
         "f71e85c54f69903c5056d4a8cbe000d0a3585916acb841ebd6aede8ac399149c",
         "1229768862d4f1b07a4a2cc55407662f3a8b75fd708aaad9d18ff41c36c18154",
@@ -66,11 +72,17 @@ SETTINGS = [
 ]
 SETTINGS_PROFILES = {
     "skydive": {
+        "e0772879c46375138b95ae8b22af38a01ca8b3722533cc6256d2740952373a53",
+        "ddd10eb4cdbb9428360306a761a27f0e481f786b6e06761cd9dfec401cb33f68",
         "e2177442e5e6035d3a65c5070bc055194695f7b929449cdcbf3970422305f60c",
+        "000ec3f067e8c34e0afdbd53979d040ccca9c492fc9b97fb6066b4bed53a4943",
         "bb8654d423a52464d307ea9de48e1ca456b9cfcc690b509a3dcedf3da582b92b",
         "a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57",
     },
     "freefall": {
+        "f9b5e940457bc335c3fde76ab032a13bf5c498e5c8f175edba8f7532df49d066",
+        "e6ae0fd757024500190e8384401e5df496339a708bbdd96af619daa22ed4335d",
+        "7a33d4ef740230841a8e6ce88490000e48a5a887776802fa672ba485dfb3d974",
         "ab0b3c1b9f102e2f0ecc6e04c46b104a9d5735c6bdceab7f5d0c4f2950399852",
         "a994e77704a4b559efa23696f17c619be47f53f602a2dc304f157b4b6553c365",
         "8b9dfcf827224e6cbf120608ff1831c2264e170b427da3af1a28a2f768eb6526",
@@ -86,12 +98,68 @@ def sign(value):
 
 CHESS = ["Metal board", "Three moves ahead", "Computer vs human"]
 CHESS_PROFILES = {
-    "skydive": {"9f83ed9a9b55acf6f86c7362c6f44dcdee93d4e75a8b98583cb774035f1baf0e"},
-    "freefall": {"43f090f9c234360dd2c8f4530edf1b90ada097daf689b7cece17ec8064a56adb"},
+    "skydive": {
+        "9294868bcfc139cbe1a434613c9931ede97be809df4940fa43648d4ab4174370",
+        "8f1c9765d202929b91af884422071ba93d95a8143e7bcd04de54cc5e28f47a5b",
+        "4a00d65ad2fda15f4543327a81ca4000ddb62e8e110421ce3a301539c7f7974f",
+        "9f83ed9a9b55acf6f86c7362c6f44dcdee93d4e75a8b98583cb774035f1baf0e",
+    },
+    "freefall": {
+        "cae423a22194f69411487755f42c83d92466ee47cf5ec174ac980528bd4c774c",
+        "59c037327e4c346298dd531ec380096b62bef881cedf0170f6d1f730882a3c47",
+        "bda15a62d587dca2ecd44a049a42d10fd9399d61db807a3ac53355b1184efcc7",
+        "43f090f9c234360dd2c8f4530edf1b90ada097daf689b7cece17ec8064a56adb",
+    },
+}
+
+
+REMINDERS = [
+    "Complete Call him",
+    "Shopping list",
+    "Complete Easter egg",
+    "Oslo checkout",
+    "Bring home the cards",
+]
+REMINDER_PROFILES = {
+    "skydive": {
+        "d54aedcc075d4d5d5706d4db2399b3bdf2f3e244c353e69c690c957421cd3934",
+        "3ba17fd537c9a2f8d1e29c5bbad8f252fa91fd3e21a84560cd780a290aa07276",
+        "3f04c1fbf108866d52d3273a72a4d4d279888a012fa7b9bbc34b1fb9718fdf7e",
+    },
+    "freefall": {
+        "7a305005c015ce7a3b9663377a07d14d246e3c8d536e11d35bc26b807a233b23",
+        "7991e8cec0b2ccfe0922286bafb296e246a806a0f842581f202166e2d90bd5cf",
+        "a32214512cade8471adb838401810b2503cf917e2001c7ffe300d61464af6ccb",
+    },
+}
+
+
+CONTACTS = ["Ong KC", "Yumi Asai in Work", "Create Work", "Delete Shopping"]
+CONTACT_PROFILES = {
+    "skydive": {
+        "5eea1066430ef64bce12c86eb5beac5c17c4c86ba2b869c6fe05e99b09e8f2b8",
+        "4047a1d07587e214790bec2aa3b0188d00ab8c553cf8b0803a59a0eebdda92c3",
+    },
+    "freefall": {
+        "dfb9e6c8219764898f90084c185b5791f095a1ac66de8dcf8820a9a85b034084",
+        "fdf5dfc66cd93bba5f9350d06346d6747806da77f400944a6f07fa84c93ef149",
+    },
 }
 
 
 def suite_info(edition):
+    if edition == "contacts-1":
+        return (
+            CONTACTS,
+            CONTACT_PROFILES,
+            "b101aa04fc8b7d510a5140a564e5dc2f7d32d803cbc18acb8cac84325ceb562b",
+        )
+    if edition == "reminders-1":
+        return (
+            REMINDERS,
+            REMINDER_PROFILES,
+            "0cf8d6003a2c3fe16dabcf8389506c551fde795aae4603d4a7cbfc5bb8517338",
+        )
     if edition == "chess-1":
         return (
             CHESS,
@@ -134,7 +202,17 @@ def pair(data):
                 or r["task"] != digest
                 or sign(r["profile"]) not in profiles[p]
                 or r["status"]
-                not in {"timeout", "asked", "finish", "stopped", "output_limit", "done"}
+                not in {
+                    "timeout",
+                    "asked",
+                    "finish",
+                    "stopped",
+                    "output_limit",
+                    "done",
+                    "denied",
+                    "unknown_focus",
+                    "unconfirmed",
+                }
                 or type(r["score"]) is not int
                 or r["score"] not in (0, 100)
                 or not r["actions"]
@@ -185,14 +263,78 @@ def detail(r, t):
     )
 
 
+def copy_for(edition, t):
+    if edition == "contacts-1":
+        return (
+            t("Contacts", "通讯录"),
+            t("Managing contacts and lists on a Mac", "在 Mac 上管理联系人和列表"),
+            t(
+                "Saving the right number for Yumi Asai earns full credit only if the card also belongs to Work.",
+                "只有在 Yumi Asai 的电话号码正确且名片属于 Work 列表时，该题才算通过。",
+            ),
+            t(
+                "The local address book starts with the Tart user card. The deletion task also starts with a Shopping list. The grader checks the saved records after 30 seconds.",
+                "本地通讯录初始仅保留 Tart 用户的默认名片。删除题额外预置 Shopping 列表。操作结束 30 秒后，评分器读取实际保存的内容。",
+            ),
+        )
+    if edition == "chess-1":
+        return (
+            t("Chess", "国际象棋"),
+            t("Setting up a game in Apple Chess", "在 Mac 国际象棋中设置对局"),
+            t(
+                "These tasks test the board style, search depth and choice of players. They do not measure how well either product plays chess.",
+                "三道题分别检查棋盘样式、电脑思考步数和对局双方的设置，不涉及棋力。",
+            ),
+            t(
+                "The board and search tasks start in Chess. The player task starts in Finder. The upstream checks read preferences 30 seconds after the trial. They cannot verify the route through Launchpad or whether a game was played.",
+                "棋盘和思考步数两题从国际象棋应用开始，对局双方设置题从访达开始。原题在操作结束 30 秒后读取偏好设置，无法确认是否经由启动台进入，也无法确认是否实际下过棋。",
+            ),
+        )
+    if edition == "settings-1":
+        return (
+            t("System settings", "系统设置"),
+            t("Changing settings on a remote Mac", "在远程 Mac 上更改系统设置"),
+            t(
+                "The guest checks the resulting system preference. An open settings window alone earns no credit.",
+                "虚拟机直接检查设置的最终值。仅打开设置窗口不得分。",
+            ),
+            t(
+                "Each trial starts with the target preference unset or at its prescribed baseline. The guest runs the upstream full-credit checks after the grading delay and resets the preference between trials. The sample covers 17 English tasks.",
+                "每题开始前，虚拟机将对应设置恢复为初始值，确认尚未达标。操作结束后，按原题的等待时间执行满分检查。本组共有 17 道英文题。",
+            ),
+        )
+    if edition == "navigation-1":
+        return (
+            t("Navigation", "导航任务"),
+            t("Navigating a remote Mac", "在远程 Mac 上查找应用和设置"),
+            t(
+                "These results cover 12 English macOSWorld tasks on a local Sequoia guest. They exclude file and account workflows.",
+                "本组仅覆盖本地 Sequoia 虚拟机上的 12 道英文 macOSWorld 导航题，未涉及文件和账号任务。",
+            ),
+            t(
+                "The target must fail its check before the trial. After the specified delay we execute the original full-credit checks. Partial credit is excluded. Earlier Freefall sessions had fewer input controls. We retained their completed results. The guest initially lacked Klee. Both products repeated that task after we installed the Apple font.",
+                "测试前先确认目标尚未达成。操作结束后，按原题指定的时间等待，再执行原题的满分检查。部分得分按未通过计。早期 Freefall 测试支持的输入操作较少，已完成的成绩保留。虚拟机最初缺少原题要求的 Klee 字体。安装 Apple 提供的字体后，两款产品都重新测试了该题。",
+            ),
+        )
+    if edition == "reminders-1":
+        return (
+            t("Reminders", "提醒事项"),
+            t("Managing reminders on a Mac", "在 Mac 上管理提醒事项"),
+            t(
+                "Two tasks require marking an item complete. Creating it alone earns no full credit.",
+                "两道题要求把提醒标为已完成。只新建提醒拿不到满分。",
+            ),
+            t(
+                "The guest uses an empty local account. One task starts with an unfinished reminder named Call him. The grader reads the saved lists and completion flags 30 seconds after each task.",
+                "虚拟机使用空白本地账户。其中一题预先放入一条名为 Call him 的未完成提醒。每题结束 30 秒后，评分器读取清单和完成状态。",
+            ),
+        )
+    raise ValueError("Unknown desktop suite")
+
+
 def sections(rows, t, digest):
     total = len(rows)
-    settings = rows[0]["edition"] == "settings-1"
-    chess = rows[0]["edition"] == "chess-1"
-    name = t("System settings", "系统设置") if settings else t("Navigation", "导航任务")
-
-    if chess:
-        name = t("Chess", "国际象棋")
+    name, title, finding, notes = copy_for(rows[0]["edition"], t)
 
     def matrix(items):
         return table(
@@ -204,13 +346,7 @@ def sections(rows, t, digest):
     both = sum(r["sky"] * r["free"] for r in rows)
     yield {
         "lead": "<h1>"
-        + (
-            t("Setting up a game in Apple Chess", "在 Mac 国际象棋中设置对局")
-            if chess
-            else t("Changing settings on a remote Mac", "在远程 Mac 上更改系统设置")
-            if settings
-            else t("Navigating a remote Mac", "在远程 Mac 上查找应用和设置")
-        )
+        + (title)
         + "</h1><p>"
         + t(
             f"Skydive passed {sky} of {total} {name.lower()} tasks and Freefall passed {free}. Both passed {both}.",
@@ -234,24 +370,7 @@ def sections(rows, t, digest):
             "1 表示虚拟机状态通过满分检查，0 表示未通过。",
         )
         + "</p>",
-        "findings": "<p>"
-        + (
-            t(
-                "These tasks test the board style, search depth and choice of players. They do not measure how well either product plays chess.",
-                "三道题分别检查棋盘样式、电脑思考步数和对局双方的设置，不涉及棋力。",
-            )
-            if chess
-            else t(
-                "The guest checks the resulting system preference. An open settings window alone earns no credit.",
-                "虚拟机直接检查设置的最终值。仅打开设置窗口不得分。",
-            )
-            if settings
-            else t(
-                "These results cover 12 English macOSWorld tasks on a local Sequoia guest. They exclude file and account workflows.",
-                "本组仅覆盖本地 Sequoia 虚拟机上的 12 道英文 macOSWorld 导航题，未涉及文件和账号任务。",
-            )
-        )
-        + "</p>",
+        "findings": "<p>" + (finding) + "</p>",
     }
     yield dict(
         lead="<h1>" + t("Compare tasks", "逐题比较") + "</h1>",
@@ -288,24 +407,7 @@ def sections(rows, t, digest):
             "Skydive 1002552 和 Freefall 9f629e4（gpt-6-luna）通过 Chrome 控制同一台 1024 × 768 的 macOS 15.7.7 虚拟机。外层时限为 105 秒。Freefall 的规划器还设有 25 轮和 100 秒的上限。",
         )
         + "</p>",
-        notes="<p>"
-        + (
-            t(
-                "The board and search tasks start in Chess. The player task starts in Finder. The upstream checks read preferences 30 seconds after the trial. They cannot verify the route through Launchpad or whether a game was played.",
-                "棋盘和思考步数两题从国际象棋应用开始，对局双方设置题从访达开始。原题在操作结束 30 秒后读取偏好设置，无法确认是否经由启动台进入，也无法确认是否实际下过棋。",
-            )
-            if chess
-            else t(
-                "Each trial starts with the target preference unset or at its prescribed baseline. The guest runs the upstream full-credit checks after the grading delay and resets the preference between trials. The sample covers 17 English tasks.",
-                "每题开始前，虚拟机将对应设置恢复为初始值，确认尚未达标。操作结束后，按原题的等待时间执行满分检查。本组共有 17 道英文题。",
-            )
-            if settings
-            else t(
-                "The target must fail its check before the trial. After the specified delay we execute the original full-credit checks. Partial credit is excluded. Earlier Freefall sessions had fewer input controls. We retained their completed results. The guest initially lacked Klee. Both products repeated that task after we installed the Apple font.",
-                "测试前先确认目标尚未达成。操作结束后，按原题指定的时间等待，再执行原题的满分检查。部分得分按未通过计。早期 Freefall 测试支持的输入操作较少，已完成的成绩保留。虚拟机最初缺少原题要求的 Klee 字体。安装 Apple 提供的字体后，两款产品都重新测试了该题。",
-            )
-        )
-        + "</p>",
+        notes="<p>" + (notes) + "</p>",
     )
     yield dict(
         summary="<h1>"

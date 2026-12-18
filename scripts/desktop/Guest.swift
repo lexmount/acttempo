@@ -76,7 +76,7 @@ while let line = readLine() {
   default:
     let args = line.split(separator: " ")
     if line.hasPrefix("text "), line.count <= 53,
-      line.dropFirst(5).allSatisfy({ $0.isASCII && ($0.isLetter || $0 == " ") })
+      line.dropFirst(5).allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == " ") })
     {
       for ch in line.dropFirst(5) { key(0, [], String(ch)) }
     } else if args.count == 3, ["click","double","up","down"].contains(args[0]), let x = Int(args[1]), let y = Int(args[2]),

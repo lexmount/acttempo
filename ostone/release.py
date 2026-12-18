@@ -85,6 +85,14 @@ def titles(edition):
         "action-1": ACTION_TITLES,
         "navigation-1": DESKTOP_TITLES,
         "settings-1": SETTINGS_TITLES,
+        "contacts-1": {
+            "en": "Managing contacts and lists on a Mac · OStone",
+            "zh": "Mac 通讯录任务对比 · OStone",
+        },
+        "reminders-1": {
+            "en": "Managing reminders on a Mac · OStone",
+            "zh": "Mac 提醒事项任务对比 · OStone",
+        },
         "chess-1": {
             "en": "Setting up a game in Apple Chess · OStone",
             "zh": "Mac 国际象棋对局设置任务对比 · OStone",
@@ -235,27 +243,20 @@ def metadata(state):
         item["evidenceSha256"] = digest
         item["urls"][lang] = BASE + "/s/" + r["slug"]
         item["versions"][lang] = r["versionId"]
-    if editions == {"chess-1"}:
+    summaries = {
+        "chess-1": "Compare three Apple Chess tasks on a local macOS Sequoia guest.",
+        "settings-1": "Compare 17 preference changes on a local macOS Sequoia guest.",
+        "navigation-1": "Compare app and settings navigation on a local macOS Sequoia guest.",
+        "contacts-1": "Compare four tasks in Apple Contacts on a local macOS Sequoia guest.",
+        "reminders-1": "Compare five tasks in Apple Reminders on a local macOS Sequoia guest.",
+    }
+    if len(editions) == 1 and (edition := next(iter(editions))) in summaries:
         item.update(
-            title=titles("chess-1")["en"],
-            summary="Compare three Apple Chess tasks on a local macOS Sequoia guest.",
+            title=titles(edition)["en"],
+            summary=summaries[edition],
             benchmarkIds=["macosworld"],
         )
-        return {"reports": {"macosworld-chess": item}}
-    if editions == {"settings-1"}:
-        item.update(
-            title=SETTINGS_TITLES["en"],
-            summary="Compare 17 preference changes on a local macOS Sequoia guest.",
-            benchmarkIds=["macosworld"],
-        )
-        return {"reports": {"macosworld-settings": item}}
-    if editions == {"navigation-1"}:
-        item.update(
-            title=DESKTOP_TITLES["en"],
-            summary="Compare app and settings navigation on a local macOS Sequoia guest.",
-            benchmarkIds=["macosworld"],
-        )
-        return {"reports": {"macosworld-navigation": item}}
+        return {"reports": {"macosworld-" + edition.removesuffix("-1"): item}}
     if editions == {"action-1"}:
         item.update(
             title=ACTION_TITLES["en"],
