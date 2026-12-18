@@ -1368,11 +1368,15 @@ def export(root, output, inventory):
 
 
 def detail(r, t):
+    available = {p: name for p, name in PRODUCTS.items() if p in r}
     readings = ""
     if r["edition"] == "handoff-1" and r["key"].startswith("252f44"):
         readings = table(
             [t("Product", "产品"), t("Reference reports", "参考报文"), t("Notes", "备忘录")],
-            [[name, " / ".join(r[p]["reports"]), r[p]["observed"]] for p, name in PRODUCTS.items()],
+            [
+                [name, escape(" / ".join(r[p]["reports"])), escape(r[p]["observed"])]
+                for p, name in available.items()
+            ],
         )
     if r["edition"] == "assets-1" and r["key"].startswith("1ea850"):
         readings = table(
@@ -1384,7 +1388,7 @@ def detail(r, t):
             ],
             [
                 [name, r[p]["display_pixels"], r[p]["movie_pixels"], r[p]["upstream_score"]]
-                for p, name in PRODUCTS.items()
+                for p, name in available.items()
             ],
         )
     if r["edition"] == "lookup-1" and r["key"].startswith("09a146"):
@@ -1392,7 +1396,7 @@ def detail(r, t):
             [t("Product", "产品"), t("Files panel visible", "文件面板已显示")],
             [
                 [name, t("Yes", "是") if r[p]["files_panel"] else t("No", "否")]
-                for p, name in PRODUCTS.items()
+                for p, name in available.items()
             ],
         )
     if (
@@ -1409,7 +1413,7 @@ def detail(r, t):
         }
         readings = table(
             [t("Product", "产品"), t("Dialog response", "弹窗处理")],
-            [[name, labels[r[p]["dialog"]]] for p, name in PRODUCTS.items()],
+            [[name, labels[r[p]["dialog"]]] for p, name in available.items()],
         )
     if r["edition"] == "feeds-1" and r["key"].startswith(("e88568", "125631")):
         readings += table(
@@ -1424,7 +1428,7 @@ def detail(r, t):
                     t("Yes", "是") if r[p]["local_chengdu"] else t("No", "否"),
                     r[p]["upstream_score"],
                 ]
-                for p, name in PRODUCTS.items()
+                for p, name in available.items()
             ],
         )
     if r["edition"] == "notebooks-1" and r["key"].startswith(("05eb3a", "0a1b98")):
@@ -1436,7 +1440,7 @@ def detail(r, t):
                     "修正后的表格检查（不计入总分）",
                 ),
             ],
-            [[name, r[p]["table_check"]] for p, name in PRODUCTS.items()],
+            [[name, r[p]["table_check"]] for p, name in available.items()],
         )
     if r["edition"] == "calculator-1":
         readings = table(
@@ -1447,14 +1451,17 @@ def detail(r, t):
             ],
             [
                 [name, escape(r[p]["display"]), escape(r[p]["last_result"])]
-                for p, name in PRODUCTS.items()
+                for p, name in available.items()
             ],
         )
     return dict(
         lead=f'<a href="tasks.html">← {t("Tasks", "任务列表")}</a><h1>{r["id"]}</h1><a href="{r["url"]}">{r["key"]}</a>',
         comparison=table(
-            [t("Product", "产品"), t("Exit", "结束状态"), t("Full credit", "满分")],
-            [[name, r[p]["status"], r[p]["score"]] for p, name in PRODUCTS.items()],
+            [t("Product", "产品"), t("Exit", "结束状态"), t("Score / 100", "得分 / 100")],
+            [
+                [name, r[p]["status"], r[p]["score"]] if p in r else [name, "—", "—"]
+                for p, name in PRODUCTS.items()
+            ],
         ),
         notes=readings
         + "<p>"
@@ -1465,7 +1472,7 @@ def detail(r, t):
         + "</p>"
         + "".join(
             f"<h3>{name}</h3><pre>{escape(json.dumps(r[p]['actions'], indent=1))}</pre>"
-            for p, name in PRODUCTS.items()
+            for p, name in available.items()
         ),
     )
 

@@ -4,6 +4,10 @@ set -eu
 [ "$#" -ge 3 ] && [ "$#" -le 5 ] || exit 2
 product=${5:-both}
 case "$product" in both|freefall|skydive) ;; *) exit 2 ;; esac
+scripts=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$scripts/../.." && pwd)
+worker="$root/.venv/worker/bin/python"
+controller="$root/.venv/controller/bin/python"
 suite=${4:-navigation}
 if [ "$suite" = all ]; then
   unset OSTONE_CASE
@@ -12,13 +16,12 @@ if [ "$suite" = all ]; then
     name=$(basename "$inventory" .tsv)
     sh "$0" "$1" "$2/$name" "$3" "$name" "$product"
   done
+  if [ "$product" = both ]; then
+    "$controller" -I "$scripts/coverage.py" "$1" "$2" "$2/coverage.csv" --require-paired
+  fi
   exit 0
 fi
 case "$suite" in navigation|settings|chess|reminders|contacts|notes|music|editor|dock|calculator|notebooks|finder|quicktime|transfers|dialogs|lookup|assets|cold|authoring|sharing|web|feeds|handoff|signin) ;; *) exit 2 ;; esac
-scripts=$(cd "$(dirname "$0")" && pwd)
-root=$(cd "$scripts/../.." && pwd)
-worker="$root/.venv/worker/bin/python"
-controller="$root/.venv/controller/bin/python"
 checkout=$1
 output=$2
 case "$suite" in cold|authoring|sharing|web|feeds|handoff|signin) disposable=1 ;; *) disposable=${OSTONE_FRESH:-0} ;; esac

@@ -124,10 +124,10 @@ def task_view(rows, t, *, modes=None):
             outcomes[k] = explorer.Outcome("pass" if value == 1 else "fail", label, case_link(r))
         tasks.append(
             explorer.Task(
-                f'<a href="{case_link(r)}">{r["id"]}</a> · {r["arm"]}',
+                f'<a href="{case_link(r)}">{esc(r.get("label", r["id"]))}</a> · {r["arm"]}',
                 outcomes,
                 {"arm": r["arm"]},
-                r["id"],
+                r.get("label", r["id"]),
             )
         )
     return explorer.same_task_explorer(
@@ -139,7 +139,11 @@ def task_view(rows, t, *, modes=None):
         filters=[
             explorer.Filter(
                 "arm",
-                t("Event", "事件") if modes else t("Input", "输入"),
+                t("Category", "类别")
+                if modes and rows and "label" in rows[0]
+                else t("Event", "事件")
+                if modes
+                else t("Input", "输入"),
                 [
                     ("", labels.any),
                     *(modes or [("typed", t("Text", "文字")), ("audio", t("Speech", "语音"))]),
@@ -700,7 +704,12 @@ def build(source, output):
         "web-1",
         "sharing-1",
     )
-    if desktop:
+    if isinstance(data, dict) and data.get("edition") == "macosworld-1":
+        from . import desktop_overview
+
+        desktop = desktop_overview.EDITION
+        rows = desktop_overview.rows(data)
+    elif desktop:
         from .desktop_report import pair
 
         rows = pair(data)
@@ -748,7 +757,14 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
         return en if language == "en" else zh
 
     suite = "MiniWoB++"
-    if desktop:
+    if desktop == "macosworld-1":
+        from . import desktop_overview
+
+        pages = desktop_overview.sections(rows, t, digest)
+        render_detail = desktop_overview.detail
+        stamp = "e2ca833"
+        suite = "macOSWorld"
+    elif desktop:
         from . import desktop_report
 
         pages = desktop_report.sections(rows, t, digest)

@@ -87,6 +87,10 @@ def titles(edition):
             "en": "When agents stop clicking on Full-Duplex-Bench · OStone",
             "zh": "Full-Duplex-Bench 操作打断评测 · OStone",
         },
+        "macosworld-1": {
+            "en": "Skydive and Freefall on macOSWorld · OStone",
+            "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · OStone",
+        },
         "navigation-1": DESKTOP_TITLES,
         "settings-1": SETTINGS_TITLES,
         "signin-1": {"en":"Signing in to a Mac · OStone","zh":"登录 Mac · OStone"},
@@ -198,14 +202,18 @@ def track(folder, language):
 
 
 def package(source, folder, language):
+    data = json.loads(source.read_bytes())
+    edition = data.get("edition", "standalone-1") if isinstance(data, dict) else "legacy"
+    if edition == "macosworld-1":
+        from .desktop_overview import flat, require_paired, rows
+
+        require_paired([flat(r) for r in rows(data)])
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     release = track(folder, language)
     if release.operation_journal.exists() or release.binding_journal.exists():
         raise ValueError("Resume unfinished publication before rebuilding")
     if release.receipt.exists() and not json.loads(release.receipt.read_bytes()).get("verified"):
         raise ValueError("Resume unverified publication first")
-    data = json.loads(source.read_bytes())
-    edition = data.get("edition", "standalone-1") if isinstance(data, dict) else "legacy"
     title = titles(edition)[language]
     if (
         release.profile.exists()
@@ -288,6 +296,7 @@ def metadata(state):
         item["urls"][lang] = BASE + "/s/" + r["slug"]
         item["versions"][lang] = r["versionId"]
     summaries = {
+        "macosworld-1": "Compare Skydive and Freefall on 231 English macOSWorld tasks.",
         "chess-1": "Compare three Apple Chess tasks on a local macOS Sequoia guest.",
         "settings-1": "Compare 17 preference changes on a local macOS Sequoia guest.",
         "navigation-1": "Compare app and settings navigation on a local macOS Sequoia guest.",

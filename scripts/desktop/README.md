@@ -121,8 +121,10 @@ The upstream score uses the saved value. Entering a number directly can leave th
 Run this command against the output tree created by `all`. It also works during a partial run.
 
 ```sh
-.venv/controller/bin/python -I scripts/desktop/coverage.py out/macosworld out/results out/coverage.csv
+.venv/controller/bin/python -I scripts/desktop/coverage.py out/macosworld out/results out/coverage.csv --report out/report
 ```
+
+Open `out/report/en/index.html` or `out/report/zh/index.html`. Use a new report directory for each build. The report compares only paired tasks and links to individual trials from the inventory. Both `all both` and the publication packager require complete coverage.
 
 The CSV includes every upstream task. A blank score means there is no verified standalone result for that product. Zero means the trial ran and did not receive full credit. A row counts as paired only when both products have valid records for the same task. Pilot runs are excluded. Add `--require-paired` to write the audit and exit with an error if either product is missing a result on any of the 231 tasks.
 

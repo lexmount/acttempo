@@ -18,19 +18,96 @@ class DesktopCoverageTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             require([])
 
+    def test_desktop_report_uses_only_matched_trials_and_keeps_failures(self):
+        import hashlib
+        import json
+        from unittest.mock import patch
+
+        from bs4 import BeautifulSoup
+
+        from ostone import desktop_overview as study
+        from ostone import desktop_report as report
+        from ostone import paired, release
+
+        def digest(data):
+            return hashlib.sha256(data.encode()).hexdigest()
+
+        tasks = {
+            f"tasks/sys_apps/{key}.json": json.dumps(
+                dict(id=key, task={"en": "Open <Finder> & check"}, snapshot={"en": "test"})
+            )
+            for key in ("one", "two", "three")
+        }
+        lines = [(path, digest(raw)) for path, raw in sorted(tasks.items())]
+        pin = digest("".join(f"{path} {sha}\n" for path, sha in lines))
+        inventory = "".join(f"{path}\t{sha}\n" for path, sha in lines)
+        profiles = {p: {report.sign({"product": p})} for p in report.PRODUCTS}
+        runs = {p: {} for p in profiles}
+        for path, sha in lines:
+            key = Path(path).stem
+            for p in profiles:
+                if key == "three" or (key == "two" and p == "skydive"):
+                    continue
+                row = dict(
+                    id=key,
+                    task=sha,
+                    profile={"product": p},
+                    status="finish",
+                    score=100 if p == "freefall" else 0,
+                    actions=[[1.2, "screen", "a" * 64]],
+                )
+                runs[p][key] = {**row, "digest": report.sign(row)}
+        data = dict(
+            edition=study.EDITION, tasks=tasks, inventories={"navigation": inventory}, runs=runs
+        )
+        info = (["Open", "Open", "Other"], profiles, digest(inventory))
+        with (
+            TemporaryDirectory() as tmp,
+            patch.object(study, "TASKS_SHA", pin),
+            patch.object(study, "suite_info", return_value=info),
+        ):
+            source = Path(tmp) / "source.json"
+            source.write_text(json.dumps(data))
+            site = Path(tmp) / "site"
+            paired.build(source, site)
+            for lang in ("en", "zh"):
+                root = site / lang
+                html = BeautifulSoup((root / "index.html").read_text(), "html.parser")
+                self.assertIn("1/3", html.get_text())
+                self.assertIn("0/1", html.get_text())
+                self.assertIn("1/1", html.get_text())
+                self.assertIn(
+                    "Open &lt;Finder&gt; &amp; check", (root / "sys_apps-one.html").read_text()
+                )
+                self.assertTrue((root / "sys_apps-two.html").exists())
+                self.assertTrue((root / "sys_apps-three.html").exists())
+            with self.assertRaisesRegex(ValueError, "1/3"):
+                release.package(source, Path(tmp) / "publish", "en")
+            runs["freefall"]["two"]["score"] = 0
+            with self.assertRaises(ValueError):
+                study.rows(data)
+            del tasks["tasks/sys_apps/three.json"]
+            with self.assertRaises(ValueError):
+                study.rows(data)
+
     def test_zero_is_a_run_and_missing_is_not(self):
         import hashlib
         import json
         from unittest.mock import patch
 
+        from ostone import desktop_overview as study
         from ostone.desktop_report import sign
 
-        audit = runpy.run_path(str(ROOT / "coverage.py"))["coverage"]
+        def audit(checkout, root):
+            return [study.flat(r) for r in study.rows(study.collect(checkout, root, root))]
+
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "tasks/sys_apps/example.json"
             source.parent.mkdir(parents=True)
-            source.write_text('{"id":"example","snapshot":{"en":"snapshot_used_en"}}')
+            source.write_text(
+                '{"id":"example","task":{"en":"Example"},"snapshot":{"en":"snapshot_used_en"}}'
+            )
             digest = hashlib.sha256(source.read_bytes()).hexdigest()
             line = f"tasks/sys_apps/example.json {digest}\n"
             (root / "example.tsv").write_text(line)
@@ -38,9 +115,8 @@ class DesktopCoverageTests(unittest.TestCase):
             products = ("freefall", "skydive")
             profiles = {p: {sign({"product": p})} for p in products}
             with patch.dict(
-                audit.__globals__,
+                vars(study),
                 {
-                    "__file__": str(root / "coverage.py"),
                     "TASKS_SHA": pin,
                     "suite_info": lambda _: (["Example"], profiles, pin),
                 },
