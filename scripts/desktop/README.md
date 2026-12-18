@@ -272,3 +272,13 @@ The weather task starts with the original [WSSS observation link](https://tgftp.
 ```sh
 sh scripts/desktop/run.sh out/macosworld out/results/handoff scripts/desktop/ssh.sh handoff freefall
 ```
+
+## Signing in
+
+This task needs Screen Sharing inside the host-only guest. Use an image with automatic login to admin and no existing ec2-user. On each controller, provide a private executable at ~/.ssh/ostone-screen-auth that writes the disposable guest’s Screen Sharing password to stdout. The runner connects to that guest’s loopback service over the pinned SSH connection. It never opens a Screen Sharing window on the host.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/signin scripts/desktop/ssh.sh signin freefall
+```
+
+The runner creates a standard account with a random password and logs out of the setup session. The agent must select ec2-user, send the six-digit code from the original prompt as one text entry and submit it. Only the test console translates that entry to the temporary password. The original check accepts any console session. OStone also verifies that ec2-user owns the console. The runner discards the entire guest after the trial.

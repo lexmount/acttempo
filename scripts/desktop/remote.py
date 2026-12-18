@@ -94,6 +94,7 @@ def tasks(root, suite="navigation"):
             "web": 6,
             "feeds": 6,
             "handoff": 2,
+            "signin": 1,
         }[suite]
     ):
         raise ValueError("Missing tasks")
@@ -1029,14 +1030,19 @@ async def drive(browser, guest, task, launcher, suite):
     await page.context.route("**/*", lambda r: r.abort())
     await page.context.route_web_socket("**/*", lambda ws: ws.close())
     actions = []
-    pipe = await asyncio.create_subprocess_exec(
-        "/bin/sh",
-        guest.ssh,
-        "~/ostone/guest",
-        env=ENV,
-        stdin=asyncio.subprocess.PIPE,
-        stdout=asyncio.subprocess.PIPE,
-        limit=5_000_000,
+    signin = suite == "signin"
+    pipe = (
+        None
+        if signin
+        else await asyncio.create_subprocess_exec(
+            "/bin/sh",
+            guest.ssh,
+            "~/ostone/guest",
+            env=ENV,
+            stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE,
+            limit=5_000_000,
+        )
     )
 
     async def read():
@@ -1054,7 +1060,9 @@ async def drive(browser, guest, task, launcher, suite):
             or source["frame"] != page.main_frame
             or page.url != "about:blank"
             or not valid(
-                cmd,
+                cmd.replace("hover ", "click ", 1)
+                if signin and isinstance(cmd, str) and cmd.startswith("hover ")
+                else cmd,
                 web=suite == "web" or station,
                 editor=suite == "editor",
                 calculator=calc,
@@ -1084,15 +1092,25 @@ async def drive(browser, guest, task, launcher, suite):
                     return None
             if calc and cmd.startswith("text "):
                 cmd = "math " + cmd[5:]
-            pipe.stdin.write((cmd + "\n").encode())
-            result = await read()
+            if signin:
+                if guest.call(
+                    "stat -f %Su /dev/console"
+                ) != "root" or not await guest.console.perform(cmd):
+                    return None
+                result = "ok"
+            else:
+                pipe.stdin.write((cmd + "\n").encode())
+                result = await read()
             if result == "unavailable":
                 return None
             if result != "ok":
                 raise RuntimeError("Rejected guest operation")
             await asyncio.sleep(0.8)
-        pipe.stdin.write(b"screen\n")
-        data = await read()
+        if signin:
+            data = await guest.console.picture()
+        else:
+            pipe.stdin.write(b"screen\n")
+            data = await read()
         raw = base64.b64decode(data, validate=True)
         if not raw.startswith(b"\xff\xd8"):
             raise ValueError("Invalid guest frame")
@@ -1107,6 +1125,18 @@ async def drive(browser, guest, task, launcher, suite):
     try:
         await page.expose_binding("remote", rpc)
         await page.set_content((HERE / "remote.html").read_text())
+        if signin:
+            await page.evaluate("""() => {
+               for (const k of ["apps","utilities","settings","open"]) document.querySelector('[data-key="'+k+'"]').remove();
+               document.querySelector('aside p:nth-of-type(2)').textContent='Click a user to select it. To hover, enable Hover and click a point. Send text types into the selected field.';
+               const b=document.createElement("button");
+               b.textContent="Hover";
+               b.onclick=()=>{b.disabled=true;img.addEventListener("pointerup",e=>{
+                 e.stopImmediatePropagation();origin=null;b.disabled=false;
+                 act("hover "+Math.floor(e.offsetX*1024/img.clientWidth)+" "+Math.floor(e.offsetY*768/img.clientHeight));
+               },{capture:true,once:true})};
+               document.querySelector("#finish").before(b);
+            }""")
         if suite == "authoring":
             await page.evaluate("""() => {
               const old=document.querySelector('input'), input=document.createElement('textarea');
@@ -1184,12 +1214,13 @@ async def drive(browser, guest, task, launcher, suite):
                 Path("skydive.active").unlink()
         finally:
             try:
-                pipe.stdin.close()
-                try:
-                    await asyncio.wait_for(pipe.wait(), 5)
-                except TimeoutError:
-                    pipe.kill()
-                    await pipe.wait()
+                if pipe is not None:
+                    pipe.stdin.close()
+                    try:
+                        await asyncio.wait_for(pipe.wait(), 5)
+                    except TimeoutError:
+                        pipe.kill()
+                        await pipe.wait()
             finally:
                 await page.context.close()
 
@@ -1215,6 +1246,8 @@ def build_profile(suite, product):
         assets.extend([HERE / "fixtures.json", HERE.parents[1] / "ostone" / "metar.py"])
     if suite in ("web", "feeds", "handoff"):
         assets.append(HERE / "web.py")
+    if suite == "signin":
+        assets.extend([HERE / "fresh.py", HERE / "signin.py"])
     if sky:
         assets.append(src)
     profile = dict(
@@ -1326,7 +1359,8 @@ rmdir ~/.ostone-new-guest
 test "$HOME" = /Users/admin
 test ! -e ~/Documents/Empty.dmg
 test ! -e ~/Documents/Empty.dmg.cdr""")
-    guest.reset()
+    if suite != "signin":
+        guest.reset()
     setup = {
         "settings": guest.preferences,
         "chess": guest.chess,
@@ -1403,6 +1437,8 @@ end tell'""")
             ]
             guest.call("open -F -a " + expected)
         await asyncio.sleep(task["before_action_delay_seconds"])
+        if suite == "signin" and guest.call("stat -f %Su /dev/console") != "root":
+            raise ValueError("Login window unavailable")
         recording = key.startswith("1ea850")
         if recording:
             if guest.recording_dimensions()[1] != "none":
@@ -1485,6 +1521,9 @@ end tell'""")
         if suite == "feeds" and key.startswith(("e88568", "125631")):
             local = guest.chengdu()
             row.update(local_chengdu=local, upstream_score=grade, score=100 if local else grade)
+        if suite == "signin":
+            matched = guest.call("stat -f %Su /dev/console") == "ec2-user"
+            row.update(test_account=matched, upstream_score=grade, score=grade if matched else 0)
         row.update(event)
         row["digest"] = sign(row)
         path.with_suffix(".tmp").write_text(json.dumps(row, indent=2))
@@ -1577,9 +1616,18 @@ async def main(args):
         async with async_playwright() as pw:
             browser = await pw.chromium.launch(channel="chrome", headless=not sky)
             for file, path in todo:
-                await run_case(args.suite, guest, file, path, profile, browser, launcher)
+                from contextlib import nullcontext
+
+                session = nullcontext()
+                if args.suite == "signin":
+                    import runpy
+
+                    session = runpy.run_path(str(HERE / "signin.py"))["session"](guest, ENV)
+                async with session:
+                    await run_case(args.suite, guest, file, path, profile, browser, launcher)
             await browser.close()
-            guest.reset()
+            if args.suite != "signin":
+                guest.reset()
 
 
 if __name__ == "__main__":
@@ -1615,6 +1663,7 @@ if __name__ == "__main__":
             "web",
             "feeds",
             "handoff",
+            "signin",
         ),
         default="navigation",
     )

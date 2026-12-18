@@ -332,6 +332,9 @@ class NavigationPublicationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 metar_score(bad, first)
 
+    def test_signin_drilldown(self):
+        self.check_release("signin", 1, "SIGNIN_PROFILES")
+
     def test_metar_drilldown(self):
         self.check_release("handoff", 2, "HANDOFF_PROFILES")
 
@@ -411,6 +414,8 @@ class NavigationPublicationTests(unittest.TestCase):
                     score=100 if product == "skydive" else 0,
                     actions=[[0.25, "screen", "f" * 64]],
                 )
+                if suite == "signin":
+                    row.update(test_account=bool(row["score"]), upstream_score=100)
                 if suite == "handoff" and key.startswith("252f44"):
                     reports = [
                         "WSSS 182130Z 32003KT 9999 SCT016 BKN160 28/26 Q1010 NOSIG",

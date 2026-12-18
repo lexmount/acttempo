@@ -694,6 +694,7 @@ def build(source, output):
         "assets-1",
         "cold-1",
         "authoring-1",
+        "signin-1",
         "handoff-1",
         "feeds-1",
         "web-1",
