@@ -680,6 +680,7 @@ def build(source, output):
         "chess-1",
         "reminders-1",
         "contacts-1",
+        "notes-1",
     )
     if desktop:
         from .desktop_report import pair

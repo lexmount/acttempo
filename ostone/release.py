@@ -89,6 +89,10 @@ def titles(edition):
         },
         "navigation-1": DESKTOP_TITLES,
         "settings-1": SETTINGS_TITLES,
+        "notes-1": {
+            "en": "Writing and formatting notes on a Mac · OStone",
+            "zh": "在 Mac 上创建备忘录并排版 · OStone",
+        },
         "contacts-1": {
             "en": "Managing contacts and lists on a Mac · OStone",
             "zh": "Mac 通讯录任务对比 · OStone",
@@ -251,6 +255,7 @@ def metadata(state):
         "chess-1": "Compare three Apple Chess tasks on a local macOS Sequoia guest.",
         "settings-1": "Compare 17 preference changes on a local macOS Sequoia guest.",
         "navigation-1": "Compare app and settings navigation on a local macOS Sequoia guest.",
+        "notes-1": "Compare five macOSWorld tasks in Apple Notes, from headings to checklists.",
         "contacts-1": "Compare four tasks in Apple Contacts on a local macOS Sequoia guest.",
         "reminders-1": "Compare five tasks in Apple Reminders on a local macOS Sequoia guest.",
     }

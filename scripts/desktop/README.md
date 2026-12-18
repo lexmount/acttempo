@@ -77,4 +77,16 @@ sh scripts/desktop/run.sh out/macosworld out/contacts --offline contacts
 .venv/controller/bin/python -I -m ostone.paired out/contacts/paired.json out/contacts-report
 ```
 
-The remote text field accepts ASCII letters, digits and spaces. A full-credit check reads the saved card or group. The Work task requires both the phone number and group membership. A correct phone number alone earns partial credit upstream and counts as a miss in this comparison.
+The remote text field accepts ASCII letters, digits, spaces, periods, colons and hyphens. A full-credit check reads the saved card or group. The Work task requires both the phone number and group membership. A correct phone number alone earns partial credit upstream and counts as a miss in this comparison.
+
+## Notes
+
+Use a disposable offline guest with one empty **On My Mac** account. Open Notes once to dismiss the welcome screen and grant the guest SSH session access to Notes. Each trial starts with Finder in front. Cleanup removes the trial notes, including items in Recently Deleted.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/notes scripts/desktop/ssh.sh notes
+sh scripts/desktop/run.sh out/macosworld out/notes --offline notes
+.venv/controller/bin/python -I -m ostone.paired out/notes/paired.json out/notes-report
+```
+
+The five tasks use the upstream HTML checks. My Journey and Meeting Minutes require a native title. The grocery list requires list items. The address task checks the order of five addresses and accepts a plain list without checkboxes.
