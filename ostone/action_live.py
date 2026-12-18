@@ -110,30 +110,35 @@ async def stream_audio(agent, samples):
     return began, end
 
 
+def read_speech(path):
+    import numpy as np
+    import soundfile as sf
+
+    # Direct integer reads round a float WAV in [-1, 1] to at most one PCM unit.
+    data, rate = sf.read(path, dtype="float64")
+    if data.ndim != 1 or not len(data) or rate not in (16000, 24000) or not np.isfinite(data).all():
+        raise ValueError("Expected finite mono 16 or 24 kHz speech")
+    pcm = (data * 32768).round().clip(-32768, 32767).astype("<i2")
+    if rate == 16000:
+        from freefall.audio.sources import resample
+
+        pcm = np.frombuffer(resample(pcm.tobytes(), rate, 24000), dtype="<i2")
+    if np.max(np.abs(pcm.astype(np.int32))) < 32:
+        raise ValueError("Near-silent speech after conversion to PCM16")
+    return pcm
+
+
 async def trial(start, clip, offset, launcher):
     if launcher:
         from .worker import require_vm
 
         require_vm()
 
-    import soundfile as sf
     from playwright.async_api import async_playwright
 
     from .browser_live import audio_device
 
-    def read(path):
-        samples, hz = sf.read(path, dtype="int16")
-        if samples.ndim == 1 and hz == 16000:
-            import numpy as np
-            from freefall.audio.sources import resample
-
-            samples = np.frombuffer(resample(samples.tobytes(), 16000, 24000), dtype="<i2")
-            hz = 24000
-        if hz != 24000 or samples.ndim != 1 or not len(samples):
-            raise ValueError("Expected mono 24kHz WAV")
-        return samples
-
-    prompt, phrase = read(start), read(clip)
+    prompt, phrase = read_speech(start), read_speech(clip)
 
     def command(action):
         return subprocess.check_output([launcher, action], timeout=10, text=True).strip()

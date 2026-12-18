@@ -98,6 +98,17 @@ def measure(row, kind, offset):
     )
 
 
+def check_legacy_fdb(kind, trace, revision, history, metrics):
+    if revision not in history:
+        return
+    if kind == "barge_in":
+        raise ValueError("Repeat float WAV interruptions with scaled PCM16")
+    if (revision == history[0] and not metrics["started"]) or any(
+        t - trace["start"] < 4162 for t, _ in trace["events"]
+    ):
+        raise ValueError("Repeat event with enabled controls visible")
+
+
 def versions(product, suite="cekura"):
     sky = product == "skydive"
     files = ["interruption.py", "action_live.py", "interruptions.tsv", "batch.py"]
@@ -233,15 +244,8 @@ def run(args, cancelled=lambda: False):
                 {key: path}, destination, profile, collect, revision=allowed, workers=1
             )[key]
             metrics = measure(result, *items[key][:2])
-            if (
-                args.suite == "fdb"
-                and allowed in history
-                and (
-                    (allowed == history[0] and not metrics["started"])
-                    or any(t - result["start"] < 4162 for t, _ in result["events"])
-                )
-            ):
-                raise ValueError(f"Repeat {key} with the enabled controls visible")
+            if args.suite == "fdb":
+                check_legacy_fdb(items[key][0], result, allowed, history, metrics)
             return metrics
 
         if sky or args.offline:
