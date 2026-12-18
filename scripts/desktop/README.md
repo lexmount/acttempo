@@ -1,6 +1,6 @@
-# macOSWorld navigation
+# macOSWorld desktop tasks
 
-These 12 English tasks check macOS app windows and settings. Each product sees the same remote display in Chrome. The product can click the image, scroll and use the page controls. The guest returns a fresh screenshot after each action. The recording keeps the command, elapsed time and image digest.
+The runner covers a subset of the English tasks in macOSWorld. Each TSV file lists the exact tasks and their SHA-256 hashes. Each product sees the same remote display in Chrome. The product can click or drag on the image, scroll and use the page controls. The guest returns a fresh screenshot after each action. The recording keeps the command, elapsed time and image digest.
 
 ## Test machine
 
@@ -19,7 +19,17 @@ git -C out/macosworld checkout e2ca8334b3765537e5c1c428ce57990248a1bb5f
 tart run ostone-sequoia --no-graphics --no-audio --no-clipboard --net-host &
 ```
 
-Once the guest desktop is ready, run both products and export the comparison.
+Use `all` to run every registered suite. The final argument selects `freefall`, `skydive` or `both`. The default is `both`. Only the Freefall run needs an API key. The Skydive run requires the dedicated controller VM. Run one product at a time per guest.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results scripts/desktop/ssh.sh all freefall
+sh scripts/desktop/run.sh out/macosworld out/results scripts/desktop/ssh.sh all skydive
+sh scripts/desktop/run.sh out/macosworld out/results --offline all both
+```
+
+To split the work between controllers, copy the first controller's result tree to the second before starting its run. Each suite keeps separate product directories. A restart skips verified records and stops on changed or withdrawn evidence. The offline command requires complete records for both products and writes a paired JSON file per suite.
+
+For the 12 navigation tasks alone, omit the suite name.
 
 ```sh
 sh scripts/desktop/run.sh out/macosworld out/desktop scripts/desktop/ssh.sh
@@ -90,3 +100,11 @@ sh scripts/desktop/run.sh out/macosworld out/notes --offline notes
 ```
 
 The five tasks use the upstream HTML checks. My Journey and Meeting Minutes require a native title. The grocery list requires list items. The address task checks the order of five addresses and accepts a plain list without checkboxes.
+
+## Music, Script Editor and Dock
+
+Use `music` with an empty Music library and the app volume at 100%. Dismiss the welcome screen and set the list size to Medium. The four tasks cover volume, list size, crossfade settings and a playlist folder named Cyclist. The file location task is excluded because the English control label in Sequoia differs from the text the upstream check requires.
+
+Use `editor` with Script Editor closed. Each task opens a blank document with AppleScript selected and a tab width of four spaces. Text input is limited to two digits. Both tasks require leaving the settings panel open.
+
+Use `dock` with Safari and Freeform in the Dock, FaceTime followed by Calendar and Contacts, and Console absent. The guest uses its own layout in place of the AWS Dock backup. Each trial saves the guest preferences and checks the pinned icons after restoring them. The upstream Console check also accepts a temporary icon.

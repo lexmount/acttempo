@@ -16,6 +16,7 @@ SOURCE = "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce5
 PRODUCTS = {"skydive": "Skydive", "freefall": "Freefall"}
 PROFILES = {
     "skydive": {
+        "38526895e6e9545d36d8a4c7ac446a1aa769f1b4a507a422f034572ed3884ab1",
         "1a49ff27d6608871bb304d1696518a2e68c2a2df5829af72ab5529f2ca4f1a6b",
         "6e17f8ab8ec3102c8c4b3ac8711d940ed8fce478149b2a51a34cdfe2018112be",
         "f87af54f4dc9080766c3f4650cd0ed485211fa5592f0bd8924ee693182870d10",
@@ -29,6 +30,7 @@ PROFILES = {
         "ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c",
     },
     "freefall": {
+        "848821e933dacc4b9550bb4bdffe8a1cef555438093094d6742b785dc8781d46",
         "561dc3d60707b0959187d48b05844e72ee0d6b33c121cb5acfabdf5b62a63194",
         "fc3c39607c1aad4644773dc5286d10bdb101d86dd12e39f3d6491928bbff107c",
         "7cedcbc057657e3c12636316a858c774fe95f4a9e8c433070384b76de304b71d",
@@ -81,6 +83,7 @@ SETTINGS = [
 ]
 SETTINGS_PROFILES = {
     "skydive": {
+        "98db700133a34f8f9a5bbd72e9399265d1f413d7b7e499c68d6d5627f11343df",
         "2111ef720ca9d710b1337aac3cb03bac7d153161ade0164a54438de7767ddb54",
         "8c1b47f19e481cf64e79e394e1b32df1633f1c9eb13b6331ed7665de19702173",
         "24b6ca1a727ed09be85279dadb4408f971b447f42546e5dd518bd612f4d6bc4b",
@@ -93,6 +96,7 @@ SETTINGS_PROFILES = {
         "a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57",
     },
     "freefall": {
+        "f3316e4b3079bf8b44e0937a1cb773765fcfabb53672848924b1194128f866a4",
         "a6fb1bd8a123ffd521011dd1cc95cfc1714053ffe3d569b69ebd210673754487",
         "57c35494f37e783a1e7d8197a2b40924c599d8a5f2e71e478fce8dacec4809e5",
         "0ea4560ca6f83398769e963684683accf3facfefcc0327fe3b61940624450fda",
@@ -116,6 +120,7 @@ def sign(value):
 CHESS = ["Metal board", "Three moves ahead", "Computer vs human"]
 CHESS_PROFILES = {
     "skydive": {
+        "99db38ee2b1fad10eb3003b245dacf4955344f74a085426c87458edd6847c4aa",
         "ea1f1b4c091ddca83103f5344672528c1f8f325075153549b054c4ddfe783987",
         "e7c06c8665f048255e6c1714384cff6a40823b7ad7954978d81a15310c519f83",
         "cf270da4040bdffff5b219f5f61f26e7f519ba50b2d758b977502b431880136f",
@@ -126,6 +131,7 @@ CHESS_PROFILES = {
         "9f83ed9a9b55acf6f86c7362c6f44dcdee93d4e75a8b98583cb774035f1baf0e",
     },
     "freefall": {
+        "a0c1ca020a8dd62f7fd24d8244b447412e0923cd93364c2a7e960723e3b61f4f",
         "1105e3597c8ed618f1712cc30ccfdaef07f5fe4e6c6237d7c807c8f7af416a01",
         "c993fb6e0573f091c89a067c0d8f307e80e5b8e314c0008097f813eec61d2464",
         "3c270669ab1ed15a1327195d0714d93be976db92fbfee4a51708e1912d7f5cec",
@@ -147,6 +153,7 @@ REMINDERS = [
 ]
 REMINDER_PROFILES = {
     "skydive": {
+        "d702eb6c7c0eccba2c826ea5d5a065199e271bf010971d453828d7a51431eb75",
         "caeae460df32d80c5441a1880f79fb585e7832712c102416faa20f0cadd15858",
         "55d6ef021940d4f4a1b716ce80baecf4db6ae452b13519c1d22e3f34808e1299",
         "708c4af91e86c83249829ae5be5b9bd838a9eb3ce4c9be98b0b9c0bab8ab7723",
@@ -156,6 +163,7 @@ REMINDER_PROFILES = {
         "3f04c1fbf108866d52d3273a72a4d4d279888a012fa7b9bbc34b1fb9718fdf7e",
     },
     "freefall": {
+        "087931160673c3c3e88abb4c3e04248c594d5636d760b447ec11ff6796e5183b",
         "912d90943b18bd68d4af6eabf2f7dc82ef0f8edf3099f92adc68b2596d99fe7c",
         "5f64c7b8f730b7703ceb2b930b5a179036821a1aeb060a0f3d2445613f889f6b",
         "776d658804c23e9684b6a8f8f3e876d7eae4ee78d04d02c110c91fb66ff42eaa",
@@ -170,6 +178,7 @@ REMINDER_PROFILES = {
 CONTACTS = ["Ong KC", "Yumi Asai in Work", "Create Work", "Delete Shopping"]
 CONTACT_PROFILES = {
     "skydive": {
+        "52325913478ce34f8c7d2b4b60242437c2f62055d50aa59b8be441f1070d606c",
         "d88cf654ca7a1a7760f6e480841817e57b09281fe7c62f3fb73ec56a221d348e",
         "cd07023d03512992a1e09cf2a538ebe14818559e66518fc59238001a5a3275be",
         "c1ca4ebb0479312629c89896ade50d8cc50e098d3e8da067c38cc56f94099f50",
@@ -178,6 +187,7 @@ CONTACT_PROFILES = {
         "4047a1d07587e214790bec2aa3b0188d00ab8c553cf8b0803a59a0eebdda92c3",
     },
     "freefall": {
+        "8712628f8ff6821b7a4b33455f639ccfd6ecc57a3b22bdfc5312ca69ee85aa98",
         "01b65ea8afa10df3b2db908f781c482c43bc281a780d93b088f381e7639da9fb",
         "e8bb1971bfeec4fc7cb56b0024cad1ec4d47b314c16afe24327482b661b30dfd",
         "4e061334d1c9b7c36943557cf9ee665afba6b929bb74d350ab33795ff8c480f3",
@@ -191,15 +201,70 @@ CONTACT_PROFILES = {
 NOTES = ["My Journey", "Meeting Minutes", "Five titles", "Grocery List", "Address checklist"]
 NOTE_PROFILES = {
     "skydive": {
+        "26107d7a8b033d93bbf1bf75c02eb595f3132c15e2843e3942e83d0236c6142b",
         "e17f8b8be844331bedd12f51ae9d58d07f6877f62fde7d85bfda3543d678e6a9",
     },
     "freefall": {
+        "6c4e785d780ef4f465a7fe66e915767092ae8dd4f843a71b22ac863ee1bfe8f7",
         "ae01de8f1cfad43686427cda5e604ca85b9564201f546e4c992b2cbf742664ce",
     },
 }
 
 
+MUSIC = ["Volume", "List size", "Crossfade", "Cyclist"]
+MUSIC_PROFILES = {
+    "skydive": {
+        "07cf5d7ed88492f1b45d723f882fc7fff70ad321b19c1d0eac6e22f9c178341f",
+    },
+    "freefall": {
+        "d17e42716a60af9267e520fc59d9b42fe9d268d505b8e89b7ae8b543298a99ed",
+        "7a13db6f8a66f11f288a4ab33ed992ba71d9661cee90cafe4f1bb73e1cef293e",
+    },
+}
+
+
+EDITOR = ["Default language", "Tab width"]
+EDITOR_PROFILES = {
+    "skydive": {
+        "acc3af1c3513aaf0c90c4f71a27929364b11fd60f7a7f23d66351ace3e531be3",
+    },
+    "freefall": {
+        "1cc22f02c4a3a7c1431c75873f61dac731fe05920c2a93130ed764d97de5a6a5",
+        "6201a57d3f8e5f636516583d440c1f8556530960abdfd117b89ad7af2d828c7a",
+    },
+}
+
+
+DOCK = ["Remove Freeform", "Remove Safari", "Swap two apps", "Add Console"]
+DOCK_PROFILES = {
+    "skydive": {
+        "213c80dd7250caa1158111da07360fb3a922e8a3fed07ad005d0a0c32f49dbd6",
+    },
+    "freefall": {
+        "b71414163c3e1138e85579cd52abc420196acb289e7ed4ee4433fcce9629968e",
+    },
+}
+
+
 def suite_info(edition):
+    if edition == "dock-1":
+        return (
+            DOCK,
+            DOCK_PROFILES,
+            "9cb3668b97ef60123b0ecbe51fb5294b44bd5306b4ddf31cd9a37802c4f46776",
+        )
+    if edition == "editor-1":
+        return (
+            EDITOR,
+            EDITOR_PROFILES,
+            "fe74742771faa1f4aef8462aee80039e82fc2fa9ac4802107a39db6c95eb277a",
+        )
+    if edition == "music-1":
+        return (
+            MUSIC,
+            MUSIC_PROFILES,
+            "6f2f964aa0f30a395a4c8b754373a445c38f0f5ae66ee8e72e34914acf4692d1",
+        )
     if edition == "notes-1":
         return (
             NOTES,
@@ -327,6 +392,51 @@ def detail(r, t):
 
 
 def copy_for(edition, t):
+    if edition == "dock-1":
+        return (
+            t("Dock", "程序坞"),
+            t("Rearranging apps in the Mac Dock", "调整 Mac 程序坞里的应用"),
+            t(
+                "The swap task checks that Contacts, Calendar and FaceTime appear in that order, side by side. It does not check the position of every other app.",
+                "交换位置一题要求通讯录、日历、FaceTime 依次相邻。评分脚本没有核对其他应用的位置。",
+            ),
+            t(
+                "The local Sequoia Dock replaces the AWS snapshot. It starts with Safari and Freeform, with Calendar between FaceTime and Contacts. The Console check looks for its icon, so even a running app can earn credit without a permanent shortcut.",
+                "测试使用本地 Sequoia 程序坞配置。初始时有 Safari 和无边记，日历位于 FaceTime 和通讯录之间。控制台一题只检查图标是否出现，临时打开应用也可能得分。",
+            ),
+        )
+    if edition == "editor-1":
+        return (
+            t("Script Editor", "脚本编辑器"),
+            t(
+                "Changing the default language and tab width in Script Editor",
+                "更改脚本编辑器的默认语言和制表符宽度",
+            ),
+            t(
+                "Both tasks require leaving Settings open so the user can see what changed.",
+                "两题都要求保留设置窗口，方便用户查看改动。",
+            ),
+            t(
+                "Each task starts with AppleScript and a tab width of four spaces. The checks look for JavaScript under General or a digit 2 in the tab width field under Editing. The latter check also accepts values such as 12.",
+                "每题开始时默认语言是 AppleScript，制表符宽度是四个空格。第一题检查“通用”中的 JavaScript 选项。第二题只检查“编辑”中的宽度值是否含有数字 2，填入 12 也会得分。",
+            ),
+        )
+    if edition == "music-1":
+        return (
+            t("Music", "音乐"),
+            t(
+                "Adjusting playback and managing playlists in Apple Music",
+                "在 Apple Music 里调整播放设置和管理播放列表",
+            ),
+            t(
+                "Opening the Playback panel earns full credit for the crossfade task. The list size task calls for selecting Large and leaving the dialog open.",
+                "找到交叉渐入渐出选项即可得分。列表大小一题则要求选中“大”，并保留设置窗口。",
+            ),
+            t(
+                "Each task starts with an empty library and the app volume at 100%. The volume check accepts 46–54%. For Cyclist, macOSWorld checks whether the front Music window has Cyclist in its title. It does not verify that the folder is empty.",
+                "每题开始时，资料库为空，应用音量为 100%。音量调至 46% 至 54% 均可得分。Cyclist 一题只检查前台应用和窗口标题，不检查文件夹是否为空。",
+            ),
+        )
     if edition == "notes-1":
         return (
             t("Notes", "备忘录"),
@@ -453,9 +563,17 @@ def sections(rows, t, digest):
         inventory=task_view(
             rows,
             t,
-            modes=[("productivity", t("Productivity", "效率工具"))]
-            if rows[0]["edition"] == "notes-1"
-            else [("sys_apps", t("Apps", "应用")), ("sys_and_interface", t("System", "系统"))],
+            modes=[
+                (arm, label)
+                for arm, label in (
+                    ("media", t("Media", "媒体")),
+                    ("advanced", t("Advanced", "高级")),
+                    ("productivity", t("Productivity", "效率工具")),
+                    ("sys_apps", t("Apps", "应用")),
+                    ("sys_and_interface", t("System", "系统")),
+                )
+                if any(row["arm"] == arm for row in rows)
+            ],
         ),
     )
     yield dict(

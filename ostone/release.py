@@ -89,6 +89,18 @@ def titles(edition):
         },
         "navigation-1": DESKTOP_TITLES,
         "settings-1": SETTINGS_TITLES,
+        "dock-1": {
+            "en": "Rearranging apps in the Mac Dock · OStone",
+            "zh": "调整 Mac 程序坞里的应用 · OStone",
+        },
+        "editor-1": {
+            "en": "Changing the default language and tab width in Script Editor · OStone",
+            "zh": "更改脚本编辑器的默认语言和制表符宽度 · OStone",
+        },
+        "music-1": {
+            "en": "Adjusting playback and managing playlists in Apple Music · OStone",
+            "zh": "在 Apple Music 里调整播放设置和管理播放列表 · OStone",
+        },
         "notes-1": {
             "en": "Writing and formatting notes on a Mac · OStone",
             "zh": "在 Mac 上创建备忘录并排版 · OStone",
@@ -255,6 +267,9 @@ def metadata(state):
         "chess-1": "Compare three Apple Chess tasks on a local macOS Sequoia guest.",
         "settings-1": "Compare 17 preference changes on a local macOS Sequoia guest.",
         "navigation-1": "Compare app and settings navigation on a local macOS Sequoia guest.",
+        "dock-1": "Compare four macOSWorld tasks in the Mac Dock.",
+        "editor-1": "Compare two macOSWorld tasks in Script Editor.",
+        "music-1": "Compare four macOSWorld tasks in Apple Music, from volume to playlists.",
         "notes-1": "Compare five macOSWorld tasks in Apple Notes, from headings to checklists.",
         "contacts-1": "Compare four tasks in Apple Contacts on a local macOS Sequoia guest.",
         "reminders-1": "Compare five tasks in Apple Reminders on a local macOS Sequoia guest.",

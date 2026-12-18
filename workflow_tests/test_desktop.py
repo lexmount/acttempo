@@ -8,10 +8,18 @@ script = runpy.run_path(str(ROOT / "remote.py"))
 
 
 class GuestTests(unittest.TestCase):
+    def test_editor_accepts_width_but_no_source_text(self):
+        valid = script["valid"]
+        self.assertTrue(valid("text 2", editor=True))
+        self.assertTrue(valid("settings", editor=True))
+        for cmd in ("text beep", "text 2\nopen", "text 222"):
+            self.assertFalse(valid(cmd, editor=True))
+
     def test_guest_input_is_limited_to_remote_controls(self):
         valid = script["valid"]
         for command in (
             "click 0 0",
+            "drag 0 0 1023 767",
             "click 1023 767",
             "text Activity Monitor",
             "text 96910380",
@@ -26,6 +34,9 @@ class GuestTests(unittest.TestCase):
             "text １２３４",
             "text " + "1" * 49,
             "click 1024 5",
+            "drag 0 768 0 0",
+            "drag 0 0 1024 1",
+            "drag 1 1 1",
             "click 1 768",
             "click -2 4",
             "text A\nreturn",
@@ -100,6 +111,15 @@ class NavigationPublicationTests(unittest.TestCase):
     def test_reminders_drilldown_checks_completion(self):
         self.check_release("reminders", 5, "REMINDER_PROFILES")
 
+    def test_dock_drilldown(self):
+        self.check_release("dock", 4, "DOCK_PROFILES")
+
+    def test_editor_drilldown(self):
+        self.check_release("editor", 2, "EDITOR_PROFILES")
+
+    def test_music_drilldown(self):
+        self.check_release("music", 4, "MUSIC_PROFILES")
+
     def test_notes_drilldown(self):
         self.check_release("notes", 5, "NOTE_PROFILES")
 
@@ -156,7 +176,11 @@ class NavigationPublicationTests(unittest.TestCase):
                     len(
                         list(
                             (target / lang).glob(
-                                "productivity-*.html" if suite == "notes" else "sys_*.html"
+                                {
+                                    "editor": "advanced-*.html",
+                                    "notes": "productivity-*.html",
+                                    "music": "media-*.html",
+                                }.get(suite, "sys_*.html")
                             )
                         )
                     ),
@@ -185,7 +209,7 @@ class GuestRecoveryTests(unittest.IsolatedAsyncioTestCase):
     async def test_no_cleanup_on_unverified_account(self):
         from unittest.mock import Mock
 
-        for suite in ("contacts", "reminders", "notes"):
+        for suite in ("contacts", "reminders", "notes", "music", "editor"):
             guest = Mock()
             guest.baseline.side_effect = ValueError("nonempty account")
             with self.assertRaisesRegex(ValueError, "nonempty"):

@@ -29,7 +29,8 @@ def tasks(root, suite="navigation"):
         if hashlib.sha256(raw).hexdigest() != digest:
             raise ValueError(f"Different task: {relative}")
         task = json.loads(raw)
-        if task.get("force_ec2") or task["snapshot"]["en"] != "snapshot_used_en":
+        snapshot = "snapshot_usedApps_en" if suite in ("music", "editor") else "snapshot_used_en"
+        if task.get("force_ec2") or task["snapshot"]["en"] != snapshot:
             raise ValueError("Unsupported guest")
         out[task["id"]] = raw
     if (
@@ -41,15 +42,20 @@ def tasks(root, suite="navigation"):
             "reminders": 5,
             "contacts": 4,
             "notes": 5,
+            "music": 4,
+            "editor": 2,
+            "dock": 4,
         }[suite]
     ):
         raise ValueError("Missing tasks")
     return out
 
 
-def valid(cmd):
+def valid(cmd, *, editor=False):
     if not isinstance(cmd, str):
         return False
+    if editor and cmd.startswith("text "):
+        return bool(re.fullmatch(r"text [0-9]{1,2}", cmd))
     if cmd in {
         "screen",
         "apps",
@@ -64,6 +70,10 @@ def valid(cmd):
         return True
     if re.fullmatch(r"text [A-Za-z0-9 .:-]{1,48}", cmd):
         return True
+    if cmd.startswith("drag "):
+        return bool(re.fullmatch(r"drag(?: [0-9]{1,4} [0-9]{1,3}){2}", cmd)) and all(
+            int(v) < bound for v, bound in zip(cmd.split()[1:], (1024, 768, 1024, 768), strict=True)
+        )
     pos = re.fullmatch(r"(?:click|double|up|down) ([0-9]{1,4}) ([0-9]{1,3})", cmd)
     return bool(pos and int(pos[1]) < 1024 and int(pos[2]) < 768)
 
@@ -172,10 +182,18 @@ class Guest:
     def baseline(self, suite):
         # Arm cleanup only after checking the disposable store. Retain its original object.
         self.original = None
+        if suite == "editor":
+            self.call("if pgrep -x 'Script Editor' >/dev/null; then exit 1; fi")
+            return
         if suite == "reminders":
             script = """tell application "Reminders"
 if (name of accounts) is not {"Local"} or (count reminders) is not 0 or (name of lists) is not {"Reminders"} then error "Expected empty local account"
 return id of default list
+end tell"""
+        elif suite == "music":
+            script = """tell application "Music"
+if (name of playlists) is not {"Library", "Music"} or (count tracks) is not 0 or sound volume is not 100 then error "Expected empty Music library at full volume"
+return persistent ID of library playlist 1
 end tell"""
         elif suite == "notes":
             script = """tell application "Notes"
@@ -261,6 +279,86 @@ if exists folder "Recently Deleted" then delete every note in folder "Recently D
 quit
 end tell"""
         self.call("osascript -e " + shlex.quote(script))
+
+    def music(self, key, *, initial):
+        library = self.retained_id("music")
+        script = f'''tell application "Music" to activate
+delay 0.5
+tell application "System Events" to tell process "Music"
+ if not frontmost then error "Expected Music"
+ key code 53
+ delay 0.3
+ keystroke "," using command down
+ delay 0.7
+ click button "General" of toolbar 1 of window 1
+ delay 0.5
+ if value of pop up button 1 of group 1 of window "General" is not "Medium" then error "Unexpected list size"
+ click button "Cancel" of group 1 of window "General"
+end tell
+tell application "Music"
+if (persistent ID of library playlist 1) is not "{library}" or (count tracks) is not 0 then error "Changed library"
+'''
+        if not initial:
+            if key.startswith("9e3fc2"):
+                script += """if exists folder playlist "Cyclist" then delete folder playlist "Cyclist"
+"""
+            script += """set sound volume to 100
+"""
+        script += """if (name of playlists) is not {"Library", "Music"} or (count windows) is not 1 then error "Unexpected Music state"
+reveal library playlist 1
+end tell"""
+        self.call("osascript -e " + shlex.quote(script))
+
+    def editor(self, key, *, initial):
+        quit_editor = (
+            ""
+            if initial
+            else """osascript -e 'tell application "Script Editor" to quit'
+sleep 1"""
+        )
+        open_editor = (
+            ""
+            if not initial
+            else """open -F -a 'Script Editor'
+sleep 2
+osascript -e 'tell application "System Events" to tell process "Script Editor" to if (name of windows) is not {"Untitled"} then error "Expected blank editor"'"""
+        )
+        # AppleScript is the default language on the pinned Sequoia image.
+        self.call(f"""set -e
+{quit_editor}
+if pgrep -x 'Script Editor' >/dev/null; then exit 1; fi
+defaults write com.apple.ScriptEditor2 DefaultLanguageType -int 1634952050
+defaults write com.apple.ScriptEditor2 TabWidth -int 4
+defaults write com.apple.ScriptEditor2 LastPreferencesIdentifier -string SEGeneralPreferences
+{open_editor}""")
+
+    def dock(self, key, *, initial):
+        if initial:
+            self.dock_backup = None
+            items = self.dock_items()
+            if (
+                "FaceTime, Calendar, Contacts" not in items
+                or "Freeform" not in items
+                or "Safari" not in items
+                or "Console" in items
+            ):
+                raise ValueError("Unexpected Dock layout")
+            self.call("defaults export com.apple.dock ~/ostone/dock-baseline.plist")
+            self.dock_backup = items.split(", missing value")[0]
+        elif self.dock_backup:
+            self.call(
+                "set -e; sleep 2; defaults import com.apple.dock ~/ostone/dock-baseline.plist; killall -KILL -u $(id -u) Dock; sleep 4"
+            )
+            if self.dock_items().split(", missing value")[0] != self.dock_backup:
+                raise ValueError("Dock restore failed")
+
+    def dock_items(self):
+        items = self.call(
+            """osascript -e 'tell application "System Events" to get name of every UI element of list 1 of application process "Dock"' """
+        )
+        if not items.startswith("Finder, ") or not items.endswith(", Trash"):
+            raise ValueError("Cannot read Dock")
+        return items
 
     def front(self):
         return self.call(
@@ -425,7 +523,7 @@ async def drive(browser, guest, task, launcher):
             closed
             or source["frame"] != page.main_frame
             or page.url != "about:blank"
-            or not valid(cmd)
+            or not valid(cmd, editor=task["id"].startswith(("5a219d", "75ae61")))
             or len(actions) >= 100
         ):
             return None
@@ -529,12 +627,15 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         "reminders": guest.reminders,
         "contacts": guest.contacts,
         "notes": guest.notes,
+        "music": guest.music,
+        "editor": guest.editor,
+        "dock": guest.dock,
     }.get(suite)
     guest.baseline(suite)
     try:
         if setup:
             setup(key, initial=True)
-        expected = "Finder"
+        expected = {"music": "Music", "editor": "Script Editor"}.get(suite, "Finder")
         if suite in ("chess", "reminders", "contacts") and task.get("pre_command"):
             expected = {"open -a Chess": "Chess", "open -a Reminders": "Reminders"}[
                 task["pre_command"].strip()
@@ -543,11 +644,13 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         await asyncio.sleep(task["before_action_delay_seconds"])
         if guest.grade(task) != 0:
             raise ValueError("Pre-existing success")
-        if suite in ("chess", "reminders", "contacts", "notes"):
+        if suite in ("chess", "reminders", "contacts", "notes", "music", "editor", "dock"):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
         status, actions = await drive(browser, guest, task, launcher)
         await asyncio.sleep(task["before_grading_delay_seconds"])
+        if suite == "dock":
+            guest.dock_items()
         grade = guest.grade(task)
         row = dict(
             id=key,
@@ -647,7 +750,17 @@ if __name__ == "__main__":
     p.add_argument("--case")
     p.add_argument(
         "--suite",
-        choices=("navigation", "settings", "chess", "reminders", "contacts", "notes"),
+        choices=(
+            "navigation",
+            "settings",
+            "chess",
+            "reminders",
+            "contacts",
+            "notes",
+            "music",
+            "editor",
+            "dock",
+        ),
         default="navigation",
     )
     p.add_argument("--prior-profile", action="append", default=[])
