@@ -34,6 +34,7 @@ class EventTests(unittest.TestCase):
     def test_reject_unscheduled_and_incomplete_playback(self):
         for data in (
             dict(end=7000),
+            dict(end=8999, events=[[1000, "Blue"], [2500, "Red"]]),
             dict(events=[[1500, "Blue"]]),
             dict(events=[[1300, "Blue"], [1000, "Red"]]),
         ):

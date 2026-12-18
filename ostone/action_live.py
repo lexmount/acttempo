@@ -197,7 +197,7 @@ async def trial(start, clip, offset, launcher):
                 await events()
                 await pause(min(0.1, max(0, deadline - time.time())))
             onset = await send(phrase)
-            end = onset + len(phrase) / 24000 + 6
+            end = (round(onset * 1000) + round(len(phrase) / 24) + 6000) / 1000
             while time.time() < end:
                 await events()
                 await pause(0.1)

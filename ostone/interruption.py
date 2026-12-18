@@ -50,7 +50,7 @@ def measure(row, kind, offset):
         not all(type(v) is int for v in (start, onset, length, end))
         or not 0 < length < 30000
         or not start < onset
-        or end < onset + length + 5900
+        or end < onset + length + 6000
         or any(
             type(t) is not int or not start <= t <= end or c not in ("Blue", "Red", "other")
             for t, c in clicks
