@@ -59,6 +59,15 @@ func measure(_ seconds: Int) async throws {
 guard CommandLine.arguments.count == 2, let seconds = Int(CommandLine.arguments[1]),
   (1...180).contains(seconds)
 else { exit(1) }
+// Stop capture even if the controlling worker dies while the stream is starting.
+let parent = getppid()
+DispatchQueue.global().async {
+  for _ in 0..<(seconds + 18) {
+    if parent <= 1 || getppid() != parent { exit(7) }
+    sleep(1)
+  }
+  exit(8)
+}
 do { try await measure(seconds) } catch {
   FileHandle.standardError.write(Data((error.localizedDescription + "\n").utf8))
   exit(6)

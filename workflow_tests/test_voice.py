@@ -34,3 +34,16 @@ class TestCapture(unittest.TestCase):
         stream.return_value.__enter__.return_value.write.return_value = False
         begin, end = play(stream, 7, b"audio")
         self.assertLessEqual(begin, end)
+
+    def test_failed_capture_reaps_a_stuck_child(self):
+        import subprocess
+        import sys
+
+        capture = runpy.run_path(str(Path(__file__).parents[1] / "scripts/check-voice.py"))[
+            "capture"
+        ]
+        command = [sys.executable, "-c", "import time; time.sleep(60)"]
+        with self.assertRaises(TimeoutError):
+            with capture(command, subprocess.DEVNULL) as child:
+                raise TimeoutError("no ready signal")
+        self.assertIsNotNone(child.returncode)

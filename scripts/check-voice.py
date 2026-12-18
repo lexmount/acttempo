@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 from ostone.playback import inventory
@@ -27,6 +28,21 @@ def input_path(audio, index):
     if index not in CLIPS or hashlib.sha256(p.read_bytes()).hexdigest() != inventory()[key][0]:
         raise ValueError("Unreviewed recording")
     return p
+
+
+@contextmanager
+def capture(command, file):
+    process = subprocess.Popen(command, stdout=file, text=True)
+    try:
+        yield process
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=2)
 
 
 def play(output, device, stereo):
@@ -70,7 +86,7 @@ async def probe(path, launcher, monitor):
         trace = Path("levels.csv")
         with (
             trace.open("w") as file,
-            subprocess.Popen([monitor, str(int(duration) + 12)], stdout=file, text=True) as meter,
+            capture([monitor, str(int(duration) + 12)], file) as meter,
         ):
             for _ in range(120):
                 if "ready," in trace.read_text():
