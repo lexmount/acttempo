@@ -6,11 +6,13 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from ostone.interruption import PIN, START, inputs, inventory, sha
+from ostone.interruption import PIN, START, events, inputs, inventory, sha
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("audio", type=Path)
-root = p.parse_args().audio.resolve()
+p.add_argument("--suite", choices=("cekura", "fdb"), default="cekura")
+args = p.parse_args()
+root = args.audio.resolve()
 root.mkdir(parents=True, exist_ok=True)
 base = f"https://huggingface.co/datasets/cekura/turn-taking-bench/resolve/{PIN}/interruption-clips/renders/elevenlabs/"
 
@@ -67,7 +69,8 @@ def fetch(item):
 
 
 fetch(("start.wav", START))
-items = inventory()
-with ThreadPoolExecutor(5) as pool:
-    list(pool.map(fetch, sorted({(name, digest) for _, _, name, digest in items.values()})))
+items = events() if args.suite == "fdb" else inventory()
+if args.suite == "cekura":
+    with ThreadPoolExecutor(5) as pool:
+        list(pool.map(fetch, sorted({(name, digest) for _, _, name, digest in items.values()})))
 print(len(inputs(root, items)), "events ready")

@@ -255,3 +255,20 @@ checks the uploaded files against the archive. Copy the verified entry from
 [Run the 12 English macOSWorld navigation tasks](scripts/desktop/README.md)
 on an isolated Sequoia guest. The paired command controls both products, checks
 native window state in the guest and saves the commands and frame digests.
+
+### Full-Duplex-Bench caller events
+
+Unpack the public [Full-Duplex-Bench](https://github.com/DanielLin94144/Full-Duplex-Bench) folders under a common directory. Keep the original filenames and numeric subdirectories. Supply OPENAI_API_KEY for Freefall. Use the dedicated Mac and BlackHole input from the Cekura action study.
+
+```sh
+sh scripts/setup-standalone.sh
+sh scripts/run-interruptions.sh ../fdb out/fdb-events --suite fdb
+```
+
+The command checks 498 caller clips, collects both products and writes paired.json only after all records pass validation. A restart uses the stored evidence. To check one product offline, run the following command with either product name.
+
+```sh
+.venv/controller/bin/python -I -m ostone.interruption ../fdb out/fdb-events skydive --suite fdb --offline
+```
+
+This adaptation asks the agent to click Blue until the caller interrupts. A brief acknowledgement should leave the clicks running. The same 200 interrupt recordings occur at two different sets of offsets, one per source folder. Another 98 clips supply acknowledgements. OStone replaces the first utterance with the instruction to start clicking. The original second utterance plays at the annotated offset relative to the first click. A red click followed by a sustained stop signals interruption acceptance. These timings describe actions. Measuring audible speech requires the separate output probe.

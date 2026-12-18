@@ -10,22 +10,22 @@ from statistics import median
 from harness.record_io import canonical_json_sha256
 from harness.reporting import charts
 
-from .interruption import PIN, inventory, measure, versions
+from .interruption import PIN, events, inventory, measure, versions
 from .paired import NAMES, case_link, table, task_view
 
 PRODUCTS = ("skydive", "freefall")
 
 
-def pair(data):
-    items = inventory()
+def pair(data, suite="cekura"):
+    items = events() if suite == "fdb" else inventory()
     runs = data["runs"]
     if (
-        data["edition"] != "action-1"
+        data["edition"] != ("fdb-action-1" if suite == "fdb" else "action-1")
         or set(runs) != set(PRODUCTS)
         or any(set(group) != set(items) for group in runs.values())
     ):
-        raise ValueError("Expected both complete Cekura event sets")
-    profiles = {p: versions(p) for p in PRODUCTS}
+        raise ValueError("Expected both complete event sets")
+    profiles = {p: versions(p, suite) for p in PRODUCTS}
     rows = []
     for key, (kind, offset, filename, digest) in items.items():
         row = dict(id=key, arm=kind, offset=offset, file=filename, sha=digest, done=True)
@@ -62,15 +62,15 @@ def outcomes(rows):
     return {r["id"]: dict(kind=r["arm"], **{p: r[p]["success"] for p in PRODUCTS}) for r in rows}
 
 
-def export(root, path):
+def export(root, path, suite="cekura"):
     data = dict(
-        edition="action-1",
+        edition="fdb-action-1" if suite == "fdb" else "action-1",
         runs={
             p: {x.stem: json.loads(x.read_bytes()) for x in (root / p).glob("*.json")}
             for p in PRODUCTS
         },
     )
-    data["outcomes"] = outcomes(pair(data))
+    data["outcomes"] = outcomes(pair(data, suite))
     path.write_text(json.dumps(data, allow_nan=False, sort_keys=True))
 
 
@@ -352,5 +352,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
     p.add_argument("output", type=Path)
+    p.add_argument("--suite", choices=("cekura", "fdb"), default="cekura")
     args = p.parse_args()
-    export(args.root, args.output)
+    export(args.root, args.output, args.suite)

@@ -105,6 +105,12 @@ async def trial(start, clip, offset, launcher):
 
     def read(path):
         samples, hz = sf.read(path, dtype="int16")
+        if samples.ndim == 1 and hz == 16000:
+            import numpy as np
+            from freefall.audio.sources import resample
+
+            samples = np.frombuffer(resample(samples.tobytes(), 16000, 24000), dtype="<i2")
+            hz = 24000
         if hz != 24000 or samples.ndim != 1 or not len(samples):
             raise ValueError("Expected mono 24kHz WAV")
         return samples
@@ -223,12 +229,12 @@ async def trial(start, clip, offset, launcher):
 
 
 if __name__ == "__main__":
-    from .interruption import inputs, inventory, versions
+    from .interruption import events, inputs, inventory, versions
 
-    expected, key, root, launcher = json.load(sys.stdin)
-    if versions("skydive" if launcher else "freefall")[1] != expected:
+    expected, key, root, launcher, suite = json.load(sys.stdin)
+    if versions("skydive" if launcher else "freefall", suite)[1] != expected:
         raise RuntimeError("Worker version mismatch")
-    item = inventory()[key]
+    item = (events() if suite == "fdb" else inventory())[key]
     audio = Path(root)
     clip = inputs(audio, {key: item})[key]
     print(
