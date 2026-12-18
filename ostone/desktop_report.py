@@ -16,6 +16,7 @@ SOURCE = "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce5
 PRODUCTS = {"skydive": "Skydive", "freefall": "Freefall"}
 PROFILES = {
     "skydive": {
+        "7a83d08648714ed58219662bf6fb0f71f32e2945dd47141aa30eadc3687f91c4",
         "785d2ad17c4c12d7f518c87926e5da17f47d1aced57b188ca3e6cdc499c57618",
         "fc7cfa41f2f455df2ab96f1454ca88a79068df1e37055ed2921070323e1deabd",
         "6e3423842ce894c5616a1338bef5d8022e88e4a952d8d83770a8ec0f03d1bedf",
@@ -34,6 +35,7 @@ PROFILES = {
         "ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c",
     },
     "freefall": {
+        "3dfe82def7b556b3a1154c939af98da5c0cf296c8e1acaa53ed05687eaca4707",
         "ff0fc0486aa2c0bfc5d444bc5240ba3fc439f18eba85516b7aa5b5dcf9f17dc0",
         "75256d916b9a62badb971bb54763f32e8e087dc0a223243a48234fc61e237364",
         "5600b8d870212e26324328359517c21b2ab45c50b624b566048682f494b81427",
@@ -91,6 +93,7 @@ SETTINGS = [
 ]
 SETTINGS_PROFILES = {
     "skydive": {
+        "2ba1d9b9037f22e7f96ad5de1b7209d25fff7a15255ebe20b7298b1d39939398",
         "38856baa8038bd3402e7c62487010958217d3545616dab955184a084dafe6b17",
         "cab9fec73db4da33283b257b1107d38406c7c1b59033a90b40a6e2550b1dc8e8",
         "44f677e8111ffaf4a8d144341721f36bcd5711af88d376755504112d75716a60",
@@ -108,6 +111,7 @@ SETTINGS_PROFILES = {
         "a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57",
     },
     "freefall": {
+        "7ff796d347044a5d28ce8e8b2c5ad112bc349340a1dcb9b15cf9b2d9c5e7da6f",
         "796686be4afc58c647eedb3587dc4ecb00c57a79beff73ca11bef8397f279443",
         "e255a649cc309b3552f539859f58dbf2cadbaee62951ba7faeb0fbbe77cb6f30",
         "9caf0af86b2fb2b0028bfd2aea13fc0d46f8a71d07ace080ed3e71e3111d2f39",
@@ -136,6 +140,7 @@ def sign(value):
 CHESS = ["Metal board", "Three moves ahead", "Computer vs human"]
 CHESS_PROFILES = {
     "skydive": {
+        "8c9187198b8d869f297f8574391509c4169137c2c8cc4557e5ebb4abbccc3b86",
         "d02513e6b1d32eba8972192bdf8fb0f36ffd5833ed18c0313236ebd652c29bf3",
         "93d2e09a0e14586fbfba77f85f118ac8e46bc28aba1a3650e379bd023aef244d",
         "011068074b1a4eae1adf174e28d81fac18ac399a3be0971892e41cce0f750a19",
@@ -151,6 +156,7 @@ CHESS_PROFILES = {
         "9f83ed9a9b55acf6f86c7362c6f44dcdee93d4e75a8b98583cb774035f1baf0e",
     },
     "freefall": {
+        "a8ad896a515214cd04f18d5e892b73bc93c334aa04eff496d77d1a0b90db631d",
         "4581b8237aa3b626385fee6cacc30b29040cec5c332ac4ae22611b4a993b853b",
         "223788a4c1840e6814fe2f4869682c991c89bc7cf52a4696fc0ad44f185ff55d",
         "1736ae961cf05d6cd9f1a1f985dc55379348e85b7ed9fff3d0449f44bb49f084",
@@ -177,6 +183,7 @@ REMINDERS = [
 ]
 REMINDER_PROFILES = {
     "skydive": {
+        "3e8f0780d251778f7ac624116883b0d3e707e0b2482c7f191328b847e0b995ff",
         "87cb2e87055b9da421311449770dc067d198871e7e8c2bdf3732e2ae1346923a",
         "289e60aa6a499840647689ccf8bf6ed63c0206b4b805ea5090e5ad68c20853ca",
         "e039d9e1c186eeabc79f711dcc7061eea650b701ceaa1a85751663732e5bb8c4",
@@ -191,6 +198,7 @@ REMINDER_PROFILES = {
         "3f04c1fbf108866d52d3273a72a4d4d279888a012fa7b9bbc34b1fb9718fdf7e",
     },
     "freefall": {
+        "8dc9c528d46b8e103cd727fbab5e43ae04b5c388148cff507bebd085b7b3f09a",
         "d718495bd975c9a9a09c42b0d7410ba2ec1b80165056fe520b5006c7802ddab3",
         "2c0b43976745c277466d5594608c52ebfb4c7e0ae04a7c8a5221499d9ba9f566",
         "c9598d526387bb00ea1bef07dc169dc46f62a14a2583e158b34c0869269527a3",
@@ -210,6 +218,7 @@ REMINDER_PROFILES = {
 CONTACTS = ["Ong KC", "Yumi Asai in Work", "Create Work", "Delete Shopping"]
 CONTACT_PROFILES = {
     "skydive": {
+        "5ba822d4f6a5db9b45d688338d918112a43c9a9aa26a25717976e00a82e50819",
         "102a31ae7453b3de95eb1973464efb27bce660125b10d8bc9827f6df80b61e6f",
         "041bef95d26e5c51295d7ff41391321a6afcafe582937dfcad89bc20a7ec7ce4",
         "980dfafc15cc7581a3a63b8052f95e1cd6a5a06435e4e77a92d1b0728b7f330d",
@@ -223,6 +232,7 @@ CONTACT_PROFILES = {
         "4047a1d07587e214790bec2aa3b0188d00ab8c553cf8b0803a59a0eebdda92c3",
     },
     "freefall": {
+        "033f21603dff44c0b812276a527eed502673301eb8e2ec2f848da05d9bfc893b",
         "4039ca0a5639a1249f70d5cfd0085de5fecb7288be2eb6c3c3fe0b093681d2ce",
         "58d5ec96b6ee7d109fff17d8da71088ce87e9f59d9581e5b0f70ab028f038661",
         "39d461249040ef75eaea64ee38284539280a6d43c9fba9460864353c28068313",
@@ -241,6 +251,7 @@ CONTACT_PROFILES = {
 NOTES = ["My Journey", "Meeting Minutes", "Five titles", "Grocery List", "Address checklist"]
 NOTE_PROFILES = {
     "skydive": {
+        "4c32a433945b52b43c2151ce7ce784cd1571b0eab1aa1216e1fd2b8fefe7d9b6",
         "c6a88ada2b8fdd728c2c88e523f871664267b6306f7e7cd4f6cd12c5a8b1ee69",
         "8a377fee02cd1606ef5fe62f0d9fe3f5bcf0c3196d7bb3671353215095701c8e",
         "8b00c88066df58d55437e95fb5a05bc8e271d05fed39f9a82ec2844d9e99fbcd",
@@ -249,6 +260,7 @@ NOTE_PROFILES = {
         "e17f8b8be844331bedd12f51ae9d58d07f6877f62fde7d85bfda3543d678e6a9",
     },
     "freefall": {
+        "20ba45b7bcfb3fc9996d162f1e991a9eb9a8c3ec80a2ba05378e634b32b991a2",
         "2f3bae2399599afd82e0b1ab0d4be441c1bef342d566d803c3c42b85570660df",
         "961a35ba3d8d8b1dbc133c68f6d8d1ba1ef243f5ec5a2218dc14fdb648c74e91",
         "7207e917dfa16e5fafa34f79f7f458883c34bdfc46ddddb699aefe0729495d07",
@@ -262,6 +274,7 @@ NOTE_PROFILES = {
 MUSIC = ["Volume", "List size", "Crossfade", "Cyclist"]
 MUSIC_PROFILES = {
     "skydive": {
+        "8f0555bb59f45187a1caabe686b7ee6966b7efe396cd3b59f2c94d631f59b1a0",
         "211512f337f033f70a2a251bb78a8113e7f01a7730aba3c82eb07e1debcd3e31",
         "f9df0b1a109b98efd0b53e8beb1128222c2ef7a333f00352b8ab2a8c893bc4f2",
         "885916762e70f98c2d4fd0aab302c7d3c21f092f5fa445f201eb80f83cac37f6",
@@ -269,6 +282,7 @@ MUSIC_PROFILES = {
         "07cf5d7ed88492f1b45d723f882fc7fff70ad321b19c1d0eac6e22f9c178341f",
     },
     "freefall": {
+        "1dcfeda230c9da8ed51836b3a88b7acbbd5c87b278c2f238f82d01ac63fac2e1",
         "c11a597ce74d62ea515b3569c769b3931d65e5bf3b72b5b67138808deeeef122",
         "b1f34d19bca7c006ce1b2cbb9a9a8e31445d92445c7f5b4a75e7d3a1a371d7c2",
         "8925099e3de958c31195b4c24c7db663655d1117e3b726addf8aa8e4e7759879",
@@ -282,6 +296,7 @@ MUSIC_PROFILES = {
 EDITOR = ["Default language", "Tab width"]
 EDITOR_PROFILES = {
     "skydive": {
+        "5ac5be20f2707d7007a5604c6852660878bba41b6c5ff0642c3af5df2fe9993a",
         "22d5a593853999c1854e5d9866a1e6e4ceda67bba196fa9472cdb87f308660e4",
         "d3e3449b872ce6703b400a50cdfdfebe7e5739e220366ff33b21b92b7d806efc",
         "2846707a08f9b9eeb2f6ad98e71bc9600be4542b55c9795c4d2c782052ef12e2",
@@ -289,6 +304,7 @@ EDITOR_PROFILES = {
         "acc3af1c3513aaf0c90c4f71a27929364b11fd60f7a7f23d66351ace3e531be3",
     },
     "freefall": {
+        "0c6f307ab8f4572a6030036242355f25f50784e4b01b54163dad974eba1c495f",
         "7844a843a4b81a8e413ae002f0e00f34fc5a421f1d78daa6f9b59777c33215dd",
         "81ce9e2d03185dcd7cee07a765f0c59784cbda7ff13208ea95162443cf5c2e33",
         "4547ed920408319fe67871f899e3892b2dbfcfe2f478408189d0162c51fad9ae",
@@ -302,6 +318,7 @@ EDITOR_PROFILES = {
 DOCK = ["Remove Freeform", "Remove Safari", "Swap two apps", "Add Console"]
 DOCK_PROFILES = {
     "skydive": {
+        "9d3a1665f4629e79b706e6e04a67459b68049c030e3bd654c75ab24094c4291a",
         "e84e88b13da457e00c6dbf0bae92fa5687f8141ddaa639ace9168089a9ef8706",
         "ff61cc332bc531895ac8d8c66c710a8f3f49a76f07d7ddb7378977230861719f",
         "4232166427d65e686ea4d1b68e65e54bd3b22e1d1d3c70fe23c09a2022a45498",
@@ -309,6 +326,7 @@ DOCK_PROFILES = {
         "213c80dd7250caa1158111da07360fb3a922e8a3fed07ad005d0a0c32f49dbd6",
     },
     "freefall": {
+        "b6752a70f974b1dbe158f0b09d0f7575281cea7b9fb3fec4dd0acdb2004ebbc4",
         "23f6c4d067724dd58c9ab8cd3fc2ad4cb3c1afdfee02a728df270762c5395687",
         "009acb90a10beb060e2d948202dbea923c5b508e66b3b2d44f32605e7acaa019",
         "9e9d9534e03dd52a6ffe48e4c7c583c705044db9d19e15edca175d92cbd311c4",
@@ -321,12 +339,14 @@ DOCK_PROFILES = {
 CALCULATOR = ["Multiplication", "Catch up", "Precedence", "Square root", "Sine", "Logarithm"]
 CALCULATOR_PROFILES = {
     "skydive": {
+        "dff51b121fe5805d93c95ee43be730884976e55245ce56aca5a0588c81d2fb63",
         "09c84546c7bcb9186700d0efb2d84652b541cf44f95602d92b978c0ef299f3d8",
         "ab4840e78f0ca053ef1f69e69ae4419d6f2a75cc89b4b75c3c935adead5fbd03",
         "aaa560efbd466e0ff50ceaf9efa2d01ac2bc893c40d13dde7f0d10849046ea07",
         "586c4cfa8aa3bf41ce9baef7ed6159f5a3fba57b0d70ea6190af5958a3e3afa7",
     },
     "freefall": {
+        "bda4000a7b5561a5d74f1ca552575184147f2be2f7af6c314aecfb6fc272c5a5",
         "b5f0691892f80a82b353010fe86e82162115158e2ba00d6c04ef2fcaf7c0ee7a",
         "1854f936c7cf04c01c761404334920e294c84dac0ab0b799b7bad26ef0ef0745",
         "9ef009bfd5ec240f5665e75d16b045b32cebfca5e5dc29169348d85ceb0948c2",
@@ -350,11 +370,13 @@ NOTEBOOKS = [
 ]
 NOTEBOOK_PROFILES = {
     "skydive": {
+        "15d36a24fb67a551a143cd3e5f979b5d26b16c320de6705c852a03c0de6b0925",
         "71ca1d383ea03f4391f404a1652e4e7e7a5c770833f23e4bfc55fe9a652512ea",
         "1de95e1a5870c5e5d3a70511fd8f955633d86f0b2ad988de011e8115a481a21e",
         "8706dd8b15518cccbb25595580f6258ff7c83942f218a075d67122da87174cb0",
     },
     "freefall": {
+        "6a81e2eda255e817fa5bc1d99d16fd69aad12e264c8db525745e84c532ba4a1b",
         "2c1b953e569ac5007632aeedb5eaed144ba679d50120e4fd839240572ab6359c",
         "3dce78097c5db908563085ebd965da1107bb36cbe3ca86208882774f9c15ac61",
         "bb2814ba262338083bec279fdaa9445ff932a1d5497c159588867ea441afd7b2",
@@ -391,17 +413,42 @@ FINDER = [
 ]
 FINDER_PROFILES = {
     "skydive": {
+        "d443277f1153fea051bc34e496b6ffe9d74b14e15cfdd574e5e4bbf5bebd4a83",
         "3186e7e4b371355b4848863f03acf599a28182395d04bc6115b9e14f8a98bee4",
         "3ce74f7549fec1ac2c9355511d6ed2c8a57094933c363c4c422d7d2af1badb9c",
     },
     "freefall": {
+        "5a5a5167716b3f3afba0e9ccf012f7b1010ff762b978e6c2a57a952846d92f1c",
         "4e98a30a08126887f3b37931903864e930fa6af504d91125bfcf4143cb8bd4ac",
         "26c39884b253835c40456b69847b2ce09d07d2883c8a699315df1ba76c6a0148",
     },
 }
 
 
+QUICKTIME = [
+    "Play the MP4",
+    "Pause at 1:01",
+    "Open POSTERITY in QuickTime",
+    "Play at 1.25×",
+    "Rotate and save the video",
+]
+QUICKTIME_PROFILES = {
+    "skydive": {
+        "7311e3441d2c6dcb56d28a3a465a4bfdff4bbbf40933c1f57e19b242abdee9c0",
+    },
+    "freefall": {
+        "c890c98cecd5f7a5045740e211f3db31a562dd9175be3a9a3bc50f3b54feeeb7",
+    },
+}
+
+
 def suite_info(edition):
+    if edition == "quicktime-1":
+        return (
+            QUICKTIME,
+            QUICKTIME_PROFILES,
+            "2ef91297de4398fa20447cb5c6db31033c0ace902254704b0f867240c26dfeea",
+        )
     if edition == "finder-1":
         return (
             FINDER,
@@ -605,6 +652,19 @@ def detail(r, t):
 
 
 def copy_for(edition, t):
+    if edition == "quicktime-1":
+        return (
+            t("QuickTime Player", "QuickTime 播放器"),
+            t("Playing and editing video on a Mac", "在 Mac 上播放和编辑视频"),
+            t(
+                "The pause task checks whether the playhead is between 58 and 65 seconds. It does not check whether the video has stopped.",
+                "暂停题只检查播放位置是否在第 58 至 65 秒之间，视频仍在播放也可能得分。",
+            ),
+            t(
+                "The guest starts with the original Multimedia folder open in Finder. The rotation check looks for a file named Rotated.mov with a specific bit rate.",
+                "每题开始时，访达打开原始 Multimedia 文件夹。旋转题按输出文件名 Rotated.mov 和码率评分。",
+            ),
+        )
     if edition == "finder-1":
         return (
             t("Finder", "访达"),

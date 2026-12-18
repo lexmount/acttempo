@@ -143,3 +143,13 @@ sh scripts/desktop/run.sh out/macosworld out/results/finder scripts/desktop/ssh.
 Place `benchmark_files` beside the macOSWorld checkout on each controller. For this suite use the disposable guest account `admin` with permission to access Documents, Desktop and Trash. Leave Documents/benchmark_files and Desktop/unzipped_contents.zip absent. The runner checks the source files again before sending a trial folder to the guest. It moves completed trial folders into the guest’s ostone directory. The original archive stays on the controller.
 
 These 25 tasks use the upstream checks with the account path changed to /Users/admin. Two checks reward deleting the Russian article even though the instructions require keeping it. Full credit for copying or moving the archive also depends on the individual task’s check. The score is the result of that check.
+
+## QuickTime Player
+
+The five video and audio tasks use the same 30 files in Multimedia as the English application snapshot. Follow the Finder download instructions, grant QuickTime Player automation access to the guest SSH service and close all player documents. Leave Documents/Rotated.mov absent.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/quicktime scripts/desktop/ssh.sh quicktime
+```
+
+Each trial starts in Finder. The player closes its documents after grading. The pause check accepts any position between 58 and 65 seconds, including a video that is still playing.

@@ -89,6 +89,7 @@ def titles(edition):
         },
         "navigation-1": DESKTOP_TITLES,
         "settings-1": SETTINGS_TITLES,
+        "quicktime-1": {"en":"Playing and editing video on a Mac · OStone","zh":"在 Mac 上播放和编辑视频 · OStone"},
         "finder-1": {
             "en": "Managing files in Finder · OStone",
             "zh": "用访达管理文件 · OStone",
@@ -279,6 +280,7 @@ def metadata(state):
         "chess-1": "Compare three Apple Chess tasks on a local macOS Sequoia guest.",
         "settings-1": "Compare 17 preference changes on a local macOS Sequoia guest.",
         "navigation-1": "Compare app and settings navigation on a local macOS Sequoia guest.",
+        "quicktime-1": "Compare five macOSWorld tasks in QuickTime Player.",
         "finder-1": "Compare 25 file management tasks in the Mac Finder.",
         "notebooks-1": "Compare eleven macOSWorld tasks in Apple Notes, including edits to an existing article and table.",
         "calculator-1": "Compare the displayed and saved results for six macOSWorld Calculator tasks.",

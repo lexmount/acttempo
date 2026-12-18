@@ -31,7 +31,11 @@ def tasks(root, suite="navigation"):
         if hashlib.sha256(raw).hexdigest() != digest:
             raise ValueError(f"Different task: {relative}")
         task = json.loads(raw)
-        snapshot = "snapshot_usedApps_en" if suite in ("music", "editor") else "snapshot_used_en"
+        snapshot = (
+            "snapshot_usedApps_en"
+            if suite in ("music", "editor", "quicktime")
+            else "snapshot_used_en"
+        )
         if task.get("force_ec2") or task["snapshot"]["en"] != snapshot:
             raise ValueError("Unsupported guest")
         out[task["id"]] = raw
@@ -50,6 +54,7 @@ def tasks(root, suite="navigation"):
             "calculator": 6,
             "notebooks": 11,
             "finder": 25,
+            "quicktime": 5,
         }[suite]
     ):
         raise ValueError("Missing tasks")
@@ -343,6 +348,22 @@ if test -f ~/.Trash/unzipped_contents.zip; then mv ~/.Trash/unzipped_contents.zi
 """)
             self.file_trial = None
 
+    def quicktime(self, key, *, initial):
+        if initial:
+            self.call("""set -e
+test ! -e "$HOME/Documents/Rotated.mov"
+test ! -L "$HOME/Documents/Rotated.mov"
+test "$(osascript -e 'tell application "QuickTime Player" to count documents')" = 0""")
+            self.finder(key, initial=True)
+        elif getattr(self, "file_trial", None):
+            self.call(
+                """osascript -e 'tell application "QuickTime Player" to close every document saving no'"""
+            )
+            self.call(
+                f"""if test -f ~/Documents/Rotated.mov; then mv ~/Documents/Rotated.mov {self.file_trial}/; fi"""
+            )
+            self.finder(key, initial=False)
+
     def seed_notes(self, task):
         account = self.retained_id("notes")
         # Extract only the two fixture bodies. Never execute the upstream deletion commands.
@@ -499,6 +520,8 @@ def fixture_folder(task):
     if command.endswith("""tell application "Finder" to activate'"""):
         return ""
     target = command.rsplit("&&", 1)[-1].strip()
+    if target == prefix + "Multimedia":
+        return "Multimedia"
     if not target.startswith(prefix) or not re.fullmatch(
         "[A-Za-z_]+/[A-Za-z_]+", target[len(prefix) :]
     ):
@@ -687,7 +710,12 @@ async def drive(browser, guest, task, launcher, suite):
             closed
             or source["frame"] != page.main_frame
             or page.url != "about:blank"
-            or not valid(cmd, editor=suite == "editor", calculator=calc, finder=suite == "finder")
+            or not valid(
+                cmd,
+                editor=suite == "editor",
+                calculator=calc,
+                finder=suite in ("finder", "quicktime"),
+            )
             or len(actions) >= 100
         ):
             return None
@@ -726,7 +754,7 @@ async def drive(browser, guest, task, launcher, suite):
               document.querySelector('aside p:nth-of-type(2)').textContent=
                 'Use the Calculator or send arithmetic with digits and . + - * / ( ) ^ =. End with = to evaluate.';
             }""")
-        if suite == "finder":
+        if suite in ("finder", "quicktime"):
             await page.evaluate("""() => {
               for(const [key,text] of Object.entries({preview:"Quick Look",folder:"New folder",copy:"Copy",paste:"Paste",trash:"Move to Trash"})){
                 const b=document.createElement("button");
@@ -790,7 +818,7 @@ def build_profile(suite, product):
     sky = product == "skydive"
     src = HERE.parents[1] / "ostone" / "Launcher.swift"
     assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", suite + ".tsv")]
-    if suite == "finder":
+    if suite in ("finder", "quicktime"):
         assets.append(HERE / "fixtures.json")
     if sky:
         assets.append(src)
@@ -811,7 +839,7 @@ def sign(data):
 async def run_case(suite, guest, file, path, profile, browser, launcher):
     task = json.loads(file)
     key = task["id"]
-    if suite == "finder":
+    if suite in ("finder", "quicktime"):
         task["grading_command"] = [
             (c.replace("/Users/ec2-user/", "/Users/admin/"), p) for c, p in task["grading_command"]
         ]
@@ -824,6 +852,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         "notes": guest.notes,
         "notebooks": guest.notes,
         "finder": guest.finder,
+        "quicktime": guest.quicktime,
         "music": guest.music,
         "editor": guest.editor,
         "dock": guest.dock,
@@ -857,6 +886,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
             "calculator",
             "notebooks",
             "finder",
+            "quicktime",
         ):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
@@ -946,7 +976,7 @@ async def main(args):
             stack.enter_context(device_lock())
         lease = stack.enter_context(guest_lock(args.ssh.resolve()))
         guest = Guest(args.ssh.resolve(), lease)
-        if args.suite == "finder":
+        if args.suite in ("finder", "quicktime"):
             guest.fixtures = args.checkout.resolve().parent / "benchmark_files"
             guest.file_tasks = {key: json.loads(raw) for key, raw in files.items()}
         tmp = Path(stack.enter_context(tempfile.TemporaryDirectory()))
@@ -992,6 +1022,7 @@ if __name__ == "__main__":
             "calculator",
             "notebooks",
             "finder",
+            "quicktime",
         ),
         default="navigation",
     )
