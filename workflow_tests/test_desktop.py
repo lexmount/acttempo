@@ -65,6 +65,24 @@ class DesktopCoverageTests(unittest.TestCase):
 
 
 class GuestTests(unittest.TestCase):
+    def test_import_only_supplied_note_bodies(self):
+        import shlex
+
+        read = script["note_bodies"]
+
+        def fixture(body):
+            return "osascript -e " + shlex.quote(
+                'tell application "Notes" to make new note with properties {body:"' + body + '"}'
+            )
+
+        clear = "osascript -e 'tell application \"Notes\" to delete every note'"
+        self.assertEqual(read(clear), [])
+        self.assertEqual(read(" && ".join([clear, fixture("a"), fixture("b")])), ["a", "b"])
+        with self.assertRaises(ValueError):
+            read(fixture("a"))
+        with self.assertRaises(ValueError):
+            read(fixture('a"} & "b') + " && " + fixture("c"))
+
     def test_arithmetic_is_limited_to_calculator(self):
         valid = script["valid"]
         self.assertTrue(valid("text 2^(1/2)=", calculator=True))
@@ -175,6 +193,9 @@ class NavigationPublicationTests(unittest.TestCase):
     def test_reminders_drilldown_checks_completion(self):
         self.check_release("reminders", 5, "REMINDER_PROFILES")
 
+    def test_notebook_drilldown(self):
+        self.check_release("notebooks", 11, "NOTEBOOK_PROFILES")
+
     def test_calculator_drilldown(self):
         self.check_release("calculator", 6, "CALCULATOR_PROFILES")
 
@@ -220,6 +241,8 @@ class NavigationPublicationTests(unittest.TestCase):
                 )
                 if suite == "calculator":
                     row.update(display="0.5", last_result="0E+0")
+                if suite == "notebooks" and key.startswith(("05eb3a", "0a1b98")):
+                    row.update(table_check=100)
                 row["digest"] = report.sign(row)
                 runs[product][key] = row
         data = dict(edition=suite + "-1", inventory=inventory, runs=runs)
@@ -252,6 +275,7 @@ class NavigationPublicationTests(unittest.TestCase):
                                 {
                                     "editor": "advanced-*.html",
                                     "notes": "productivity-*.html",
+                                    "notebooks": "productivity-*.html",
                                     "music": "media-*.html",
                                 }.get(suite, "sys_*.html")
                             )

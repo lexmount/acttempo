@@ -124,3 +124,9 @@ Run this command against the output tree created by `all`. It also works during 
 ```
 
 The CSV includes every upstream task. A blank score means there is no verified standalone result for that product. Zero means the trial ran and did not receive full credit. A row counts as paired only when both products have valid records for the same task. Pilot runs are excluded.
+
+## Editing existing notes
+
+The `notebooks` suite adds 11 Notes tasks. It uses the same empty local account as `notes`. Six tasks import the original article and blank table before the trial. The runner checks both note titles and the table before it gives control to the product.
+
+Two upstream table checks contain a [broken sed replacement](https://github.com/showlab/macosworld/issues/3). The original check determines the score. The task page shows a second result with the backreference restored.

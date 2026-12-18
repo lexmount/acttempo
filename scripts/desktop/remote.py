@@ -46,6 +46,7 @@ def tasks(root, suite="navigation"):
             "editor": 2,
             "dock": 4,
             "calculator": 6,
+            "notebooks": 11,
         }[suite]
     ):
         raise ValueError("Missing tasks")
@@ -283,6 +284,25 @@ quit
 end tell"""
         self.call("osascript -e " + shlex.quote(script))
 
+    def seed_notes(self, task):
+        account = self.retained_id("notes")
+        # Extract only the two fixture bodies. Never execute the upstream deletion commands.
+        bodies = note_bodies(task["pre_command"])
+        self.call(
+            "sleep 1; defaults write com.apple.Notes windowStateArchive -dict-add currentNoteContainerViewMode 0"
+        )
+        if bodies:
+            script = f'''tell application "Notes"
+if (id of first account) is not "{account}" or (count notes) is not 0 then error "Changed Notes library"
+'''
+            for body in bodies:
+                script += 'make new note with properties {body:"' + body + '"}\n'
+            script += """if (count notes) is not 2 or not (exists note "Matterhorn Man") or not (exists note "Lorem Ipsum") then error "Missing fixture"
+if (body of note "Lorem Ipsum") does not contain "<object><table" then error "Missing table"
+quit
+end tell"""
+            self.call("osascript -e " + shlex.quote(script))
+
     def music(self, key, *, initial):
         library = self.retained_id("music")
         script = f'''tell application "Music" to activate
@@ -411,6 +431,20 @@ end tell"""
             if answer != "false":
                 raise ValueError("No guest grade")
         return 0
+
+
+def note_bodies(command):
+    prefix = 'tell application "Notes" to make new note with properties {body:"'
+    bodies = []
+    for token in shlex.split(command):
+        if token.startswith(prefix) and token.endswith('"}'):
+            body = token[len(prefix) : -2]
+            if not re.fullmatch(r'(?:[^"\\]|\\")+', body):
+                raise ValueError("Invalid note body")
+            bodies.append(body)
+    if len(bodies) not in (0, 2):
+        raise ValueError("Incomplete Notes fixture")
+    return bodies
 
 
 def remote_key(key):
@@ -594,6 +628,11 @@ async def drive(browser, guest, task, launcher, suite):
               document.querySelector('aside p:nth-of-type(2)').textContent=
                 'Use the Calculator or send arithmetic with digits and . + - * / ( ) ^ =. End with = to evaluate.';
             }""")
+        if suite == "notebooks":
+            await page.evaluate("""() => {
+                document.querySelector('aside').style.width='255px';
+                document.querySelector('#goal').style.cssText='font-size:14px;white-space:pre-wrap';
+            }""")
         await page.evaluate(
             "text=>{document.querySelector('#goal').textContent=text;act('screen');return queue}",
             task["task"]["en"],
@@ -670,15 +709,18 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         "reminders": guest.reminders,
         "contacts": guest.contacts,
         "notes": guest.notes,
+        "notebooks": guest.notes,
         "music": guest.music,
         "editor": guest.editor,
         "dock": guest.dock,
         "calculator": guest.calculator,
     }.get(suite)
-    guest.baseline(suite)
+    guest.baseline("notes" if suite == "notebooks" else suite)
     try:
         if setup:
             setup(key, initial=True)
+        if suite == "notebooks":
+            guest.seed_notes(task)
         expected = {"music": "Music", "editor": "Script Editor", "calculator": "Calculator"}.get(
             suite, "Finder"
         )
@@ -699,6 +741,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
             "editor",
             "dock",
             "calculator",
+            "notebooks",
         ):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
@@ -706,6 +749,11 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         await asyncio.sleep(task["before_grading_delay_seconds"])
         if suite == "dock":
             guest.dock_items()
+        if suite == "notebooks":
+            # A failed text read would otherwise count as successful deletion.
+            guest.call(
+                """osascript -e 'tell application "Notes" to get body of every note' >/dev/null"""
+            )
         grade = guest.grade(task)
         row = dict(
             id=key,
@@ -715,6 +763,9 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
             status=status,
             score=grade,
         )
+        if suite == "notebooks" and "\x01" in task["grading_command"][0][0]:
+            repaired = task["grading_command"][0][0].replace("\x01", r"\1")
+            row["table_check"] = guest.grade({"grading_command": [(repaired, 100)]})
         if suite == "calculator":
             row["display"] = guest.display()
             row["last_result"] = guest.call("defaults read com.apple.calculator LastResultValue")
@@ -819,6 +870,7 @@ if __name__ == "__main__":
             "editor",
             "dock",
             "calculator",
+            "notebooks",
         ),
         default="navigation",
     )

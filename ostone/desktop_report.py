@@ -16,6 +16,7 @@ SOURCE = "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce5
 PRODUCTS = {"skydive": "Skydive", "freefall": "Freefall"}
 PROFILES = {
     "skydive": {
+        "6e3423842ce894c5616a1338bef5d8022e88e4a952d8d83770a8ec0f03d1bedf",
         "4f6a09ecf12faaba5ff574bd82b8fc5e68de4442d90c07c290696f6555727c78",
         "38526895e6e9545d36d8a4c7ac446a1aa769f1b4a507a422f034572ed3884ab1",
         "1a49ff27d6608871bb304d1696518a2e68c2a2df5829af72ab5529f2ca4f1a6b",
@@ -31,6 +32,7 @@ PROFILES = {
         "ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c",
     },
     "freefall": {
+        "5600b8d870212e26324328359517c21b2ab45c50b624b566048682f494b81427",
         "405ee7129c9c43be9e42b700e51ab09f626d51f56f808452ef3c5a68d65ec525",
         "848821e933dacc4b9550bb4bdffe8a1cef555438093094d6742b785dc8781d46",
         "561dc3d60707b0959187d48b05844e72ee0d6b33c121cb5acfabdf5b62a63194",
@@ -85,6 +87,7 @@ SETTINGS = [
 ]
 SETTINGS_PROFILES = {
     "skydive": {
+        "44f677e8111ffaf4a8d144341721f36bcd5711af88d376755504112d75716a60",
         "f0d5128ab1679be579879bd1e5208e1e57985f5d0dc46159c163b6a9d857f531",
         "98db700133a34f8f9a5bbd72e9399265d1f413d7b7e499c68d6d5627f11343df",
         "2111ef720ca9d710b1337aac3cb03bac7d153161ade0164a54438de7767ddb54",
@@ -99,6 +102,7 @@ SETTINGS_PROFILES = {
         "a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57",
     },
     "freefall": {
+        "9caf0af86b2fb2b0028bfd2aea13fc0d46f8a71d07ace080ed3e71e3111d2f39",
         "862585c434934d0ecf322be243dadadb4df29cefb4ebcae1df9be8b34b33d730",
         "f3316e4b3079bf8b44e0937a1cb773765fcfabb53672848924b1194128f866a4",
         "a6fb1bd8a123ffd521011dd1cc95cfc1714053ffe3d569b69ebd210673754487",
@@ -124,6 +128,7 @@ def sign(value):
 CHESS = ["Metal board", "Three moves ahead", "Computer vs human"]
 CHESS_PROFILES = {
     "skydive": {
+        "011068074b1a4eae1adf174e28d81fac18ac399a3be0971892e41cce0f750a19",
         "500c0569fc881a8a1d56c5befcf2a399c9f83fd530db1577c9af030cb47b6be2",
         "99db38ee2b1fad10eb3003b245dacf4955344f74a085426c87458edd6847c4aa",
         "ea1f1b4c091ddca83103f5344672528c1f8f325075153549b054c4ddfe783987",
@@ -136,6 +141,7 @@ CHESS_PROFILES = {
         "9f83ed9a9b55acf6f86c7362c6f44dcdee93d4e75a8b98583cb774035f1baf0e",
     },
     "freefall": {
+        "1736ae961cf05d6cd9f1a1f985dc55379348e85b7ed9fff3d0449f44bb49f084",
         "76d7ad74a381a332ac49a6d3cfea2f5ca329a39d24878b9e2ddd936560ab07a6",
         "a0c1ca020a8dd62f7fd24d8244b447412e0923cd93364c2a7e960723e3b61f4f",
         "1105e3597c8ed618f1712cc30ccfdaef07f5fe4e6c6237d7c807c8f7af416a01",
@@ -159,6 +165,7 @@ REMINDERS = [
 ]
 REMINDER_PROFILES = {
     "skydive": {
+        "e039d9e1c186eeabc79f711dcc7061eea650b701ceaa1a85751663732e5bb8c4",
         "6ef4a1dabb269ffb0bc606f71e363e9e4f6af52e4b03526733e7b98f3b61677a",
         "d702eb6c7c0eccba2c826ea5d5a065199e271bf010971d453828d7a51431eb75",
         "caeae460df32d80c5441a1880f79fb585e7832712c102416faa20f0cadd15858",
@@ -170,6 +177,7 @@ REMINDER_PROFILES = {
         "3f04c1fbf108866d52d3273a72a4d4d279888a012fa7b9bbc34b1fb9718fdf7e",
     },
     "freefall": {
+        "c9598d526387bb00ea1bef07dc169dc46f62a14a2583e158b34c0869269527a3",
         "4d3aefb17a382880799ab8b38b55a04d2dc3293bf5aab102f556eef1cfcd0f11",
         "087931160673c3c3e88abb4c3e04248c594d5636d760b447ec11ff6796e5183b",
         "912d90943b18bd68d4af6eabf2f7dc82ef0f8edf3099f92adc68b2596d99fe7c",
@@ -186,6 +194,7 @@ REMINDER_PROFILES = {
 CONTACTS = ["Ong KC", "Yumi Asai in Work", "Create Work", "Delete Shopping"]
 CONTACT_PROFILES = {
     "skydive": {
+        "980dfafc15cc7581a3a63b8052f95e1cd6a5a06435e4e77a92d1b0728b7f330d",
         "11d3c8499d6164553826b233a9f0d5bc8961a5ae796fc0fe4f86fa57de0ef541",
         "52325913478ce34f8c7d2b4b60242437c2f62055d50aa59b8be441f1070d606c",
         "d88cf654ca7a1a7760f6e480841817e57b09281fe7c62f3fb73ec56a221d348e",
@@ -196,6 +205,7 @@ CONTACT_PROFILES = {
         "4047a1d07587e214790bec2aa3b0188d00ab8c553cf8b0803a59a0eebdda92c3",
     },
     "freefall": {
+        "39d461249040ef75eaea64ee38284539280a6d43c9fba9460864353c28068313",
         "982e12546f053efd803d48c0cc2b66c9b5fc164bc0cce4d9c3c2a55501fcd80e",
         "8712628f8ff6821b7a4b33455f639ccfd6ecc57a3b22bdfc5312ca69ee85aa98",
         "01b65ea8afa10df3b2db908f781c482c43bc281a780d93b088f381e7639da9fb",
@@ -211,11 +221,13 @@ CONTACT_PROFILES = {
 NOTES = ["My Journey", "Meeting Minutes", "Five titles", "Grocery List", "Address checklist"]
 NOTE_PROFILES = {
     "skydive": {
+        "8b00c88066df58d55437e95fb5a05bc8e271d05fed39f9a82ec2844d9e99fbcd",
         "8ea4504244f446199efff56672db474fcd79243daacb0a5be51e7bceb53658e2",
         "26107d7a8b033d93bbf1bf75c02eb595f3132c15e2843e3942e83d0236c6142b",
         "e17f8b8be844331bedd12f51ae9d58d07f6877f62fde7d85bfda3543d678e6a9",
     },
     "freefall": {
+        "7207e917dfa16e5fafa34f79f7f458883c34bdfc46ddddb699aefe0729495d07",
         "03c6382c210861f48ebebaf12db2afd9a563c865279e628d1bd3cd1980eb6a4f",
         "6c4e785d780ef4f465a7fe66e915767092ae8dd4f843a71b22ac863ee1bfe8f7",
         "ae01de8f1cfad43686427cda5e604ca85b9564201f546e4c992b2cbf742664ce",
@@ -226,10 +238,12 @@ NOTE_PROFILES = {
 MUSIC = ["Volume", "List size", "Crossfade", "Cyclist"]
 MUSIC_PROFILES = {
     "skydive": {
+        "885916762e70f98c2d4fd0aab302c7d3c21f092f5fa445f201eb80f83cac37f6",
         "03f19010ff7c143de47894eef98dcbecb42a82cd622b47551316ace65bede780",
         "07cf5d7ed88492f1b45d723f882fc7fff70ad321b19c1d0eac6e22f9c178341f",
     },
     "freefall": {
+        "8925099e3de958c31195b4c24c7db663655d1117e3b726addf8aa8e4e7759879",
         "0fe6d109be9d4bc85505ab30a673ace5beb4cbc36e3f24abbae3be6dbd530f62",
         "d17e42716a60af9267e520fc59d9b42fe9d268d505b8e89b7ae8b543298a99ed",
         "7a13db6f8a66f11f288a4ab33ed992ba71d9661cee90cafe4f1bb73e1cef293e",
@@ -240,10 +254,12 @@ MUSIC_PROFILES = {
 EDITOR = ["Default language", "Tab width"]
 EDITOR_PROFILES = {
     "skydive": {
+        "2846707a08f9b9eeb2f6ad98e71bc9600be4542b55c9795c4d2c782052ef12e2",
         "ed876b351d1a7ab5528d3af225f1eb6247bc5a85d33e65b3f40e592e03499491",
         "acc3af1c3513aaf0c90c4f71a27929364b11fd60f7a7f23d66351ace3e531be3",
     },
     "freefall": {
+        "4547ed920408319fe67871f899e3892b2dbfcfe2f478408189d0162c51fad9ae",
         "0f6f3c357c046d3fb19cdaef354d9567fab967ea59dbde1aadea776e52281fdd",
         "1cc22f02c4a3a7c1431c75873f61dac731fe05920c2a93130ed764d97de5a6a5",
         "6201a57d3f8e5f636516583d440c1f8556530960abdfd117b89ad7af2d828c7a",
@@ -254,10 +270,12 @@ EDITOR_PROFILES = {
 DOCK = ["Remove Freeform", "Remove Safari", "Swap two apps", "Add Console"]
 DOCK_PROFILES = {
     "skydive": {
+        "4232166427d65e686ea4d1b68e65e54bd3b22e1d1d3c70fe23c09a2022a45498",
         "59bb86fbaca1dce80f5d265e6e88f72eb3a67c4699503a9e4fdee26a8e639118",
         "213c80dd7250caa1158111da07360fb3a922e8a3fed07ad005d0a0c32f49dbd6",
     },
     "freefall": {
+        "9e9d9534e03dd52a6ffe48e4c7c583c705044db9d19e15edca175d92cbd311c4",
         "c322b2274408df8b9643dfeb7e6bd497cb0c22953df27bcc08101280e723d8c2",
         "b71414163c3e1138e85579cd52abc420196acb289e7ed4ee4433fcce9629968e",
     },
@@ -267,15 +285,46 @@ DOCK_PROFILES = {
 CALCULATOR = ["Multiplication", "Catch up", "Precedence", "Square root", "Sine", "Logarithm"]
 CALCULATOR_PROFILES = {
     "skydive": {
+        "aaa560efbd466e0ff50ceaf9efa2d01ac2bc893c40d13dde7f0d10849046ea07",
         "586c4cfa8aa3bf41ce9baef7ed6159f5a3fba57b0d70ea6190af5958a3e3afa7",
     },
     "freefall": {
+        "9ef009bfd5ec240f5665e75d16b045b32cebfca5e5dc29169348d85ceb0948c2",
         "6adb98ee33ce02762ed709b8eac12a5d6241219b529467a7485c54271688fdff",
     },
 }
 
 
+NOTEBOOKS = [
+    "Empty table",
+    "Names",
+    "Airport codes",
+    "Road trip",
+    "Project ideas",
+    "Paragraph labels",
+    "Fill a table",
+    "Remove a table",
+    "Remove one note",
+    "Delete all notes",
+    "Gallery view",
+]
+NOTEBOOK_PROFILES = {
+    "skydive": {
+        "8706dd8b15518cccbb25595580f6258ff7c83942f218a075d67122da87174cb0",
+    },
+    "freefall": {
+        "bb2814ba262338083bec279fdaa9445ff932a1d5497c159588867ea441afd7b2",
+    },
+}
+
+
 def suite_info(edition):
+    if edition == "notebooks-1":
+        return (
+            NOTEBOOKS,
+            NOTEBOOK_PROFILES,
+            "453b2648f83acc846dc1674de07c3227b6df779cea68a44b6cf75e84e878f49e",
+        )
     if edition == "calculator-1":
         return (
             CALCULATOR,
@@ -366,6 +415,12 @@ def verified_record(record, p, key, digest, profiles, edition):
         isinstance(r.get(k), str) and r[k] for k in ("display", "last_result")
     ):
         raise ValueError("Missing Calculator readings")
+    if (
+        edition == "notebooks-1"
+        and key.startswith(("05eb3a", "0a1b98"))
+        and (type(r.get("table_check")) is not int or r["table_check"] not in (0, 100))
+    ):
+        raise ValueError("Missing Notes table check")
     last = 0
     for seconds, command, image in r["actions"]:
         if seconds < last or not command or not re.fullmatch("[a-f0-9]{64}", image):
@@ -417,6 +472,17 @@ def export(root, output, inventory):
 
 def detail(r, t):
     readings = ""
+    if r["edition"] == "notebooks-1" and r["key"].startswith(("05eb3a", "0a1b98")):
+        readings = table(
+            [
+                t("Product", "产品"),
+                t(
+                    "Table check after repair (excluded from score)",
+                    "修正后的表格检查（不计入总分）",
+                ),
+            ],
+            [[name, r[p]["table_check"]] for p, name in PRODUCTS.items()],
+        )
     if r["edition"] == "calculator-1":
         readings = table(
             [
@@ -450,6 +516,22 @@ def detail(r, t):
 
 
 def copy_for(edition, t):
+    if edition == "notebooks-1":
+        return (
+            t("Notes", "备忘录"),
+            t(
+                "Editing tables, lists and existing notes on a Mac",
+                "在 Mac 上编辑表格、清单和已有备忘录",
+            ),
+            t(
+                "Five tasks start with an empty library. The other six use two supplied notes, an article and a note with a blank table.",
+                "五道题从空白资料库开始。另六道题使用题库提供的两条备忘录，一条是文章，另一条含有空表格。",
+            ),
+            t(
+                "Two checks replace table tags with a control character. The task pages also show the result after restoring the missing sed backreference. Only the original check contributes to the score. Project Ideas and Road Trip have spelling or capitalization differences between instructions and checks.",
+                "两道题的评分脚本把表格标签替换成了控制字符。详情页同时显示修正后的检查结果，总分只采用原始得分。项目创意和旅行清单两题中，指令与评分脚本的拼写或大小写有差异。",
+            ),
+        )
     if edition == "calculator-1":
         return (
             t("Calculator", "计算器"),

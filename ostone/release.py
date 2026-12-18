@@ -89,6 +89,10 @@ def titles(edition):
         },
         "navigation-1": DESKTOP_TITLES,
         "settings-1": SETTINGS_TITLES,
+        "notebooks-1": {
+            "en": "Editing tables, lists and existing notes on a Mac · OStone",
+            "zh": "在 Mac 上编辑表格、清单和已有备忘录 · OStone",
+        },
         "calculator-1": {
             "en": "Six calculations in the Mac Calculator · OStone",
             "zh": "用 Mac 计算器完成六道题 · OStone",
@@ -271,6 +275,7 @@ def metadata(state):
         "chess-1": "Compare three Apple Chess tasks on a local macOS Sequoia guest.",
         "settings-1": "Compare 17 preference changes on a local macOS Sequoia guest.",
         "navigation-1": "Compare app and settings navigation on a local macOS Sequoia guest.",
+        "notebooks-1": "Compare eleven macOSWorld tasks in Apple Notes, including edits to an existing article and table.",
         "calculator-1": "Compare the displayed and saved results for six macOSWorld Calculator tasks.",
         "dock-1": "Compare four macOSWorld tasks in the Mac Dock.",
         "editor-1": "Compare two macOSWorld tasks in Script Editor.",
