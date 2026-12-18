@@ -15,6 +15,7 @@ SOURCE = "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce5
 PRODUCTS = {"skydive": "Skydive", "freefall": "Freefall"}
 PROFILES = {
     "skydive": {
+        "22f8a016c94c6f75b6e38bb504da8e71b28826a806d120ca5e5cc57571df4a49",
         "ce47e57d1f3490e0d92749db1c857f05529dea85c6cb43153628ea87fb4f8805",
         "96e55786b251cf0eca63258c4531846302c5d35057023cea4f92fd882ec621ff",
         "5951968cc16dc98ac36c733abf9f836d214381f5e404692bfe09f3073cdf4f20",
@@ -22,6 +23,7 @@ PROFILES = {
         "ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c",
     },
     "freefall": {
+        "5cbd329b40137bae1df4035bc7bb26943669fc8d5e2c55c41476bdd7135328c8",
         "24cc2e9966fb17bbca7d09bd9e8e2a112dfc1bbd9913e7b60634f82894d13119",
         "b5f4687a6fd36f88e5a964740ac2c8e934ac2269449268fe4ed8f3d96a65908f",
         "f71e85c54f69903c5056d4a8cbe000d0a3585916acb841ebd6aede8ac399149c",
@@ -68,12 +70,14 @@ SETTINGS = [
 ]
 SETTINGS_PROFILES = {
     "skydive": {
+        "ddd10eb4cdbb9428360306a761a27f0e481f786b6e06761cd9dfec401cb33f68",
         "e2177442e5e6035d3a65c5070bc055194695f7b929449cdcbf3970422305f60c",
         "000ec3f067e8c34e0afdbd53979d040ccca9c492fc9b97fb6066b4bed53a4943",
         "bb8654d423a52464d307ea9de48e1ca456b9cfcc690b509a3dcedf3da582b92b",
         "a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57",
     },
     "freefall": {
+        "e6ae0fd757024500190e8384401e5df496339a708bbdd96af619daa22ed4335d",
         "7a33d4ef740230841a8e6ce88490000e48a5a887776802fa672ba485dfb3d974",
         "ab0b3c1b9f102e2f0ecc6e04c46b104a9d5735c6bdceab7f5d0c4f2950399852",
         "a994e77704a4b559efa23696f17c619be47f53f602a2dc304f157b4b6553c365",
@@ -91,10 +95,12 @@ def sign(value):
 CHESS = ["Metal board", "Three moves ahead", "Computer vs human"]
 CHESS_PROFILES = {
     "skydive": {
+        "8f1c9765d202929b91af884422071ba93d95a8143e7bcd04de54cc5e28f47a5b",
         "4a00d65ad2fda15f4543327a81ca4000ddb62e8e110421ce3a301539c7f7974f",
         "9f83ed9a9b55acf6f86c7362c6f44dcdee93d4e75a8b98583cb774035f1baf0e",
     },
     "freefall": {
+        "59c037327e4c346298dd531ec380096b62bef881cedf0170f6d1f730882a3c47",
         "bda15a62d587dca2ecd44a049a42d10fd9399d61db807a3ac53355b1184efcc7",
         "43f090f9c234360dd2c8f4530edf1b90ada097daf689b7cece17ec8064a56adb",
     },
@@ -109,12 +115,31 @@ REMINDERS = [
     "Bring home the cards",
 ]
 REMINDER_PROFILES = {
-    "skydive": {"3f04c1fbf108866d52d3273a72a4d4d279888a012fa7b9bbc34b1fb9718fdf7e"},
-    "freefall": {"a32214512cade8471adb838401810b2503cf917e2001c7ffe300d61464af6ccb"},
+    "skydive": {
+        "3ba17fd537c9a2f8d1e29c5bbad8f252fa91fd3e21a84560cd780a290aa07276",
+        "3f04c1fbf108866d52d3273a72a4d4d279888a012fa7b9bbc34b1fb9718fdf7e",
+    },
+    "freefall": {
+        "7991e8cec0b2ccfe0922286bafb296e246a806a0f842581f202166e2d90bd5cf",
+        "a32214512cade8471adb838401810b2503cf917e2001c7ffe300d61464af6ccb",
+    },
+}
+
+
+CONTACTS = ["Ong KC", "Yumi Asai in Work", "Create Work", "Delete Shopping"]
+CONTACT_PROFILES = {
+    "skydive": {"4047a1d07587e214790bec2aa3b0188d00ab8c553cf8b0803a59a0eebdda92c3"},
+    "freefall": {"fdf5dfc66cd93bba5f9350d06346d6747806da77f400944a6f07fa84c93ef149"},
 }
 
 
 def suite_info(edition):
+    if edition == "contacts-1":
+        return (
+            CONTACTS,
+            CONTACT_PROFILES,
+            "b101aa04fc8b7d510a5140a564e5dc2f7d32d803cbc18acb8cac84325ceb562b",
+        )
     if edition == "reminders-1":
         return (
             REMINDERS,
@@ -163,7 +188,17 @@ def pair(data):
                 or r["task"] != digest
                 or sign(r["profile"]) not in profiles[p]
                 or r["status"]
-                not in {"timeout", "asked", "finish", "stopped", "output_limit", "done"}
+                not in {
+                    "timeout",
+                    "asked",
+                    "finish",
+                    "stopped",
+                    "output_limit",
+                    "done",
+                    "denied",
+                    "unknown_focus",
+                    "unconfirmed",
+                }
                 or type(r["score"]) is not int
                 or r["score"] not in (0, 100)
                 or not r["actions"]
@@ -215,6 +250,19 @@ def detail(r, t):
 
 
 def copy_for(edition, t):
+    if edition == "contacts-1":
+        return (
+            t("Contacts", "通讯录"),
+            t("Managing contacts and lists on a Mac", "在 Mac 上管理联系人和列表"),
+            t(
+                "Saving the right number for Yumi Asai earns full credit only if the card also belongs to Work.",
+                "只有在 Yumi Asai 的电话号码正确且名片属于 Work 列表时，该题才算通过。",
+            ),
+            t(
+                "The local address book starts with the Tart user card. The deletion task also starts with a Shopping list. The grader checks the saved records after 30 seconds.",
+                "本地通讯录初始仅保留 Tart 用户的默认名片。删除题额外预置 Shopping 列表。操作结束 30 秒后，评分器读取实际保存的内容。",
+            ),
+        )
     if edition == "chess-1":
         return (
             t("Chess", "国际象棋"),

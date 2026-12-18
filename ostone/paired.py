@@ -679,6 +679,7 @@ def build(source, output):
         "settings-1",
         "chess-1",
         "reminders-1",
+        "contacts-1",
     )
     if desktop:
         from .desktop_report import pair

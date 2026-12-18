@@ -66,3 +66,15 @@ sh scripts/desktop/run.sh out/macosworld out/reminders --offline reminders
 ```
 
 One task starts with a reminder named Call him. The other four start with an empty account. Each grader reads the local store after 30 seconds. The runner removes the named fixtures and checks the empty baseline between tasks.
+
+## Contacts
+
+Use an offline Tart guest with just the default Managed via Tart card and no lists. Allow the guest SSH session to automate Contacts and access this local address book. The deletion task starts with a Shopping list. Its initial check must fail before the agent can act.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/contacts scripts/desktop/ssh.sh contacts
+sh scripts/desktop/run.sh out/macosworld out/contacts --offline contacts
+.venv/controller/bin/python -I -m ostone.paired out/contacts/paired.json out/contacts-report
+```
+
+The remote text field accepts ASCII letters, digits and spaces. A full-credit check reads the saved card or group. The Work task requires both the phone number and group membership. A correct phone number alone earns partial credit upstream and counts as a miss in this comparison.
