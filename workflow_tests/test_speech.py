@@ -1,0 +1,42 @@
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import numpy as np
+import soundfile as sf
+
+from ostone.action_live import read_speech
+from ostone.interruption import check_legacy_fdb, versions
+
+
+class SpeechTests(unittest.TestCase):
+    def decode(self, values, subtype="FLOAT"):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "speech.wav"
+            sf.write(path, np.array(values, dtype=np.float64), 24000, subtype=subtype)
+            return read_speech(path)
+
+    def test_same_waveform_reaches_worker_at_same_level(self):
+        signal = [-1, -0.75, -0.25, 0, 0.125, 0.5, 0.75]
+        for subtype in ("FLOAT", "PCM_16"):
+            with self.subTest(subtype=subtype):
+                pcm = self.decode(signal, subtype)
+                self.assertEqual(pcm.dtype, np.dtype("<i2"))
+                self.assertEqual(pcm.tolist(), [-32768, -24576, -8192, 0, 4096, 16384, 24576])
+
+    def test_over_range_saturates_without_wrapping(self):
+        self.assertEqual(self.decode([-1.4, 1, 1.2]).tolist(), [-32768, 32767, 32767])
+
+    def test_unusable_prompt_cannot_start_a_trial(self):
+        for values in ([0] * 240, [0.00003] * 240, [float("nan"), 0.9], [[0.4, -0.4]]):
+            with self.assertRaises(ValueError):
+                self.decode(values)
+
+    def test_legacy_silent_interruptions_are_invalid_even_with_correct_actions(self):
+        _, _, history = versions("freefall", "fdb")
+        self.assertTrue(history)
+        trace = {"start": 0, "events": [[5000, "Blue"], [8000, "Red"]]}
+        for revision in history:
+            with self.assertRaisesRegex(ValueError, "float WAV"):
+                check_legacy_fdb("barge_in", trace, revision, history, {"started": True})
+            check_legacy_fdb("backchannel", trace, revision, history, {"started": True})

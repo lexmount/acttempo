@@ -10,7 +10,7 @@ from statistics import median
 from harness.record_io import canonical_json_sha256
 from harness.reporting import charts
 
-from .interruption import PIN, events, inventory, measure, versions
+from .interruption import PIN, check_legacy_fdb, events, inventory, measure, versions
 from .paired import NAMES, case_link, table, task_view
 
 FDB = "Full-Duplex-Bench"
@@ -58,8 +58,8 @@ def pair(data, suite="cekura"):
             ):
                 raise ValueError("Missing video or incomplete audio stream")
             metrics = measure(trace, kind, offset)
-            if suite == "fdb" and revision in history and not metrics["started"]:
-                raise ValueError("Unverified start on the original headless fixture")
+            if suite == "fdb":
+                check_legacy_fdb(kind, trace, revision, history, metrics)
             row[p] = dict(**metrics, trace=trace, early=suite == "cekura" and revision in history)
             row[code] = int(metrics["success"])
         if row["skydive"]["trace"]["duration"] != row["freefall"]["trace"]["duration"]:
