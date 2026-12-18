@@ -12,14 +12,15 @@ if [ "$suite" = all ]; then
   done
   exit 0
 fi
-case "$suite" in navigation|settings|chess|reminders|contacts|notes|music|editor|dock|calculator|notebooks|finder|quicktime|transfers|dialogs|lookup|assets|cold) ;; *) exit 2 ;; esac
+case "$suite" in navigation|settings|chess|reminders|contacts|notes|music|editor|dock|calculator|notebooks|finder|quicktime|transfers|dialogs|lookup|assets|cold|authoring) ;; *) exit 2 ;; esac
 scripts=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$scripts/../.." && pwd)
 worker="$root/.venv/worker/bin/python"
 controller="$root/.venv/controller/bin/python"
 checkout=$1
 output=$2
-if [ "$suite" = cold ] && [ "$3" != --offline ] && [ -z "${OSTONE_CASE:-}" ]; then
+case "$suite" in cold|authoring) disposable=1 ;; *) disposable=0 ;; esac
+if [ "$disposable" = 1 ] && [ "$3" != --offline ] && [ -z "${OSTONE_CASE:-}" ]; then
   for entrant in freefall skydive; do
     if [ "$product" != both ] && [ "$product" != "$entrant" ]; then continue; fi
     while read -r path digest; do
@@ -39,7 +40,7 @@ else
     : "${OPENAI_API_KEY:?Set the Freefall provider credential}"
   fi
   set -- --ssh "$3"
-  if [ "$suite" = cold ]; then set -- "$@" --case "${OSTONE_CASE:?}"; fi
+  if [ "$disposable" = 1 ]; then set -- "$@" --case "${OSTONE_CASE:?}"; fi
 fi
 # Reuse only the exact adapter builds accepted by the paired report.
 prior_profiles() {

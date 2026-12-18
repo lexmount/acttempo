@@ -121,6 +121,15 @@ while let line = readLine() {
         else { exit(8) }
         if ch == "=" { key(36) } else { key(0, [], String(ch)) }
       }
+    } else if line.hasPrefix("source "), let data = Data(base64Encoded: String(line.dropFirst(7))),
+       let value = String(data:data, encoding:.utf8), (1...512).contains(value.count),
+       value.allSatisfy({ $0 == "\n" || ($0.isASCII && !$0.isNewline && $0 >= " " && $0 <= "~") }) {
+      for ch in value {
+        guard let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+              ["com.apple.ScriptEditor2","com.apple.Automator"].contains(app)
+        else { exit(8) }
+        if ch == "\n" { key(36) } else { key(0,[],String(ch)) }
+      }
     } else if line.hasPrefix("text "), line.count <= 53,
       line.dropFirst(5).allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || " .:-".contains($0)) })
     {

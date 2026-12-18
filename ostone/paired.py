@@ -693,6 +693,7 @@ def build(source, output):
         "lookup-1",
         "assets-1",
         "cold-1",
+        "authoring-1",
     )
     if desktop:
         from .desktop_report import pair

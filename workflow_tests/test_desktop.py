@@ -213,6 +213,9 @@ class NavigationPublicationTests(unittest.TestCase):
     def test_reminders_drilldown_checks_completion(self):
         self.check_release("reminders", 5, "REMINDER_PROFILES")
 
+    def test_authoring_drilldown(self):
+        self.check_release("authoring", 7, "AUTHORING_PROFILES")
+
     def test_cold_start_drilldown(self):
         self.check_release("cold", 7, "COLD_PROFILES")
 
@@ -280,6 +283,8 @@ class NavigationPublicationTests(unittest.TestCase):
                     score=100 if product == "skydive" else 0,
                     actions=[[0.25, "screen", "f" * 64]],
                 )
+                if suite == "authoring" and key.startswith("b6a5e0"):
+                    row["dialog"] = "not_handled"
                 if suite == "assets" and key.startswith("1ea850"):
                     row.update(
                         display_pixels="2048, 1536",
@@ -509,3 +514,15 @@ class FreshGuestTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 helper["clone"](root / "disk.img", root / "copy")
             self.assertFalse((root / "copy").exists())
+
+
+class AuthoringInputTests(unittest.TestCase):
+    def test_multiline_source_requires_the_authoring_suite(self):
+        validate = script["valid"]
+        source = (
+            "text set total to 0\nrepeat with i from 0 to 100\nset total to total + i\nend repeat"
+        )
+        self.assertTrue(validate(source, authoring=True))
+        self.assertFalse(validate(source))
+        for invalid in ("text ", "source Zm9v", "text x\x00", "text " + "x" * 513):
+            self.assertFalse(validate(invalid, authoring=True))

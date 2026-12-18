@@ -58,7 +58,7 @@ def tasks(root, suite="navigation"):
         snapshot = (
             "snapshot_usedApps_en"
             if (DIALOGS[task["id"][:6]][0] if suite == "dialogs" else suite)
-            in ("music", "editor", "quicktime", "assets")
+            in ("music", "editor", "quicktime", "assets", "authoring")
             or (suite == "lookup" and task["id"].startswith("09a146"))
             or (suite == "transfers" and not task["id"].startswith("9fe98f"))
             else "snapshot_used_en"
@@ -87,15 +87,18 @@ def tasks(root, suite="navigation"):
             "lookup": 5,
             "assets": 3,
             "cold": 7,
+            "authoring": 7,
         }[suite]
     ):
         raise ValueError("Missing tasks")
     return out
 
 
-def valid(cmd, *, editor=False, calculator=False, finder=False, lookup=False):
+def valid(cmd, *, editor=False, calculator=False, finder=False, lookup=False, authoring=False):
     if not isinstance(cmd, str):
         return False
+    if authoring and cmd.startswith("text "):
+        return bool(re.fullmatch(r"text [ -~\n]{1,512}", cmd))
     if lookup and cmd == "spotlight":
         return True
     if finder and cmd in ("preview", "trash", "folder", "copy", "paste"):
@@ -347,6 +350,25 @@ if exists folder "Recently Deleted" then delete every note in folder "Recently D
 quit
 end tell"""
         self.call("osascript -e " + shlex.quote(script))
+
+    def authoring(self, key, *, initial):
+        if not initial:
+            return  # The launcher discards this entire guest.
+        self.call("""set -e
+test ! -e ~/Library/Services/ReverseText.workflow
+test ! -e ~/Library/Services/Untitled.workflow
+test ! -e ~/Library/Services/Hello.workflow
+test ! -e ~/Documents/sum.scpt
+test ! -e ~/Desktop/1312.6199v4.txt""")
+        if key.startswith(("86b5d2", "b6a5e0", "8887a1")):
+            self.editor(key, initial=True)
+            self.call(
+                """osascript -e 'tell application "Script Editor" to if contents of document 1 is not "" then error "Expected empty document"'"""
+            )
+        elif key.startswith(("6f31a7", "77be00", "99bf24")):
+            self.call("open -F -a Automator; sleep 2")
+            if key.startswith("99bf24"):
+                self.finder(key, initial=True)
 
     def assets(self, key, *, initial):
         if initial:
@@ -729,8 +751,8 @@ def fixture_folder(task):
     if command.endswith("""tell application "Finder" to close windows'"""):
         return ""
     target = command.rsplit("&&", 1)[-1].strip()
-    if target == prefix + "Multimedia":
-        return "Multimedia"
+    if target in (prefix + "Multimedia", prefix + "PDF"):
+        return target[len(prefix) :]
     if not target.startswith(prefix) or not re.fullmatch(
         "[A-Za-z_]+/[A-Za-z_]+", target[len(prefix) :]
     ):
@@ -924,6 +946,7 @@ async def drive(browser, guest, task, launcher, suite):
                 editor=suite == "editor",
                 calculator=calc,
                 lookup=suite == "lookup",
+                authoring=suite == "authoring",
                 finder=suite in ("finder", "quicktime", "transfers", "assets"),
             )
             or len(actions) >= 100
@@ -933,6 +956,10 @@ async def drive(browser, guest, task, launcher, suite):
             if await page.evaluate("window.done") or closed or time.monotonic() >= deadline:
                 return None
             guest.check_lease()
+            if suite == "authoring" and cmd.startswith("text ") and not valid(cmd):
+                if guest.front() not in ("Script Editor", "Automator"):
+                    return None
+                cmd = "source " + base64.b64encode(cmd[5:].encode()).decode()
             if calc and cmd.startswith("text "):
                 cmd = "math " + cmd[5:]
             pipe.stdin.write((cmd + "\n").encode())
@@ -958,6 +985,14 @@ async def drive(browser, guest, task, launcher, suite):
     try:
         await page.expose_binding("remote", rpc)
         await page.set_content((HERE / "remote.html").read_text())
+        if suite == "authoring":
+            await page.evaluate("""() => {
+              const old=document.querySelector('input'), input=document.createElement('textarea');
+              input.maxLength=512; input.rows=4; input.style.width='95%'; input.setAttribute('aria-label','Text for remote Mac');
+              old.replaceWith(input);
+              document.querySelector('#send').onclick=()=>{act('text '+input.value);input.value=''};
+              document.querySelector('#goal').style.whiteSpace='pre-wrap';
+            }""")
         if suite == "lookup":
             await page.evaluate("""() => {
               const b=document.createElement("button");
@@ -1035,9 +1070,9 @@ def build_profile(suite, product):
     sky = product == "skydive"
     src = HERE.parents[1] / "ostone" / "Launcher.swift"
     assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", suite + ".tsv")]
-    if suite in ("finder", "quicktime", "transfers", "dialogs", "lookup", "assets"):
+    if suite in ("finder", "quicktime", "transfers", "dialogs", "lookup", "assets", "authoring"):
         assets.append(HERE / "fixtures.json")
-    if suite == "cold":
+    if suite in ("cold", "authoring"):
         assets.append(HERE / "fresh.py")
     if sky:
         assets.append(src)
@@ -1131,17 +1166,16 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         suite, base = DIALOGS[key[:6]]
         if suite not in ("finder", "quicktime"):
             setup_key = base
-    if suite in ("finder", "quicktime", "transfers", "assets", "cold"):
+    if suite in ("finder", "quicktime", "transfers", "assets", "cold", "authoring"):
         task["grading_command"] = [
             (c.replace("/Users/ec2-user/", "/Users/admin/"), p) for c, p in task["grading_command"]
         ]
-    if suite == "cold":
+    if suite in ("cold", "authoring"):
         guest.call("""set -e
 rmdir ~/.ostone-new-guest
 test "$HOME" = /Users/admin
 test ! -e ~/Documents/Empty.dmg
-test ! -e ~/Documents/Empty.dmg.cdr
-test ! -e ~/ostone/clone-marker""")
+test ! -e ~/Documents/Empty.dmg.cdr""")
     guest.reset()
     setup = {
         "settings": guest.preferences,
@@ -1155,6 +1189,7 @@ test ! -e ~/ostone/clone-marker""")
         "transfers": guest.transfers,
         "lookup": guest.lookup,
         "assets": guest.assets,
+        "authoring": guest.authoring,
         "music": guest.music,
         "editor": guest.editor,
         "dock": guest.dock,
@@ -1174,6 +1209,11 @@ test ! -e ~/ostone/clone-marker""")
         expected = {"music": "Music", "editor": "Script Editor", "calculator": "Calculator"}.get(
             suite, "Finder"
         )
+        if suite == "authoring":
+            if key.startswith(("86b5d2", "b6a5e0", "8887a1")):
+                expected = "Script Editor"
+            elif key.startswith(("6f31a7", "77be00")):
+                expected = "Automator"
         if suite in ("chess", "reminders", "contacts") and task.get("pre_command"):
             expected = {"open -a Chess": "Chess", "open -a Reminders": "Reminders"}[
                 task["pre_command"].strip()
@@ -1202,6 +1242,7 @@ test ! -e ~/ostone/clone-marker""")
             "lookup",
             "assets",
             "cold",
+            "authoring",
         ):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
@@ -1303,7 +1344,15 @@ async def main(args):
             stack.enter_context(device_lock())
         lease = stack.enter_context(guest_lock(args.ssh.resolve()))
         guest = Guest(args.ssh.resolve(), lease)
-        if args.suite in ("finder", "quicktime", "transfers", "dialogs", "lookup", "assets"):
+        if args.suite in (
+            "finder",
+            "quicktime",
+            "transfers",
+            "dialogs",
+            "lookup",
+            "assets",
+            "authoring",
+        ):
             guest.fixtures = args.checkout.resolve().parent / "benchmark_files"
             guest.file_tasks = {key: json.loads(raw) for key, raw in files.items()}
         tmp = Path(stack.enter_context(tempfile.TemporaryDirectory()))
@@ -1355,6 +1404,7 @@ if __name__ == "__main__":
             "lookup",
             "assets",
             "cold",
+            "authoring",
         ),
         default="navigation",
     )

@@ -204,3 +204,13 @@ sh scripts/desktop/run.sh out/macosworld out/results/cold scripts/desktop/ssh.sh
 The launcher clones the disk and firmware into a temporary Tart home. It disables clipboard sharing, audio and graphics on the host, restricts the guest network to the host, and waits for Finder. The SSH wrapper receives each copy’s current address in OSTONE_GUEST_IP. A one-use directory in the guest prevents a second trial on the same copy. The launcher removes the copy after the worker exits. A restart skips recorded tasks and runs the offline verifier at the end.
 
 For a separate controller, run fresh.py on the Mac hosting Tart. Its command must forward a single task ID as OSTONE_CASE to the controller and provide a pinned SSH connection back to the disposable guest. The Skydive process belongs on the isolated controller.
+
+## Script Editor and Automator
+
+The authoring suite uses the same cold-start launcher. Allow the dedicated SSH service to read Script Editor documents in the base image. Both editors must open an untitled document. Leave the Services folder free of Hello.workflow, Untitled.workflow and ReverseText.workflow. The PDF task uses the Finder download.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/authoring scripts/desktop/ssh.sh authoring freefall
+```
+
+Some upstream checks run the submitted script or workflow. Use only a disposable offline guest with no personal data, credentials or shared folders. The remote panel accepts multiline input in Script Editor and Automator. A focus change stops input. One task requests Hello.workflow but the upstream grader reads Untitled.workflow.
