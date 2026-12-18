@@ -1,0 +1,93 @@
+"""Exercise the installed CLI from an empty, offline working directory."""
+
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from ostone.playback import inventory
+
+with tempfile.TemporaryDirectory() as tmp:
+    suite = "synthetic_user_interruption"
+    folder = Path(tmp) / suite
+    folder.mkdir()
+    key = suite + "/2"
+    sha, start = inventory()[key]
+    row = dict(
+        id=key,
+        sha=sha,
+        seconds=15,
+        maxLag=0.01,
+        responses=[[start + 0.29, "interrupted"]],
+        frames=[[i / 100, 0.1 if i / 100 < start + 0.3 else 0, ""] for i in range(1800)],
+    )
+    path = folder / "2.json"
+
+    def check(*args):
+        return subprocess.run(
+            [sys.executable, "-I", "-m", "ostone.playback", "score", suite, tmp, *args],
+            cwd=tmp,
+            env={"PATH": tmp, "HOME": tmp},
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+
+    path.write_text(json.dumps(row))
+    result = check("--ids", "2")
+    if result.returncode or json.loads(result.stdout)["matched"] != 1:
+        raise RuntimeError(result.stderr)
+    if not check().returncode:
+        raise RuntimeError("partial cohort accepted")
+    row["sha"] = "0" * 64
+    path.write_text(json.dumps(row))
+    if not check("--ids", "2").returncode:
+        raise RuntimeError("changed recording accepted")
+
+    import os
+    from unittest.mock import patch
+
+    from ostone.worker import device_lock, invoke
+
+    for cli in ("browser_live", "playback", "cekura", "playback_report"):
+        subprocess.run(
+            [sys.executable, "-I", "-m", "ostone." + cli, "--help"],
+            cwd=tmp,
+            env={"PATH": tmp, "HOME": tmp},
+            check=True,
+            stdout=subprocess.DEVNULL,
+            timeout=30,
+        )
+    with patch.dict(os.environ, HOME=tmp, HOST_SECRET="must-not-leak", OPENAI_API_KEY="fake"):
+        with device_lock():
+            try:
+                with device_lock():
+                    raise RuntimeError("shared audio device acquired twice")
+            except RuntimeError as exc:
+                if "device busy" not in str(exc):
+                    raise
+        probe = Path(tmp) / "probe"
+        probe.write_text(
+            f"#!{sys.executable} -I\n"
+            + """
+import json,sys,os
+assert sys.argv[1:]==["-I","-m","ostone.worker"]
+_,kind,_=json.load(sys.stdin)
+assert os.environ["PATH"]==os.defpath
+assert "HOST_SECRET" not in os.environ
+assert ("OPENAI_API_KEY" in os.environ)==(kind!="skydive")
+print('{"ok":true}')
+"""
+        )
+        probe.chmod(0o700)
+        for kind in ("skydive", "browser", "playback", "cekura"):
+            if not invoke(probe, kind)["ok"]:
+                raise RuntimeError("Bad worker environment")
+
+    import ostone
+
+    installed = Path(ostone.__file__).parent
+    for name in ("Voice.swift", "Launcher.swift", "wob.tsv", "fdb.tsv"):
+        if not (installed / name).stat().st_size:
+            raise RuntimeError(f"Empty asset {name}")

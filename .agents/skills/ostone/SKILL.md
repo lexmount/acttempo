@@ -10,3 +10,5 @@ Use the [shared benchmark report skill](https://github.com/lexmount/webstone/blo
 3. For independent recordings use ostone.batch.replay. Use one worker for a shared device. Change output directories when the input, adapter or profile changes. Save raw evidence outside Git.
 4. Compare the observed cases to the frozen inventory by ID and digest, including all failures. Use the suite's grader. Report unrun cases separately and withhold a paired comparison until both products cover the same inventory and protocol.
 5. Use ostone.report.layout for diagnostic reports. Validate every rendered route against the shared template. Keep speech transcripts private unless the release permits redistribution. Run both test suites in README.md.
+
+For each live run, follow the repository's [reproducibility requirements](../../../AGENTS.md). Use the installed commands from README.md and preserve their versioned outputs. A session-assisted trial cannot fill a missing case in a standalone cohort.

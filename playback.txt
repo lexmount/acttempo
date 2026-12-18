@@ -1,0 +1,4 @@
+freefall[voice,local-stt] @ https://github.com/walidboulanouar/freefall/archive/9f629e494186bab87a19731037c3d03981a15d91.zip
+soundfile==0.14.0
+numpy==2.5.5
+playwright==1.66.0
