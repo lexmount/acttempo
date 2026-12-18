@@ -59,6 +59,7 @@ def tasks(root, suite="navigation"):
             "snapshot_usedApps_en"
             if (DIALOGS[task["id"][:6]][0] if suite == "dialogs" else suite)
             in ("music", "editor", "quicktime", "assets", "authoring")
+            or (suite == "sharing" and task["id"].startswith("ce4957"))
             or (suite == "lookup" and task["id"].startswith("09a146"))
             or (suite == "transfers" and not task["id"].startswith("9fe98f"))
             else "snapshot_used_en"
@@ -88,6 +89,7 @@ def tasks(root, suite="navigation"):
             "assets": 3,
             "cold": 7,
             "authoring": 7,
+            "sharing": 5,
         }[suite]
     ):
         raise ValueError("Missing tasks")
@@ -350,6 +352,29 @@ if exists folder "Recently Deleted" then delete every note in folder "Recently D
 quit
 end tell"""
         self.call("osascript -e " + shlex.quote(script))
+
+    def sharing(self, key, *, initial):
+        if not initial:
+            return
+        if key.startswith("14b2bf"):
+            self.call("sharing -l >/dev/null")
+            self.finder(key, initial=True)
+        elif key.startswith("ce4957"):
+            self.baseline("notes")
+            self.baseline("contacts")
+            self.call("""osascript -e 'tell application "Contacts"
+set p to make new person with properties {first name:"ec2-user"}
+save
+if (name of p) is not "ec2-user" then error "Missing fixture"
+quit
+end tell'""")
+            self.reset()
+        elif key.startswith("f576f9"):
+            self.call("diskutil info / | grep 'Volume Name' | grep -q 'Macintosh HD'")
+        else:
+            self.call(
+                'test "$(defaults read /Library/Preferences/com.apple.loginwindow GuestEnabled)" = 0'
+            )
 
     def authoring(self, key, *, initial):
         if not initial:
@@ -1070,9 +1095,18 @@ def build_profile(suite, product):
     sky = product == "skydive"
     src = HERE.parents[1] / "ostone" / "Launcher.swift"
     assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", suite + ".tsv")]
-    if suite in ("finder", "quicktime", "transfers", "dialogs", "lookup", "assets", "authoring"):
+    if suite in (
+        "finder",
+        "quicktime",
+        "transfers",
+        "dialogs",
+        "lookup",
+        "assets",
+        "authoring",
+        "sharing",
+    ):
         assets.append(HERE / "fixtures.json")
-    if suite in ("cold", "authoring"):
+    if suite in ("cold", "authoring", "sharing"):
         assets.append(HERE / "fresh.py")
     if sky:
         assets.append(src)
@@ -1166,11 +1200,11 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         suite, base = DIALOGS[key[:6]]
         if suite not in ("finder", "quicktime"):
             setup_key = base
-    if suite in ("finder", "quicktime", "transfers", "assets", "cold", "authoring"):
+    if suite in ("finder", "quicktime", "transfers", "assets", "cold", "authoring", "sharing"):
         task["grading_command"] = [
             (c.replace("/Users/ec2-user/", "/Users/admin/"), p) for c, p in task["grading_command"]
         ]
-    if suite in ("cold", "authoring"):
+    if suite in ("cold", "authoring", "sharing"):
         guest.call("""set -e
 rmdir ~/.ostone-new-guest
 test "$HOME" = /Users/admin
@@ -1190,6 +1224,7 @@ test ! -e ~/Documents/Empty.dmg.cdr""")
         "lookup": guest.lookup,
         "assets": guest.assets,
         "authoring": guest.authoring,
+        "sharing": guest.sharing,
         "music": guest.music,
         "editor": guest.editor,
         "dock": guest.dock,
@@ -1243,6 +1278,7 @@ test ! -e ~/Documents/Empty.dmg.cdr""")
             "assets",
             "cold",
             "authoring",
+            "sharing",
         ):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
@@ -1352,6 +1388,7 @@ async def main(args):
             "lookup",
             "assets",
             "authoring",
+            "sharing",
         ):
             guest.fixtures = args.checkout.resolve().parent / "benchmark_files"
             guest.file_tasks = {key: json.loads(raw) for key, raw in files.items()}
@@ -1405,6 +1442,7 @@ if __name__ == "__main__":
             "assets",
             "cold",
             "authoring",
+            "sharing",
         ),
         default="navigation",
     )

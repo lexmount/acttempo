@@ -694,6 +694,7 @@ def build(source, output):
         "assets-1",
         "cold-1",
         "authoring-1",
+        "sharing-1",
     )
     if desktop:
         from .desktop_report import pair

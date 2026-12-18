@@ -213,6 +213,9 @@ class NavigationPublicationTests(unittest.TestCase):
     def test_reminders_drilldown_checks_completion(self):
         self.check_release("reminders", 5, "REMINDER_PROFILES")
 
+    def test_sharing_drilldown(self):
+        self.check_release("sharing", 5, "SHARING_PROFILES")
+
     def test_authoring_drilldown(self):
         self.check_release("authoring", 7, "AUTHORING_PROFILES")
 
@@ -283,6 +286,8 @@ class NavigationPublicationTests(unittest.TestCase):
                     score=100 if product == "skydive" else 0,
                     actions=[[0.25, "screen", "f" * 64]],
                 )
+                if suite == "sharing" and key.startswith("c3ab7a"):
+                    row["dialog"] = "gold"
                 if suite == "authoring" and key.startswith("b6a5e0"):
                     row["dialog"] = "not_handled"
                 if suite == "assets" and key.startswith("1ea850"):

@@ -214,3 +214,13 @@ sh scripts/desktop/run.sh out/macosworld out/results/authoring scripts/desktop/s
 ```
 
 Some upstream checks run the submitted script or workflow. Use only a disposable offline guest with no personal data, credentials or shared folders. The remote panel accepts multiline input in Script Editor and Automator. A focus change stops input. One task requests Hello.workflow but the upstream grader reads Untitled.workflow.
+
+## Sharing and guest access
+
+Use the cold-start launcher with the original English document fixtures, a system volume named Macintosh HD, guest access disabled and empty local Notes and Contacts stores except for the default Tart card. The runner creates a test contact named ec2-user. Keep the base VM free of mounted host directories and personal accounts.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/sharing scripts/desktop/ssh.sh sharing freefall
+```
+
+The folder task retains the benchmark login hint. It cannot authorize a prompt in this image. The runner supplies no host or guest passwords to either product.
