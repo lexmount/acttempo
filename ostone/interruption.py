@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import signal
 import subprocess
 import tempfile
 import time
@@ -112,7 +113,7 @@ def versions(product):
     return profile, revision, history
 
 
-def run(args):
+def run(args, cancelled=lambda: False):
 
     import fcntl
 
@@ -171,6 +172,8 @@ def run(args):
             return data
 
         def score(key):
+            if cancelled():
+                raise InterruptedError("Evaluation cancelled")
             path = paths[key]
             destination = args.output / args.product
             saved = destination / (key + ".json")
@@ -186,10 +189,12 @@ def run(args):
                 if allowed != revision:
                     raise ValueError("Saved record disappeared")
                 for attempt in range(2):
+                    if cancelled():
+                        raise InterruptedError("Evaluation cancelled")
                     try:
                         return execute(key)
                     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-                        if attempt or sky:
+                        if attempt or sky or cancelled():
                             raise
                         time.sleep(3)
 
@@ -221,4 +226,11 @@ if __name__ == "__main__":
     args = p.parse_args()
     if not args.offline and not args.worker:
         p.error("Live trials require --worker")
-    print(json.dumps(run(args)))
+    stopping = False
+
+    def stop(_sig, _frame):
+        global stopping
+        stopping = True
+
+    signal.signal(signal.SIGTERM, stop)
+    print(json.dumps(run(args, lambda: stopping)))

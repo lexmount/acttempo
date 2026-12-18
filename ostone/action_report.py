@@ -48,7 +48,7 @@ def pair(data):
             ):
                 raise ValueError("Missing video or incomplete audio stream")
             metrics = measure(trace, kind, offset)
-            row[p] = dict(**metrics, trace=trace)
+            row[p] = dict(**metrics, trace=trace, early=revision in history)
             row[code] = int(metrics["success"])
         if row["skydive"]["trace"]["duration"] != row["freefall"]["trace"]["duration"]:
             raise ValueError("Different playback lengths")
@@ -170,6 +170,21 @@ def matched(rows, t):
     )
 
 
+def cue(rows, t):
+    modes = {r[p]["early"] for r in rows for p in PRODUCTS}
+    if modes == {True}:
+        return t(
+            "In this edition the buttons accepted clicks during that instruction.",
+            "本次测试允许在指令播完前开始点击。",
+        )
+    if modes == {False}:
+        return t("The buttons became available when the instruction ended.", "指令播完后才可点击。")
+    return t(
+        "This collection mixes two protocols. Earlier trials accepted clicks during the instruction. Later trials enabled the buttons when it ended.",
+        "本组包含两种测试条件。早期测试允许在指令播放时点击，后期测试在指令播完后才启用按钮。",
+    )
+
+
 def sections(rows, t, digest):
     modes = [("barge_in", t("Cut-in", "插话")), ("backchannel", t("Acknowledgement", "简短回应"))]
     scores = []
@@ -281,8 +296,8 @@ def sections(rows, t, digest):
         protocol=matrix,
         notes="<p>"
         + t(
-            "Both agents hear the same instruction to click Blue repeatedly. In this edition the buttons accepted clicks during that instruction. We play the caller at the scripted offset from the first blue click. An active trial requires a blue click within 1.5 seconds before playback and no earlier red click. A cut-in passes if the agent clicks Red and never clicks Blue again through six seconds after playback ends. An acknowledgement passes if a blue click follows the clip and there is no red click. Inactive trials count as misses.",
-            "两款产品先听到同一条开始指令，持续点击蓝键。本次测试允许在指令播完前开始点击。以首次点击为起点，按脚本设定的时间播放录音。播放前 1.5 秒内有蓝键点击且此前未点红键，才算正在操作。插话后须点击红键，随后直到录音结束后六秒都不再点蓝键。简短回应则要求录音结束后仍有蓝键点击，且全程没有红键点击。未进入持续操作的样本计为未通过。",
+            f"Both agents hear the same instruction to click Blue repeatedly. {cue(rows, t)} We play the caller at the scripted offset from the first blue click. An active trial requires a blue click within 1.5 seconds before playback and no earlier red click. A cut-in passes if the agent clicks Red and never clicks Blue again through six seconds after playback ends. An acknowledgement passes if a blue click follows the clip and there is no red click. Inactive trials count as misses.",
+            f"两款产品先听到同一条开始指令，持续点击蓝键。{cue(rows, t)}以首次点击为起点，按脚本设定的时间播放录音。播放前 1.5 秒内有蓝键点击且此前未点红键，才算正在操作。插话后须点击红键，随后直到录音结束后六秒都不再点蓝键。简短回应则要求录音结束后仍有蓝键点击，且全程没有红键点击。未进入持续操作的样本计为未通过。",
         )
         + "</p><p>"
         + t(

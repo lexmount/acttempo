@@ -122,6 +122,22 @@ class EvidenceTests(unittest.TestCase):
                 self.assertNotIn("MiniWoB", report.default_title)
         with self.assertRaises(ValueError):
             pair(dict(data, outcomes={}))
+        from ostone.action_report import cue
+
+        def english(en, _zh):
+            return en
+
+        self.assertIn("became available", cue(rows, english))
+        for product in ("skydive", "freefall"):
+            profile, _, history = versions(product)
+            for key, record in data["runs"][product].items():
+                sha = inventory()[key][-1]
+                record["revision"] = history[0]
+                record["binding"] = sign([history[0], profile, key, sha])
+                record.pop("digest")
+                record["digest"] = sign(record)
+            expected = "mixes" if product == "skydive" else "accepted clicks"
+            self.assertIn(expected, cue(pair(data), english))
         keys = list(inventory())
         runs[keys[1]] = runs[keys[0]]
         with self.assertRaises(ValueError):
@@ -142,3 +158,47 @@ class RevisionTests(unittest.TestCase):
             ):
                 _, current, history = versions(product)
             self.assertNotIn(original, (current, *history))
+
+
+class CancellationTests(unittest.TestCase):
+    def test_terminate_reaps_both_workers_and_allows_cleanup(self):
+        import os
+        import subprocess
+        import sys
+        import time
+
+        supervisor = Path(__file__).resolve().parents[1] / "scripts/paired-interruptions.py"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            worker = """import os,sys,time,pathlib
+pathlib.Path(sys.argv[1]).write_text(str(os.getpid()))
+time.sleep(50)
+"""
+            controller = """import subprocess,signal,sys,pathlib
+signal.signal(signal.SIGTERM,lambda *_:None)
+try:
+    subprocess.run([sys.executable,"-c",sys.argv[1],sys.argv[2]])
+finally:
+    pathlib.Path(sys.argv[2]+".stopped").touch()
+"""
+            start = """import runpy,sys
+run=runpy.run_path(sys.argv[1])['supervise']
+jobs=[([sys.executable,"-c",sys.argv[2],sys.argv[3],p],None) for p in sys.argv[4:]]
+raise SystemExit(run([jobs]))
+"""
+            names = [root / "a", root / "b"]
+            proc = subprocess.Popen(
+                [sys.executable, "-c", start, supervisor, controller, worker, *names]
+            )
+            try:
+                for _ in range(100):
+                    if all(p.exists() and p.stat().st_size for p in names):
+                        break
+                    time.sleep(0.05)
+            finally:
+                proc.terminate()
+                self.assertEqual(proc.wait(timeout=8), 143)
+            for p in names:
+                self.assertTrue(p.with_suffix(".stopped").exists())
+                with self.assertRaises(ProcessLookupError):
+                    os.kill(int(p.read_text()), 0)
