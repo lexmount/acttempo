@@ -51,7 +51,8 @@ while let line = readLine() {
   switch line {
   case "reset":
     let names: Set<String> = ["Chess","Dictionary","Maps","Activity Monitor","Voice Memos",
-                             "Stickies","System Information","Font Book","System Settings","ColorSync Utility"]
+                             "Stickies","System Information","Font Book","System Settings","ColorSync Utility",
+                             "TextEdit","Preview","Archive Utility"]
     for app in NSWorkspace.shared.runningApplications where names.contains(app.localizedName ?? "") {
       app.terminate()
     }
@@ -59,6 +60,8 @@ while let line = readLine() {
     guard let finder = NSRunningApplication.runningApplications(withBundleIdentifier:"com.apple.finder").first,
       finder.activate(options:[]) else { exit(6) }
     usleep(400000)
+    key(4,[.maskCommand,.maskAlternate]) // Finder → Hide Others
+    usleep(300000)
     key(13,[.maskCommand,.maskAlternate])
     usleep(500000)
   case "screen": print(try picture()); fflush(stdout); continue
