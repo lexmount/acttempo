@@ -33,6 +33,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - run: swiftc scripts/desktop/Guest.swift -o "$RUNNER_TEMP/guest"
+      - run: sh -n scripts/desktop/ssh.sh && sh -n scripts/desktop/run.sh
       - run: swiftc ostone/Launcher.swift -o "$RUNNER_TEMP/launcher"
       - run: swiftc ostone/Voice.swift -o "$RUNNER_TEMP/player"
       - run: swiftc scripts/measure-output.swift -o "$RUNNER_TEMP/activity"

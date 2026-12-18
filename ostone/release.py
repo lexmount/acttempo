@@ -68,13 +68,23 @@ ACTION_TITLES = {
 }
 
 
+DESKTOP_TITLES = {
+    "en": "Skydive and Freefall on 12 macOSWorld navigation tasks · OStone",
+    "zh": "Skydive 与 Freefall 的 12 道 macOSWorld 导航题对比 · OStone",
+}
+
+
+def titles(edition):
+    return {"action-1": ACTION_TITLES, "navigation-1": DESKTOP_TITLES}.get(edition, TITLES)
+
+
 def track(folder, language):
     profile = folder / "profile.json"
     archive = folder / "report.zip"
     proof = folder / "attestation.json"
 
-    action = proof.exists() and json.loads(proof.read_bytes()).get("edition") == "action-1"
-    title = (ACTION_TITLES if action else TITLES)[language]
+    edition = json.loads(proof.read_bytes()).get("edition") if proof.exists() else None
+    title = titles(edition)[language]
 
     def validate():
         config = json.loads(profile.read_bytes())
@@ -130,7 +140,7 @@ def package(source, folder, language):
         raise ValueError("Resume unverified publication first")
     data = json.loads(source.read_bytes())
     edition = data.get("edition", "standalone-1") if isinstance(data, dict) else "legacy"
-    title = (ACTION_TITLES if edition == "action-1" else TITLES)[language]
+    title = titles(edition)[language]
     if (
         release.profile.exists()
         and json.loads(release.profile.read_bytes())["publication"]["title"] != title
@@ -211,6 +221,13 @@ def metadata(state):
         item["evidenceSha256"] = digest
         item["urls"][lang] = BASE + "/s/" + r["slug"]
         item["versions"][lang] = r["versionId"]
+    if editions == {"navigation-1"}:
+        item.update(
+            title=DESKTOP_TITLES["en"],
+            summary="Compare app and settings navigation on a local macOS Sequoia guest.",
+            benchmarkIds=["macosworld"],
+        )
+        return {"reports": {"macosworld-navigation": item}}
     if editions == {"action-1"}:
         item.update(
             title=ACTION_TITLES["en"],

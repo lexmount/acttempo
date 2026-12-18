@@ -50,6 +50,19 @@ with tempfile.TemporaryDirectory() as tmp:
 
     from ostone.worker import device_lock, invoke
 
+    subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            str(Path(__file__).resolve().parent / "desktop" / "remote.py"),
+            "--help",
+        ],
+        cwd=tmp,
+        env={"PATH": tmp, "HOME": tmp},
+        check=True,
+        stdout=subprocess.DEVNULL,
+        timeout=30,
+    )
     for cli in ("interruption", "browser_live", "cohort", "playback", "cekura", "playback_report"):
         subprocess.run(
             [sys.executable, "-I", "-m", "ostone." + cli, "--help"],

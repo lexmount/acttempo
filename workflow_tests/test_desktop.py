@@ -1,0 +1,98 @@
+import runpy
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[1] / "scripts/desktop"
+script = runpy.run_path(str(ROOT / "remote.py"))
+
+
+class GuestTests(unittest.TestCase):
+    def test_guest_input_is_limited_to_remote_controls(self):
+        valid = script["valid"]
+        for command in ("click 0 0", "click 1023 767", "text Activity Monitor", "open", "apps"):
+            self.assertTrue(valid(command))
+        for command in (
+            "click 1024 5",
+            "click 1 768",
+            "click -2 4",
+            "text A\nreturn",
+            "text /usr/bin",
+            "go",
+            "Text",
+            "click 9 0 extra",
+            None,
+        ):
+            self.assertFalse(valid(command))
+
+    def test_changed_task_cannot_supply_guest_commands(self):
+        with TemporaryDirectory() as root:
+            file = Path(root) / (ROOT / "navigation.tsv").read_text().split()[0]
+            file.parent.mkdir(parents=True)
+            file.write_text('{"grading_command":[["echo True",100]]}')
+            with self.assertRaises(ValueError):
+                script["tasks"](Path(root))
+
+    def test_binary_grading_skips_partial_checks(self):
+        class Stub:
+            def call(self, command):
+                return {"first": "False", "second": "True"}[command]
+
+        self.assertEqual(
+            script["Guest"].grade(
+                Stub(), {"grading_command": [["partial", 50], ["first", 100], ["second", 100]]}
+            ),
+            100,
+        )
+
+    def test_function_keys_are_confined_to_browser_keyboard(self):
+        for i in range(1, 13):
+            self.assertEqual(script["remote_key"](f"f{i}"), f"F{i}")
+        with self.assertRaises(ValueError):
+            script["remote_key"]("shell")
+
+
+class NavigationPublicationTests(unittest.TestCase):
+    def test_navigation_drilldown_requires_complete_paired_traces(self):
+        import json
+        from unittest.mock import patch
+
+        from ostone import desktop_report as report
+        from ostone.paired import build
+
+        inventory = (ROOT / "navigation.tsv").read_text()
+        profiles = {}
+        runs = {}
+        for product in ("skydive", "freefall"):
+            profile = {"product": product, "version": "test"}
+            profiles[product] = {report.sign(profile)}
+            runs[product] = {}
+            for line in inventory.splitlines():
+                path, sha = line.split()
+                key = Path(path).stem
+                row = dict(
+                    id=key,
+                    task=sha,
+                    status="finish",
+                    profile=profile,
+                    score=100 if product == "skydive" else 0,
+                    actions=[[0.25, "screen", "f" * 64]],
+                )
+                row["digest"] = report.sign(row)
+                runs[product][key] = row
+        data = dict(edition="navigation-1", inventory=inventory, runs=runs)
+        with TemporaryDirectory() as tmp, patch.object(report, "PROFILES", profiles):
+            target = Path(tmp) / "report"
+            source = Path(tmp) / "results.json"
+            source.write_text(json.dumps(data))
+            build(source, target)
+            for lang in ("en", "zh"):
+                self.assertIn("macOSWorld", (target / lang / "index.html").read_text())
+                self.assertEqual(len(list((target / lang).glob("sys_*.html"))), 12)
+                self.assertEqual((target / lang / "paired.json").read_bytes(), source.read_bytes())
+            row["score"] = 100
+            with self.assertRaises(ValueError):
+                report.pair(data)
+            del runs["freefall"][key]
+            with self.assertRaises(ValueError):
+                report.pair(data)

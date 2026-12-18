@@ -674,7 +674,12 @@ def build(source, output):
     data = json.loads(raw)
     profiles = None
     action = isinstance(data, dict) and data.get("edition") == "action-1"
-    if action:
+    desktop = isinstance(data, dict) and data.get("edition") == "navigation-1"
+    if desktop:
+        from .desktop_report import pair
+
+        rows = pair(data)
+    elif action:
         from .action_report import pair
 
         rows = pair(data)
@@ -695,19 +700,21 @@ def build(source, output):
     (output / "template.json").write_text(
         json.dumps(
             (
-                TrackTemplate("interaction", 1, (Variant("paired", 1, PAGES),))
-                if action
+                TrackTemplate(
+                    "desktop" if desktop else "interaction", 1, (Variant("paired", 1, PAGES),)
+                )
+                if action or desktop
                 else TEMPLATE
             ).record("paired")
         )
     )
     for language, other in (("en", "zh"), ("zh", "en")):
-        edition(output, language, other, rows, raw, digest, profiles, action)
+        edition(output, language, other, rows, raw, digest, profiles, action, desktop)
     (output / "report.css").write_text(style.STYLE + CSS, encoding="utf-8")
     (output / "explorer.js").write_text(explorer.SCRIPT, encoding="utf-8")
 
 
-def edition(output, language, other, rows, raw, digest, profiles=None, action=False):
+def edition(output, language, other, rows, raw, digest, profiles=None, action=False, desktop=False):
     folder = output / language
     folder.mkdir()
     (folder / "paired.json").write_bytes(raw)
@@ -716,7 +723,14 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
         return en if language == "en" else zh
 
     suite = "MiniWoB++"
-    if action:
+    if desktop:
+        from . import desktop_report
+
+        pages = desktop_report.sections(rows, t, digest)
+        render_detail = desktop_report.detail
+        stamp = t("Navigation", "导航任务")
+        suite = "macOSWorld"
+    elif action:
         from . import action_report
 
         pages = action_report.sections(rows, t, digest)
@@ -757,7 +771,7 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
 <title>{esc(page.title)} · Skydive × Freefall · {suite}</title>
 <link rel="stylesheet" href="../report.css">{shell.HEAD_SCRIPT}</head>
 <body>{header}<main data-page-role="{page.role}">{compose(page.role, content)}</main>
-<footer>OStone　/　{suite}　·　{"" if action else "Seed 1　·　"}{stamp}　<a href="paired.json">JSON</a></footer>
+<footer>OStone　/　{suite}　·　{"" if action or desktop else "Seed 1　·　"}{stamp}　<a href="paired.json">JSON</a></footer>
 <script src="../explorer.js"></script></body></html>'''
         document = BeautifulSoup(html, "html.parser")
         check_page(document, page)

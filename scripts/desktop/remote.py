@@ -1,0 +1,394 @@
+"""Run pinned navigation tasks on an isolated English macOSWorld guest."""
+
+import argparse
+import asyncio
+import base64
+import hashlib
+import json
+import os
+import re
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ENV = {"PATH": os.defpath, "HOME": str(Path.home())}
+MODEL = "gpt-6-luna"
+
+
+def tasks(root):
+    out = {}
+    for line in (HERE / "navigation.tsv").read_text().splitlines():
+        relative, digest = line.split("\t")
+        file = root / relative
+        raw = file.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError(f"Different task: {relative}")
+        task = json.loads(raw)
+        if task.get("force_ec2") or task["snapshot"]["en"] != "snapshot_used_en":
+            raise ValueError("Unsupported guest")
+        out[task["id"]] = raw
+    if len(out) != 12:
+        raise ValueError("Missing tasks")
+    return out
+
+
+def valid(cmd):
+    if not isinstance(cmd, str):
+        return False
+    if cmd in {
+        "screen",
+        "apps",
+        "utilities",
+        "open",
+        "return",
+        "esc",
+        "select",
+        "delete",
+        "settings",
+    }:
+        return True
+    if re.fullmatch(r"text [A-Za-z ]{1,48}", cmd):
+        return True
+    pos = re.fullmatch(r"(?:click|double|up|down) ([0-9]{1,4}) ([0-9]{1,3})", cmd)
+    return bool(pos and int(pos[1]) < 1024 and int(pos[2]) < 768)
+
+
+class Guest:
+    def __init__(self, ssh):
+        self.ssh = ssh
+        if self.call("sysctl -n hw.model;sw_vers -productVersion") != "VirtualMac2,1\n15.7.7":
+            raise ValueError("Requires the dedicated Sequoia VM")
+        self.call(
+            "set -e; mkdir -p ~/ostone; cat >~/ostone/Guest.swift; swiftc ~/ostone/Guest.swift -o ~/ostone/guest",
+            (HERE / "Guest.swift").read_text(),
+            timeout=60,
+        )
+
+    def call(self, command, stdin="", timeout=20):
+        return subprocess.check_output(
+            ["/bin/sh", self.ssh, command], input=stdin, text=True, env=ENV, timeout=timeout
+        ).strip()
+
+    def reset(self):
+        if self.call("echo reset | ~/ostone/guest") != "ok":
+            raise RuntimeError("Reset unavailable")
+        if self.front() != "Finder":
+            raise RuntimeError("Guest reset failed")
+
+    def front(self):
+        return self.call(
+            """osascript -e 'tell application "System Events" to get name of first process whose frontmost is true' """
+        )
+
+    def grade(self, task):
+        # Only exact upstream files from the checked-in hash inventory reach this point.
+        for command, points in task["grading_command"]:
+            if points != 100:
+                continue
+            value = self.call(command)
+            if "true" in value.lower():
+                return 100
+            if "false" not in value.lower():
+                raise ValueError("No guest grade")
+        return 0
+
+
+def remote_key(key):
+    from ostone.miniwob import browser_key
+
+    if key in {f"f{i}" for i in range(1, 13)}:
+        return key.upper()
+    return browser_key(key)
+
+
+async def free(page, request):
+    from freefall.act.executor import Executor
+    from freefall.act.quartz import DryRunBackend
+    from freefall.brain import Brain, BrainConfig
+    from freefall.capture.ring import FrameRing
+    from freefall.clock import SessionClock
+    from freefall.decide.local import LocalDecider
+    from freefall.providers.openai_responses import OpenAIResponses
+    from freefall.safety.gate import SafetyGate
+    from freefall.safety.killswitch import KillSwitch
+    from freefall.types import DisplayGeometry, Frame
+
+
+    clock = SessionClock()
+    ring = FrameRing()
+    ks = KillSwitch()
+    d = LocalDecider()
+
+    async def frame():
+        await page.evaluate("window.queue")
+        jpg = await page.screenshot(type="jpeg", quality=90)
+        ring.push(
+            Frame(jpg, 1100, 800, clock.now(), display=DisplayGeometry(1, 0, 0, 1100, 800, 1))
+        )
+
+    class Done(Exception):
+        pass
+
+    class Sink(Executor):
+        async def execute(self, cmd, fr):
+            result = await super().execute(cmd, fr)
+            for e in result.events:
+                if page.url != "about:blank" or page.context.pages != [page]:
+                    raise RuntimeError("Left guest")
+                if await page.evaluate("window.done"):
+                    raise Done
+                if e.kind in ("mouse_move", "mouse_drag"):
+                    await page.mouse.move(e.x, e.y)
+                elif e.kind == "mouse_down":
+                    await page.mouse.down(button=e.button, click_count=e.click_state)
+                elif e.kind == "mouse_up":
+                    await page.mouse.up(button=e.button, click_count=e.click_state)
+                elif e.kind == "unicode":
+                    await page.keyboard.insert_text(e.text)
+                elif e.kind == "key_down":
+                    await page.keyboard.down(remote_key(e.key))
+                elif e.kind == "key_up":
+                    await page.keyboard.up(remote_key(e.key))
+                elif e.kind == "scroll":
+                    await page.mouse.wheel(0, -e.dy * 35)
+                elif e.kind != "sleep":
+                    raise ValueError("Unsupported action")
+            await frame()
+            if await page.evaluate("window.done"):
+                raise Done
+            return result
+
+    await frame()
+    brain = Brain(
+        provider=OpenAIResponses(MODEL, api_key=os.environ["OPENAI_API_KEY"]),
+        decider=d,
+        ring=ring,
+        executor=Sink(DryRunBackend(), clock, ks, live=True),
+        gate=SafetyGate(d, live=True),
+        clock=clock,
+        killswitch=ks,
+        config=BrainConfig(max_turns=25, max_seconds=100, dry_run=False),
+        printer=lambda _: None,
+    )
+    try:
+        result = await asyncio.wait_for(
+            brain.run("Use only the embedded remote Mac. Click Finish when done. " + request), 105
+        )
+        if await page.evaluate("window.done"):
+            return "finish"
+        if result.status == "error":
+            if "max_output_tokens" in result.error:
+                return "output_limit"
+            raise RuntimeError(
+                "Planner error: "
+                + result.error.replace(os.environ["OPENAI_API_KEY"], "[redacted]")[:130]
+            )
+        return result.status
+    except Done:
+        return "finish"
+    except TimeoutError:
+        return "timeout"
+
+
+async def drive(browser, guest, task, launcher):
+    page = await browser.new_page(
+        viewport={"width": 1100, "height": 800}, accept_downloads=False, service_workers="block"
+    )
+    await page.context.route("**/*", lambda r: r.abort())
+    await page.context.route_web_socket("**/*", lambda ws: ws.close())
+    actions = []
+    pipe = await asyncio.create_subprocess_exec(
+        "/bin/sh",
+        guest.ssh,
+        "~/ostone/guest",
+        env=ENV,
+        stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE,
+        limit=5_000_000,
+    )
+
+    async def read():
+        raw = await asyncio.wait_for(pipe.stdout.readline(), 12)
+        if not raw:
+            raise RuntimeError("Guest closed")
+        return raw.decode().strip()
+
+    async def rpc(source, cmd):
+        if (
+            source["frame"] != page.main_frame
+            or page.url != "about:blank"
+            or not valid(cmd)
+            or len(actions) >= 100
+        ):
+            return None
+        if cmd != "screen":
+            pipe.stdin.write((cmd + "\n").encode())
+            if await read() != "ok":
+                raise RuntimeError("Rejected guest operation")
+            await asyncio.sleep(0.8)
+        pipe.stdin.write(b"screen\n")
+        data = await read()
+        raw = base64.b64decode(data, validate=True)
+        if not raw.startswith(b"\xff\xd8"):
+            raise ValueError("Invalid guest frame")
+        print("Remote input", cmd.split()[0], flush=True)
+        actions.append([round(time.monotonic() - start, 3), cmd, hashlib.sha256(raw).hexdigest()])
+        return data
+
+    def launch(action):
+        return subprocess.check_output([launcher, action], text=True, env=ENV, timeout=10).strip()
+
+    start = time.monotonic()
+    try:
+        await page.expose_binding("remote", rpc)
+        await page.set_content((HERE / "remote.html").read_text())
+        await page.evaluate(
+            "text=>{document.querySelector('#goal').textContent=text;act('screen');return queue}",
+            task["task"]["en"],
+        )
+        if launcher:
+            if launch("check") != "ready":
+                raise RuntimeError("Composer unavailable")
+            await page.bring_to_front()
+            if launch("remote") != "submitted":
+                raise RuntimeError("Not submitted")
+            try:
+                await page.wait_for_function("window.done===true", timeout=105000)
+                status = "finish"
+            except Exception as exc:
+                from playwright.async_api import TimeoutError as BrowserTimeout
+
+                if not isinstance(exc, BrowserTimeout):
+                    raise
+                status = "timeout"
+        else:
+            status = await free(page, task["task"]["en"])
+        if page.url != "about:blank" or page.context.pages != [page]:
+            raise RuntimeError("Left page")
+        await page.evaluate("window.queue")
+        return status, actions
+    finally:
+        if launcher and Path("skydive.active").exists():
+            launch("stop")
+            Path("skydive.active").unlink()
+        pipe.stdin.close()
+        try:
+            await asyncio.wait_for(pipe.wait(), 5)
+        except TimeoutError:
+            pipe.kill()
+            await pipe.wait()
+        await page.context.close()
+
+
+async def main(args):
+    import fcntl
+    from contextlib import ExitStack
+
+    from playwright.async_api import async_playwright
+
+    from ostone.worker import device_lock
+
+    files = tasks(args.checkout.resolve())
+    if args.case:
+        files = {args.case: files[args.case]}
+    sky = args.product == "skydive"
+    root = args.output.resolve()
+    folder = root / args.product
+    folder.mkdir(exist_ok=True, parents=True)
+    digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+    src = HERE.parents[1] / "ostone" / "Launcher.swift"
+    assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", "navigation.tsv")]
+    if sky:
+        assets.append(src)
+    profile = dict(
+        product=args.product,
+        version="1002552" if sky else "9f629e4 " + MODEL,
+        guest="VirtualMac2,1 15.7.7",
+        code={p.name: digest(p) for p in assets},
+    )
+
+    def sign(data):
+        return hashlib.sha256(
+            json.dumps(data, sort_keys=True, allow_nan=False).encode()
+        ).hexdigest()
+
+    print("Profile", sign(profile), flush=True)
+    todo = []
+    for key, file in files.items():
+        path = folder / (key + ".json")
+        if path.exists():
+            data = json.loads(path.read_bytes())
+            sig = data.pop("digest")
+            if (
+                sign(data) != sig
+                or {**data["profile"], "code": profile["code"]} != profile
+                or (data["profile"] != profile and sign(data["profile"]) not in args.prior_profile)
+                or data["task"] != hashlib.sha256(file).hexdigest()
+                or data["id"] != key
+            ):
+                raise ValueError(f"Stale evidence for {key}")
+        else:
+            todo.append((key, file, path))
+    if not todo:
+        return
+    if args.offline:
+        raise ValueError("Missing guest results")
+    with ExitStack() as stack:
+        lock = stack.enter_context((root / "desktop.lock").open("a"))
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if sky:
+            stack.enter_context(device_lock())
+        guest = Guest(args.ssh.resolve())
+        tmp = Path(stack.enter_context(tempfile.TemporaryDirectory()))
+        launcher = None
+        if sky:
+            launcher = tmp / "launcher"
+            subprocess.run(["/usr/bin/swiftc", src, "-o", launcher], check=True, timeout=60)
+            if (
+                subprocess.check_output([launcher, "version"], text=True).strip()
+                != profile["version"]
+            ):
+                raise ValueError("Wrong Skydive build")
+        os.chdir(tmp)
+        async with async_playwright() as pw:
+            browser = await pw.chromium.launch(channel="chrome", headless=not sky)
+            for key, file, path in todo:
+                task = json.loads(file)
+                guest.reset()
+                await asyncio.sleep(task["before_action_delay_seconds"])
+                if guest.grade(task) != 0:
+                    raise ValueError("Pre-existing success")
+                status, actions = await drive(browser, guest, task, launcher)
+                await asyncio.sleep(task["before_grading_delay_seconds"])
+                grade = guest.grade(task)
+                row = dict(
+                    id=key,
+                    profile=profile,
+                    task=hashlib.sha256(file).hexdigest(),
+                    actions=actions,
+                    status=status,
+                    score=grade,
+                )
+                row["digest"] = sign(row)
+                path.with_suffix(".tmp").write_text(json.dumps(row, indent=2))
+                path.with_suffix(".tmp").replace(path)
+                print(key, status, grade, len(actions), flush=True)
+            await browser.close()
+            guest.reset()
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("checkout", type=Path)
+    p.add_argument("output", type=Path)
+    p.add_argument("product", choices=["skydive", "freefall"])
+    p.add_argument("--ssh", type=Path)
+    p.add_argument("--case")
+    p.add_argument("--prior-profile", action="append", default=[])
+    p.add_argument("--offline", action="store_true")
+    args = p.parse_args()
+    if not args.ssh and not args.offline:
+        p.error("Supply a dedicated SSH wrapper")
+    asyncio.run(main(args))
