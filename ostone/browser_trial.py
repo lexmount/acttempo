@@ -14,7 +14,7 @@ from freefall.safety.gate import SafetyGate
 from freefall.safety.killswitch import KillSwitch
 from freefall.types import DisplayGeometry, Frame
 
-from ostone.miniwob import browser_key, plan, simulation_confirm
+from ostone.miniwob import browser_key, plan, same_page, simulation_confirm, trial_status
 
 
 async def run(browser, r, record, allow, *, live=None):
@@ -66,7 +66,7 @@ async def run(browser, r, record, allow, *, live=None):
             commands.append(str(cmd.verb))
             res = await super().execute(cmd, fr)
             for e in res.events:
-                if page.url != r.as_uri() or page.context.pages != [page]:
+                if not same_page(r.as_uri(), page.url) or page.context.pages != [page]:
                     raise RuntimeError("Simulation left its original page")
                 if await page.evaluate("WOB_DONE_GLOBAL"):
                     break
@@ -129,11 +129,15 @@ async def run(browser, r, record, allow, *, live=None):
         status = "timeout"
     done, reward = await page.evaluate("[WOB_DONE_GLOBAL,WOB_RAW_REWARD_GLOBAL]")
     await page.context.close()
-    if any(line.startswith("provider error:") and "Graded" not in line for line in log):
-        raise RuntimeError(f"Provider failed for {r.stem}")
+    try:
+        status = trial_status(log, done, status)
+    except RuntimeError as error:
+        raise RuntimeError(
+            f"Provider failed for {r.stem} after {len(actions)} actions: {error}"
+        ) from error
     return dict(
         elapsed_ms=round((time.monotonic() - start) * 1000),
-        status="graded" if done else status,
+        status=status,
         done=done,
         raw=reward if done else None,
         approvals=approvals,

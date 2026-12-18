@@ -10,10 +10,4 @@ audio=$2
 output=$3
 model=$4
 if [ "$#" -eq 5 ]; then set -- --task "$5"; else set --; fi
-run_browser() {
-    "$controller" -I -m ostone.browser_live "$checkout" "$output" --worker "$worker" "$@"
-}
-run_browser --model "$model" "$@"
-run_browser --skydive "$@"
-run_browser --model "$model" --audio "$audio" "$@"
-run_browser --skydive --audio "$audio" "$@"
+exec "$controller" -I "$base/scripts/run-independent.py" "$checkout" "$audio" "$output" "$model" --worker "$worker" "$@"

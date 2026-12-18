@@ -30,11 +30,15 @@ def browser_key(key):
     raise ValueError(f"Unmapped browser key {key!r}")
 
 
+def same_page(expected_url, current_url):
+    """A fragment jump on the same pinned page leaves its document in place."""
+    return expected_url.startswith("file:///") and current_url.partition("#")[0] == expected_url
+
+
 def simulation_confirm(action, expected_url, current_url, page_count, graded):
     return (
         action == "confirm"
-        and expected_url.startswith("file:///")
-        and current_url == expected_url
+        and same_page(expected_url, current_url)
         and page_count == 1
         and not graded
     )
@@ -60,3 +64,15 @@ def plan(trace):
     if not turns:
         raise ValueError("No recorded commands")
     return ["\n".join(t) + "\n" for t in turns]
+
+
+def trial_status(log, done, status):
+    """A model exhausting its allowance is a retained outcome. Transport failures are not."""
+    for line in log:
+        if not line.startswith("provider error:") or "Graded" in line:
+            continue
+        if "response.incomplete" in line and "max_output_tokens" in line:
+            status = "output_limit"
+        else:
+            raise RuntimeError(line)
+    return "graded" if done else status

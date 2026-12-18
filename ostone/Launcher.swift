@@ -40,7 +40,19 @@ func paused() -> Bool {
 guard CommandLine.arguments.count == 2 else { fail("Expected one command") }
 switch CommandLine.arguments[1] {
 case "check":
-  guard find("Instructions") != nil else { fail("Show the Skydive composer") }
+  if find("Instructions") == nil {
+    guard let menu = attr(root, "AXMenuBar"),
+      let item = controls(menu as! AXUIElement).first(where: {
+        attr($0, "AXTitle") as? String == "Show Composer"
+      }),
+      AXUIElementPerformAction(item, "AXPress" as CFString) == .success
+    else { fail("Composer unavailable") }
+    for _ in 0..<30 {
+      usleep(100000)
+      if find("Instructions") != nil { break }
+    }
+  }
+  guard find("Instructions") != nil else { fail("Composer did not open") }
   print(paused() ? "paused" : "ready")
 case "version":
   guard let url = app.bundleURL, let info = Bundle(url: url)?.infoDictionary,
@@ -51,7 +63,7 @@ case "listen":
   guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.google.Chrome", !paused(),
     let field = find("Instructions"), attr(field, "AXValue") as? String == ""
   else { fail("Desktop not ready") }
-  try Data().write(to: URL(fileURLWithPath: "skydive.active"),options:.withoutOverwriting)
+  try Data().write(to: URL(fileURLWithPath: "skydive.active"), options: .withoutOverwriting)
   press("Speak to Skydive")
   for _ in 0..<25 {
     usleep(100000)
@@ -116,7 +128,7 @@ case "start":
   guard let focus = attr(root, "AXFocusedUIElement"),
     attr(focus as! AXUIElement, "AXDescription") as? String == "Instructions"
   else { fail("Composer not focused") }
-  try Data().write(to: URL(fileURLWithPath: "skydive.active"),options:.withoutOverwriting)
+  try Data().write(to: URL(fileURLWithPath: "skydive.active"), options: .withoutOverwriting)
   for down in [true, false] {
     guard let key = CGEvent(keyboardEventSource: nil, virtualKey: 36, keyDown: down) else {
       fail("Cannot submit")

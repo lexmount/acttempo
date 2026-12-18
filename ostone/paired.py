@@ -668,8 +668,16 @@ def sections(rows, t, digest):
 
 def build(source, output):
     raw = source.read_bytes()
-    rows = json.loads(raw)
-    validate(rows)
+    data = json.loads(raw)
+    profiles = None
+    if isinstance(data, dict):
+        from .cohort import pair
+
+        rows = pair(data)
+        profiles = data["profiles"]
+    else:
+        rows = data
+        validate(rows)
     digest = hashlib.sha256(raw).hexdigest()
     output.mkdir(parents=True, exist_ok=False)
     (output / "index.html").write_text(
@@ -678,18 +686,29 @@ def build(source, output):
     )
     (output / "template.json").write_text(json.dumps(TEMPLATE.record("paired")))
     for language, other in (("en", "zh"), ("zh", "en")):
-        edition(output, language, other, rows, raw, digest)
+        edition(output, language, other, rows, raw, digest, profiles)
     (output / "report.css").write_text(style.STYLE + CSS, encoding="utf-8")
     (output / "explorer.js").write_text(explorer.SCRIPT, encoding="utf-8")
 
 
-def edition(output, language, other, rows, raw, digest):
+def edition(output, language, other, rows, raw, digest, profiles=None):
     folder = output / language
     folder.mkdir()
     (folder / "paired.json").write_bytes(raw)
 
     def t(en, zh):
         return en if language == "en" else zh
+
+    if profiles:
+        from . import cohort_report
+
+        pages = cohort_report.sections(rows, t, digest, profiles)
+        render_detail = cohort_report.detail
+        stamp = "Standalone"
+    else:
+        pages = sections(rows, t, digest)
+        render_detail = detail
+        stamp = "2026-12-17"
 
     links = [
         (page.route, t(page.title, label))
@@ -714,17 +733,17 @@ def edition(output, language, other, rows, raw, digest):
 <title>{esc(page.title)} · Skydive × Freefall · MiniWoB++</title>
 <link rel="stylesheet" href="../report.css">{shell.HEAD_SCRIPT}</head>
 <body>{header}<main data-page-role="{page.role}">{compose(page.role, content)}</main>
-<footer>OStone　/　MiniWoB++　·　Seed 1　·　2026-12-17　<a href="paired.json">JSON</a></footer>
+<footer>OStone　/　MiniWoB++　·　Seed 1　·　{stamp}　<a href="paired.json">JSON</a></footer>
 <script src="../explorer.js"></script></body></html>'''
         document = BeautifulSoup(html, "html.parser")
         check_page(document, page)
         charts.check_charts(document, required=page.role == "home")
         (folder / page.route).write_text(html, encoding="utf-8")
 
-    for page, content in zip(PAGES, sections(rows, t, digest), strict=True):
+    for page, content in zip(PAGES, pages, strict=True):
         emit(page, content)
     for r in rows:
-        emit(Page("case", "results", case_link(r), r["id"]), detail(r, t))
+        emit(Page("case", "results", case_link(r), r["id"]), render_detail(r, t))
 
 
 if __name__ == "__main__":

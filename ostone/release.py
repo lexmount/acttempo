@@ -156,6 +156,9 @@ def package(source, folder, language):
                 profile_sha256=file_sha256(release.profile),
                 archive_sha256=file_sha256(staged),
                 evidence_sha256=file_sha256(source),
+                edition="standalone-1"
+                if isinstance(json.loads(source.read_bytes()), dict)
+                else "legacy",
             ),
         )
     release.validate_package()
@@ -171,12 +174,15 @@ def metadata(state):
         versions={},
         evidenceSha256=None,
     )
+    editions = set()
     for lang in ["en", "zh"]:
         p = state / lang
         r = json.load((p / "receipt.json").open())
         release = track(p, lang)
         release.validate_package()
-        digest = json.loads(release.attestation.read_bytes())["evidence_sha256"]
+        proof = json.loads(release.attestation.read_bytes())
+        digest = proof["evidence_sha256"]
+        editions.add(proof.get("edition", "legacy"))
         if (
             r["verified"] is not True
             or r["archive_sha256"] != file_sha256(release.archive)
@@ -190,6 +196,13 @@ def metadata(state):
         item["evidenceSha256"] = digest
         item["urls"][lang] = BASE + "/s/" + r["slug"]
         item["versions"][lang] = r["versionId"]
+    if editions == {"standalone-1"}:
+        item["summary"] = (
+            "Compare 520 Chrome trials across text and speech, with scores for every matched task."
+        )
+        return {"reports": {"miniwob-standalone": item}}
+    if editions != {"legacy"}:
+        raise ValueError("Mismatched report editions")
     return {"reports": {"miniwob-v1": item}}
 
 

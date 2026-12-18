@@ -8,6 +8,8 @@ import tempfile
 from contextlib import nullcontext
 from pathlib import Path
 
+from .miniwob import same_page
+
 PIN = "63ef788082fc5f51bd8f134ff8135831f6621457"
 
 
@@ -52,7 +54,7 @@ async def sky_trial(page, path, reference, launcher, arm, wav):
     if command("check") != "ready":
         raise RuntimeError("Skydive is paused")
     await page.bring_to_front()
-    if page.url != path.as_uri() or not await page.evaluate("document.hasFocus()"):
+    if not same_page(path.as_uri(), page.url) or not await page.evaluate("document.hasFocus()"):
         raise RuntimeError("Test page not focused")
     start = time.monotonic()
     marker = Path.cwd() / "skydive.active"
@@ -66,7 +68,7 @@ async def sky_trial(page, path, reference, launcher, arm, wav):
             await asyncio.to_thread(speech, wav)
         async with asyncio.timeout(75):
             while True:
-                if page.url != path.as_uri() or page.context.pages != [page]:
+                if not same_page(path.as_uri(), page.url) or page.context.pages != [page]:
                     raise RuntimeError("Left test page")
                 done, reward = await page.evaluate("[WOB_DONE_GLOBAL,WOB_RAW_REWARD_GLOBAL]")
                 if done:
@@ -153,6 +155,12 @@ def main():
     )
 
     parser.add_argument("--task")
+    parser.add_argument(
+        "--prior-revision",
+        action="append",
+        default=[],
+        help="Also verify and reuse a reviewed earlier adapter digest",
+    )
     parser.add_argument("--worker", type=Path)
     parser.add_argument("--audio", type=Path)
     args = parser.parse_args()
@@ -247,14 +255,27 @@ def main():
                     raise ValueError("Wrong scope prompt")
         else:
             profile["freefall"] = "9f629e494186bab87a19731037c3d03981a15d91"
-        results = replay(
-            paths,
-            (args.output / "skydive" if args.skydive else args.output) / arm,
-            profile,
-            execute,
-            revision=revision,
-            workers=1,
-        )
+        folder = (args.output / "skydive" if args.skydive else args.output) / arm
+
+        def no_retry(path):
+            raise RuntimeError("Missing prior evidence")
+
+        results = {}
+        for prior in set(args.prior_revision):
+            previous = {}
+            for name in paths:
+                dest = folder / (name + ".json")
+                if dest.is_file() and json.loads(dest.read_bytes()).get("revision") == prior:
+                    previous[name] = paths[name]
+            if previous:
+                results.update(
+                    replay(previous, folder, profile, no_retry, revision=prior, workers=1)
+                )
+        remaining = {k: p for k, p in paths.items() if k not in results}
+        if remaining:
+            results.update(
+                replay(remaining, folder, profile, execute, revision=revision, workers=1)
+            )
     print(
         json.dumps(
             dict(

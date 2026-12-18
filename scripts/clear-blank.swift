@@ -1,0 +1,30 @@
+// Recover a stray newline left by a stopped native trial on the dedicated desktop.
+import AppKit
+import ApplicationServices
+
+guard
+  let app = NSRunningApplication.runningApplications(withBundleIdentifier: "com.openai.sky.dive")
+    .first, AXIsProcessTrusted()
+else { exit(2) }
+func attr(_ u: AXUIElement, _ k: String) -> CFTypeRef? {
+  var v: CFTypeRef?
+  AXUIElementCopyAttributeValue(u, k as CFString, &v)
+  return v
+}
+func clear(_ u: AXUIElement, _ depth: Int = 0) {
+  guard depth < 12 else { return }
+  if attr(u, "AXRole") as? String == "AXTextArea",
+    attr(u, "AXDescription") as? String == "Instructions",
+    let value = attr(u, "AXValue") as? String, !value.isEmpty
+  {
+    guard value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { exit(3) }
+    guard AXUIElementSetAttributeValue(u, "AXValue" as CFString, "" as CFString) == .success else {
+      exit(4)
+    }
+    exit(0)
+  }
+  for child in attr(u, "AXChildren") as? [AXUIElement] ?? [] { clear(child, depth + 1) }
+}
+let root = AXUIElementCreateApplication(app.processIdentifier)
+for w in attr(root, "AXWindows") as? [AXUIElement] ?? []
+where attr(w, "AXTitle") as? String == "Skydive Launcher" { clear(w) }
