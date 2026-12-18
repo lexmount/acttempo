@@ -686,6 +686,7 @@ def build(source, output):
         "dock-1",
         "calculator-1",
         "notebooks-1",
+        "finder-1",
     )
     if desktop:
         from .desktop_report import pair

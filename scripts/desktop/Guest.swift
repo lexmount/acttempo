@@ -73,6 +73,17 @@ while let line = readLine() {
   case "esc": key(53)
   case "select": key(0, .maskCommand)
   case "delete": key(51)
+  case "preview", "trash", "folder", "copy", "paste":
+    guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder" else {
+      print("unavailable"); fflush(stdout); continue
+    }
+    switch line {
+    case "preview": key(49)
+    case "trash": key(51,.maskCommand)
+    case "folder": key(45,[.maskCommand,.maskShift])
+    case "copy": key(8,.maskCommand)
+    default: key(9,.maskCommand)
+    }
   default:
     let args = line.split(separator: " ")
     if args.count == 5, args[0] == "drag" {

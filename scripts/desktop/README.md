@@ -130,3 +130,16 @@ The CSV includes every upstream task. A blank score means there is no verified s
 The `notebooks` suite adds 11 Notes tasks. It uses the same empty local account as `notes`. Six tasks import the original article and blank table before the trial. The runner checks both note titles and the table before it gives control to the product.
 
 Two upstream table checks contain a [broken sed replacement](https://github.com/showlab/macosworld/issues/3). The original check determines the score. The task page shows a second result with the backreference restored.
+
+## Finder files
+
+The [English VMware snapshot](https://huggingface.co/datasets/yangpei-comp/macosworld_vmware/tree/bd2e1b626b10c9c6aa22b5dc346e4633fc343282) from the macOSWorld authors contains the sample files. The downloader reads the required disk ranges without mounting or booting the image. It verifies 57 file hashes and caches disk blocks beside the output folder. Keep the cache private.
+
+```sh
+uv run scripts/desktop/fetch-files.py out/benchmark_files
+sh scripts/desktop/run.sh out/macosworld out/results/finder scripts/desktop/ssh.sh finder
+```
+
+Place `benchmark_files` beside the macOSWorld checkout on each controller. For this suite use the disposable guest account `admin` with permission to access Documents, Desktop and Trash. Leave Documents/benchmark_files and Desktop/unzipped_contents.zip absent. The runner checks the source files again before sending a trial folder to the guest. It moves completed trial folders into the guest’s ostone directory. The original archive stays on the controller.
+
+These 25 tasks use the upstream checks with the account path changed to /Users/admin. Two checks reward deleting the Russian article even though the instructions require keeping it. Full credit for copying or moving the archive also depends on the individual task’s check. The score is the result of that check.

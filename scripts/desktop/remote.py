@@ -4,12 +4,14 @@ import argparse
 import asyncio
 import base64
 import hashlib
+import io
 import json
 import os
 import re
 import select
 import shlex
 import subprocess
+import tarfile
 import tempfile
 import time
 from contextlib import contextmanager
@@ -47,15 +49,18 @@ def tasks(root, suite="navigation"):
             "dock": 4,
             "calculator": 6,
             "notebooks": 11,
+            "finder": 25,
         }[suite]
     ):
         raise ValueError("Missing tasks")
     return out
 
 
-def valid(cmd, *, editor=False, calculator=False):
+def valid(cmd, *, editor=False, calculator=False, finder=False):
     if not isinstance(cmd, str):
         return False
+    if finder and cmd in ("preview", "trash", "folder", "copy", "paste"):
+        return True
     if calculator and cmd.startswith("text "):
         return bool(re.fullmatch(r"text [0-9.+*/()=^-]{1,100}", cmd))
     if editor and cmd.startswith("text "):
@@ -284,6 +289,41 @@ quit
 end tell"""
         self.call("osascript -e " + shlex.quote(script))
 
+    def finder(self, key, *, initial):
+        if initial:
+            self.file_trial = None
+            folder = fixture_folder(self.file_tasks[key])
+            encoded = fixture_archive(self.fixtures, folder)
+            root = self.call("""set -e
+test "$HOME" = /Users/admin
+test ! -e "$HOME/Documents/benchmark_files"
+test ! -L "$HOME/Documents/benchmark_files"
+test ! -e "$HOME/Desktop/unzipped_contents.zip"
+test ! -L "$HOME/Desktop/unzipped_contents.zip"
+ls -A "$HOME/.Trash" >/dev/null
+test ! -e "$HOME/.Trash/unzipped_contents.zip"
+mktemp -d "$HOME/ostone/trial.XXXXXXXX" """)
+            if not re.fullmatch(r"/Users/admin/ostone/trial\.[a-zA-Z0-9]+", root):
+                raise ValueError("Unexpected trial directory")
+            self.call(
+                f"set -e; base64 -D | tar -xf - -C {root}; mv {root}/benchmark_files ~/Documents/",
+                encoded,
+                timeout=90,
+            )
+            self.file_trial = root
+            if folder:
+                self.call("open " + shlex.quote("/Users/admin/Documents/benchmark_files/" + folder))
+            else:
+                self.call("""osascript -e 'tell application "Finder" to activate'""")
+        elif self.file_trial:
+            root = self.file_trial
+            self.call(f"""set -e
+if test -d ~/Documents/benchmark_files; then mv ~/Documents/benchmark_files {root}/; fi
+if test -f ~/Desktop/unzipped_contents.zip; then mv ~/Desktop/unzipped_contents.zip {root}/; fi
+if test -f ~/.Trash/unzipped_contents.zip; then mv ~/.Trash/unzipped_contents.zip {root}/trashed.zip; fi
+""")
+            self.file_trial = None
+
     def seed_notes(self, task):
         account = self.retained_id("notes")
         # Extract only the two fixture bodies. Never execute the upstream deletion commands.
@@ -431,6 +471,41 @@ end tell"""
             if answer != "false":
                 raise ValueError("No guest grade")
         return 0
+
+
+def fixture_folder(task):
+    command = task["pre_command"].strip()
+    prefix = "open /Users/ec2-user/Documents/benchmark_files/"
+    if command.endswith("""tell application "Finder" to activate'"""):
+        return ""
+    target = command.rsplit("&&", 1)[-1].strip()
+    if not target.startswith(prefix) or not re.fullmatch(
+        "[A-Za-z_]+/[A-Za-z_]+", target[len(prefix) :]
+    ):
+        raise ValueError("Unexpected Finder fixture")
+    return target[len(prefix) :]
+
+
+def fixture_archive(directory, folder):
+    # Build a clean archive of regular files. Never copy host paths or symlinks.
+    manifest = json.loads((HERE / "fixtures.json").read_bytes())
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w") as archive:
+        for name, digest in manifest.items():
+            if folder and not name.startswith(folder + "/"):
+                continue
+            source = directory / name
+            if source.is_symlink() or not source.resolve().is_relative_to(directory.resolve()):
+                raise ValueError("Invalid fixture path")
+            raw = source.read_bytes()
+            if hashlib.sha256(raw).hexdigest() != digest:
+                raise ValueError(f"Changed fixture: {name}")
+            info = tarfile.TarInfo("benchmark_files/" + name)
+            info.size = len(raw)
+            archive.addfile(info, io.BytesIO(raw))
+        if not archive.getmembers():
+            raise ValueError("Missing Finder fixture")
+    return base64.b64encode(buffer.getvalue()).decode()
 
 
 def note_bodies(command):
@@ -592,7 +667,7 @@ async def drive(browser, guest, task, launcher, suite):
             closed
             or source["frame"] != page.main_frame
             or page.url != "about:blank"
-            or not valid(cmd, editor=suite == "editor", calculator=calc)
+            or not valid(cmd, editor=suite == "editor", calculator=calc, finder=suite == "finder")
             or len(actions) >= 100
         ):
             return None
@@ -603,7 +678,10 @@ async def drive(browser, guest, task, launcher, suite):
             if calc and cmd.startswith("text "):
                 cmd = "math " + cmd[5:]
             pipe.stdin.write((cmd + "\n").encode())
-            if await read() != "ok":
+            result = await read()
+            if result == "unavailable":
+                return None
+            if result != "ok":
                 raise RuntimeError("Rejected guest operation")
             await asyncio.sleep(0.8)
         pipe.stdin.write(b"screen\n")
@@ -627,6 +705,15 @@ async def drive(browser, guest, task, launcher, suite):
               document.querySelector('input').maxLength=100;
               document.querySelector('aside p:nth-of-type(2)').textContent=
                 'Use the Calculator or send arithmetic with digits and . + - * / ( ) ^ =. End with = to evaluate.';
+            }""")
+        if suite == "finder":
+            await page.evaluate("""() => {
+              for(const [key,text] of Object.entries({preview:"Quick Look",folder:"New folder",copy:"Copy",paste:"Paste",trash:"Move to Trash"})){
+                const b=document.createElement("button");
+                b.textContent=text;
+                b.onclick=()=>act(key);
+                document.querySelector("#finish").before(b);
+              }
             }""")
         if suite == "notebooks":
             await page.evaluate("""() => {
@@ -683,6 +770,8 @@ def build_profile(suite, product):
     sky = product == "skydive"
     src = HERE.parents[1] / "ostone" / "Launcher.swift"
     assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", suite + ".tsv")]
+    if suite == "finder":
+        assets.append(HERE / "fixtures.json")
     if sky:
         assets.append(src)
     profile = dict(
@@ -702,6 +791,10 @@ def sign(data):
 async def run_case(suite, guest, file, path, profile, browser, launcher):
     task = json.loads(file)
     key = task["id"]
+    if suite == "finder":
+        task["grading_command"] = [
+            (c.replace("/Users/ec2-user/", "/Users/admin/"), p) for c, p in task["grading_command"]
+        ]
     guest.reset()
     setup = {
         "settings": guest.preferences,
@@ -710,6 +803,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         "contacts": guest.contacts,
         "notes": guest.notes,
         "notebooks": guest.notes,
+        "finder": guest.finder,
         "music": guest.music,
         "editor": guest.editor,
         "dock": guest.dock,
@@ -742,6 +836,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
             "dock",
             "calculator",
             "notebooks",
+            "finder",
         ):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
@@ -754,6 +849,8 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
             guest.call(
                 """osascript -e 'tell application "Notes" to get body of every note' >/dev/null"""
             )
+        if suite == "finder" and key.startswith("4c9711"):
+            guest.call("ls -A ~/.Trash >/dev/null")
         grade = guest.grade(task)
         row = dict(
             id=key,
@@ -829,6 +926,9 @@ async def main(args):
             stack.enter_context(device_lock())
         lease = stack.enter_context(guest_lock(args.ssh.resolve()))
         guest = Guest(args.ssh.resolve(), lease)
+        if args.suite == "finder":
+            guest.fixtures = args.checkout.resolve().parent / "benchmark_files"
+            guest.file_tasks = {key: json.loads(raw) for key, raw in files.items()}
         tmp = Path(stack.enter_context(tempfile.TemporaryDirectory()))
         launcher = None
         if sky:
@@ -871,6 +971,7 @@ if __name__ == "__main__":
             "dock",
             "calculator",
             "notebooks",
+            "finder",
         ),
         default="navigation",
     )

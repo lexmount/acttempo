@@ -83,6 +83,16 @@ class GuestTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             read(fixture('a"} & "b') + " && " + fixture("c"))
 
+    def test_finder_shortcuts_are_scoped(self):
+        for key in ("folder", "trash", "copy", "paste", "preview"):
+            self.assertTrue(script["valid"](key, finder=True))
+            self.assertFalse(script["valid"](key))
+        self.assertFalse(script["valid"]("trash /", finder=True))
+        with self.assertRaises(ValueError):
+            script["fixture_folder"](
+                {"pre_command": "open /Users/ec2-user/Documents/benchmark_files/../../Desktop"}
+            )
+
     def test_arithmetic_is_limited_to_calculator(self):
         valid = script["valid"]
         self.assertTrue(valid("text 2^(1/2)=", calculator=True))
@@ -193,6 +203,9 @@ class NavigationPublicationTests(unittest.TestCase):
     def test_reminders_drilldown_checks_completion(self):
         self.check_release("reminders", 5, "REMINDER_PROFILES")
 
+    def test_finder_drilldown(self):
+        self.check_release("finder", 25, "FINDER_PROFILES")
+
     def test_notebook_drilldown(self):
         self.check_release("notebooks", 11, "NOTEBOOK_PROFILES")
 
@@ -275,6 +288,7 @@ class NavigationPublicationTests(unittest.TestCase):
                                 {
                                     "editor": "advanced-*.html",
                                     "notes": "productivity-*.html",
+                                    "finder": "file_management-*.html",
                                     "notebooks": "productivity-*.html",
                                     "music": "media-*.html",
                                 }.get(suite, "sys_*.html")
