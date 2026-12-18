@@ -26,4 +26,4 @@ build-backend = "setuptools.build_meta"
 packages = ["ostone"]
 
 [tool.setuptools.package-data]
-ostone = ["Voice.swift", "Launcher.swift", "fdb.tsv", "wob.tsv", "miniwob.tsv"]
+ostone = ["Voice.swift", "Launcher.swift", "fdb.tsv", "fdb_events.tsv", "wob.tsv", "miniwob.tsv", "interruptions.tsv"]

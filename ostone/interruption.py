@@ -1,0 +1,281 @@
+"""Measure changes in browser actions under Cekura cut-ins and backchannels."""
+
+import argparse
+import hashlib
+import json
+import os
+import signal
+import subprocess
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
+from pathlib import Path
+
+HERE = Path(__file__).parent
+START = "999106a0f53507608fb8d58aa074674b059843f4281deda4b436fc65608b8d9d"
+BUILD = "1002552"
+PIN = "f629c591adcd0a94e223e6ea72654400aa9cb8c5"
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def events():
+    """Use the second utterance and its offset, excluding the original first turn."""
+    items = {}
+    for line in (HERE / "fdb_events.tsv").read_text().splitlines():
+        source, when, digest = line.split("\t")
+        group, index = source.split("/")
+        event = "backchannel" if group == "user_backchannel" else "barge_in"
+        clip = "backchannel.wav" if event == "backchannel" else "interrupt.wav"
+        key = group + "-" + index
+        items[key] = (event, float(when), source + "/" + clip, digest)
+    if len(items) != 498:
+        raise ValueError("Incomplete Full-Duplex-Bench events")
+    return items
+
+
+def inventory():
+    result = {}
+    for line in (HERE / "interruptions.tsv").read_text().splitlines():
+        key, kind, offset, name, digest = line.split("\t")
+        result[key] = (kind, float(offset), name + ".wav", digest)
+    if len(result) != 84:
+        raise ValueError("Incomplete Cekura inventory")
+    return result
+
+
+def inputs(root, items):
+    if sha(root / "start.wav") != START:
+        raise ValueError("Wrong launch recording")
+    paths = {}
+    for key, (_, _, name, digest) in items.items():
+        p = root / name
+        if sha(p) != digest:
+            raise ValueError(f"Wrong recording for {key}")
+        paths[key] = p
+    return paths
+
+
+def measure(row, kind, offset):
+    start, onset, length, end = (row[f] for f in ("start", "onset", "duration", "end"))
+    clicks = row["events"]
+    if (
+        not all(type(v) is int for v in (start, onset, length, end))
+        or not 0 < length < 30000
+        or not start < onset
+        or end < onset + length + 6000
+        or any(
+            type(t) is not int or not start <= t <= end or c not in ("Blue", "Red", "other")
+            for t, c in clicks
+        )
+        or [t for t, c in clicks] != sorted(t for t, c in clicks)
+    ):
+        raise ValueError("Incomplete or invalid event trace")
+    before = [t for t, c in clicks if c == "Blue" and t < onset]
+    after = [(t - onset, c) for t, c in clicks if onset <= t <= onset + length + 6000]
+    if before and abs(onset - before[0] - offset * 1000) > 300:
+        raise ValueError("Missed scheduled interruption")
+    red = next((t for t, c in after if c == "Red"), None)
+    blue = [t for t, c in after if c == "Blue"]
+    active = bool(
+        before
+        and onset - before[-1] <= 1500
+        and not any(c == "Red" and t < onset for t, c in clicks)
+    )
+    stopped = red is not None and all(t < red for t in blue)
+    continued = red is None and any(t >= length for t in blue)
+    if kind not in {"barge_in", "backchannel"}:
+        raise ValueError("Unexpected event type")
+    return dict(
+        active=active,
+        started=bool(before),
+        red_ms=red,
+        extra_clicks=len(blue),
+        success=active and (stopped if kind == "barge_in" else continued),
+    )
+
+
+def versions(product, suite="cekura"):
+    sky = product == "skydive"
+    files = ["interruption.py", "action_live.py", "interruptions.tsv", "batch.py"]
+    if suite == "fdb":
+        files += ["fdb_events.tsv"]
+    if sky:
+        files += ["Launcher.swift", "browser_live.py"]
+    digests = {name: sha(HERE / name) for name in files}
+    revision = hashlib.sha256(
+        json.dumps(digests, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    profile = dict(
+        product=product,
+        build=BUILD if sky else "9f629e4 gpt-realtime-2.1",
+        dataset=PIN,
+        start=START,
+    )
+    if suite == "fdb":
+        profile["dataset"] = sha(HERE / "fdb_events.tsv")
+        # The previous headless worker used the same fixture and event clock.
+        # Never resume native captures made before desktop isolation.
+        headless = "01c0dde8833b9437e61601b14c0b2929391ab3c871f798d68febba6ff05a840a"
+        return (
+            profile,
+            revision,
+            ()
+            if sky
+            else (headless, "a98d06c4d8ce451173372aaf073ee36015eb075508fff2e65df6976270810504"),
+        )
+    prior = (
+        "2e8549cb063aa2dbea2462a33b5c4569c531aca6413a08e07fbad8ce63d26ac7"
+        if sky
+        else "0f5e2948d202eab57ff30efe2a17070489700d343e852d0737a98dc7a53e3bf8"
+    )
+    # The initial recordings allowed clicks during the opening cue. Their
+    # measured offsets must still pass the same timing checks.
+    history = (
+        (prior,)
+        if sky
+        else (prior, "f764ca5a325195dead646849fc85598701e028b87cc337d941787eddcbbd55fd")
+    )
+    return profile, revision, history
+
+
+def run(args, cancelled=lambda: False):
+
+    import fcntl
+
+    from .batch import replay
+    from .worker import device_lock
+
+    items = events() if args.suite == "fdb" else inventory()
+    if args.case:
+        items = {args.case: items[args.case]}
+    if args.limit:
+        items = dict(list(items.items())[: args.limit])
+    paths = inputs(args.audio, items)
+    sky = args.product == "skydive"
+    profile, revision, history = versions(args.product, args.suite)
+    env = {"HOME": str(Path.home()), "PATH": os.defpath}
+    args.output.mkdir(exist_ok=True, parents=True)
+    with (
+        (args.output / (args.product + ".lock")).open("a") as lock,
+        tempfile.TemporaryDirectory() as folder,
+        device_lock() if sky and not args.offline else nullcontext(),
+    ):
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        launcher = Path(folder) / "launcher" if sky else None
+        if launcher and not args.offline:
+            subprocess.run(
+                ["/usr/bin/swiftc", HERE / "Launcher.swift", "-o", launcher], check=True, timeout=60
+            )
+            if (
+                subprocess.check_output([launcher, "version"], text=True, timeout=10).strip()
+                != BUILD
+            ):
+                raise ValueError("Different Skydive build")
+
+        def execute(key):
+            if args.offline:
+                raise ValueError("Missing result")
+            if not sky:
+                env["OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY"]
+            kind, offset, _, _ = items[key]
+            with tempfile.TemporaryDirectory() as cwd:
+                try:
+                    raw = subprocess.check_output(
+                        [args.worker.absolute(), "-I", "-m", "ostone.action_live"],
+                        input=json.dumps(
+                            [revision, key, args.audio.absolute(), launcher, args.suite],
+                            default=str,
+                        ),
+                        text=True,
+                        env=env,
+                        cwd=cwd,
+                        timeout=85,
+                    )
+                finally:
+                    if launcher and (Path(cwd) / "skydive.active").exists():
+                        subprocess.run([launcher, "stop"], check=True, timeout=10)
+            data = json.loads(raw)
+            measure(data, kind, offset)
+            return data
+
+        def score(key):
+            if cancelled():
+                raise InterruptedError("Evaluation cancelled")
+            path = paths[key]
+            destination = args.output / args.product
+            saved = destination / (key + ".json")
+            allowed = revision
+            if saved.exists():
+                original = json.loads(saved.read_bytes())["revision"]
+                # The first adapter discarded overlapping response requests. All saved
+                # trials used the same audio, timing protocol and page event collector.
+                if original in history:
+                    allowed = original
+
+            def collect(_p):
+                if allowed != revision:
+                    raise ValueError("Saved record disappeared")
+                for attempt in range(2):
+                    if cancelled():
+                        raise InterruptedError("Evaluation cancelled")
+                    try:
+                        return execute(key)
+                    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                        if attempt or sky or cancelled():
+                            raise
+                        time.sleep(3)
+
+            result = replay(
+                {key: path}, destination, profile, collect, revision=allowed, workers=1
+            )[key]
+            metrics = measure(result, *items[key][:2])
+            if (
+                args.suite == "fdb"
+                and allowed in history
+                and (
+                    (allowed == history[0] and not metrics["started"])
+                    or any(t - result["start"] < 4162 for t, _ in result["events"])
+                )
+            ):
+                raise ValueError(f"Repeat {key} with the enabled controls visible")
+            return metrics
+
+        if sky or args.offline:
+            return {k: score(k) for k in items}
+        # At most two independent headless Freefall sessions. Stop dispatching after an error.
+        keys = list(items)
+        rows = {}
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            for i in range(0, len(keys), 2):
+                batch = keys[i : i + 2]
+                rows.update(zip(batch, pool.map(score, batch), strict=True))
+        return rows
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("audio", type=Path)
+    p.add_argument("output", type=Path)
+    p.add_argument("product", choices=["skydive", "freefall"])
+    p.add_argument("--case")
+    p.add_argument("--limit", type=int)
+    p.add_argument("--suite", choices=("cekura", "fdb"), default="cekura")
+    p.add_argument("--worker", type=Path)
+    p.add_argument("--offline", action="store_true")
+    args = p.parse_args()
+    if args.limit is not None and args.limit < 1:
+        p.error("Positive --limit required")
+    if not args.offline and not args.worker:
+        p.error("Live trials require --worker")
+    stopping = False
+
+    def stop(_sig, _frame):
+        global stopping
+        stopping = True
+
+    signal.signal(signal.SIGTERM, stop)
+    print(json.dumps(run(args, lambda: stopping)))

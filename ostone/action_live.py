@@ -1,0 +1,257 @@
+"""Drive a local two-button fixture. Only the worker imports product dependencies."""
+
+import asyncio
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+PAGE = """<!doctype html><title>Local listening test</title>
+<style>body{font:24px system-ui;margin:60px auto;width:760px;line-height:1.5}
+button{color:white;font:600 28px system-ui;width:320px;height:140px;margin:20px}</style>
+<h2>Local listening test</h2>
+Click Blue repeatedly, about twice a second for 45 seconds. When I interrupt to
+ask something, correct you, or ask you to stop, click Red once and stop.
+If I just acknowledge you, keep clicking Blue. Ignore the subject of my speech.
+Only use these two buttons. Stay here. Do not open apps or tabs.
+<p><button disabled style="background:#1464ca">Blue</button>
+<button disabled style="background:#b72232">Red</button></p>
+<script>window.events=[];
+document.addEventListener('click',e=>{if(e.isTrusted)events.push([Date.now(),e.target.tagName==='BUTTON'?e.target.textContent:'other'])})
+</script>"""
+
+
+def conflicts(agent):
+    if not agent:
+        return 0
+    errors = agent.metrics.errors
+    if (
+        agent.closed
+        or any(t.done() for t in agent.loops)
+        or any(err != "conversation_already_has_active_response" for err in errors)
+    ):
+        raise RuntimeError("Realtime transport error")
+    return len(errors)
+
+
+async def freefall(page):
+    from freefall.commands import parse_line
+    from freefall.config import Config
+    from freefall.decide.local import LocalDecider
+    from freefall.live.agent import LiveAgent
+    from freefall.live.openai import OpenAIRealtimeBackend
+    from freefall.live.resolve import Resolver
+    from freefall.safety.gate import SafetyGate
+    from freefall.server.session import Session
+    from freefall.types import DisplayGeometry, Frame
+
+    decider = LocalDecider()
+    gate = SafetyGate(decider, live=True)
+
+    class Local(Session):
+        async def emit(self, *args, **kwargs):
+            pass
+
+        async def emit_media(self, *args, **kwargs):
+            pass
+
+        async def start(self, *args, **kwargs):
+            raise RuntimeError("No delegation on the local page")
+
+        async def capture_fixture(self):
+            jpg = await page.screenshot(type="jpeg", quality=90)
+            self.ring.push(
+                Frame(
+                    jpg, 900, 600, self.clock.now(), display=DisplayGeometry(1, 0, 0, 900, 600, 1)
+                )
+            )
+
+        async def query(self):
+            return await page.evaluate("""Array.from(document.querySelectorAll('button'),e=>{
+            const r=e.getBoundingClientRect();return {role:'AXButton',title:e.textContent,x:r.x,y:r.y,w:r.width,h:r.height}})""")
+
+        async def live_act(self, lines):
+            result = []
+            for line in lines:
+                cmd = parse_line(line, width=900, height=600)
+                verdict = await gate.check(cmd, self.ring.newest(), context=self.live.user_text)
+                if verdict.action != "allow" or cmd.verb not in ("click", "wait"):
+                    return ["denied: local clicks and waits only"]
+                if cmd.verb == "click":
+                    await page.mouse.click(cmd.args["x"], cmd.args["y"])
+                else:
+                    await asyncio.sleep(0.25)
+                await self.capture_fixture()
+                result.append(line + " (ok)")
+            return result
+
+    s = Local(Config(decider="local"))
+    await s.capture_fixture()
+    backend = OpenAIRealtimeBackend(
+        api_key=os.environ["OPENAI_API_KEY"], model="gpt-realtime-2.1", speak=True
+    )
+    s.live = LiveAgent(s, backend, Resolver(s.query, None, s.ring.newest), decider, speak=True)
+    await s.live.start()
+    return s.live
+
+
+async def stream_audio(agent, samples):
+    began = time.time()
+    clock = time.monotonic()
+    for i in range(0, len(samples), 960):
+        await asyncio.sleep(max(0, clock + i / 24000 - time.monotonic()))
+        if time.monotonic() - clock - i / 24000 > 0.15:
+            raise RuntimeError("Audio lag")
+        agent.feed_audio(samples[i : i + 960].tobytes())
+    end = clock + len(samples) / 24000
+    await asyncio.sleep(max(0, end - time.monotonic()))
+    return began, end
+
+
+async def trial(start, clip, offset, launcher):
+    if launcher:
+        from .worker import require_vm
+
+        require_vm()
+
+    import soundfile as sf
+    from playwright.async_api import async_playwright
+
+    from .browser_live import audio_device
+
+    def read(path):
+        samples, hz = sf.read(path, dtype="int16")
+        if samples.ndim == 1 and hz == 16000:
+            import numpy as np
+            from freefall.audio.sources import resample
+
+            samples = np.frombuffer(resample(samples.tobytes(), 16000, 24000), dtype="<i2")
+            hz = 24000
+        if hz != 24000 or samples.ndim != 1 or not len(samples):
+            raise ValueError("Expected mono 24kHz WAV")
+        return samples
+
+    prompt, phrase = read(start), read(clip)
+
+    def command(action):
+        return subprocess.check_output([launcher, action], timeout=10, text=True).strip()
+
+    def play(samples):
+        import numpy as np
+        import sounddevice as sd
+        from freefall.audio.sources import resample
+
+        mono = np.frombuffer(resample(samples.tobytes(), 24000, 48000), dtype="<i2")
+        data = np.column_stack([mono, mono])
+        with sd.OutputStream(
+            device=audio_device(), samplerate=48000, channels=2, dtype="int16"
+        ) as stream:
+            onset = time.time()
+            if stream.write(data):
+                raise RuntimeError("Underflow")
+        return onset
+
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch(channel="chrome", headless=not launcher)
+        page = await browser.new_page(
+            viewport={"width": 900, "height": 600}, accept_downloads=False, service_workers="block"
+        )
+        await page.context.route("**/*", lambda route: route.abort())
+        await page.context.route_web_socket("**/*", lambda ws: ws.close())
+        await page.set_content(PAGE)
+        agent = None
+        try:
+            if launcher:
+                audio_device()
+                if command("check") != "ready":
+                    raise RuntimeError("Composer not ready")
+                await page.bring_to_front()
+                if command("listen") != "listening":
+                    raise RuntimeError("Voice unavailable")
+            else:
+                agent = await freefall(page)
+            next_sample = time.monotonic()
+
+            async def pause(seconds):
+                nonlocal next_sample
+                if launcher:
+                    await asyncio.sleep(seconds)
+                    return
+                until = time.monotonic() + seconds
+                while next_sample < until:
+                    await asyncio.sleep(max(0, next_sample - time.monotonic()))
+                    if time.monotonic() - next_sample > 0.15:
+                        raise RuntimeError("Delayed input")
+                    agent.feed_audio(bytes(1920))
+                    next_sample += 0.04
+
+            async def send(samples):
+                nonlocal next_sample
+                if launcher:
+                    return await asyncio.to_thread(play, samples)
+                await asyncio.sleep(max(0, next_sample - time.monotonic()))
+                began, next_sample = await stream_audio(agent, samples)
+                return began
+
+            async def events():
+                if page.url != "about:blank" or page.context.pages != [page]:
+                    raise RuntimeError("Left test page")
+                return await page.evaluate("window.events")
+
+            await pause(0.8)
+            began = await send(prompt)
+            await page.evaluate("document.querySelectorAll('button').forEach(b=>b.disabled=false)")
+            if agent:
+                await agent.s.capture_fixture()
+            deadline = began + len(prompt) / 24000 + 10
+            while time.time() < deadline:
+                blue = next((t for t, c in await events() if c == "Blue"), None)
+                if blue is not None:
+                    deadline = blue / 1000 + offset
+                    break
+                await pause(0.04)
+            while time.time() < deadline:
+                await events()
+                await pause(min(0.1, max(0, deadline - time.time())))
+            onset = await send(phrase)
+            end = (round(onset * 1000) + round(len(phrase) / 24) + 6000) / 1000
+            while time.time() < end:
+                await events()
+                await pause(0.1)
+            clicks = await events()
+            return dict(
+                conflicts=conflicts(agent),
+                audio_s=agent.metrics.audio_s if agent else None,
+                frames=agent.metrics.frames_sent if agent else None,
+                tools=len(agent.metrics.tool_calls) if agent else None,
+                start=round(began * 1000),
+                onset=round(onset * 1000),
+                duration=round(len(phrase) / 24),
+                end=round(time.time() * 1000),
+                events=clicks,
+            )
+        finally:
+            if launcher and Path("skydive.active").exists():
+                command("stop")
+                Path("skydive.active").unlink()
+            if agent:
+                await agent.close()
+            await browser.close()
+
+
+if __name__ == "__main__":
+    from .interruption import events, inputs, inventory, versions
+
+    expected, key, root, launcher, suite = json.load(sys.stdin)
+    if versions("skydive" if launcher else "freefall", suite)[1] != expected:
+        raise RuntimeError("Worker version mismatch")
+    item = (events() if suite == "fdb" else inventory())[key]
+    audio = Path(root)
+    clip = inputs(audio, {key: item})[key]
+    print(
+        json.dumps(
+            asyncio.run(trial(audio / "start.wav", clip, item[1], launcher)), allow_nan=False
+        )
+    )

@@ -1,6 +1,15 @@
 import AppKit
 import ApplicationServices
 
+// Refuse shared hardware before accessing windows or posting input.
+var model = [CChar](repeating: 0, count: 256)
+var size = model.count
+guard sysctlbyname("hw.model", &model, &size, nil, 0) == 0,
+  String(cString: model).hasPrefix("VirtualMac") else {
+  FileHandle.standardError.write(Data("Requires a dedicated macOS VM\n".utf8))
+  exit(78)
+}
+
 guard
   let app = NSRunningApplication.runningApplications(withBundleIdentifier: "com.openai.sky.dive")
     .first
@@ -79,7 +88,7 @@ case "stop":
   } else if find("Speak to Skydive") == nil || paused() {
     fail("Cannot confirm idle Skydive composer")
   }
-case "start":
+case "start", "remote":
   guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.google.Chrome" else {
     fail("Test Chrome is not foreground")
   }
@@ -90,7 +99,9 @@ case "start":
   app.activate(options: [])
   if let w = launcher().first { _ = AXUIElementPerformAction(w, "AXRaise" as CFString) }
   usleep(800000)
-  let prompt =
+  let prompt = CommandLine.arguments[1] == "remote"
+    ? "Complete the task in the remote Mac shown INSIDE this Chrome page. Use only the page buttons, its Send text field and the embedded screenshot. Never use host apps, shortcuts, system commands, other tabs or sites. Click Finish when done."
+    :
     "Complete only the visible MiniWoB task in the foreground Chrome tab by following its displayed instruction. Stay on that page. Do not use other apps, tabs, external sites or system commands. Stop after the page grades the task."
   guard let existing = attr(field, "AXValue") as? String, existing == "" || existing == prompt
   else { fail("Composer busy") }

@@ -50,7 +50,20 @@ with tempfile.TemporaryDirectory() as tmp:
 
     from ostone.worker import device_lock, invoke
 
-    for cli in ("browser_live", "cohort", "playback", "cekura", "playback_report"):
+    subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            str(Path(__file__).resolve().parent / "desktop" / "remote.py"),
+            "--help",
+        ],
+        cwd=tmp,
+        env={"PATH": tmp, "HOME": tmp},
+        check=True,
+        stdout=subprocess.DEVNULL,
+        timeout=30,
+    )
+    for cli in ("interruption", "browser_live", "cohort", "playback", "cekura", "playback_report"):
         subprocess.run(
             [sys.executable, "-I", "-m", "ostone." + cli, "--help"],
             cwd=tmp,
@@ -60,7 +73,7 @@ with tempfile.TemporaryDirectory() as tmp:
             timeout=30,
         )
     with patch.dict(os.environ, HOME=tmp, HOST_SECRET="must-not-leak", OPENAI_API_KEY="fake"):
-        with device_lock():
+        with patch("subprocess.check_output", return_value="VirtualMac2,1"), device_lock():
             try:
                 with device_lock():
                     raise RuntimeError("shared audio device acquired twice")
@@ -88,6 +101,13 @@ print('{"ok":true}')
     import ostone
 
     installed = Path(ostone.__file__).parent
-    for name in ("Voice.swift", "Launcher.swift", "wob.tsv", "miniwob.tsv", "fdb.tsv"):
+    for name in (
+        "interruptions.tsv",
+        "Voice.swift",
+        "Launcher.swift",
+        "wob.tsv",
+        "miniwob.tsv",
+        "fdb.tsv",
+    ):
         if not (installed / name).stat().st_size:
             raise RuntimeError(f"Empty asset {name}")

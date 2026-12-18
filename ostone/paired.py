@@ -89,7 +89,7 @@ def case_link(r):
     return f"{r['arm']}-{r['id']}.html"
 
 
-def task_view(rows, t):
+def task_view(rows, t, *, modes=None):
     labels = explorer.Labels(
         t("Compare the same tasks", "逐题比较"),
         t(
@@ -139,8 +139,11 @@ def task_view(rows, t):
         filters=[
             explorer.Filter(
                 "arm",
-                t("Input", "输入"),
-                [("", labels.any), ("typed", t("Text", "文字")), ("audio", t("Speech", "语音"))],
+                t("Event", "事件") if modes else t("Input", "输入"),
+                [
+                    ("", labels.any),
+                    *(modes or [("typed", t("Text", "文字")), ("audio", t("Speech", "语音"))]),
+                ],
             )
         ],
     )
@@ -670,7 +673,23 @@ def build(source, output):
     raw = source.read_bytes()
     data = json.loads(raw)
     profiles = None
-    if isinstance(data, dict):
+    action = isinstance(data, dict) and data.get("edition") in ("action-1", "fdb-action-1")
+    desktop = isinstance(data, dict) and data.get("edition") in (
+        "navigation-1",
+        "settings-1",
+        "chess-1",
+        "reminders-1",
+        "contacts-1",
+    )
+    if desktop:
+        from .desktop_report import pair
+
+        rows = pair(data)
+    elif action:
+        from .action_report import pair
+
+        rows = pair(data, "fdb" if data["edition"] == "fdb-action-1" else "cekura")
+    elif isinstance(data, dict):
         from .cohort import pair
 
         rows = pair(data)
@@ -684,14 +703,24 @@ def build(source, output):
         '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=en/index.html"><a href="en/index.html">English</a> · <a href="zh/index.html">中文</a>',
         encoding="utf-8",
     )
-    (output / "template.json").write_text(json.dumps(TEMPLATE.record("paired")))
+    (output / "template.json").write_text(
+        json.dumps(
+            (
+                TrackTemplate(
+                    "desktop" if desktop else "interaction", 1, (Variant("paired", 1, PAGES),)
+                )
+                if action or desktop
+                else TEMPLATE
+            ).record("paired")
+        )
+    )
     for language, other in (("en", "zh"), ("zh", "en")):
-        edition(output, language, other, rows, raw, digest, profiles)
+        edition(output, language, other, rows, raw, digest, profiles, action, desktop)
     (output / "report.css").write_text(style.STYLE + CSS, encoding="utf-8")
     (output / "explorer.js").write_text(explorer.SCRIPT, encoding="utf-8")
 
 
-def edition(output, language, other, rows, raw, digest, profiles=None):
+def edition(output, language, other, rows, raw, digest, profiles=None, action=False, desktop=False):
     folder = output / language
     folder.mkdir()
     (folder / "paired.json").write_bytes(raw)
@@ -699,7 +728,22 @@ def edition(output, language, other, rows, raw, digest, profiles=None):
     def t(en, zh):
         return en if language == "en" else zh
 
-    if profiles:
+    suite = "MiniWoB++"
+    if desktop:
+        from . import desktop_report
+
+        pages = desktop_report.sections(rows, t, digest)
+        render_detail = desktop_report.detail
+        stamp = desktop_report.copy_for(rows[0]["edition"], t)[0]
+        suite = "macOSWorld"
+    elif action:
+        from . import action_report
+
+        pages = action_report.sections(rows, t, digest)
+        render_detail = action_report.detail
+        stamp = t("Action interruption", "操作打断")
+        suite = rows[0]["source"]
+    elif profiles:
         from . import cohort_report
 
         pages = cohort_report.sections(rows, t, digest, profiles)
@@ -730,10 +774,10 @@ def edition(output, language, other, rows, raw, digest, profiles=None):
         )
         html = f'''<!doctype html><html lang="{language}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(page.title)} · Skydive × Freefall · MiniWoB++</title>
+<title>{esc(page.title)} · Skydive × Freefall · {suite}</title>
 <link rel="stylesheet" href="../report.css">{shell.HEAD_SCRIPT}</head>
 <body>{header}<main data-page-role="{page.role}">{compose(page.role, content)}</main>
-<footer>OStone　/　MiniWoB++　·　Seed 1　·　{stamp}　<a href="paired.json">JSON</a></footer>
+<footer>OStone　/　{suite}　·　{"" if action or desktop else "Seed 1　·　"}{stamp}　<a href="paired.json">JSON</a></footer>
 <script src="../explorer.js"></script></body></html>'''
         document = BeautifulSoup(html, "html.parser")
         check_page(document, page)

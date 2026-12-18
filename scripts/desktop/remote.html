@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><title>OStone · Remote Mac</title>
+<style>
+body{font:16px system-ui;margin:10px auto;max-width:1060px;display:flex;gap:12px}
+aside{width:220px}h1{font-size:20px;margin:4px 0}button,input{padding:7px;font:14px system-ui;margin:2px}
+button{cursor:pointer}img{width:min(76vw,810px);height:auto;align-self:start;cursor:crosshair}
+input{width:90%}#finish{background:#145532;color:white;width:94%}
+</style>
+<aside>
+<h1>Remote Mac</h1>
+<p id="goal"></p>
+<p>Click the image or use the controls below. To launch an app, open its folder, send its name, then click Open.</p>
+<button data-key="apps">Applications</button><button data-key="utilities">Utilities</button>
+<input maxlength="48" placeholder="Text for remote Mac" aria-label="Text for remote Mac">
+<button id="send">Send text</button><button data-key="open">Open</button>
+<button data-key="settings">App settings</button><button data-key="return">Return</button>
+<button data-key="esc">Esc</button><button data-key="select">Select all</button>
+<button data-key="delete">Delete</button><button data-key="screen">Refresh</button>
+<button id="finish">Finish</button><p id="status"></p>
+</aside><img alt="Remote desktop" draggable="false">
+<script>
+let img=document.querySelector('img'),field=document.querySelector('input'),label=document.querySelector('#status');
+window.done=false;window.queue=Promise.resolve();
+function act(cmd){
+ if(window.done)return;
+ queue=queue.then(async()=>{
+  if(typeof cmd!=="string")cmd=await cmd;
+  if(window.done||!cmd)return;
+  label.textContent="Working…";
+  const data=await window.remote(cmd);
+  if(window.done)return;
+  if(data){img.src="data:image/jpeg;base64,"+data;await img.decode();label.textContent="Ready"}
+  else label.textContent="Unavailable";
+ });
+}
+document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>act(b.dataset.key));
+img.onwheel=e=>{e.preventDefault();act((e.deltaY<0?"up ":"down ")+Math.floor(e.offsetX*1024/img.clientWidth)+' '+Math.floor(e.offsetY*768/img.clientHeight))};
+let pending;
+img.onclick=e=>{
+ const point=Math.floor(e.offsetX*1024/img.clientWidth)+' '+Math.floor(e.offsetY*768/img.clientHeight);
+ if(e.detail===2 && pending){
+  pending("double "+point);
+  return;
+ }
+ if(pending)pending();
+ act(new Promise(resolve=>{
+  const timer=setTimeout(()=>settle(),300);
+  function settle(cmd="click "+point){
+   clearTimeout(timer);
+   pending=null;
+   resolve(cmd);
+  }
+  pending=settle;
+ }));
+};
+document.querySelector('#send').onclick=()=>{act("text "+field.value);field.value=''};
+document.querySelector('#finish').onclick=()=>{window.done=true;label.textContent='Finished'};
+</script>

@@ -1,0 +1,101 @@
+// Runs only in a disposable macOS guest. Never install this helper on the host.
+import AppKit
+import CoreGraphics
+import Foundation
+
+// Refuse shared hardware before accessing windows or posting input.
+var model = [CChar](repeating: 0, count: 256)
+var size = model.count
+guard sysctlbyname("hw.model", &model, &size, nil, 0) == 0,
+  String(cString: model).hasPrefix("VirtualMac") else {
+  FileHandle.standardError.write(Data("Requires a dedicated macOS VM\n".utf8))
+  exit(78)
+}
+
+func key(_ code: UInt16, _ flags: CGEventFlags = [], _ value: String = "") {
+  for down in [true, false] {
+    guard let event = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down)
+    else { exit(2) }
+    event.flags = flags
+    if !value.isEmpty {
+      let chars = Array(value.utf16)
+      event.keyboardSetUnicodeString(stringLength: chars.count, unicodeString: chars)
+    }
+    event.post(tap: .cghidEventTap)
+  }
+  usleep(50000)
+}
+
+func picture() throws -> String {
+  let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jpg")
+  defer { try? FileManager.default.removeItem(at: temp) }
+  let shot = Process()
+  shot.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+  shot.arguments = ["-x", "-m", "-t", "jpg", temp.path]
+  try shot.run()
+  shot.waitUntilExit()
+  guard shot.terminationStatus == 0 else { exit(3) }
+  let resize = Process()
+  resize.executableURL = URL(fileURLWithPath: "/usr/bin/sips")
+  resize.arguments = ["-Z", "1024", "-s", "formatOptions", "70", temp.path]
+  resize.standardOutput = FileHandle.nullDevice
+  try resize.run()
+  resize.waitUntilExit()
+  guard resize.terminationStatus == 0 else { exit(5) }
+  return try Data(contentsOf: temp).base64EncodedString()
+}
+
+guard AXIsProcessTrusted(), CGDisplayPixelsWide(CGMainDisplayID()) == 1024,
+  CGDisplayPixelsHigh(CGMainDisplayID()) == 768 else { exit(4) }
+while let line = readLine() {
+  switch line {
+  case "reset":
+    let names: Set<String> = ["Chess","Dictionary","Maps","Activity Monitor","Voice Memos",
+                             "Stickies","System Information","Font Book","System Settings","ColorSync Utility"]
+    for app in NSWorkspace.shared.runningApplications where names.contains(app.localizedName ?? "") {
+      app.terminate()
+    }
+    usleep(500000)
+    guard let finder = NSRunningApplication.runningApplications(withBundleIdentifier:"com.apple.finder").first,
+      finder.activate(options:[]) else { exit(6) }
+    usleep(400000)
+    key(13,[.maskCommand,.maskAlternate])
+    usleep(500000)
+  case "screen": print(try picture()); fflush(stdout); continue
+  case "apps", "utilities":
+    NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == "com.apple.finder" })?.activate(options: [])
+    usleep(300000)
+    key(line == "apps" ? 0 : 32, [.maskCommand, .maskShift])
+  case "open": key(31, .maskCommand)
+  case "spotlight": key(49, .maskCommand)
+  case "settings": key(43, .maskCommand)
+  case "return": key(36)
+  case "esc": key(53)
+  case "select": key(0, .maskCommand)
+  case "delete": key(51)
+  default:
+    let args = line.split(separator: " ")
+    if line.hasPrefix("text "), line.count <= 53,
+      line.dropFirst(5).allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == " ") })
+    {
+      for ch in line.dropFirst(5) { key(0, [], String(ch)) }
+    } else if args.count == 3, ["click","double","up","down"].contains(args[0]), let x = Int(args[1]), let y = Int(args[2]),
+      (0..<1024).contains(x), (0..<768).contains(y)
+    {
+      let pt = CGPoint(x:x,y:y)
+      if args[0]=="up" || args[0]=="down" {
+        CGEvent(mouseEventSource:nil,mouseType:.mouseMoved,mouseCursorPosition:pt,mouseButton:.left)?.post(tap:.cghidEventTap)
+        usleep(50000)
+        CGEvent(scrollWheelEvent2Source:nil,units:.pixel,wheelCount:1,wheel1:args[0]=="up" ? 300 : -300,wheel2:0,wheel3:0)?.post(tap:.cghidEventTap)
+      } else { for n in 1...(args[0] == "double" ? 2 : 1) {
+        for kind in [CGEventType.leftMouseDown,CGEventType.leftMouseUp] {
+          guard let event = CGEvent(mouseEventSource:nil,mouseType:kind,mouseCursorPosition:pt,mouseButton:.left) else {exit(7)}
+          event.setIntegerValueField(.mouseEventClickState,value:Int64(n))
+          event.post(tap:.cghidEventTap)
+          usleep(35000)
+        }
+      }
+    } } else { print("denied"); fflush(stdout); continue }
+  }
+  print("ok"); fflush(stdout)
+}

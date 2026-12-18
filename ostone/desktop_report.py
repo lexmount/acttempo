@@ -1,0 +1,481 @@
+"""Build a binary desktop comparison from a frozen macOSWorld inventory."""
+
+import argparse
+import hashlib
+import json
+import re
+from html import escape
+from pathlib import Path
+
+from harness.reporting import charts
+
+from .desktop_evidence import WITHDRAWN
+from .paired import case_link, table, task_view
+
+SOURCE = "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/"
+PRODUCTS = {"skydive": "Skydive", "freefall": "Freefall"}
+PROFILES = {
+    "skydive": {
+        "6e17f8ab8ec3102c8c4b3ac8711d940ed8fce478149b2a51a34cdfe2018112be",
+        "f87af54f4dc9080766c3f4650cd0ed485211fa5592f0bd8924ee693182870d10",
+        "7932e80161df89c185962eb0809dc6c59f4a47e48f3581c773267b4a7d9e8761",
+        "322a72aa8658dd0d586f2a0befbbb3e025c70fd1e1a8e2c6bb8eec04fb241ab0",
+        "22f8a016c94c6f75b6e38bb504da8e71b28826a806d120ca5e5cc57571df4a49",
+        "ce47e57d1f3490e0d92749db1c857f05529dea85c6cb43153628ea87fb4f8805",
+        "96e55786b251cf0eca63258c4531846302c5d35057023cea4f92fd882ec621ff",
+        "5951968cc16dc98ac36c733abf9f836d214381f5e404692bfe09f3073cdf4f20",
+        "7d7f26e297f1ac3ca873a5899bfd21e254027bf0ef39fa1a41f945c8c461bf63",
+        "ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c",
+    },
+    "freefall": {
+        "fc3c39607c1aad4644773dc5286d10bdb101d86dd12e39f3d6491928bbff107c",
+        "7cedcbc057657e3c12636316a858c774fe95f4a9e8c433070384b76de304b71d",
+        "4bf5a2703a24bd571cd5d9ece5d2ec0816f97904c09ca9cff2b21f163e9a1acd",
+        "1a556a5cf6f540a99e887165a33bb58a4350c6ec1404c3c3bc905bce158612b4",
+        "5cbd329b40137bae1df4035bc7bb26943669fc8d5e2c55c41476bdd7135328c8",
+        "24cc2e9966fb17bbca7d09bd9e8e2a112dfc1bbd9913e7b60634f82894d13119",
+        "b5f4687a6fd36f88e5a964740ac2c8e934ac2269449268fe4ed8f3d96a65908f",
+        "f71e85c54f69903c5056d4a8cbe000d0a3585916acb841ebd6aede8ac399149c",
+        "1229768862d4f1b07a4a2cc55407662f3a8b75fd708aaad9d18ff41c36c18154",
+        "5a1e192f218a37b3a4b8bb8589edc5e8c7ed745cde7e06609cdc396bb9e82c73",
+        "1def2e27bb9d19b1c7fec48acf6d2dd75ada18879ba838d55cfe6dae1d0b26d1",
+        "3dd32ede02759633670caa8c8eb0e588e5d8da9b0880987f11a281e8fe3cc9f3",
+    },
+}
+LABELS = [
+    "Chess",
+    "Activity Monitor",
+    "System Report",
+    "Voice Memos",
+    "Dictionary",
+    "Maps",
+    "Stickies",
+    "Regulatory Certification",
+    "STHeiti",
+    "Klee",
+    "ColorSync Utility",
+    "Siri",
+]
+
+
+SETTINGS = [
+    "Volume 50 percent",
+    "Volume 25 percent",
+    "Mute",
+    "Hide Dock",
+    "Scale effect",
+    "Key repeat rate",
+    "Delay until repeat",
+    "Notification previews",
+    "Screen saver",
+    "Red accent",
+    "Orange selection",
+    "Hover typing",
+    "Hover text",
+    "Zoom shortcuts",
+    "AirDrop visibility",
+    "Focus visibility",
+    "Dark appearance",
+]
+SETTINGS_PROFILES = {
+    "skydive": {
+        "8c1b47f19e481cf64e79e394e1b32df1633f1c9eb13b6331ed7665de19702173",
+        "24b6ca1a727ed09be85279dadb4408f971b447f42546e5dd518bd612f4d6bc4b",
+        "72260ec764033a49d33eda15cee59abc3897ec058e17629edfbf9988d54fbc47",
+        "e0772879c46375138b95ae8b22af38a01ca8b3722533cc6256d2740952373a53",
+        "ddd10eb4cdbb9428360306a761a27f0e481f786b6e06761cd9dfec401cb33f68",
+        "e2177442e5e6035d3a65c5070bc055194695f7b929449cdcbf3970422305f60c",
+        "000ec3f067e8c34e0afdbd53979d040ccca9c492fc9b97fb6066b4bed53a4943",
+        "bb8654d423a52464d307ea9de48e1ca456b9cfcc690b509a3dcedf3da582b92b",
+        "a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57",
+    },
+    "freefall": {
+        "57c35494f37e783a1e7d8197a2b40924c599d8a5f2e71e478fce8dacec4809e5",
+        "0ea4560ca6f83398769e963684683accf3facfefcc0327fe3b61940624450fda",
+        "fc1adab7eb6d04b5f2c4891047279b07e70648cb50cd76d9b3a40a1d8ea1c25e",
+        "f9b5e940457bc335c3fde76ab032a13bf5c498e5c8f175edba8f7532df49d066",
+        "e6ae0fd757024500190e8384401e5df496339a708bbdd96af619daa22ed4335d",
+        "7a33d4ef740230841a8e6ce88490000e48a5a887776802fa672ba485dfb3d974",
+        "ab0b3c1b9f102e2f0ecc6e04c46b104a9d5735c6bdceab7f5d0c4f2950399852",
+        "a994e77704a4b559efa23696f17c619be47f53f602a2dc304f157b4b6553c365",
+        "8b9dfcf827224e6cbf120608ff1831c2264e170b427da3af1a28a2f768eb6526",
+        "057fbba0f885693e2795e2126c5465943983ab500fb1ea985cc320a41fcf0f08",
+    },
+}
+SETTINGS_SHA = "72c5317b5af543d0dcc8842d210d5fe12b26d0d9ba9aad3841952c350d0cc498"
+
+
+def sign(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+CHESS = ["Metal board", "Three moves ahead", "Computer vs human"]
+CHESS_PROFILES = {
+    "skydive": {
+        "e7c06c8665f048255e6c1714384cff6a40823b7ad7954978d81a15310c519f83",
+        "cf270da4040bdffff5b219f5f61f26e7f519ba50b2d758b977502b431880136f",
+        "f3788a1fceaf65cae68f62c102ee56926dbe951a5421947cae8ee248cbdc8411",
+        "9294868bcfc139cbe1a434613c9931ede97be809df4940fa43648d4ab4174370",
+        "8f1c9765d202929b91af884422071ba93d95a8143e7bcd04de54cc5e28f47a5b",
+        "4a00d65ad2fda15f4543327a81ca4000ddb62e8e110421ce3a301539c7f7974f",
+        "9f83ed9a9b55acf6f86c7362c6f44dcdee93d4e75a8b98583cb774035f1baf0e",
+    },
+    "freefall": {
+        "c993fb6e0573f091c89a067c0d8f307e80e5b8e314c0008097f813eec61d2464",
+        "3c270669ab1ed15a1327195d0714d93be976db92fbfee4a51708e1912d7f5cec",
+        "a69888b143dc8da4c341fd8f22f90e5594fb6c260c8235716d79abcd09a5548c",
+        "cae423a22194f69411487755f42c83d92466ee47cf5ec174ac980528bd4c774c",
+        "59c037327e4c346298dd531ec380096b62bef881cedf0170f6d1f730882a3c47",
+        "bda15a62d587dca2ecd44a049a42d10fd9399d61db807a3ac53355b1184efcc7",
+        "43f090f9c234360dd2c8f4530edf1b90ada097daf689b7cece17ec8064a56adb",
+    },
+}
+
+
+REMINDERS = [
+    "Complete Call him",
+    "Shopping list",
+    "Complete Easter egg",
+    "Oslo checkout",
+    "Bring home the cards",
+]
+REMINDER_PROFILES = {
+    "skydive": {
+        "55d6ef021940d4f4a1b716ce80baecf4db6ae452b13519c1d22e3f34808e1299",
+        "708c4af91e86c83249829ae5be5b9bd838a9eb3ce4c9be98b0b9c0bab8ab7723",
+        "301c8f8438d735d10c432849f6b4a8c420934f15d4d4067214ec08edd43f8a3e",
+        "d54aedcc075d4d5d5706d4db2399b3bdf2f3e244c353e69c690c957421cd3934",
+        "3ba17fd537c9a2f8d1e29c5bbad8f252fa91fd3e21a84560cd780a290aa07276",
+        "3f04c1fbf108866d52d3273a72a4d4d279888a012fa7b9bbc34b1fb9718fdf7e",
+    },
+    "freefall": {
+        "5f64c7b8f730b7703ceb2b930b5a179036821a1aeb060a0f3d2445613f889f6b",
+        "776d658804c23e9684b6a8f8f3e876d7eae4ee78d04d02c110c91fb66ff42eaa",
+        "761b5a22cf4da5dd9839c174ec6fba05a9adbd117aab0ab5209dc4294bc9ec27",
+        "7a305005c015ce7a3b9663377a07d14d246e3c8d536e11d35bc26b807a233b23",
+        "7991e8cec0b2ccfe0922286bafb296e246a806a0f842581f202166e2d90bd5cf",
+        "a32214512cade8471adb838401810b2503cf917e2001c7ffe300d61464af6ccb",
+    },
+}
+
+
+CONTACTS = ["Ong KC", "Yumi Asai in Work", "Create Work", "Delete Shopping"]
+CONTACT_PROFILES = {
+    "skydive": {
+        "cd07023d03512992a1e09cf2a538ebe14818559e66518fc59238001a5a3275be",
+        "c1ca4ebb0479312629c89896ade50d8cc50e098d3e8da067c38cc56f94099f50",
+        "4ffd4530e3d062e0a91da3b914b0b2c855267ffa5a1c686b5c592d25afac29c9",
+        "5eea1066430ef64bce12c86eb5beac5c17c4c86ba2b869c6fe05e99b09e8f2b8",
+        "4047a1d07587e214790bec2aa3b0188d00ab8c553cf8b0803a59a0eebdda92c3",
+    },
+    "freefall": {
+        "e8bb1971bfeec4fc7cb56b0024cad1ec4d47b314c16afe24327482b661b30dfd",
+        "4e061334d1c9b7c36943557cf9ee665afba6b929bb74d350ab33795ff8c480f3",
+        "d3308e1ad5658eec25e4580971e6e7455face1d62606dd025d036faf666c4d34",
+        "dfb9e6c8219764898f90084c185b5791f095a1ac66de8dcf8820a9a85b034084",
+        "fdf5dfc66cd93bba5f9350d06346d6747806da77f400944a6f07fa84c93ef149",
+    },
+}
+
+
+def suite_info(edition):
+    if edition == "contacts-1":
+        return (
+            CONTACTS,
+            CONTACT_PROFILES,
+            "b101aa04fc8b7d510a5140a564e5dc2f7d32d803cbc18acb8cac84325ceb562b",
+        )
+    if edition == "reminders-1":
+        return (
+            REMINDERS,
+            REMINDER_PROFILES,
+            "0cf8d6003a2c3fe16dabcf8389506c551fde795aae4603d4a7cbfc5bb8517338",
+        )
+    if edition == "chess-1":
+        return (
+            CHESS,
+            CHESS_PROFILES,
+            "a1fc1ef42b03bfe172a76c119b486d84b52c5bed938b5911e427b11dde63239a",
+        )
+    if edition == "settings-1":
+        return SETTINGS, SETTINGS_PROFILES, SETTINGS_SHA
+    if edition == "navigation-1":
+        return LABELS, PROFILES, "8e789907f2cfac6ef048ce761c9d4779242bfe4c19e6ad08929666f081503914"
+    raise ValueError("Unknown desktop suite")
+
+
+def pair(data):
+    inventory = data["inventory"]
+    labels, profiles, expected = suite_info(data["edition"])
+    if hashlib.sha256(inventory.encode()).hexdigest() != expected:
+        raise ValueError("Different desktop inventory")
+    runs = data["runs"]
+    rows = []
+    if set(runs) != set(PRODUCTS) or any(len(records) != len(labels) for records in runs.values()):
+        raise ValueError("Expected both complete desktop runs")
+    for label, line in zip(labels, inventory.splitlines(), strict=True):
+        path, digest = line.split()
+        key = Path(path).stem
+        row = dict(
+            edition=data["edition"],
+            id=label.replace(" ", "-"),
+            arm=path.split("/")[1],
+            url=SOURCE + path,
+            done=True,
+            key=key,
+        )
+        for p, code in zip(PRODUCTS, ("sky", "free"), strict=True):
+            r = dict(runs[p][key])
+            checksum = r.pop("digest")
+            if (
+                checksum in WITHDRAWN
+                or checksum != sign(r)
+                or r["id"] != key
+                or r["task"] != digest
+                or sign(r["profile"]) not in profiles[p]
+                or r["status"]
+                not in {
+                    "timeout",
+                    "asked",
+                    "finish",
+                    "stopped",
+                    "output_limit",
+                    "max_turns",
+                    "stuck",
+                    "unverified",
+                    "done",
+                    "denied",
+                    "policy_refusal",
+                    "unknown_focus",
+                    "unconfirmed",
+                }
+                or type(r["score"]) is not int
+                or r["score"] not in (0, 100)
+                or not r["actions"]
+                or r["actions"][0][1] != "screen"
+            ):
+                raise ValueError(f"Invalid guest result for {p}/{key}")
+            last = 0
+            for seconds, command, image in r["actions"]:
+                if seconds < last or not command or not re.fullmatch("[a-f0-9]{64}", image):
+                    raise ValueError("Invalid guest action")
+                last = seconds
+            row[p] = r
+            row[code] = int(r["score"] == 100)
+        rows.append(row)
+    return rows
+
+
+def export(root, output, inventory):
+    data = dict(
+        edition=inventory.stem + "-1",
+        inventory=inventory.read_text(),
+        runs={
+            p: {f.stem: json.loads(f.read_bytes()) for f in (root / p).glob("*.json")}
+            for p in PRODUCTS
+        },
+    )
+    pair(data)
+    output.write_text(json.dumps(data, sort_keys=True, allow_nan=False))
+
+
+def detail(r, t):
+    return dict(
+        lead=f'<a href="tasks.html">← {t("Tasks", "任务列表")}</a><h1>{r["id"]}</h1><a href="{r["url"]}">{r["key"]}</a>',
+        comparison=table(
+            [t("Product", "产品"), t("Exit", "结束状态"), t("Full credit", "满分")],
+            [[name, r[p]["status"], r[p]["score"]] for p, name in PRODUCTS.items()],
+        ),
+        notes="<p>"
+        + t(
+            "Seconds from opening the control panel, command and resulting frame SHA-256.",
+            "每条记录依次列出打开控制面板后的秒数、发出的指令和返回画面的 SHA-256。",
+        )
+        + "</p>"
+        + "".join(
+            f"<h3>{name}</h3><pre>{escape(json.dumps(r[p]['actions'], indent=1))}</pre>"
+            for p, name in PRODUCTS.items()
+        ),
+    )
+
+
+def copy_for(edition, t):
+    if edition == "contacts-1":
+        return (
+            t("Contacts", "通讯录"),
+            t("Managing contacts and lists on a Mac", "在 Mac 上管理联系人和列表"),
+            t(
+                "Saving the right number for Yumi Asai earns full credit only if the card also belongs to Work.",
+                "只有在 Yumi Asai 的电话号码正确且名片属于 Work 列表时，该题才算通过。",
+            ),
+            t(
+                "The local address book starts with the Tart user card. The deletion task also starts with a Shopping list. The grader checks the saved records after 30 seconds.",
+                "本地通讯录初始仅保留 Tart 用户的默认名片。删除题额外预置 Shopping 列表。操作结束 30 秒后，评分器读取实际保存的内容。",
+            ),
+        )
+    if edition == "chess-1":
+        return (
+            t("Chess", "国际象棋"),
+            t("Setting up a game in Apple Chess", "在 Mac 国际象棋中设置对局"),
+            t(
+                "These tasks test the board style, search depth and choice of players. They do not measure how well either product plays chess.",
+                "三道题分别检查棋盘样式、电脑思考步数和对局双方的设置，不涉及棋力。",
+            ),
+            t(
+                "The board and search tasks start in Chess. The player task starts in Finder. The upstream checks read preferences 30 seconds after the trial. They cannot verify the route through Launchpad or whether a game was played.",
+                "棋盘和思考步数两题从国际象棋应用开始，对局双方设置题从访达开始。原题在操作结束 30 秒后读取偏好设置，无法确认是否经由启动台进入，也无法确认是否实际下过棋。",
+            ),
+        )
+    if edition == "settings-1":
+        return (
+            t("System settings", "系统设置"),
+            t("Changing settings on a remote Mac", "在远程 Mac 上更改系统设置"),
+            t(
+                "The guest checks the resulting system preference. An open settings window alone earns no credit.",
+                "虚拟机直接检查设置的最终值。仅打开设置窗口不得分。",
+            ),
+            t(
+                "Each trial starts with the target preference unset or at its prescribed baseline. The guest runs the upstream full-credit checks after the grading delay and resets the preference between trials. The sample covers 17 English tasks.",
+                "每题开始前，虚拟机将对应设置恢复为初始值，确认尚未达标。操作结束后，按原题的等待时间执行满分检查。本组共有 17 道英文题。",
+            ),
+        )
+    if edition == "navigation-1":
+        return (
+            t("Navigation", "导航任务"),
+            t("Navigating a remote Mac", "在远程 Mac 上查找应用和设置"),
+            t(
+                "These results cover 12 English macOSWorld tasks on a local Sequoia guest. They exclude file and account workflows.",
+                "本组仅覆盖本地 Sequoia 虚拟机上的 12 道英文 macOSWorld 导航题，未涉及文件和账号任务。",
+            ),
+            t(
+                "The target must fail its check before the trial. After the specified delay we execute the original full-credit checks. Partial credit is excluded. Earlier Freefall sessions had fewer input controls. We retained their completed results. The guest initially lacked Klee. Both products repeated that task after we installed the Apple font.",
+                "测试前先确认目标尚未达成。操作结束后，按原题指定的时间等待，再执行原题的满分检查。部分得分按未通过计。早期 Freefall 测试支持的输入操作较少，已完成的成绩保留。虚拟机最初缺少原题要求的 Klee 字体。安装 Apple 提供的字体后，两款产品都重新测试了该题。",
+            ),
+        )
+    if edition == "reminders-1":
+        return (
+            t("Reminders", "提醒事项"),
+            t("Managing reminders on a Mac", "在 Mac 上管理提醒事项"),
+            t(
+                "Two tasks require marking an item complete. Creating it alone earns no full credit.",
+                "两道题要求把提醒标为已完成。只新建提醒拿不到满分。",
+            ),
+            t(
+                "The guest uses an empty local account. One task starts with an unfinished reminder named Call him. The grader reads the saved lists and completion flags 30 seconds after each task.",
+                "虚拟机使用空白本地账户。其中一题预先放入一条名为 Call him 的未完成提醒。每题结束 30 秒后，评分器读取清单和完成状态。",
+            ),
+        )
+    raise ValueError("Unknown desktop suite")
+
+
+def sections(rows, t, digest):
+    total = len(rows)
+    name, title, finding, notes = copy_for(rows[0]["edition"], t)
+
+    def matrix(items):
+        return table(
+            [t("Task", "任务"), *PRODUCTS.values()],
+            [[f'<a href="{case_link(r)}">{r["id"]}</a>', r["sky"], r["free"]] for r in items],
+        )
+
+    sky, free = (sum(r[k] for r in rows) for k in ("sky", "free"))
+    both = sum(r["sky"] * r["free"] for r in rows)
+    yield {
+        "lead": "<h1>"
+        + (title)
+        + "</h1><p>"
+        + t(
+            f"Skydive passed {sky} of {total} {name.lower()} tasks and Freefall passed {free}. Both passed {both}.",
+            f"{total} 道{name}题中，Skydive 通过 {sky} 道，Freefall 通过 {free} 道，双方都通过的有 {both} 道。",
+        )
+        + "</p>",
+        "core-comparison": charts.charts(
+            charts.ranked_bars(
+                [
+                    charts.Bar.rate("Skydive", sky, total, "tasks.html"),
+                    charts.Bar.rate("Freefall", free, total, "tasks.html"),
+                ],
+                title=t("Full credit", "满分任务"),
+                caption=t(f"{total} tasks", f"{total} 道任务"),
+            )
+        )
+        + matrix(rows),
+        "summary": "<p>"
+        + t(
+            "A 1 means the guest passed a 100-point check. A 0 means it did not.",
+            "1 表示虚拟机状态通过满分检查，0 表示未通过。",
+        )
+        + "</p>",
+        "findings": "<p>" + (finding) + "</p>",
+    }
+    yield dict(
+        lead="<h1>" + t("Compare tasks", "逐题比较") + "</h1>",
+        inventory=task_view(
+            rows,
+            t,
+            modes=[("sys_apps", t("Apps", "应用")), ("sys_and_interface", t("System", "系统"))],
+        ),
+    )
+    yield dict(
+        lead="<h1>" + t("Where the products differed", "双方结果不同的任务") + "</h1>",
+        summary=matrix([r for r in rows if r["sky"] != r["free"]]),
+        findings=table(
+            [t("Product", "产品"), t("Only this product passed", "仅该产品通过")],
+            [["Skydive", sky - both], ["Freefall", free - both]],
+        ),
+        notes="<p>"
+        + t("Each task has one retained attempt per product.", "每题每款产品保留一次有效测试。")
+        + "</p>",
+    )
+    yield dict(
+        lead="<h1>macOSWorld</h1>",
+        definition="<p>showlab/macosworld · e2ca833</p>",
+        inventory=table(
+            [t("Task", "任务"), t("Source", "来源")],
+            [[r["id"], f'<a href="{r["url"]}">{r["key"]}</a>'] for r in rows],
+        ),
+    )
+    yield dict(
+        lead="<h1>" + t("Guest checks", "虚拟机评分") + "</h1>",
+        protocol="<p>"
+        + t(
+            "Skydive build 1002552 and Freefall 9f629e4 with gpt-6-luna used a Chrome control panel linked to a 1024 × 768 macOS 15.7.7 guest. The outer time limit was 105 seconds. Freefall also had a 25-turn, 100-second planner limit.",
+            "Skydive 1002552 和 Freefall 9f629e4（gpt-6-luna）通过 Chrome 控制同一台 1024 × 768 的 macOS 15.7.7 虚拟机。外层时限为 105 秒。Freefall 的规划器还设有 25 轮和 100 秒的上限。",
+        )
+        + "</p>",
+        notes="<p>" + (notes) + "</p>",
+    )
+    yield dict(
+        summary="<h1>"
+        + t("How each run ended", "任务结束状态")
+        + "</h1>"
+        + table(
+            [t("Task", "任务"), *PRODUCTS.values()],
+            [[r["id"], *[r[p]["status"] for p in PRODUCTS]] for r in rows],
+        ),
+        notes="<p>"
+        + t(
+            "Finish records a button click. Only the guest determines success.",
+            "Finish 表示点击了结束按钮。是否通过以虚拟机内的检查结果为准。",
+        )
+        + "</p>",
+    )
+    yield dict(
+        commands=f'<h1>SHA-256</h1><a href="paired.json">paired.json</a><p>{digest}</p><pre>python -m ostone.paired paired.json report</pre>',
+        notes='<a href="https://github.com/lexmount/ostone/tree/main/scripts/desktop">OStone</a>',
+    )
+    yield dict(
+        history="<h1>"
+        + name
+        + t(" · first edition", " · 第一版")
+        + f"</h1><p>macOS 15.7.7 · {total} × 2</p>"
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--inventory", type=Path, default=Path("scripts/desktop/navigation.tsv"))
+    args = parser.parse_args()
+    export(args.root, args.output, args.inventory)

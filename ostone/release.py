@@ -1,4 +1,4 @@
-"""Publish the frozen MiniWoB++ study with Webstone's bound Yours lifecycle."""
+"""Publish paired studies with Webstone's bound Yours lifecycle."""
 
 import argparse
 import hashlib
@@ -62,10 +62,55 @@ class YoursClient(PublicationClient):
             time.sleep(max(int(delay), min(2**attempt, 30)))
 
 
+ACTION_TITLES = {
+    "en": "When should a computer agent stop clicking? · OStone",
+    "zh": "用户开口时，电脑代理该不该停手？ · OStone",
+}
+
+
+DESKTOP_TITLES = {
+    "en": "Skydive and Freefall on 12 macOSWorld navigation tasks · OStone",
+    "zh": "Skydive 与 Freefall 的 12 道 macOSWorld 导航题对比 · OStone",
+}
+
+
+SETTINGS_TITLES = {
+    "en": "Changing system settings on a remote Mac · OStone",
+    "zh": "远程 Mac 系统设置任务对比 · OStone",
+}
+
+
+def titles(edition):
+    return {
+        "action-1": ACTION_TITLES,
+        "fdb-action-1": {
+            "en": "When agents stop clicking on Full-Duplex-Bench · OStone",
+            "zh": "Full-Duplex-Bench 操作打断评测 · OStone",
+        },
+        "navigation-1": DESKTOP_TITLES,
+        "settings-1": SETTINGS_TITLES,
+        "contacts-1": {
+            "en": "Managing contacts and lists on a Mac · OStone",
+            "zh": "Mac 通讯录任务对比 · OStone",
+        },
+        "reminders-1": {
+            "en": "Managing reminders on a Mac · OStone",
+            "zh": "Mac 提醒事项任务对比 · OStone",
+        },
+        "chess-1": {
+            "en": "Setting up a game in Apple Chess · OStone",
+            "zh": "Mac 国际象棋对局设置任务对比 · OStone",
+        },
+    }.get(edition, TITLES)
+
+
 def track(folder, language):
     profile = folder / "profile.json"
     archive = folder / "report.zip"
     proof = folder / "attestation.json"
+
+    edition = json.loads(proof.read_bytes()).get("edition") if proof.exists() else None
+    title = titles(edition)[language]
 
     def validate():
         config = json.loads(profile.read_bytes())
@@ -89,7 +134,7 @@ def track(folder, language):
 
     return BoundTrack(
         label="OStone",
-        default_title=TITLES[language],
+        default_title=title,
         archive=archive,
         attestation=proof,
         profile=profile,
@@ -119,6 +164,14 @@ def package(source, folder, language):
         raise ValueError("Resume unfinished publication before rebuilding")
     if release.receipt.exists() and not json.loads(release.receipt.read_bytes()).get("verified"):
         raise ValueError("Resume unverified publication first")
+    data = json.loads(source.read_bytes())
+    edition = data.get("edition", "standalone-1") if isinstance(data, dict) else "legacy"
+    title = titles(edition)[language]
+    if (
+        release.profile.exists()
+        and json.loads(release.profile.read_bytes())["publication"]["title"] != title
+    ):
+        raise ValueError("Use a separate publication state for each study")
     if not release.profile.exists():
         release.profile.write_text(
             json.dumps(
@@ -126,7 +179,7 @@ def package(source, folder, language):
                     "language": language,
                     "publication": {
                         "base_url": BASE,
-                        "title": TITLES[language],
+                        "title": title,
                         "visibility": "public",
                     },
                 }
@@ -156,9 +209,7 @@ def package(source, folder, language):
                 profile_sha256=file_sha256(release.profile),
                 archive_sha256=file_sha256(staged),
                 evidence_sha256=file_sha256(source),
-                edition="standalone-1"
-                if isinstance(json.loads(source.read_bytes()), dict)
-                else "legacy",
+                edition=edition,
             ),
         )
     release.validate_package()
@@ -188,7 +239,7 @@ def metadata(state):
             or r["archive_sha256"] != file_sha256(release.archive)
             or r["base_url"] != BASE
             or item["evidenceSha256"] not in (None, digest)
-            or r["title"] != TITLES[lang]
+            or r["title"] != release.default_title
             or not r["versionId"]
             or r["officialVersionId"] not in (None, r["versionId"])
         ):
@@ -196,6 +247,34 @@ def metadata(state):
         item["evidenceSha256"] = digest
         item["urls"][lang] = BASE + "/s/" + r["slug"]
         item["versions"][lang] = r["versionId"]
+    summaries = {
+        "chess-1": "Compare three Apple Chess tasks on a local macOS Sequoia guest.",
+        "settings-1": "Compare 17 preference changes on a local macOS Sequoia guest.",
+        "navigation-1": "Compare app and settings navigation on a local macOS Sequoia guest.",
+        "contacts-1": "Compare four tasks in Apple Contacts on a local macOS Sequoia guest.",
+        "reminders-1": "Compare five tasks in Apple Reminders on a local macOS Sequoia guest.",
+    }
+    if len(editions) == 1 and (edition := next(iter(editions))) in summaries:
+        item.update(
+            title=titles(edition)["en"],
+            summary=summaries[edition],
+            benchmarkIds=["macosworld"],
+        )
+        return {"reports": {"macosworld-" + edition.removesuffix("-1"): item}}
+    if editions == {"fdb-action-1"}:
+        item.update(
+            title=titles("fdb-action-1")["en"],
+            summary="Compare action responses to 400 cut-ins and 98 acknowledgements.",
+            benchmarkIds=["full-duplex-bench"],
+        )
+        return {"reports": {"fdb-action": item}}
+    if editions == {"action-1"}:
+        item.update(
+            title=ACTION_TITLES["en"],
+            summary="Compare responses to 39 cut-ins and 45 acknowledgements across three caller voices.",
+            benchmarkIds=["cekura"],
+        )
+        return {"reports": {"cekura-action": item}}
     if editions == {"standalone-1"}:
         item["summary"] = (
             "Compare 520 Chrome trials across text and speech, with scores for every matched task."
