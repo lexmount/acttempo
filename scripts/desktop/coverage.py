@@ -36,6 +36,8 @@ def coverage(checkout, root):
             skydive_dialog="",
             freefall_dialog="",
             freefall_files_panel="",
+            skydive_upstream_score="",
+            freefall_upstream_score="",
             skydive_files_panel="",
             coverage="unmeasured",
             source=SOURCE + relative,
@@ -68,6 +70,8 @@ def coverage(checkout, root):
                         row[product + "_dialog"] = result["dialog"]
                     if "files_panel" in result:
                         row[product + "_files_panel"] = result["files_panel"]
+                    if "upstream_score" in result:
+                        row[product + "_upstream_score"] = result["upstream_score"]
                     row[product + "_score"] = result["score"]
                     row["coverage"] = (
                         "paired" if row["coverage"] != "unmeasured" else "only " + product

@@ -213,6 +213,9 @@ class NavigationPublicationTests(unittest.TestCase):
     def test_reminders_drilldown_checks_completion(self):
         self.check_release("reminders", 5, "REMINDER_PROFILES")
 
+    def test_content_drilldown(self):
+        self.check_release("assets", 3, "ASSET_PROFILES")
+
     def test_search_drilldown(self):
         self.check_release("lookup", 5, "LOOKUP_PROFILES")
 
@@ -274,6 +277,12 @@ class NavigationPublicationTests(unittest.TestCase):
                     score=100 if product == "skydive" else 0,
                     actions=[[0.25, "screen", "f" * 64]],
                 )
+                if suite == "assets" and key.startswith("1ea850"):
+                    row.update(
+                        display_pixels="2048, 1536",
+                        movie_pixels="2048, 1536" if row["score"] else "none",
+                        upstream_score=100 - row["score"],
+                    )
                 if suite == "lookup" and key.startswith("09a146"):
                     row["files_panel"] = False
                 if suite == "dialogs" or (
@@ -338,6 +347,38 @@ class GuestRecoveryTests(unittest.IsolatedAsyncioTestCase):
                 with self.subTest(suite=inventory.stem, product=product):
                     profile = script["build_profile"](inventory.stem, product)
                     self.assertIn(sign(profile), profiles[product])
+
+    async def test_recording_score_matches_the_movie_even_when_profiler_is_empty(self):
+        import io
+        import json
+        from contextlib import redirect_stdout
+        from unittest.mock import AsyncMock, Mock, patch
+
+        run = script["run_case"]
+        task = b'{"id":"1ea850","before_action_delay_seconds":0,"before_grading_delay_seconds":0,"grading_command":[]}'
+        for movie, upstream, expected in [
+            ("none", 100, 0),
+            ("2048, 1536", 0, 100),
+            ("800, 600", 0, 0),
+        ]:
+            guest = Mock()
+            guest.front.return_value = "Finder"
+            guest.grade.return_value = upstream
+            guest.recording_dimensions.side_effect = [("2048, 1536", "none"), ("2048, 1536", movie)]
+            with (
+                TemporaryDirectory() as tmp,
+                redirect_stdout(io.StringIO()) as printed,
+                patch.dict(
+                    run.__globals__,
+                    drive=AsyncMock(return_value=("finish", [[1, "screen", "a" * 64]])),
+                ),
+            ):
+                path = Path(tmp) / "case.json"
+                await run("assets", guest, task, path, {}, None, None)
+                record = json.loads(path.read_bytes())
+                self.assertEqual(record["upstream_score"], upstream)
+                self.assertEqual(record["score"], expected)
+                self.assertIn(f"finish {expected} ", printed.getvalue())
 
     async def test_no_cleanup_on_unverified_account(self):
         from unittest.mock import Mock

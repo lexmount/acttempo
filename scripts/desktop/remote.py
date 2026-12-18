@@ -56,7 +56,7 @@ def tasks(root, suite="navigation"):
         snapshot = (
             "snapshot_usedApps_en"
             if (DIALOGS[task["id"][:6]][0] if suite == "dialogs" else suite)
-            in ("music", "editor", "quicktime")
+            in ("music", "editor", "quicktime", "assets")
             or (suite == "lookup" and task["id"].startswith("09a146"))
             or (suite == "transfers" and not task["id"].startswith("9fe98f"))
             else "snapshot_used_en"
@@ -83,6 +83,7 @@ def tasks(root, suite="navigation"):
             "transfers": 5,
             "dialogs": len(DIALOGS),
             "lookup": 5,
+            "assets": 3,
         }[suite]
     ):
         raise ValueError("Missing tasks")
@@ -254,6 +255,7 @@ if (name of accounts) is not {"Local"} or (count reminders) is not 0 or (name of
 return id of default list
 end tell"""
         elif suite == "music":
+            self.start_music()
             script = """tell application "Music"
 if (name of playlists) is not {"Library", "Music"} or (count tracks) is not 0 or sound volume is not 100 then error "Expected empty Music library at full volume"
 return persistent ID of library playlist 1
@@ -342,6 +344,90 @@ if exists folder "Recently Deleted" then delete every note in folder "Recently D
 quit
 end tell"""
         self.call("osascript -e " + shlex.quote(script))
+
+    def assets(self, key, *, initial):
+        if initial:
+            self.file_trial = self.svg_trial = None
+        if key.startswith("ab6666"):
+            self.notes(key, initial=initial)
+            if initial:
+                self.call("""set -e
+open -F -a Stickies
+sleep 2
+osascript -e 'tell application "System Events" to tell process "Stickies"
+if (count windows) is not 2 then error "Missing sample notes"
+set titles to name of every window
+if titles does not contain "Make a note of it!…" or titles does not contain "It’s easy to customize your notes.…" then error "Unexpected Stickies"
+end tell'""")
+                self.reset()
+        elif key.startswith("4fb31f"):
+            if initial:
+                data = shlex.split(self.file_tasks[key]["pre_command"])[1]
+                base64.b64decode(data, validate=True)
+                self.call(
+                    """set -e
+test "$HOME" = /Users/admin
+test ! -e ~/Desktop/black.svg
+test ! -L ~/Desktop/black.svg
+set -C
+base64 -D > ~/Desktop/black.svg""",
+                    data,
+                )
+                self.svg_trial = True
+            elif self.svg_trial:
+                self.call("""set -e
+dir=$(mktemp -d "$HOME/ostone/trial.XXXXXXXX")
+if test -f ~/Desktop/black.svg; then mv ~/Desktop/black.svg "$dir/"; fi""")
+        elif key.startswith("1ea850"):
+            if initial:
+                self.call("""set -e
+test -z "$(find ~/Desktop -maxdepth 1 -name 'Screen Recording*.mov' -print)"
+test "$(osascript -e 'tell application "QuickTime Player" to count documents')" = 0""")
+                self.finder(key, initial=True)
+            elif self.file_trial:
+                self.call(f"""set -e
+osascript -e 'tell application "System Events" to key code 53 using {{command down, control down}}'
+sleep 2
+osascript -e 'tell application "QuickTime Player" to close every document saving no'
+find ~/Desktop -maxdepth 1 -type f -name 'Screen Recording*.mov' -exec mv {{}} {self.file_trial}/ \\;""")
+                self.finder(key, initial=False)
+
+    def start_music(self):
+        self.call(
+            """set -e
+open -a Music
+osascript -e 'tell application "System Events"
+repeat 30 times
+if exists process "Music" then
+tell process "Music"
+if (count windows) > 0 then
+if (value of every static text of window 1) contains "Music is running in safe mode." then
+click button "Continue" of window 1
+delay 2
+end if
+exit repeat
+end if
+end tell
+end if
+delay 0.5
+end repeat
+end tell'
+osascript -e 'tell application "Music" to get sound volume' >/dev/null""",
+            timeout=35,
+        )
+
+    def recording_dimensions(self):
+        # system_profiler can return no display information in a virtual Mac.
+        pixels = self.call("""swift -e 'import AppKit
+let mode = CGDisplayCopyDisplayMode(CGMainDisplayID())!
+print(mode.pixelWidth,mode.pixelHeight)'""")
+        if not re.fullmatch("[1-9][0-9]+ [1-9][0-9]+", pixels):
+            raise ValueError("No display dimensions")
+        actual = self.call("""osascript -e 'tell application "QuickTime Player"
+if (count documents) is 0 then return "none"
+return natural dimensions of document 1
+end tell'""")
+        return pixels.replace(" ", ", "), actual
 
     def lookup(self, key, *, initial):
         # A clean result must not come from an earlier copy of the file.
@@ -637,6 +723,8 @@ def fixture_folder(task):
     prefix = "open /Users/ec2-user/Documents/benchmark_files/"
     if command.endswith("""tell application "Finder" to activate'"""):
         return ""
+    if command.endswith("""tell application "Finder" to close windows'"""):
+        return ""
     target = command.rsplit("&&", 1)[-1].strip()
     if target == prefix + "Multimedia":
         return "Multimedia"
@@ -833,7 +921,7 @@ async def drive(browser, guest, task, launcher, suite):
                 editor=suite == "editor",
                 calculator=calc,
                 lookup=suite == "lookup",
-                finder=suite in ("finder", "quicktime", "transfers"),
+                finder=suite in ("finder", "quicktime", "transfers", "assets"),
             )
             or len(actions) >= 100
         ):
@@ -880,7 +968,7 @@ async def drive(browser, guest, task, launcher, suite):
               document.querySelector('aside p:nth-of-type(2)').textContent=
                 'Use the Calculator or send arithmetic with digits and . + - * / ( ) ^ =. End with = to evaluate.';
             }""")
-        if suite in ("finder", "quicktime", "transfers"):
+        if suite in ("finder", "quicktime", "transfers", "assets"):
             await page.evaluate("""() => {
               for(const [key,text] of Object.entries({preview:"Quick Look",folder:"New folder",copy:"Copy",paste:"Paste",trash:"Move to Trash"})){
                 const b=document.createElement("button");
@@ -944,7 +1032,7 @@ def build_profile(suite, product):
     sky = product == "skydive"
     src = HERE.parents[1] / "ostone" / "Launcher.swift"
     assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", suite + ".tsv")]
-    if suite in ("finder", "quicktime", "transfers", "dialogs", "lookup"):
+    if suite in ("finder", "quicktime", "transfers", "dialogs", "lookup", "assets"):
         assets.append(HERE / "fixtures.json")
     if sky:
         assets.append(src)
@@ -1038,7 +1126,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         suite, base = DIALOGS[key[:6]]
         if suite not in ("finder", "quicktime"):
             setup_key = base
-    if suite in ("finder", "quicktime", "transfers"):
+    if suite in ("finder", "quicktime", "transfers", "assets"):
         task["grading_command"] = [
             (c.replace("/Users/ec2-user/", "/Users/admin/"), p) for c, p in task["grading_command"]
         ]
@@ -1054,6 +1142,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         "quicktime": guest.quicktime,
         "transfers": guest.transfers,
         "lookup": guest.lookup,
+        "assets": guest.assets,
         "music": guest.music,
         "editor": guest.editor,
         "dock": guest.dock,
@@ -1062,6 +1151,8 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
     store = "notes" if suite == "notebooks" else suite
     if suite == "transfers":
         store = {"48a166": "reminders", "f01471": "contacts"}.get(key[:6], "notes")
+    if suite == "assets" and key.startswith("ab6666"):
+        store = "notes"
     guest.baseline(store)
     try:
         if setup:
@@ -1077,7 +1168,11 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
             ]
             guest.call("open -F -a " + expected)
         await asyncio.sleep(task["before_action_delay_seconds"])
-        if guest.grade(task) != 0:
+        recording = key.startswith("1ea850")
+        if recording:
+            if guest.recording_dimensions()[1] != "none":
+                raise ValueError("Recording already open")
+        elif guest.grade(task) != 0:
             raise ValueError("Pre-existing success")
         if suite in (
             "chess",
@@ -1093,6 +1188,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
             "quicktime",
             "transfers",
             "lookup",
+            "assets",
         ):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
@@ -1123,13 +1219,21 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         if suite == "calculator":
             row["display"] = guest.display()
             row["last_result"] = guest.call("defaults read com.apple.calculator LastResultValue")
+        if recording:
+            display, movie = guest.recording_dimensions()
+            row.update(
+                display_pixels=display,
+                movie_pixels=movie,
+                upstream_score=grade,
+                score=100 if display == movie else 0,
+            )
         if key.startswith("09a146"):
             row["files_panel"] = guest.music_files()
         row.update(event)
         row["digest"] = sign(row)
         path.with_suffix(".tmp").write_text(json.dumps(row, indent=2))
         path.with_suffix(".tmp").replace(path)
-        print(key, status, grade, len(actions), flush=True)
+        print(key, status, row["score"], len(actions), flush=True)
     finally:
         if setup:
             try:
@@ -1186,7 +1290,7 @@ async def main(args):
             stack.enter_context(device_lock())
         lease = stack.enter_context(guest_lock(args.ssh.resolve()))
         guest = Guest(args.ssh.resolve(), lease)
-        if args.suite in ("finder", "quicktime", "transfers", "dialogs", "lookup"):
+        if args.suite in ("finder", "quicktime", "transfers", "dialogs", "lookup", "assets"):
             guest.fixtures = args.checkout.resolve().parent / "benchmark_files"
             guest.file_tasks = {key: json.loads(raw) for key, raw in files.items()}
         tmp = Path(stack.enter_context(tempfile.TemporaryDirectory()))
@@ -1236,6 +1340,7 @@ if __name__ == "__main__":
             "transfers",
             "dialogs",
             "lookup",
+            "assets",
         ),
         default="navigation",
     )

@@ -179,3 +179,13 @@ sh scripts/desktop/run.sh out/macosworld out/results/lookup scripts/desktop/ssh.
 ```
 
 Two of the five tasks add a distracting dialog. Music labels the storage setting “Media Location” on the test image. The original check looks for “Music Media folder location”. The task page and coverage CSV show whether Music displayed its Files panel alongside the upstream score.
+
+## Notes, images and screen recording
+
+The assets suite uses the two original English Stickies notes, the SVG embedded in the task and the Finder download. Leave Desktop/black.svg absent. Close QuickTime documents and keep the guest desktop free of screen recordings. Keep personal files and accounts off this guest.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/assets scripts/desktop/ssh.sh assets
+```
+
+The recording task compares the movie’s natural dimensions with the active display mode in pixels. On the test Mac, system_profiler returned no resolution. The upstream equality check therefore passed with no movie open. The coverage CSV includes the upstream value in a separate column for this task.
