@@ -61,7 +61,12 @@ case "listen":
     }
   }
   fail("Voice input not acknowledged")
-case "stop": press("Stop Skydive")
+case "stop":
+  if find("Stop Skydive") != nil {
+    press("Stop Skydive")
+  } else if find("Speak to Skydive") == nil || paused() {
+    fail("Cannot confirm idle Skydive composer")
+  }
 case "start":
   guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.google.Chrome" else {
     fail("Test Chrome is not foreground")

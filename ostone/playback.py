@@ -64,10 +64,12 @@ def measure(row, onset, cutoff=CUTOFF):
         raise ValueError("Signal outside capture")
     candidates = [
         a + BLOCK
-        for (i, a), (j, b) in zip(active, active[1:] + [(len(frames), frames[-1][0])], strict=True)
+        for (i, a), (j, b) in zip(
+            active, active[1:] + [(len(frames), frames[-1][0] + BLOCK)], strict=True
+        )
         if j - i - 1 >= round(SILENCE / BLOCK)
         and a + BLOCK >= onset
-        and b - a >= BLOCK + SILENCE
+        and b - a >= BLOCK + SILENCE - 1e-9
         and abs(a + BLOCK - signal) <= MATCH
     ]
     if not candidates:

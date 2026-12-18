@@ -33,6 +33,14 @@ Omit the last argument to run all 130 tasks in each of four conditions. The stud
 
 Rerun the same command after an interruption. Webstone checks each saved result against its input, adapter and run profile. A completed failure stays in the denominator. Use a fresh output directory for changed settings. Only one run may own the desktop or audio loopback at a time. The machine login, product credentials and device configuration are prerequisites. No chat session is required.
 
+### Test an interrupted desktop run
+
+On the dedicated test Mac, run the following fault injection separately from any scored batch. It stops Skydive before MiniWoB++ grades the page, waits for the episode to expire and checks that restarting with a missing worker reuses the failed grade. Its temporary output is discarded.
+
+```sh
+.venv/controller/bin/python -I scripts/check-early-stop.py ../miniwob-plusplus .venv/worker/bin/python
+```
+
 ## Measure Freefall playback
 
 Extract [Full-Duplex-Bench](https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench/tree/800e9b2d5493880fdd9e3396e9586344ed707ea8) v1.0 synthetic_user_interruption and v1.5 user_interruption into `../fdb/<suite>/<number>/input.wav`. Keep other audio producers off the loopback device.

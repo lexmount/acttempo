@@ -56,3 +56,11 @@ class PlaybackTests(unittest.TestCase):
             del row["frames"][125 - missing : 125]
             with self.assertRaises(ValueError):
                 measure(row, 1)
+
+    def test_exact_quiet_tail_counts_the_last_captured_block(self):
+        row = sample()
+        row["frames"] = [[n / 100, 0.1 if n < 475 else 0, ""] for n in range(500)]
+        row["responses"] = [[4.75, "interrupted"]]
+        self.assertEqual(measure(row, 1.9)["status"], "matched")
+        row["frames"].pop()
+        self.assertEqual(measure(row, 1.9)["status"], "unmatched signal")
