@@ -53,7 +53,8 @@ def supervise(jobs, grace=20):
                     return 128 + cancelled
                 statuses = [p.poll() for p in children]
                 if any(statuses):
-                    return next(s for s in statuses if s)
+                    status = next(s for s in statuses if s)
+                    return 128 - status if status < 0 else status
                 if None not in statuses:
                     break
                 time.sleep(0.1)

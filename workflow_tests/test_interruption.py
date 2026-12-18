@@ -234,3 +234,19 @@ raise SystemExit(run([[([sys.executable,"-c",*sys.argv[2:]],None)]], grace=0.2))
             stamp = marker.stat().st_mtime_ns
             time.sleep(0.2)
             self.assertEqual(stamp, marker.stat().st_mtime_ns)
+
+    def test_child_signal_uses_shell_exit_status(self):
+        import subprocess
+        import sys
+
+        supervisor = Path(__file__).resolve().parents[1] / "scripts/paired-interruptions.py"
+        script = """import runpy, sys
+run=runpy.run_path(sys.argv[1])["supervise"]
+raise SystemExit(run([[([sys.executable,"-c",sys.argv[2]],None)]]))
+"""
+        for action, expected in [
+            ("import os,signal;os.kill(os.getpid(),signal.SIGTERM)", 143),
+            ("raise SystemExit(23)", 23),
+        ]:
+            proc = subprocess.run([sys.executable, "-c", script, supervisor, action], timeout=6)
+            self.assertEqual(proc.returncode, expected)
