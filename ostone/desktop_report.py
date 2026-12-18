@@ -15,10 +15,12 @@ SOURCE = "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce5
 PRODUCTS = {"skydive": "Skydive", "freefall": "Freefall"}
 PROFILES = {
     "skydive": {
+        "5951968cc16dc98ac36c733abf9f836d214381f5e404692bfe09f3073cdf4f20",
         "7d7f26e297f1ac3ca873a5899bfd21e254027bf0ef39fa1a41f945c8c461bf63",
         "ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c",
     },
     "freefall": {
+        "f71e85c54f69903c5056d4a8cbe000d0a3585916acb841ebd6aede8ac399149c",
         "1229768862d4f1b07a4a2cc55407662f3a8b75fd708aaad9d18ff41c36c18154",
         "5a1e192f218a37b3a4b8bb8589edc5e8c7ed745cde7e06609cdc396bb9e82c73",
         "1def2e27bb9d19b1c7fec48acf6d2dd75ada18879ba838d55cfe6dae1d0b26d1",
@@ -61,8 +63,15 @@ SETTINGS = [
     "Dark appearance",
 ]
 SETTINGS_PROFILES = {
-    "skydive": {"a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57"},
-    "freefall": {"8b9dfcf827224e6cbf120608ff1831c2264e170b427da3af1a28a2f768eb6526"},
+    "skydive": {
+        "bb8654d423a52464d307ea9de48e1ca456b9cfcc690b509a3dcedf3da582b92b",
+        "a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57",
+    },
+    "freefall": {
+        "a994e77704a4b559efa23696f17c619be47f53f602a2dc304f157b4b6553c365",
+        "8b9dfcf827224e6cbf120608ff1831c2264e170b427da3af1a28a2f768eb6526",
+        "057fbba0f885693e2795e2126c5465943983ab500fb1ea985cc320a41fcf0f08",
+    },
 }
 SETTINGS_SHA = "72c5317b5af543d0dcc8842d210d5fe12b26d0d9ba9aad3841952c350d0cc498"
 

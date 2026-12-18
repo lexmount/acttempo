@@ -1,0 +1,50 @@
+import runpy
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+from ostone.worker import device_lock
+
+DESKTOP = Path(__file__).resolve().parents[1] / "scripts" / "desktop"
+
+
+class DesktopTests(unittest.TestCase):
+    def test_shared_mac_refuses_live_input(self):
+        with (
+            tempfile.TemporaryDirectory() as home,
+            patch.object(Path, "home", return_value=Path(home)),
+        ):
+            with patch("subprocess.check_output", return_value="Mac16,10\n"):
+                with self.assertRaisesRegex(RuntimeError, "dedicated"):
+                    with device_lock():
+                        self.fail("acquired global input on a shared Mac")
+
+    def test_unavailable_model_fails_closed(self):
+        with patch("subprocess.check_output", side_effect=FileNotFoundError):
+            with self.assertRaisesRegex(RuntimeError, "Cannot verify"), device_lock():
+                self.fail("failed open")
+
+    def test_isolated_mac_serializes_live_input(self):
+        with (
+            tempfile.TemporaryDirectory() as home,
+            patch.object(Path, "home", return_value=Path(home)),
+        ):
+            with patch("subprocess.check_output", return_value="VirtualMac2,1\n"):
+                with (
+                    device_lock(),
+                    self.assertRaisesRegex(RuntimeError, "device busy"),
+                    device_lock(),
+                ):
+                    self.fail("two simultaneous controllers")
+
+    def test_settings_can_be_initialized_and_restored(self):
+        guest = runpy.run_path(str(DESKTOP / "remote.py"))["Guest"]
+        for line in (DESKTOP / "settings.tsv").read_text().splitlines():
+            key = Path(line.split()[0]).stem
+            for initial in (True, False):
+                with self.subTest(key=key, initial=initial):
+                    connection = Mock()
+                    connection.call.return_value = "71" if initial else "100"
+                    guest.preferences(connection, key, initial=initial)
+                    connection.call.assert_called_once()

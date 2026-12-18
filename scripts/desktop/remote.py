@@ -98,10 +98,10 @@ class Guest:
             "bce6df": "defaults delete -g AppleAccentColor",
             "c8973c": "defaults delete com.apple.universalaccess hoverTypingEnabled",
             "ac8d6f": "defaults delete com.apple.universalaccess hoverTextEnabled",
-            "c9242": "defaults delete com.apple.universalaccess closeViewHotkeysEnabled",
+            "c92420": "defaults delete com.apple.universalaccess closeViewHotkeysEnabled",
             "a44cfc": 'defaults write com.apple.controlcenter "NSStatusItem Visible AirDrop" -int 0',
             "160a4b": 'defaults write com.apple.controlcenter "NSStatusItem Visible FocusModes" -int 0',
-            "ce71a": "defaults delete -g AppleInterfaceStyle",
+            "ce71ae": "defaults delete -g AppleInterfaceStyle",
         }
         command = commands[key[:6]]
         if command.startswith("defaults delete") and ";" not in command:

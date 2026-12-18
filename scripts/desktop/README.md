@@ -4,9 +4,9 @@ These 12 English tasks check macOS app windows and settings. Each product sees t
 
 ## Test machine
 
-Use a dedicated Mac with Chrome, Python 3.13, uv and the Xcode command line tools. Sign in to Skydive build 1002552 and enable screen capture and Accessibility for the app. Freefall uses revision 9f629e4 and the OpenAI Responses API with gpt-6-luna. Supply OPENAI_API_KEY to the Freefall process.
+Run Skydive in a dedicated macOS 26 or later VM with Chrome, Python 3.13, uv and the Xcode command line tools. Sign in to Skydive build 1002552 and enable screen capture and Accessibility for the app. Freefall uses revision 9f629e4 and the OpenAI Responses API with gpt-6-luna. Supply OPENAI_API_KEY to the Freefall process.
 
-Run a disposable English Sequoia 15.7.7 Tart guest (VirtualMac2,1) with one 1024 × 768 display, a logged-in admin desktop, Remote Login and Swift. Keep the guest off the internet. Leave personal accounts, shared folders and clipboard integration disabled. Allow the guest SSH session to use screen recording, Accessibility and System Events. Install Klee from Apple in Font Book and verify that STHeiti is present. Dismiss first-run dialogs before saving the clean image.
+Use a separate, disposable English Sequoia 15.7.7 Tart guest (VirtualMac2,1) with one 1024 × 768 display, a logged-in admin desktop, Remote Login and Swift. Keep the guest off the internet. Leave personal accounts, shared folders and clipboard integration disabled. Allow the guest SSH session to use screen recording, Accessibility and System Events. Install Klee from Apple in Font Book and verify that STHeiti is present. Dismiss first-run dialogs before saving the clean image.
 
 The example SSH wrapper expects the guest on 192.168.128.2, a dedicated key at ~/.ssh/ostone-guest and a verified guest host key in ~/.ssh/ostone-known-hosts. If provisioning differs, supply a wrapper that accepts one shell command, preserves stdin and checks the guest host key. Use only a trusted, disposable guest.
 
@@ -33,7 +33,7 @@ This subset uses a local guest with a restricted remote control panel. The full 
 
 ## System settings
 
-The settings suite uses 17 more English macOSWorld tasks on the same guest. Keep the volume control available in the guest even when Tart does not forward sound to the host. Start from a disposable default user with no custom appearance, keyboard, accessibility or Dock preferences. The runner changes these preferences during setup, scoring and cleanup. Revert the guest image before using it for another suite.
+These 17 English sys_and_interface tasks use the snapshot_used_en baseline. Each has a local preference or volume check and a repeatable reset on the offline guest. Tasks that need an account, a prepared Dock layout or a network connection fall outside this group. Keep the volume control available in the guest even when Tart does not forward sound to the host. Start from a disposable default user with no custom appearance, keyboard, accessibility or Dock preferences. The runner changes these preferences during setup, scoring and cleanup. Revert the guest image before using it for another suite.
 
 ```sh
 sh scripts/desktop/run.sh out/macosworld out/settings scripts/desktop/ssh.sh settings
