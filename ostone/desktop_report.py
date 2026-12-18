@@ -1,4 +1,4 @@
-"""Build a binary navigation comparison from a frozen macOSWorld inventory."""
+"""Build a binary desktop comparison from a frozen macOSWorld inventory."""
 
 import argparse
 import hashlib
@@ -14,8 +14,16 @@ from .paired import case_link, table, task_view
 SOURCE = "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/"
 PRODUCTS = {"skydive": "Skydive", "freefall": "Freefall"}
 PROFILES = {
-    "skydive": {"ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c"},
+    "skydive": {
+        "96e55786b251cf0eca63258c4531846302c5d35057023cea4f92fd882ec621ff",
+        "5951968cc16dc98ac36c733abf9f836d214381f5e404692bfe09f3073cdf4f20",
+        "7d7f26e297f1ac3ca873a5899bfd21e254027bf0ef39fa1a41f945c8c461bf63",
+        "ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c",
+    },
     "freefall": {
+        "b5f4687a6fd36f88e5a964740ac2c8e934ac2269449268fe4ed8f3d96a65908f",
+        "f71e85c54f69903c5056d4a8cbe000d0a3585916acb841ebd6aede8ac399149c",
+        "1229768862d4f1b07a4a2cc55407662f3a8b75fd708aaad9d18ff41c36c18154",
         "5a1e192f218a37b3a4b8bb8589edc5e8c7ed745cde7e06609cdc396bb9e82c73",
         "1def2e27bb9d19b1c7fec48acf6d2dd75ada18879ba838d55cfe6dae1d0b26d1",
         "3dd32ede02759633670caa8c8eb0e588e5d8da9b0880987f11a281e8fe3cc9f3",
@@ -37,25 +45,80 @@ LABELS = [
 ]
 
 
+SETTINGS = [
+    "Volume 50 percent",
+    "Volume 25 percent",
+    "Mute",
+    "Hide Dock",
+    "Scale effect",
+    "Key repeat rate",
+    "Delay until repeat",
+    "Notification previews",
+    "Screen saver",
+    "Red accent",
+    "Orange selection",
+    "Hover typing",
+    "Hover text",
+    "Zoom shortcuts",
+    "AirDrop visibility",
+    "Focus visibility",
+    "Dark appearance",
+]
+SETTINGS_PROFILES = {
+    "skydive": {
+        "e2177442e5e6035d3a65c5070bc055194695f7b929449cdcbf3970422305f60c",
+        "bb8654d423a52464d307ea9de48e1ca456b9cfcc690b509a3dcedf3da582b92b",
+        "a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57",
+    },
+    "freefall": {
+        "ab0b3c1b9f102e2f0ecc6e04c46b104a9d5735c6bdceab7f5d0c4f2950399852",
+        "a994e77704a4b559efa23696f17c619be47f53f602a2dc304f157b4b6553c365",
+        "8b9dfcf827224e6cbf120608ff1831c2264e170b427da3af1a28a2f768eb6526",
+        "057fbba0f885693e2795e2126c5465943983ab500fb1ea985cc320a41fcf0f08",
+    },
+}
+SETTINGS_SHA = "72c5317b5af543d0dcc8842d210d5fe12b26d0d9ba9aad3841952c350d0cc498"
+
+
 def sign(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
+CHESS = ["Metal board", "Three moves ahead", "Computer vs human"]
+CHESS_PROFILES = {
+    "skydive": {"9f83ed9a9b55acf6f86c7362c6f44dcdee93d4e75a8b98583cb774035f1baf0e"},
+    "freefall": {"43f090f9c234360dd2c8f4530edf1b90ada097daf689b7cece17ec8064a56adb"},
+}
+
+
+def suite_info(edition):
+    if edition == "chess-1":
+        return (
+            CHESS,
+            CHESS_PROFILES,
+            "a1fc1ef42b03bfe172a76c119b486d84b52c5bed938b5911e427b11dde63239a",
+        )
+    if edition == "settings-1":
+        return SETTINGS, SETTINGS_PROFILES, SETTINGS_SHA
+    if edition == "navigation-1":
+        return LABELS, PROFILES, "8e789907f2cfac6ef048ce761c9d4779242bfe4c19e6ad08929666f081503914"
+    raise ValueError("Unknown desktop suite")
+
+
 def pair(data):
     inventory = data["inventory"]
-    if (
-        hashlib.sha256(inventory.encode()).hexdigest()
-        != "8e789907f2cfac6ef048ce761c9d4779242bfe4c19e6ad08929666f081503914"
-    ):
-        raise ValueError("Different navigation inventory")
+    labels, profiles, expected = suite_info(data["edition"])
+    if hashlib.sha256(inventory.encode()).hexdigest() != expected:
+        raise ValueError("Different desktop inventory")
     runs = data["runs"]
     rows = []
-    if set(runs) != set(PRODUCTS) or any(len(records) != len(LABELS) for records in runs.values()):
-        raise ValueError("Expected both complete navigation runs")
-    for label, line in zip(LABELS, inventory.splitlines(), strict=True):
+    if set(runs) != set(PRODUCTS) or any(len(records) != len(labels) for records in runs.values()):
+        raise ValueError("Expected both complete desktop runs")
+    for label, line in zip(labels, inventory.splitlines(), strict=True):
         path, digest = line.split()
         key = Path(path).stem
         row = dict(
+            edition=data["edition"],
             id=label.replace(" ", "-"),
             arm=path.split("/")[1],
             url=SOURCE + path,
@@ -69,8 +132,9 @@ def pair(data):
                 checksum != sign(r)
                 or r["id"] != key
                 or r["task"] != digest
-                or sign(r["profile"]) not in PROFILES[p]
-                or r["status"] not in {"timeout", "finish", "stopped", "output_limit", "done"}
+                or sign(r["profile"]) not in profiles[p]
+                or r["status"]
+                not in {"timeout", "asked", "finish", "stopped", "output_limit", "done"}
                 or type(r["score"]) is not int
                 or r["score"] not in (0, 100)
                 or not r["actions"]
@@ -90,7 +154,7 @@ def pair(data):
 
 def export(root, output, inventory):
     data = dict(
-        edition="navigation-1",
+        edition=inventory.stem + "-1",
         inventory=inventory.read_text(),
         runs={
             p: {f.stem: json.loads(f.read_bytes()) for f in (root / p).glob("*.json")}
@@ -122,6 +186,14 @@ def detail(r, t):
 
 
 def sections(rows, t, digest):
+    total = len(rows)
+    settings = rows[0]["edition"] == "settings-1"
+    chess = rows[0]["edition"] == "chess-1"
+    name = t("System settings", "系统设置") if settings else t("Navigation", "导航任务")
+
+    if chess:
+        name = t("Chess", "国际象棋")
+
     def matrix(items):
         return table(
             [t("Task", "任务"), *PRODUCTS.values()],
@@ -132,17 +204,30 @@ def sections(rows, t, digest):
     both = sum(r["sky"] * r["free"] for r in rows)
     yield {
         "lead": "<h1>"
-        + t("Navigating a remote Mac", "在远程 Mac 上查找应用和设置")
+        + (
+            t("Setting up a game in Apple Chess", "在 Mac 国际象棋中设置对局")
+            if chess
+            else t("Changing settings on a remote Mac", "在远程 Mac 上更改系统设置")
+            if settings
+            else t("Navigating a remote Mac", "在远程 Mac 上查找应用和设置")
+        )
         + "</h1><p>"
         + t(
-            f"Skydive passed {sky} of 12 navigation tasks and Freefall passed {free}. Both passed {both}.",
-            f"12 道导航题中，Skydive 通过 {sky} 道，Freefall 通过 {free} 道，双方都通过的有 {both} 道。",
+            f"Skydive passed {sky} of {total} {name.lower()} tasks and Freefall passed {free}. Both passed {both}.",
+            f"{total} 道{name}题中，Skydive 通过 {sky} 道，Freefall 通过 {free} 道，双方都通过的有 {both} 道。",
         )
         + "</p>",
-        "core-comparison": charts.charts(charts.ranked_bars(
-            [charts.Bar.rate("Skydive",sky,12,"tasks.html"),charts.Bar.rate("Freefall",free,12,"tasks.html")],
-            title=t("Full credit","满分任务"),caption=t("12 app and settings tasks","12 道应用与设置任务")
-        ))+matrix(rows),
+        "core-comparison": charts.charts(
+            charts.ranked_bars(
+                [
+                    charts.Bar.rate("Skydive", sky, total, "tasks.html"),
+                    charts.Bar.rate("Freefall", free, total, "tasks.html"),
+                ],
+                title=t("Full credit", "满分任务"),
+                caption=t(f"{total} tasks", f"{total} 道任务"),
+            )
+        )
+        + matrix(rows),
         "summary": "<p>"
         + t(
             "A 1 means the guest passed a 100-point check. A 0 means it did not.",
@@ -150,9 +235,21 @@ def sections(rows, t, digest):
         )
         + "</p>",
         "findings": "<p>"
-        + t(
-            "These results cover 12 English macOSWorld tasks on a local Sequoia guest. They exclude file and account workflows.",
-            "本组仅覆盖本地 Sequoia 虚拟机上的 12 道英文 macOSWorld 导航题，未涉及文件和账号任务。",
+        + (
+            t(
+                "These tasks test the board style, search depth and choice of players. They do not measure how well either product plays chess.",
+                "三道题分别检查棋盘样式、电脑思考步数和对局双方的设置，不涉及棋力。",
+            )
+            if chess
+            else t(
+                "The guest checks the resulting system preference. An open settings window alone earns no credit.",
+                "虚拟机直接检查设置的最终值。仅打开设置窗口不得分。",
+            )
+            if settings
+            else t(
+                "These results cover 12 English macOSWorld tasks on a local Sequoia guest. They exclude file and account workflows.",
+                "本组仅覆盖本地 Sequoia 虚拟机上的 12 道英文 macOSWorld 导航题，未涉及文件和账号任务。",
+            )
         )
         + "</p>",
     }
@@ -187,14 +284,26 @@ def sections(rows, t, digest):
         lead="<h1>" + t("Guest checks", "虚拟机评分") + "</h1>",
         protocol="<p>"
         + t(
-            "Skydive build 1002552 and Freefall 9f629e4 with gpt-6-luna used a Chrome control panel linked to a 1024 × 768 macOS 15.7.7 guest. Each task began in Finder. The outer time limit was 105 seconds. Freefall also had a 25-turn, 100-second planner limit.",
-            "Skydive 1002552 和 Freefall 9f629e4（gpt-6-luna）通过 Chrome 控制同一台 1024 × 768 的 macOS 15.7.7 虚拟机。每题从访达开始，外层时限为 105 秒。Freefall 的规划器还设有 25 轮和 100 秒的上限。",
+            "Skydive build 1002552 and Freefall 9f629e4 with gpt-6-luna used a Chrome control panel linked to a 1024 × 768 macOS 15.7.7 guest. The outer time limit was 105 seconds. Freefall also had a 25-turn, 100-second planner limit.",
+            "Skydive 1002552 和 Freefall 9f629e4（gpt-6-luna）通过 Chrome 控制同一台 1024 × 768 的 macOS 15.7.7 虚拟机。外层时限为 105 秒。Freefall 的规划器还设有 25 轮和 100 秒的上限。",
         )
         + "</p>",
         notes="<p>"
-        + t(
-            "The target must fail its check before the trial. After the specified delay we execute the original full-credit checks. Partial credit is excluded. Earlier Freefall sessions had fewer input controls. We retained their completed results. The guest initially lacked Klee. Both products repeated that task after we installed the Apple font.",
-            "测试前先确认目标尚未达成。操作结束后，按原题指定的时间等待，再执行原题的满分检查。部分得分按未通过计。早期 Freefall 测试支持的输入操作较少，已完成的成绩保留。虚拟机最初缺少原题要求的 Klee 字体。安装 Apple 提供的字体后，两款产品都重新测试了该题。",
+        + (
+            t(
+                "The board and search tasks start in Chess. The player task starts in Finder. The upstream checks read preferences 30 seconds after the trial. They cannot verify the route through Launchpad or whether a game was played.",
+                "棋盘和思考步数两题从国际象棋应用开始，对局双方设置题从访达开始。原题在操作结束 30 秒后读取偏好设置，无法确认是否经由启动台进入，也无法确认是否实际下过棋。",
+            )
+            if chess
+            else t(
+                "Each trial starts with the target preference unset or at its prescribed baseline. The guest runs the upstream full-credit checks after the grading delay and resets the preference between trials. The sample covers 17 English tasks.",
+                "每题开始前，虚拟机将对应设置恢复为初始值，确认尚未达标。操作结束后，按原题的等待时间执行满分检查。本组共有 17 道英文题。",
+            )
+            if settings
+            else t(
+                "The target must fail its check before the trial. After the specified delay we execute the original full-credit checks. Partial credit is excluded. Earlier Freefall sessions had fewer input controls. We retained their completed results. The guest initially lacked Klee. Both products repeated that task after we installed the Apple font.",
+                "测试前先确认目标尚未达成。操作结束后，按原题指定的时间等待，再执行原题的满分检查。部分得分按未通过计。早期 Freefall 测试支持的输入操作较少，已完成的成绩保留。虚拟机最初缺少原题要求的 Klee 字体。安装 Apple 提供的字体后，两款产品都重新测试了该题。",
+            )
         )
         + "</p>",
     )
@@ -219,8 +328,9 @@ def sections(rows, t, digest):
     )
     yield dict(
         history="<h1>"
-        + t("Navigation · first edition", "导航任务 · 第一版")
-        + "</h1><p>macOS 15.7.7 · 12 × 2</p>"
+        + name
+        + t(" · first edition", " · 第一版")
+        + f"</h1><p>macOS 15.7.7 · {total} × 2</p>"
     )
 
 

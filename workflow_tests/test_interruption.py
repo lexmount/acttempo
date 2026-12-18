@@ -250,3 +250,21 @@ raise SystemExit(run([[([sys.executable,"-c",sys.argv[2]],None)]]))
         ]:
             proc = subprocess.run([sys.executable, "-c", script, supervisor, action], timeout=6)
             self.assertEqual(proc.returncode, expected)
+
+
+class DuplexEvents(unittest.TestCase):
+    def test_paired_audio_retains_both_schedules(self):
+        from ostone.interruption import events, versions
+
+        clips = events()
+        for i in range(1, 201):
+            human = clips[f"user_interruption-{i}"]
+            synthetic = clips[f"synthetic_user_interruption-{i}"]
+            self.assertEqual(human[3], synthetic[3])
+            self.assertNotEqual(human[1], synthetic[1])
+        self.assertEqual(sum(item[0] == "backchannel" for item in clips.values()), 98)
+        for product in ("skydive", "freefall"):
+            profile, digest, history = versions(product, "fdb")
+            cekura, other, _ = versions(product)
+            self.assertNotEqual(profile, cekura)
+            self.assertNotIn(other, (digest, *history))

@@ -19,10 +19,23 @@ def code_id():
     return h.hexdigest()
 
 
+def require_vm():
+    # A process lock cannot exclude a person using the same desktop.
+    try:
+        model = subprocess.check_output(
+            ["/usr/sbin/sysctl", "-n", "hw.model"], text=True, timeout=5, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise RuntimeError("Cannot verify a dedicated macOS VM") from exc
+    if not model.startswith("VirtualMac"):
+        raise RuntimeError("Live device access requires a dedicated macOS VM")
+
+
 @contextmanager
 def device_lock():
     import fcntl
 
+    require_vm()
     directory = Path.home() / "Library" / "Caches" / "ostone"
     directory.mkdir(parents=True, exist_ok=True)
     with (directory / "devices.lock").open("a") as lock:

@@ -45,6 +45,17 @@ class GuestTests(unittest.TestCase):
             100,
         )
 
+    def test_guest_grade_requires_a_complete_boolean_line(self):
+        from unittest.mock import Mock
+
+        task = {"grading_command": [["check", 100]]}
+        guest = Mock()
+        guest.call.return_value = "Chess\nTrue"
+        self.assertEqual(script["Guest"].grade(guest, task), 100)
+        guest.call.return_value = "untrue"
+        with self.assertRaises(ValueError):
+            script["Guest"].grade(guest, task)
+
     def test_function_keys_are_confined_to_browser_keyboard(self):
         for i in range(1, 13):
             self.assertEqual(script["remote_key"](f"f{i}"), f"F{i}")
@@ -54,13 +65,22 @@ class GuestTests(unittest.TestCase):
 
 class NavigationPublicationTests(unittest.TestCase):
     def test_navigation_drilldown_requires_complete_paired_traces(self):
+        self.check_release("navigation", 12, "PROFILES")
+
+    def test_settings_drilldown_uses_preferences_not_window_names(self):
+        self.check_release("settings", 17, "SETTINGS_PROFILES")
+
+    def test_chess_drilldown_uses_the_apple_chess_checks(self):
+        self.check_release("chess", 3, "CHESS_PROFILES")
+
+    def check_release(self, suite, count, registry):
         import json
         from unittest.mock import patch
 
         from ostone import desktop_report as report
         from ostone.paired import build
 
-        inventory = (ROOT / "navigation.tsv").read_text()
+        inventory = (ROOT / (suite + ".tsv")).read_text()
         profiles = {}
         runs = {}
         for product in ("skydive", "freefall"):
@@ -80,15 +100,24 @@ class NavigationPublicationTests(unittest.TestCase):
                 )
                 row["digest"] = report.sign(row)
                 runs[product][key] = row
-        data = dict(edition="navigation-1", inventory=inventory, runs=runs)
-        with TemporaryDirectory() as tmp, patch.object(report, "PROFILES", profiles):
+        data = dict(edition=suite + "-1", inventory=inventory, runs=runs)
+        with TemporaryDirectory() as tmp, patch.object(report, registry, profiles):
             target = Path(tmp) / "report"
             source = Path(tmp) / "results.json"
             source.write_text(json.dumps(data))
             build(source, target)
             for lang in ("en", "zh"):
-                self.assertIn("macOSWorld", (target / lang / "index.html").read_text())
-                self.assertEqual(len(list((target / lang).glob("sys_*.html"))), 12)
+                home = (target / lang / "index.html").read_text()
+                self.assertIn("macOSWorld", home)
+                self.assertIn(str(count), home)
+                if suite == "chess":
+                    self.assertIn(
+                        "Launchpad" if lang == "en" else "启动台",
+                        (target / lang / "methods.html").read_text(),
+                    )
+                if suite in ("settings", "chess"):
+                    self.assertNotIn("Klee", (target / lang / "methods.html").read_text())
+                self.assertEqual(len(list((target / lang).glob("sys_*.html"))), count)
                 self.assertEqual((target / lang / "paired.json").read_bytes(), source.read_bytes())
             row["score"] = 100
             with self.assertRaises(ValueError):

@@ -3,6 +3,15 @@ import AppKit
 import CoreGraphics
 import Foundation
 
+// Refuse shared hardware before accessing windows or posting input.
+var model = [CChar](repeating: 0, count: 256)
+var size = model.count
+guard sysctlbyname("hw.model", &model, &size, nil, 0) == 0,
+  String(cString: model).hasPrefix("VirtualMac") else {
+  FileHandle.standardError.write(Data("Requires a dedicated macOS VM\n".utf8))
+  exit(78)
+}
+
 func key(_ code: UInt16, _ flags: CGEventFlags = [], _ value: String = "") {
   for down in [true, false] {
     guard let event = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down)

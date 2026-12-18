@@ -73,7 +73,7 @@ with tempfile.TemporaryDirectory() as tmp:
             timeout=30,
         )
     with patch.dict(os.environ, HOME=tmp, HOST_SECRET="must-not-leak", OPENAI_API_KEY="fake"):
-        with device_lock():
+        with patch("subprocess.check_output", return_value="VirtualMac2,1"), device_lock():
             try:
                 with device_lock():
                     raise RuntimeError("shared audio device acquired twice")

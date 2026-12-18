@@ -64,7 +64,9 @@ def supervise(jobs, grace=20):
 
 
 if __name__ == "__main__":
-    audio, output = sys.argv[1:]
+    audio, output, *options = sys.argv[1:]
+    if options not in ([], ["--suite", "fdb"]):
+        raise SystemExit("Usage: paired-interruptions.py AUDIO OUTPUT [--suite fdb]")
     scripts = Path(__file__).resolve().parent
     worker = scripts.parent / ".venv/worker/bin/python"
     python = [sys.executable, "-I"]
@@ -73,10 +75,10 @@ if __name__ == "__main__":
     raise SystemExit(
         supervise(
             [
-                [(python + [scripts / "prepare-interruptions.py", audio], None)],
+                [(python + [scripts / "prepare-interruptions.py", audio, *options], None)],
                 [
                     (
-                        live + [product, "--worker", worker],
+                        live + [product, "--worker", worker, *options],
                         clean
                         if product == "skydive"
                         else dict(clean, OPENAI_API_KEY=os.environ["OPENAI_API_KEY"]),
@@ -86,7 +88,13 @@ if __name__ == "__main__":
                 [
                     (
                         python
-                        + ["-m", "ostone.action_report", output, Path(output) / "paired.json"],
+                        + [
+                            "-m",
+                            "ostone.action_report",
+                            output,
+                            Path(output) / "paired.json",
+                            *options,
+                        ],
                         clean,
                     )
                 ],
