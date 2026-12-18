@@ -53,7 +53,13 @@ def pair(data):
         if row["skydive"]["trace"]["duration"] != row["freefall"]["trace"]["duration"]:
             raise ValueError("Different playback lengths")
         rows.append(row)
+    if "outcomes" in data and data["outcomes"] != outcomes(rows):
+        raise ValueError("Site outcomes differ from the click traces")
     return rows
+
+
+def outcomes(rows):
+    return {r["id"]: dict(kind=r["arm"], **{p: r[p]["success"] for p in PRODUCTS}) for r in rows}
 
 
 def export(root, path):
@@ -64,7 +70,7 @@ def export(root, path):
             for p in PRODUCTS
         },
     )
-    pair(data)
+    data["outcomes"] = outcomes(pair(data))
     path.write_text(json.dumps(data, allow_nan=False, sort_keys=True))
 
 

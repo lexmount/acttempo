@@ -119,6 +119,8 @@ class EvidenceTests(unittest.TestCase):
                 report = track(state, lang)
                 report.validate_package()
                 self.assertNotIn("MiniWoB", report.default_title)
+        with self.assertRaises(ValueError):
+            pair(dict(data, outcomes={}))
         keys = list(inventory())
         runs[keys[1]] = runs[keys[0]]
         with self.assertRaises(ValueError):
