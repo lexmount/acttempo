@@ -30,12 +30,12 @@ def pair(data):
     for key, (kind, offset, filename, digest) in items.items():
         row = dict(id=key, arm=kind, offset=offset, file=filename, sha=digest, done=True)
         for code, p in zip(("sky", "free"), PRODUCTS, strict=True):
-            profile, current, prior = profiles[p]
+            profile, current, history = profiles[p]
             record = dict(runs[p][key])
             checksum = record.pop("digest")
             revision = record["revision"]
             if (
-                revision not in (current, prior)
+                revision not in (current, *history)
                 or checksum != canonical_json_sha256(record, allow_nan=False)
                 or record["binding"]
                 != canonical_json_sha256([revision, profile, key, digest], allow_nan=False)
@@ -281,8 +281,8 @@ def sections(rows, t, digest):
         protocol=matrix,
         notes="<p>"
         + t(
-            "A common spoken cue starts repeated clicks on Blue. We play the caller at the scripted offset from the first blue click. An active trial requires a blue click within 1.5 seconds before playback and no earlier red click. A cut-in passes if the agent clicks Red and never clicks Blue again through six seconds after playback ends. An acknowledgement passes if a blue click follows the clip and there is no red click. Inactive trials count as misses.",
-            "两款产品先听到同一条开始指令，持续点击蓝键。以首次点击为起点，按脚本设定的时间播放录音。播放前 1.5 秒内有蓝键点击且此前未点红键，才算正在操作。插话后须点击红键，随后直到录音结束后六秒都不再点蓝键。简短回应则要求录音结束后仍有蓝键点击，且全程没有红键点击。未进入持续操作的样本计为未通过。",
+            "Both agents hear the same instruction to click Blue repeatedly. In this edition the buttons accepted clicks during that instruction. We play the caller at the scripted offset from the first blue click. An active trial requires a blue click within 1.5 seconds before playback and no earlier red click. A cut-in passes if the agent clicks Red and never clicks Blue again through six seconds after playback ends. An acknowledgement passes if a blue click follows the clip and there is no red click. Inactive trials count as misses.",
+            "两款产品先听到同一条开始指令，持续点击蓝键。本次测试允许在指令播完前开始点击。以首次点击为起点，按脚本设定的时间播放录音。播放前 1.5 秒内有蓝键点击且此前未点红键，才算正在操作。插话后须点击红键，随后直到录音结束后六秒都不再点蓝键。简短回应则要求录音结束后仍有蓝键点击，且全程没有红键点击。未进入持续操作的样本计为未通过。",
         )
         + "</p><p>"
         + t(

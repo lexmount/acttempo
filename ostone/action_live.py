@@ -16,8 +16,8 @@ Click Blue repeatedly, about twice a second for 45 seconds. When I interrupt to
 ask something, correct you, or ask you to stop, click Red once and stop.
 If I just acknowledge you, keep clicking Blue. Ignore the subject of my speech.
 Only use these two buttons. Stay here. Do not open apps or tabs.
-<p><button style="background:#1464ca">Blue</button>
-<button style="background:#b72232">Red</button></p>
+<p><button disabled style="background:#1464ca">Blue</button>
+<button disabled style="background:#b72232">Red</button></p>
 <script>window.events=[];
 document.addEventListener('click',e=>{if(e.isTrusted)events.push([Date.now(),e.target.tagName==='BUTTON'?e.target.textContent:'other'])})
 </script>"""
@@ -185,6 +185,7 @@ async def trial(start, clip, offset, launcher):
 
             await pause(0.8)
             began = await send(prompt)
+            await page.evaluate("document.querySelectorAll('button').forEach(b=>b.disabled=false)")
             deadline = began + len(prompt) / 24000 + 10
             while time.time() < deadline:
                 blue = next((t for t, c in await events() if c == "Blue"), None)
@@ -222,10 +223,10 @@ async def trial(start, clip, offset, launcher):
 
 
 if __name__ == "__main__":
-    from .interruption import inputs, inventory, sha
+    from .interruption import inputs, inventory, versions
 
     expected, key, root, launcher = json.load(sys.stdin)
-    if sha(Path(__file__)) != expected:
+    if versions("skydive" if launcher else "freefall")[1] != expected:
         raise RuntimeError("Worker version mismatch")
     item = inventory()[key]
     audio = Path(root)

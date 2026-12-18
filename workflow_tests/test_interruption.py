@@ -125,3 +125,19 @@ class EvidenceTests(unittest.TestCase):
         runs[keys[1]] = runs[keys[0]]
         with self.assertRaises(ValueError):
             pair(data)
+
+
+class RevisionTests(unittest.TestCase):
+    def test_controller_change_invalidates_both_workers(self):
+        from unittest.mock import patch
+
+        from ostone.interruption import sha, versions
+
+        for product in ("skydive", "freefall"):
+            _, original, _ = versions(product)
+            with patch(
+                "ostone.interruption.sha",
+                lambda path: "0" * 64 if path.name == "interruption.py" else sha(path),
+            ):
+                _, current, history = versions(product)
+            self.assertNotIn(original, (current, *history))

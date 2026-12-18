@@ -83,13 +83,14 @@ def measure(row, kind, offset):
 
 
 def versions(product):
-    from harness.record_io import canonical_json_sha256
-
     sky = product == "skydive"
-    files = ["action_live.py", "interruptions.tsv", "batch.py"]
+    files = ["interruption.py", "action_live.py", "interruptions.tsv", "batch.py"]
     if sky:
         files += ["Launcher.swift", "browser_live.py"]
-    revision = canonical_json_sha256({name: sha(HERE / name) for name in files})
+    digests = {name: sha(HERE / name) for name in files}
+    revision = hashlib.sha256(
+        json.dumps(digests, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
     profile = dict(
         product=product,
         build=BUILD if sky else "9f629e4 gpt-realtime-2.1",
@@ -101,7 +102,14 @@ def versions(product):
         if sky
         else "0f5e2948d202eab57ff30efe2a17070489700d343e852d0737a98dc7a53e3bf8"
     )
-    return profile, revision, prior
+    # The initial recordings allowed clicks during the opening cue. Their
+    # measured offsets must still pass the same timing checks.
+    history = (
+        (prior,)
+        if sky
+        else (prior, "f764ca5a325195dead646849fc85598701e028b87cc337d941787eddcbbd55fd")
+    )
+    return profile, revision, history
 
 
 def run(args):
@@ -116,7 +124,7 @@ def run(args):
         items = {args.case: items[args.case]}
     paths = inputs(args.audio, items)
     sky = args.product == "skydive"
-    profile, revision, prior = versions(args.product)
+    profile, revision, history = versions(args.product)
     env = {"HOME": str(Path.home()), "PATH": os.defpath}
     args.output.mkdir(exist_ok=True, parents=True)
     with (
@@ -136,7 +144,7 @@ def run(args):
             ):
                 raise ValueError("Different Skydive build")
 
-        def execute(path, key):
+        def execute(key):
             if args.offline:
                 raise ValueError("Missing result")
             if not sky:
@@ -147,7 +155,7 @@ def run(args):
                     raw = subprocess.check_output(
                         [args.worker.absolute(), "-I", "-m", "ostone.action_live"],
                         input=json.dumps(
-                            [sha(HERE / "action_live.py"), key, args.audio.absolute(), launcher],
+                            [revision, key, args.audio.absolute(), launcher],
                             default=str,
                         ),
                         text=True,
@@ -171,15 +179,15 @@ def run(args):
                 original = json.loads(saved.read_bytes())["revision"]
                 # The first adapter discarded overlapping response requests. All saved
                 # trials used the same audio, timing protocol and page event collector.
-                if original == prior:
-                    allowed = prior
+                if original in history:
+                    allowed = original
 
-            def collect(p):
+            def collect(_p):
                 if allowed != revision:
                     raise ValueError("Saved record disappeared")
                 for attempt in range(2):
                     try:
-                        return execute(p, key)
+                        return execute(key)
                     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
                         if attempt or sky:
                             raise
