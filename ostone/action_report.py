@@ -59,7 +59,7 @@ def pair(data, suite="cekura"):
                 raise ValueError("Missing video or incomplete audio stream")
             metrics = measure(trace, kind, offset)
             if suite == "fdb":
-                check_legacy_fdb(kind, trace, revision, history, metrics)
+                check_legacy_fdb(kind, trace, revision, metrics)
             row[p] = dict(**metrics, trace=trace, early=suite == "cekura" and revision in history)
             row[code] = int(metrics["success"])
         if row["skydive"]["trace"]["duration"] != row["freefall"]["trace"]["duration"]:

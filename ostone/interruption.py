@@ -98,15 +98,25 @@ def measure(row, kind, offset):
     )
 
 
-def check_legacy_fdb(kind, trace, revision, history, metrics):
-    if revision not in history:
+UNSCALED = (
+    "01c0dde8833b9437e61601b14c0b2929391ab3c871f798d68febba6ff05a840a",
+    "a98d06c4d8ce451173372aaf073ee36015eb075508fff2e65df6976270810504",
+)
+
+
+class RepeatEvent(ValueError):
+    """Intact evidence from an adapter that did not deliver this event correctly."""
+
+
+def check_legacy_fdb(kind, trace, revision, metrics):
+    if revision not in UNSCALED:
         return
     if kind == "barge_in":
-        raise ValueError("Repeat float WAV interruptions with scaled PCM16")
-    if (revision == history[0] and not metrics["started"]) or any(
+        raise RepeatEvent("Repeat float WAV interruptions with scaled PCM16")
+    if (revision == UNSCALED[0] and not metrics["started"]) or any(
         t - trace["start"] < 4162 for t, _ in trace["events"]
     ):
-        raise ValueError("Repeat event with enabled controls visible")
+        raise RepeatEvent("Repeat event with enabled controls visible")
 
 
 def versions(product, suite="cekura"):
@@ -128,16 +138,13 @@ def versions(product, suite="cekura"):
     )
     if suite == "fdb":
         profile["dataset"] = sha(HERE / "fdb_events.tsv")
-        # The previous headless worker used the same fixture and event clock.
-        # Never resume native captures made before desktop isolation.
-        headless = "01c0dde8833b9437e61601b14c0b2929391ab3c871f798d68febba6ff05a840a"
-        return (
-            profile,
-            revision,
-            ()
+        # The first scaled adapters used the same audio, device guard and event clock.
+        scaled = (
+            "596d94b65a0a055be027746d46d506bc84163de4eac3dee6e1c7c3e7bf717f83"
             if sky
-            else (headless, "a98d06c4d8ce451173372aaf073ee36015eb075508fff2e65df6976270810504"),
+            else "d2f8451f8566283ceaf28c9097f9cff74a9c18b6fa45bb48a7c57961dd77c749"
         )
+        return profile, revision, (scaled,) if sky else (*UNSCALED, scaled)
     prior = (
         "2e8549cb063aa2dbea2462a33b5c4569c531aca6413a08e07fbad8ce63d26ac7"
         if sky
@@ -222,8 +229,6 @@ def run(args, cancelled=lambda: False):
             allowed = revision
             if saved.exists():
                 original = json.loads(saved.read_bytes())["revision"]
-                # The first adapter discarded overlapping response requests. All saved
-                # trials used the same audio, timing protocol and page event collector.
                 if original in history:
                     allowed = original
 
@@ -240,12 +245,28 @@ def run(args, cancelled=lambda: False):
                             raise
                         time.sleep(3)
 
-            result = replay(
-                {key: path}, destination, profile, collect, revision=allowed, workers=1
-            )[key]
+            def load():
+                return replay(
+                    {key: path}, destination, profile, collect, revision=allowed, workers=1
+                )[key]
+
+            result = load()
             metrics = measure(result, *items[key][:2])
             if args.suite == "fdb":
-                check_legacy_fdb(items[key][0], result, allowed, history, metrics)
+                try:
+                    check_legacy_fdb(items[key][0], result, allowed, metrics)
+                except RepeatEvent:
+                    if args.offline or cancelled():
+                        raise
+                    # The product lock covers validation, archiving and the new capture.
+                    archive = args.output / "withdrawn" / args.product / allowed
+                    archive.mkdir(parents=True, exist_ok=True)
+                    target = archive / saved.name
+                    if target.exists():
+                        raise FileExistsError(target) from None
+                    saved.rename(target)
+                    allowed = revision
+                    return measure(load(), *items[key][:2])
             return metrics
 
         if sky or args.offline:
