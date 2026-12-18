@@ -19,6 +19,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ENV = {"PATH": os.defpath, "HOME": str(Path.home())}
+if os.getenv("OSTONE_GUEST_IP"):
+    ENV["OSTONE_GUEST_IP"] = os.environ["OSTONE_GUEST_IP"]
 MODEL = "gpt-6-luna"
 
 
@@ -84,6 +86,7 @@ def tasks(root, suite="navigation"):
             "dialogs": len(DIALOGS),
             "lookup": 5,
             "assets": 3,
+            "cold": 7,
         }[suite]
     ):
         raise ValueError("Missing tasks")
@@ -1034,6 +1037,8 @@ def build_profile(suite, product):
     assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", suite + ".tsv")]
     if suite in ("finder", "quicktime", "transfers", "dialogs", "lookup", "assets"):
         assets.append(HERE / "fixtures.json")
+    if suite == "cold":
+        assets.append(HERE / "fresh.py")
     if sky:
         assets.append(src)
     profile = dict(
@@ -1126,10 +1131,17 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         suite, base = DIALOGS[key[:6]]
         if suite not in ("finder", "quicktime"):
             setup_key = base
-    if suite in ("finder", "quicktime", "transfers", "assets"):
+    if suite in ("finder", "quicktime", "transfers", "assets", "cold"):
         task["grading_command"] = [
             (c.replace("/Users/ec2-user/", "/Users/admin/"), p) for c, p in task["grading_command"]
         ]
+    if suite == "cold":
+        guest.call("""set -e
+rmdir ~/.ostone-new-guest
+test "$HOME" = /Users/admin
+test ! -e ~/Documents/Empty.dmg
+test ! -e ~/Documents/Empty.dmg.cdr
+test ! -e ~/ostone/clone-marker""")
     guest.reset()
     setup = {
         "settings": guest.preferences,
@@ -1189,6 +1201,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
             "transfers",
             "lookup",
             "assets",
+            "cold",
         ):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
@@ -1341,6 +1354,7 @@ if __name__ == "__main__":
             "dialogs",
             "lookup",
             "assets",
+            "cold",
         ),
         default="navigation",
     )

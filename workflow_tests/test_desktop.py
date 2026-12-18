@@ -213,6 +213,9 @@ class NavigationPublicationTests(unittest.TestCase):
     def test_reminders_drilldown_checks_completion(self):
         self.check_release("reminders", 5, "REMINDER_PROFILES")
 
+    def test_cold_start_drilldown(self):
+        self.check_release("cold", 7, "COLD_PROFILES")
+
     def test_content_drilldown(self):
         self.check_release("assets", 3, "ASSET_PROFILES")
 
@@ -476,3 +479,33 @@ class DesktopDialogTests(unittest.TestCase):
         self.assertEqual(score("button returned:OK", event), "distracted")
         with self.assertRaises(ValueError):
             score("SSH connection closed", event)
+
+
+class FreshGuestTests(unittest.TestCase):
+    def test_running_image_is_never_cloned(self):
+        from unittest.mock import patch
+
+        helper = runpy.run_path(str(ROOT / "fresh.py"))
+        with TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / "vms" / "base").mkdir(parents=True)
+            with (
+                patch(
+                    "subprocess.check_output",
+                    return_value=b'{"State":"running","OS":"darwin","DiskFormat":"raw"}',
+                ),
+                self.assertRaisesRegex(RuntimeError, "stopped"),
+                helper["fresh"]("tart", home, "base", "ssh"),
+            ):
+                self.fail("Started a copy of a running guest")
+
+    def test_disallow_linked_disk(self):
+        helper = runpy.run_path(str(ROOT / "fresh.py"))
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            original = root / "unrelated"
+            original.write_bytes(b"existing file")
+            (root / "disk.img").symlink_to(original)
+            with self.assertRaises(ValueError):
+                helper["clone"](root / "disk.img", root / "copy")
+            self.assertFalse((root / "copy").exists())

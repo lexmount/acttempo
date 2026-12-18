@@ -12,13 +12,26 @@ if [ "$suite" = all ]; then
   done
   exit 0
 fi
-case "$suite" in navigation|settings|chess|reminders|contacts|notes|music|editor|dock|calculator|notebooks|finder|quicktime|transfers|dialogs|lookup|assets) ;; *) exit 2 ;; esac
+case "$suite" in navigation|settings|chess|reminders|contacts|notes|music|editor|dock|calculator|notebooks|finder|quicktime|transfers|dialogs|lookup|assets|cold) ;; *) exit 2 ;; esac
 scripts=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$scripts/../.." && pwd)
 worker="$root/.venv/worker/bin/python"
 controller="$root/.venv/controller/bin/python"
 checkout=$1
 output=$2
+if [ "$suite" = cold ] && [ "$3" != --offline ] && [ -z "${OSTONE_CASE:-}" ]; then
+  for entrant in freefall skydive; do
+    if [ "$product" != both ] && [ "$product" != "$entrant" ]; then continue; fi
+    while read -r path digest; do
+      id=$(basename "$path" .json)
+      if [ -f "$output/$entrant/$id.json" ]; then continue; fi
+      OSTONE_CASE=$id "$controller" -I "$scripts/fresh.py" "${OSTONE_TART:?Set OSTONE_TART}" \
+        "${TART_HOME:?Set TART_HOME}" "${OSTONE_BASE:-ostone-sequoia}" "$3" \
+        sh "$0" "$checkout" "$output" "$3" "$suite" "$entrant" </dev/null
+    done <"$scripts/$suite.tsv"
+  done
+  exec sh "$0" "$checkout" "$output" --offline "$suite" "$product"
+fi
 if [ "$3" = --offline ]; then
   set -- --offline
 else
@@ -26,6 +39,7 @@ else
     : "${OPENAI_API_KEY:?Set the Freefall provider credential}"
   fi
   set -- --ssh "$3"
+  if [ "$suite" = cold ]; then set -- "$@" --case "${OSTONE_CASE:?}"; fi
 fi
 # Reuse only the exact adapter builds accepted by the paired report.
 prior_profiles() {
@@ -44,6 +58,6 @@ if [ "$product" != skydive ]; then
 fi
 unset OPENAI_API_KEY
 profiles=$(prior_profiles skydive)
-env -i HOME="$HOME" PATH=/usr/bin:/bin "$worker" -I "$scripts/remote.py" "$checkout" "$output" skydive --suite "$suite" "$@" $profiles
+env -i HOME="$HOME" PATH=/usr/bin:/bin OSTONE_GUEST_IP="${OSTONE_GUEST_IP:-}" "$worker" -I "$scripts/remote.py" "$checkout" "$output" skydive --suite "$suite" "$@" $profiles
 [ "$product" = both ] || exit 0
 "$controller" -I -m ostone.desktop_report "$output" "$output/paired.json" --inventory "$scripts/$suite.tsv"

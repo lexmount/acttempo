@@ -189,3 +189,18 @@ sh scripts/desktop/run.sh out/macosworld out/results/assets scripts/desktop/ssh.
 ```
 
 The recording task compares the movie’s natural dimensions with the active display mode in pixels. On the test Mac, system_profiler returned no resolution. The upstream equality check therefore passed with no movie open. The coverage CSV includes the upstream value in a separate column for this task.
+
+## One guest per task
+
+The cold suite starts a new Sequoia copy for each of seven tasks involving Disk Utility, Freeform and Notification Center. It requires an APFS volume, a stopped raw Tart VM with automatic login to the disposable admin account, and an SSH host key pinned under the alias 192.168.128.2. Use the tested 1024 × 768 display. Leave the base VM off for the entire batch.
+
+```sh
+export TART_HOME="$HOME/.tart"
+export OSTONE_TART="$(command -v tart)"
+export OSTONE_BASE=ostone-sequoia
+sh scripts/desktop/run.sh out/macosworld out/results/cold scripts/desktop/ssh.sh cold freefall
+```
+
+The launcher clones the disk and firmware into a temporary Tart home. It disables clipboard sharing, audio and graphics on the host, restricts the guest network to the host, and waits for Finder. The SSH wrapper receives each copy’s current address in OSTONE_GUEST_IP. A one-use directory in the guest prevents a second trial on the same copy. The launcher removes the copy after the worker exits. A restart skips recorded tasks and runs the offline verifier at the end.
+
+For a separate controller, run fresh.py on the Mac hosting Tart. Its command must forward a single task ID as OSTONE_CASE to the controller and provide a pinned SSH connection back to the disposable guest. The Skydive process belongs on the isolated controller.
