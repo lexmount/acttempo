@@ -35,4 +35,6 @@ jobs:
           persist-credentials: false
       - run: swiftc ostone/Launcher.swift -o "$RUNNER_TEMP/launcher"
       - run: swiftc ostone/Voice.swift -o "$RUNNER_TEMP/player"
+      - run: swiftc scripts/measure-output.swift -o "$RUNNER_TEMP/activity"
+      - run: swiftc scripts/clear-blank.swift -o "$RUNNER_TEMP/recover"
       - run: sh -n scripts/setup-standalone.sh && sh -n scripts/run-paired.sh

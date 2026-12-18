@@ -33,6 +33,28 @@ Omit the last argument to run all 130 tasks in each of four conditions. The stud
 
 Rerun the same command after an interruption. Webstone checks each saved result against its input, adapter and run profile. A completed failure stays in the denominator. Use a fresh output directory for changed settings. Only one run may own the desktop or audio loopback at a time. The machine login, product credentials and device configuration are prerequisites. No chat session is required.
 
+### Export a matched study
+
+The two products run in parallel. Each product runs one job at a time. Skydive owns the desktop and virtual microphone. Freefall uses its own headless browser and retains its single-agent lock. A provider error puts the case at the end of its queue for one more attempt. Three consecutive provider errors stop that queue. Missing trials block publication.
+
+Use the Skydive build from the JSON summary and the same model name as the live run.
+
+```sh
+.venv/controller/bin/python -I -m ostone.cohort ../results ../miniwob-plusplus ../paired.json \
+    --build "$SKYDIVE_BUILD" --model "$MODEL"
+.venv/controller/bin/python -I -m ostone.paired ../paired.json ../report
+```
+
+The export checks 520 records against the HTML and recording hashes, the exact product profiles, and the instructions seen by both products. Keep the output directory for restarts. After reviewing an adapter change, the direct CLI `scripts/run-independent.py` accepts `--prior-skydive` or `--prior-freefall` with the prior full adapter digest. This only permits that additional revision. Existing evidence must still match its original binding. The export preserves the revision on every trial.
+
+### Check Skydive audio output
+
+Use a dedicated desktop with Screen & System Audio Recording access and the official Full-Duplex-Bench recordings. The probe plays human interruptions 5, 11 and 14 through the test microphone. ScreenCaptureKit measures output attributed to the Skydive app. Silence on this route leaves stop latency undefined. Other output processes may use a different route.
+
+```sh
+.venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --worker .venv/worker/bin/python
+```
+
 ### Test an interrupted desktop run
 
 On the dedicated test Mac, run the following fault injection separately from any scored batch. It stops Skydive before MiniWoB++ grades the page, waits for the episode to expire and checks that restarting with a missing worker reuses the failed grade. Its temporary output is discarded.
