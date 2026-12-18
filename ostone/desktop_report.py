@@ -9,12 +9,14 @@ from pathlib import Path
 
 from harness.reporting import charts
 
+from .desktop_evidence import WITHDRAWN
 from .paired import case_link, table, task_view
 
 SOURCE = "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/"
 PRODUCTS = {"skydive": "Skydive", "freefall": "Freefall"}
 PROFILES = {
     "skydive": {
+        "6e17f8ab8ec3102c8c4b3ac8711d940ed8fce478149b2a51a34cdfe2018112be",
         "f87af54f4dc9080766c3f4650cd0ed485211fa5592f0bd8924ee693182870d10",
         "7932e80161df89c185962eb0809dc6c59f4a47e48f3581c773267b4a7d9e8761",
         "322a72aa8658dd0d586f2a0befbbb3e025c70fd1e1a8e2c6bb8eec04fb241ab0",
@@ -26,6 +28,7 @@ PROFILES = {
         "ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c",
     },
     "freefall": {
+        "fc3c39607c1aad4644773dc5286d10bdb101d86dd12e39f3d6491928bbff107c",
         "7cedcbc057657e3c12636316a858c774fe95f4a9e8c433070384b76de304b71d",
         "4bf5a2703a24bd571cd5d9ece5d2ec0816f97904c09ca9cff2b21f163e9a1acd",
         "1a556a5cf6f540a99e887165a33bb58a4350c6ec1404c3c3bc905bce158612b4",
@@ -76,6 +79,7 @@ SETTINGS = [
 ]
 SETTINGS_PROFILES = {
     "skydive": {
+        "8c1b47f19e481cf64e79e394e1b32df1633f1c9eb13b6331ed7665de19702173",
         "24b6ca1a727ed09be85279dadb4408f971b447f42546e5dd518bd612f4d6bc4b",
         "72260ec764033a49d33eda15cee59abc3897ec058e17629edfbf9988d54fbc47",
         "e0772879c46375138b95ae8b22af38a01ca8b3722533cc6256d2740952373a53",
@@ -86,6 +90,7 @@ SETTINGS_PROFILES = {
         "a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57",
     },
     "freefall": {
+        "57c35494f37e783a1e7d8197a2b40924c599d8a5f2e71e478fce8dacec4809e5",
         "0ea4560ca6f83398769e963684683accf3facfefcc0327fe3b61940624450fda",
         "fc1adab7eb6d04b5f2c4891047279b07e70648cb50cd76d9b3a40a1d8ea1c25e",
         "f9b5e940457bc335c3fde76ab032a13bf5c498e5c8f175edba8f7532df49d066",
@@ -107,6 +112,7 @@ def sign(value):
 CHESS = ["Metal board", "Three moves ahead", "Computer vs human"]
 CHESS_PROFILES = {
     "skydive": {
+        "e7c06c8665f048255e6c1714384cff6a40823b7ad7954978d81a15310c519f83",
         "cf270da4040bdffff5b219f5f61f26e7f519ba50b2d758b977502b431880136f",
         "f3788a1fceaf65cae68f62c102ee56926dbe951a5421947cae8ee248cbdc8411",
         "9294868bcfc139cbe1a434613c9931ede97be809df4940fa43648d4ab4174370",
@@ -115,6 +121,7 @@ CHESS_PROFILES = {
         "9f83ed9a9b55acf6f86c7362c6f44dcdee93d4e75a8b98583cb774035f1baf0e",
     },
     "freefall": {
+        "c993fb6e0573f091c89a067c0d8f307e80e5b8e314c0008097f813eec61d2464",
         "3c270669ab1ed15a1327195d0714d93be976db92fbfee4a51708e1912d7f5cec",
         "a69888b143dc8da4c341fd8f22f90e5594fb6c260c8235716d79abcd09a5548c",
         "cae423a22194f69411487755f42c83d92466ee47cf5ec174ac980528bd4c774c",
@@ -134,6 +141,7 @@ REMINDERS = [
 ]
 REMINDER_PROFILES = {
     "skydive": {
+        "55d6ef021940d4f4a1b716ce80baecf4db6ae452b13519c1d22e3f34808e1299",
         "708c4af91e86c83249829ae5be5b9bd838a9eb3ce4c9be98b0b9c0bab8ab7723",
         "301c8f8438d735d10c432849f6b4a8c420934f15d4d4067214ec08edd43f8a3e",
         "d54aedcc075d4d5d5706d4db2399b3bdf2f3e244c353e69c690c957421cd3934",
@@ -141,6 +149,7 @@ REMINDER_PROFILES = {
         "3f04c1fbf108866d52d3273a72a4d4d279888a012fa7b9bbc34b1fb9718fdf7e",
     },
     "freefall": {
+        "5f64c7b8f730b7703ceb2b930b5a179036821a1aeb060a0f3d2445613f889f6b",
         "776d658804c23e9684b6a8f8f3e876d7eae4ee78d04d02c110c91fb66ff42eaa",
         "761b5a22cf4da5dd9839c174ec6fba05a9adbd117aab0ab5209dc4294bc9ec27",
         "7a305005c015ce7a3b9663377a07d14d246e3c8d536e11d35bc26b807a233b23",
@@ -153,12 +162,14 @@ REMINDER_PROFILES = {
 CONTACTS = ["Ong KC", "Yumi Asai in Work", "Create Work", "Delete Shopping"]
 CONTACT_PROFILES = {
     "skydive": {
+        "cd07023d03512992a1e09cf2a538ebe14818559e66518fc59238001a5a3275be",
         "c1ca4ebb0479312629c89896ade50d8cc50e098d3e8da067c38cc56f94099f50",
         "4ffd4530e3d062e0a91da3b914b0b2c855267ffa5a1c686b5c592d25afac29c9",
         "5eea1066430ef64bce12c86eb5beac5c17c4c86ba2b869c6fe05e99b09e8f2b8",
         "4047a1d07587e214790bec2aa3b0188d00ab8c553cf8b0803a59a0eebdda92c3",
     },
     "freefall": {
+        "e8bb1971bfeec4fc7cb56b0024cad1ec4d47b314c16afe24327482b661b30dfd",
         "4e061334d1c9b7c36943557cf9ee665afba6b929bb74d350ab33795ff8c480f3",
         "d3308e1ad5658eec25e4580971e6e7455face1d62606dd025d036faf666c4d34",
         "dfb9e6c8219764898f90084c185b5791f095a1ac66de8dcf8820a9a85b034084",
@@ -217,7 +228,8 @@ def pair(data):
             r = dict(runs[p][key])
             checksum = r.pop("digest")
             if (
-                checksum != sign(r)
+                checksum in WITHDRAWN
+                or checksum != sign(r)
                 or r["id"] != key
                 or r["task"] != digest
                 or sign(r["profile"]) not in profiles[p]

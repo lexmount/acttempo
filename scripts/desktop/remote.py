@@ -542,8 +542,7 @@ async def main(args):
     import fcntl
     from contextlib import ExitStack
 
-    from playwright.async_api import async_playwright
-
+    from ostone.desktop_evidence import WITHDRAWN
     from ostone.worker import device_lock
 
     files = tasks(args.checkout.resolve(), args.suite)
@@ -556,29 +555,33 @@ async def main(args):
     src = HERE.parents[1] / "ostone" / "Launcher.swift"
     profile = build_profile(args.suite, args.product)
     print("Profile", sign(profile), flush=True)
-    todo = []
-    for key, file in files.items():
-        path = folder / (key + ".json")
-        if path.exists():
-            data = json.loads(path.read_bytes())
-            sig = data.pop("digest")
-            if (
-                sign(data) != sig
-                or {**data["profile"], "code": profile["code"]} != profile
-                or (data["profile"] != profile and sign(data["profile"]) not in args.prior_profile)
-                or data["task"] != hashlib.sha256(file).hexdigest()
-                or data["id"] != key
-            ):
-                raise ValueError(f"Stale evidence for {key}")
-        else:
-            todo.append((file, path))
-    if not todo:
-        return
-    if args.offline:
-        raise ValueError("Missing guest results")
     with ExitStack() as stack:
         lock = stack.enter_context((root / "desktop.lock").open("a"))
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        todo = []
+        for key, file in files.items():
+            path = folder / (key + ".json")
+            if path.exists():
+                data = json.loads(path.read_bytes())
+                sig = data.pop("digest")
+                if (
+                    sig in WITHDRAWN
+                    or sign(data) != sig
+                    or {**data["profile"], "code": profile["code"]} != profile
+                    or (
+                        data["profile"] != profile
+                        and sign(data["profile"]) not in args.prior_profile
+                    )
+                    or data["task"] != hashlib.sha256(file).hexdigest()
+                    or data["id"] != key
+                ):
+                    raise ValueError(f"Stale evidence for {key}")
+            else:
+                todo.append((file, path))
+        if not todo:
+            return
+        if args.offline:
+            raise ValueError("Missing guest results")
         if sky:
             stack.enter_context(device_lock())
         lease = stack.enter_context(guest_lock(args.ssh.resolve()))
@@ -594,6 +597,8 @@ async def main(args):
             ):
                 raise ValueError("Wrong Skydive build")
         os.chdir(tmp)
+        from playwright.async_api import async_playwright
+
         async with async_playwright() as pw:
             browser = await pw.chromium.launch(channel="chrome", headless=not sky)
             for file, path in todo:

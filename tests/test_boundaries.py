@@ -61,3 +61,30 @@ class TrialBoundaries(unittest.IsolatedAsyncioTestCase):
             self.assertRaisesRegex(RuntimeError, "connection"),
         ):
             classify("connection reset")
+
+    async def test_resume_never_reads_another_writers_partial_result(self):
+        import fcntl
+        import tempfile
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            args = SimpleNamespace(
+                output=root,
+                checkout=root,
+                suite="navigation",
+                product="freefall",
+                case=None,
+                offline=True,
+            )
+            (root / "freefall").mkdir()
+            result = root / "freefall" / "task.json"
+            result.write_text("{")
+            with (
+                (root / "desktop.lock").open("a") as lock,
+                patch.dict(remote["main"].__globals__, tasks=lambda *_: {"task": b"task"}),
+            ):
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                with self.assertRaises(BlockingIOError):
+                    await remote["main"](args)
+                self.assertEqual(result.read_text(), "{")
