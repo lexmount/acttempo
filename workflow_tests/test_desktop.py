@@ -45,6 +45,17 @@ class GuestTests(unittest.TestCase):
             100,
         )
 
+    def test_guest_grade_requires_a_complete_boolean_line(self):
+        from unittest.mock import Mock
+
+        task = {"grading_command": [["check", 100]]}
+        guest = Mock()
+        guest.call.return_value = "Chess\nTrue"
+        self.assertEqual(script["Guest"].grade(guest, task), 100)
+        guest.call.return_value = "untrue"
+        with self.assertRaises(ValueError):
+            script["Guest"].grade(guest, task)
+
     def test_function_keys_are_confined_to_browser_keyboard(self):
         for i in range(1, 13):
             self.assertEqual(script["remote_key"](f"f{i}"), f"F{i}")
@@ -58,6 +69,9 @@ class NavigationPublicationTests(unittest.TestCase):
 
     def test_settings_drilldown_uses_preferences_not_window_names(self):
         self.check_release("settings", 17, "SETTINGS_PROFILES")
+
+    def test_chess_drilldown_uses_the_apple_chess_checks(self):
+        self.check_release("chess", 3, "CHESS_PROFILES")
 
     def check_release(self, suite, count, registry):
         import json
@@ -96,7 +110,12 @@ class NavigationPublicationTests(unittest.TestCase):
                 home = (target / lang / "index.html").read_text()
                 self.assertIn("macOSWorld", home)
                 self.assertIn(str(count), home)
-                if suite == "settings":
+                if suite == "chess":
+                    self.assertIn(
+                        "Launchpad" if lang == "en" else "启动台",
+                        (target / lang / "methods.html").read_text(),
+                    )
+                if suite in ("settings", "chess"):
                     self.assertNotIn("Klee", (target / lang / "methods.html").read_text())
                 self.assertEqual(len(list((target / lang).glob("sys_*.html"))), count)
                 self.assertEqual((target / lang / "paired.json").read_bytes(), source.read_bytes())

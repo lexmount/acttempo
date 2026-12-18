@@ -29,7 +29,7 @@ def tasks(root, suite="navigation"):
         if task.get("force_ec2") or task["snapshot"]["en"] != "snapshot_used_en":
             raise ValueError("Unsupported guest")
         out[task["id"]] = raw
-    if len(out) != {"navigation": 12, "settings": 17}[suite]:
+    if len(out) != {"navigation": 12, "settings": 17, "chess": 3}[suite]:
         raise ValueError("Missing tasks")
     return out
 
@@ -108,6 +108,19 @@ class Guest:
             command += " 2>/dev/null || true"
         self.call(command)
 
+    def chess(self, key, *, initial):
+        # Clear all three fields together. A new game can update multiple preferences.
+        self.call(
+            "set -e; pkill -TERM -x -u $(id -u) Chess 2>/dev/null || true; "
+            "for i in 1 2 3 4 5; do pgrep -x Chess >/dev/null || break; sleep 0.3; done; "
+            "if pgrep -x Chess >/dev/null; then exit 1; fi; "
+            "for field in MBCBoardStyle MBCSearchTime MBCNewGamePlayers; do "
+            'defaults delete com.apple.Chess "$field" 2>/dev/null || true; '
+            'if defaults read com.apple.Chess "$field" >/dev/null 2>&1; then exit 1; fi; done'
+        )
+        if initial and key.startswith(("d516fd", "ea12a7")):
+            self.call("open -F -a Chess")
+
     def front(self):
         return self.call(
             """osascript -e 'tell application "System Events" to get name of first process whose frontmost is true' """
@@ -119,9 +132,10 @@ class Guest:
             if points != 100:
                 continue
             value = self.call(command)
-            if "true" in value.lower():
+            answer = value.splitlines()[-1].strip().lower() if value else ""
+            if answer == "true":
                 return 100
-            if "false" not in value.lower():
+            if answer != "false":
                 raise ValueError("No guest grade")
         return 0
 
@@ -387,20 +401,24 @@ async def main(args):
             for key, file, path in todo:
                 task = json.loads(file)
                 guest.reset()
-                settings = args.suite == "settings"
+                setup = {"settings": guest.preferences, "chess": guest.chess}.get(args.suite)
                 try:
-                    if settings:
-                        guest.preferences(key, initial=True)
+                    if setup:
+                        setup(key, initial=True)
                     await asyncio.sleep(task["before_action_delay_seconds"])
+                    if args.suite == "chess":
+                        expected = "Finder" if key.startswith("bdbe89") else "Chess"
+                        if guest.front() != expected:
+                            raise ValueError("Wrong initial application")
                     if guest.grade(task) != 0:
                         raise ValueError("Pre-existing success")
                     status, actions = await drive(browser, guest, task, launcher)
                     await asyncio.sleep(task["before_grading_delay_seconds"])
                     grade = guest.grade(task)
                 finally:
-                    if settings:
+                    if setup:
                         guest.reset()
-                        guest.preferences(key, initial=False)
+                        setup(key, initial=False)
                 row = dict(
                     id=key,
                     profile=profile,
@@ -424,7 +442,7 @@ if __name__ == "__main__":
     p.add_argument("product", choices=["skydive", "freefall"])
     p.add_argument("--ssh", type=Path)
     p.add_argument("--case")
-    p.add_argument("--suite", choices=("navigation", "settings"), default="navigation")
+    p.add_argument("--suite", choices=("navigation", "settings", "chess"), default="navigation")
     p.add_argument("--prior-profile", action="append", default=[])
     p.add_argument("--offline", action="store_true")
     args = p.parse_args()

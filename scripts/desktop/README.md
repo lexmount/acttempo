@@ -42,3 +42,15 @@ sh scripts/desktop/run.sh out/macosworld out/settings --offline settings
 ```
 
 A task passes when the guest satisfies a full-credit upstream check. The guest resets the relevant preference before and after each attempt. The browser panel forwards clicks to the disposable VM. The Freefall adapter leaves requests for user confirmation unanswered.
+
+## Apple Chess
+
+The three English Chess tasks check the board material, search depth and player order. Use a disposable guest with no saved games. The runner closes Chess and clears the three preferences between trials. Two tasks start in Chess. The player selection task starts in Finder.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/chess scripts/desktop/ssh.sh chess
+sh scripts/desktop/run.sh out/macosworld out/chess --offline chess
+.venv/controller/bin/python -I -m ostone.paired out/chess/paired.json out/chess-report
+```
+
+The original grader reads the preferences after 30 seconds. A passing score on player selection says nothing about which menu the agent used to open Chess.
