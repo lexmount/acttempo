@@ -3,7 +3,7 @@
 set -eu
 [ "$#" -eq 3 ] || [ "$#" -eq 4 ] || exit 2
 suite=${4:-navigation}
-case "$suite" in navigation|settings|chess) ;; *) exit 2 ;; esac
+case "$suite" in navigation|settings|chess|reminders) ;; *) exit 2 ;; esac
 scripts=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$scripts/../.." && pwd)
 worker="$root/.venv/worker/bin/python"

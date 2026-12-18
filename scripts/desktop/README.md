@@ -54,3 +54,15 @@ sh scripts/desktop/run.sh out/macosworld out/chess --offline chess
 ```
 
 The original grader reads the preferences after 30 seconds. A passing score on player selection says nothing about which menu the agent used to open Chess.
+
+## Reminders
+
+Use the disposable guest with iCloud disabled. Open Reminders once, finish setup and grant the guest SSH session permission to automate Reminders and read local reminders. The only account must be Local, with one empty list named Reminders.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/reminders scripts/desktop/ssh.sh reminders
+sh scripts/desktop/run.sh out/macosworld out/reminders --offline reminders
+.venv/controller/bin/python -I -m ostone.paired out/reminders/paired.json out/reminders-report
+```
+
+One task starts with a reminder named Call him. The other four start with an empty account. Each grader reads the local store after 30 seconds. The runner removes the named fixtures and checks the empty baseline between tasks.
