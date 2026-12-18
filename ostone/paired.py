@@ -203,6 +203,169 @@ def detail(r, t):
     }
 
 
+def family(key):
+    for i, prefix in enumerate(
+        (
+            ("email-", "social-", "phone-book"),
+            (
+                "drag-",
+                "draw-",
+                "resize-",
+                "chase-",
+                "moving-",
+                "hover-",
+                "highlight-",
+                "bisect-",
+                "circle-",
+                "find-midpoint",
+                "right-angle",
+            ),
+            (
+                "book-",
+                "choose-date",
+                "daily-",
+                "enter-date",
+                "enter-time",
+                "buy-ticket",
+                "order-food",
+            ),
+            (
+                "enter-",
+                "login-",
+                "form-",
+                "focus-",
+                "text-",
+                "copy-",
+                "use-auto",
+                "terminal",
+                "unicode-",
+            ),
+            (
+                "count-",
+                "find-",
+                "read-",
+                "simple-",
+                "visual-",
+                "guess-",
+                "odd-",
+                "generate-",
+                "ascending-",
+                "grid-",
+                "tic-",
+                "simon-",
+                "identify-",
+            ),
+            ("click-", "choose-", "use-", "scroll-", "button-", "number-", "navigate-"),
+        )
+    ):
+        if key.startswith(prefix):
+            return i
+    return 6
+
+
+def breakdown(rows, t):
+
+    labels = t(
+        [
+            "Inbox and social",
+            "Pointer precision",
+            "Dates and bookings",
+            "Text and forms",
+            "Reasoning and recall",
+            "Controls and navigation",
+            "Other workflows",
+        ],
+        [
+            "收件箱与社交",
+            "指针精度",
+            "日期与预订",
+            "文本与表单",
+            "推理与记忆",
+            "控件与导航",
+            "其他流程",
+        ],
+    )
+    groups = [[r for r in rows if family(r["id"]) == i] for i in range(len(labels))]
+    result = []
+    details = []
+    for label, group in zip(labels, groups, strict=True):
+        if not group:
+            continue
+        both, a, b, neither = counts(group)
+        result.append([label, len(group), both + a, both + b, both, a, b, neither])
+        links = " · ".join(f'<a href="{case_link(r)}">{esc(r["id"])}</a>' for r in group)
+        details.append(f"<details><summary>{label} · {len(group)}</summary>{links}</details>")
+    return table(
+        [
+            t("Task family", "任务类别"),
+            "N",
+            *NAMES,
+            t("Both", "都通过"),
+            t("Skydive only", "仅 Skydive"),
+            t("Freefall only", "仅 Freefall"),
+            t("Neither", "都未通过"),
+        ],
+        result,
+    ) + "".join(details)
+
+
+def timing(rows, t):
+    from math import ceil
+    from statistics import mean
+
+    values = []
+    for label, group in [
+        (t("All", "全部"), rows),
+        (
+            t("Both passed", "共同成功"),
+            [r for r in rows if r["done"] and r["free"] == r["sky"] == 1],
+        ),
+    ]:
+        if not group:
+            continue
+        for name, key in zip(NAMES, ("sky_ms", "free_ms"), strict=True):
+            xs = sorted(r[key] / 1000 for r in group)
+            values.append(
+                [
+                    label,
+                    name,
+                    len(xs),
+                    *[
+                        f"{v:.2f}"
+                        for v in (
+                            mean(xs),
+                            xs[ceil(len(xs) * 0.5) - 1],
+                            xs[ceil(len(xs) * 0.95) - 1],
+                        )
+                    ],
+                ]
+            )
+    return table(
+        [
+            t("Cohort", "样本"),
+            t("Product", "产品"),
+            "N",
+            t("Mean (s)", "均值（秒）"),
+            "P50 (s)",
+            "P95 (s)",
+        ],
+        values,
+    )
+
+
+def analysis(rows, t):
+    title = t("Where the gap opens", "差距集中在哪些任务")
+    intro = t(
+        "OStone groups tasks by their main interaction. Expand a family to inspect every paired run. Times cover the retained attempt, including speech playback where applicable. Earlier retries are excluded. Percentiles use nearest rank.",
+        "OStone 按主要操作为每道题分组，展开即可查看组内全部记录。耗时按最终计分的一次运行统计，语音组包含播放时间，不累加此前的重试。百分位按最近秩计算。",
+    )
+    text = f"<h2>{title}</h2><p>{intro}</p>"
+    for arm, label in zip(ARMS, t(["Text", "Speech"], ["文字", "语音"]), strict=True):
+        group = [r for r in rows if r["arm"] == arm]
+        text += f"<h3>{label}</h3>" + breakdown(group, t) + timing(group, t)
+    return text
+
+
 def sections(rows, t, digest):
     inputs = [t("Text", "文字"), t("Speech", "语音")]
     groups = [[r for r in rows if r["arm"] == arm] for arm in ARMS]
@@ -287,7 +450,7 @@ def sections(rows, t, digest):
             "两款产品各做两遍同一套英文题，一遍文字、一遍语音。页面始终显示题目，只有网页评分器给出满分才算通过。",
         )
         + "</p>",
-        "core-comparison": charts.charts(*figures) + matrix(groups),
+        "core-comparison": charts.charts(*figures) + matrix(groups) + analysis(rows, t),
         "summary": "<h2>"
         + t("Where the products diverged", "差距来自哪些题")
         + "</h2>"
