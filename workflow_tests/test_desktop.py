@@ -155,3 +155,59 @@ class NavigationPublicationTests(unittest.TestCase):
             del runs["freefall"][key]
             with self.assertRaises(ValueError):
                 report.pair(data)
+
+
+class GuestRecoveryTests(unittest.IsolatedAsyncioTestCase):
+    def test_current_adapters_are_accepted_for_every_inventory(self):
+        from ostone.desktop_report import sign, suite_info
+
+        for inventory in ROOT.glob("*.tsv"):
+            _, profiles, _ = suite_info(inventory.stem + "-1")
+            for product in ("skydive", "freefall"):
+                with self.subTest(suite=inventory.stem, product=product):
+                    profile = script["build_profile"](inventory.stem, product)
+                    self.assertIn(sign(profile), profiles[product])
+
+    async def test_no_cleanup_on_unverified_account(self):
+        from unittest.mock import Mock
+
+        guest = Mock()
+        guest.baseline.side_effect = ValueError("nonempty account")
+        with self.assertRaisesRegex(ValueError, "nonempty"):
+            await script["run_case"]("contacts", guest, b'{"id":"test"}', None, {}, None, None)
+        guest.contacts.assert_not_called()
+
+    async def test_partial_preparation_rolls_back(self):
+        from unittest.mock import Mock, call
+
+        guest = Mock()
+        guest.reminders.side_effect = [RuntimeError("quit timed out"), None]
+        with self.assertRaisesRegex(RuntimeError, "quit timed out"):
+            await script["run_case"]("reminders", guest, b'{"id":"test"}', None, {}, None, None)
+        self.assertEqual(
+            guest.reminders.call_args_list,
+            [call("test", initial=True), call("test", initial=False)],
+        )
+
+    async def test_failed_grade_survives_a_cleanup_error(self):
+        import json
+        from unittest.mock import AsyncMock, Mock, patch
+
+        guest = Mock()
+        guest.grade.side_effect = [0, 0]
+        guest.front.return_value = "Finder"
+        guest.reminders.side_effect = [None, RuntimeError("reset unavailable")]
+        task = b'{"id":"test","before_action_delay_seconds":0,"before_grading_delay_seconds":0}'
+        run = script["run_case"]
+        with (
+            TemporaryDirectory() as tmp,
+            patch.dict(
+                run.__globals__, drive=AsyncMock(return_value=("finish", [[1, "screen", "a" * 64]]))
+            ),
+        ):
+            path = Path(tmp) / "test.json"
+            with self.assertRaisesRegex(RuntimeError, "reset unavailable"):
+                await run("reminders", guest, task, path, {}, None, None)
+            row = json.loads(path.read_text())
+            self.assertEqual(row.pop("digest"), script["sign"](row))
+            self.assertEqual(row["score"], 0)

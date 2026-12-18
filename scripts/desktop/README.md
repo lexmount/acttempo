@@ -65,7 +65,7 @@ sh scripts/desktop/run.sh out/macosworld out/reminders --offline reminders
 .venv/controller/bin/python -I -m ostone.paired out/reminders/paired.json out/reminders-report
 ```
 
-One task starts with a reminder named Call him. The other four start with an empty account. Each grader reads the local store after 30 seconds. The runner removes the named fixtures and checks the empty baseline between tasks.
+One task starts with a reminder named Call him. The other four start with an empty account. Each grader reads the local store after 30 seconds. The runner records the original list ID before each task. It saves the grade before cleanup and removes additions even when the agent used an unexpected name. A changed account or a missing default list stops the run.
 
 ## Contacts
 

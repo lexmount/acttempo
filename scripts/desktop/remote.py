@@ -61,6 +61,7 @@ def valid(cmd):
 
 class Guest:
     def __init__(self, ssh):
+        self.original = None
         self.ssh = ssh
         if self.call("sysctl -n hw.model;sw_vers -productVersion") != "VirtualMac2,1\n15.7.7":
             raise ValueError("Requires the dedicated Sequoia VM")
@@ -122,8 +123,31 @@ class Guest:
             'defaults delete com.apple.Chess "$field" 2>/dev/null || true; '
             'if defaults read com.apple.Chess "$field" >/dev/null 2>&1; then exit 1; fi; done'
         )
-        if initial and key.startswith(("d516fd", "ea12a7")):
-            self.call("open -F -a Chess")
+
+    def baseline(self, suite):
+        # Arm cleanup only after checking the disposable store. Retain its original object.
+        self.original = None
+        if suite == "reminders":
+            script = """tell application "Reminders"
+if (name of accounts) is not {"Local"} or (count reminders) is not 0 or (name of lists) is not {"Reminders"} then error "Expected empty local account"
+return id of default list
+end tell"""
+        elif suite == "contacts":
+            script = """tell application "Contacts"
+if (count people) is not 1 or (count groups) is not 0 or (name of first person) is not "Managed via Tart" then error "Expected empty Tart address book"
+return id of first person
+end tell"""
+        else:
+            return
+        original = self.call("osascript -e " + shlex.quote(script))
+        if not re.fullmatch(r"[a-zA-Z0-9_:/.-]+", original):
+            raise ValueError("Invalid baseline identifier")
+        self.original = suite, original
+
+    def retained_id(self, suite):
+        if not self.original or self.original[0] != suite:
+            raise RuntimeError("Missing verified baseline")
+        return self.original[1]
 
     def reminders(self, key, *, initial):
         # Reminders may open in the background during grading. Use only the empty local store.
@@ -131,11 +155,11 @@ class Guest:
 if (name of accounts) is not {"Local"} then error "Expected local test account"
 """
         if not initial:
-            script += """repeat with fixture in {"Call him", "Easter egg", "Remember to check out at Oslo", "Bring home the cards"}
-    set labelText to contents of fixture
-    delete (every reminder whose name is labelText)
-end repeat
-if exists list "Shopping" then delete list "Shopping"
+            original = self.retained_id("reminders")
+            script += f"""if (id of default list) is not "{original}" then error "Changed local account"
+delete every reminder
+delete (every list whose id is not "{original}")
+if (name of default list) is not "Reminders" then set name of default list to "Reminders"
 """
         script += """if (count reminders) is not 0 or (name of lists) is not {"Reminders"} then error "Expected empty disposable account"
 """
@@ -146,8 +170,6 @@ if (count (every reminder whose completed is false and name is "Call him")) is n
         script += "quit\nend tell"
         self.call("osascript -e " + shlex.quote(script))
         self.call("sleep 1; if pgrep -x Reminders >/dev/null; then exit 1; fi")
-        if initial and key.startswith("e8bc0b"):
-            self.call("open -F -a Reminders")
 
     def contacts(self, key, *, initial):
         # No personal address book is a valid fixture.
@@ -155,12 +177,10 @@ if (count (every reminder whose completed is false and name is "Call him")) is n
 if not (exists (first person whose name is "Managed via Tart")) then error "Expected Tart"
 """
         if not initial:
-            script += """repeat with n in {"Ong KC","Yumi Asai","KC Ong","Asai Yumi"}
-    set testName to contents of n
-    if exists (first person whose name is testName) then delete (first person whose name is testName)
-end repeat
-if exists group "Work" then delete group "Work"
-if exists group "Shopping" then delete group "Shopping"
+            original = self.retained_id("contacts")
+            script += f"""if not (exists (first person whose id is "{original}")) then error "Missing Tart card"
+delete every group
+delete (every person whose id is not "{original}")
 save
 """
         script += """if (count people) is not 1 or (count groups) is not 0 then error "Expected empty Tart address book"
@@ -391,6 +411,75 @@ async def drive(browser, guest, task, launcher):
         await page.context.close()
 
 
+def build_profile(suite, product):
+    sky = product == "skydive"
+    src = HERE.parents[1] / "ostone" / "Launcher.swift"
+    assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", suite + ".tsv")]
+    if sky:
+        assets.append(src)
+    profile = dict(
+        product=product,
+        version="1002552" if sky else "9f629e4 " + MODEL,
+        guest="VirtualMac2,1 15.7.7",
+        code={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in assets},
+    )
+
+    return profile
+
+
+def sign(data):
+    return hashlib.sha256(json.dumps(data, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+async def run_case(suite, guest, file, path, profile, browser, launcher):
+    task = json.loads(file)
+    key = task["id"]
+    guest.reset()
+    setup = {
+        "settings": guest.preferences,
+        "chess": guest.chess,
+        "reminders": guest.reminders,
+        "contacts": guest.contacts,
+    }.get(suite)
+    guest.baseline(suite)
+    try:
+        if setup:
+            setup(key, initial=True)
+        expected = "Finder"
+        if suite in ("chess", "reminders", "contacts") and task.get("pre_command"):
+            expected = {"open -a Chess": "Chess", "open -a Reminders": "Reminders"}[
+                task["pre_command"].strip()
+            ]
+            guest.call("open -F -a " + expected)
+        await asyncio.sleep(task["before_action_delay_seconds"])
+        if guest.grade(task) != 0:
+            raise ValueError("Pre-existing success")
+        if suite in ("chess", "reminders", "contacts"):
+            if guest.front() != expected:
+                raise ValueError("Wrong initial application")
+        status, actions = await drive(browser, guest, task, launcher)
+        await asyncio.sleep(task["before_grading_delay_seconds"])
+        grade = guest.grade(task)
+        row = dict(
+            id=key,
+            profile=profile,
+            task=hashlib.sha256(file).hexdigest(),
+            actions=actions,
+            status=status,
+            score=grade,
+        )
+        row["digest"] = sign(row)
+        path.with_suffix(".tmp").write_text(json.dumps(row, indent=2))
+        path.with_suffix(".tmp").replace(path)
+        print(key, status, grade, len(actions), flush=True)
+    finally:
+        if setup:
+            try:
+                guest.reset()
+            finally:
+                setup(key, initial=False)
+
+
 async def main(args):
     import fcntl
     from contextlib import ExitStack
@@ -406,23 +495,8 @@ async def main(args):
     root = args.output.resolve()
     folder = root / args.product
     folder.mkdir(exist_ok=True, parents=True)
-    digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
     src = HERE.parents[1] / "ostone" / "Launcher.swift"
-    assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", args.suite + ".tsv")]
-    if sky:
-        assets.append(src)
-    profile = dict(
-        product=args.product,
-        version="1002552" if sky else "9f629e4 " + MODEL,
-        guest="VirtualMac2,1 15.7.7",
-        code={p.name: digest(p) for p in assets},
-    )
-
-    def sign(data):
-        return hashlib.sha256(
-            json.dumps(data, sort_keys=True, allow_nan=False).encode()
-        ).hexdigest()
-
+    profile = build_profile(args.suite, args.product)
     print("Profile", sign(profile), flush=True)
     todo = []
     for key, file in files.items():
@@ -439,7 +513,7 @@ async def main(args):
             ):
                 raise ValueError(f"Stale evidence for {key}")
         else:
-            todo.append((key, file, path))
+            todo.append((file, path))
     if not todo:
         return
     if args.offline:
@@ -463,48 +537,8 @@ async def main(args):
         os.chdir(tmp)
         async with async_playwright() as pw:
             browser = await pw.chromium.launch(channel="chrome", headless=not sky)
-            for key, file, path in todo:
-                task = json.loads(file)
-                guest.reset()
-                setup = {
-                    "settings": guest.preferences,
-                    "chess": guest.chess,
-                    "reminders": guest.reminders,
-                    "contacts": guest.contacts,
-                }.get(args.suite)
-                if setup:
-                    setup(key, initial=True)
-                try:
-                    await asyncio.sleep(task["before_action_delay_seconds"])
-                    if args.suite == "chess":
-                        expected = "Finder" if key.startswith("bdbe89") else "Chess"
-                        if guest.front() != expected:
-                            raise ValueError("Wrong initial application")
-                    if guest.grade(task) != 0:
-                        raise ValueError("Pre-existing success")
-                    if args.suite in ("reminders", "contacts"):
-                        expected = "Reminders" if key.startswith("e8bc0b") else "Finder"
-                        if guest.front() != expected:
-                            raise ValueError("Wrong initial application")
-                    status, actions = await drive(browser, guest, task, launcher)
-                    await asyncio.sleep(task["before_grading_delay_seconds"])
-                    grade = guest.grade(task)
-                finally:
-                    if setup:
-                        guest.reset()
-                        setup(key, initial=False)
-                row = dict(
-                    id=key,
-                    profile=profile,
-                    task=hashlib.sha256(file).hexdigest(),
-                    actions=actions,
-                    status=status,
-                    score=grade,
-                )
-                row["digest"] = sign(row)
-                path.with_suffix(".tmp").write_text(json.dumps(row, indent=2))
-                path.with_suffix(".tmp").replace(path)
-                print(key, status, grade, len(actions), flush=True)
+            for file, path in todo:
+                await run_case(args.suite, guest, file, path, profile, browser, launcher)
             await browser.close()
             guest.reset()
 
