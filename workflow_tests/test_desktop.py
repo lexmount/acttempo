@@ -54,13 +54,19 @@ class GuestTests(unittest.TestCase):
 
 class NavigationPublicationTests(unittest.TestCase):
     def test_navigation_drilldown_requires_complete_paired_traces(self):
+        self.check_release("navigation", 12, "PROFILES")
+
+    def test_settings_drilldown_uses_preferences_not_window_names(self):
+        self.check_release("settings", 17, "SETTINGS_PROFILES")
+
+    def check_release(self, suite, count, registry):
         import json
         from unittest.mock import patch
 
         from ostone import desktop_report as report
         from ostone.paired import build
 
-        inventory = (ROOT / "navigation.tsv").read_text()
+        inventory = (ROOT / (suite + ".tsv")).read_text()
         profiles = {}
         runs = {}
         for product in ("skydive", "freefall"):
@@ -80,15 +86,19 @@ class NavigationPublicationTests(unittest.TestCase):
                 )
                 row["digest"] = report.sign(row)
                 runs[product][key] = row
-        data = dict(edition="navigation-1", inventory=inventory, runs=runs)
-        with TemporaryDirectory() as tmp, patch.object(report, "PROFILES", profiles):
+        data = dict(edition=suite + "-1", inventory=inventory, runs=runs)
+        with TemporaryDirectory() as tmp, patch.object(report, registry, profiles):
             target = Path(tmp) / "report"
             source = Path(tmp) / "results.json"
             source.write_text(json.dumps(data))
             build(source, target)
             for lang in ("en", "zh"):
-                self.assertIn("macOSWorld", (target / lang / "index.html").read_text())
-                self.assertEqual(len(list((target / lang).glob("sys_*.html"))), 12)
+                home = (target / lang / "index.html").read_text()
+                self.assertIn("macOSWorld", home)
+                self.assertIn(str(count), home)
+                if suite == "settings":
+                    self.assertNotIn("Klee", (target / lang / "methods.html").read_text())
+                self.assertEqual(len(list((target / lang).glob("sys_*.html"))), count)
                 self.assertEqual((target / lang / "paired.json").read_bytes(), source.read_bytes())
             row["score"] = 100
             with self.assertRaises(ValueError):

@@ -17,9 +17,9 @@ ENV = {"PATH": os.defpath, "HOME": str(Path.home())}
 MODEL = "gpt-6-luna"
 
 
-def tasks(root):
+def tasks(root, suite="navigation"):
     out = {}
-    for line in (HERE / "navigation.tsv").read_text().splitlines():
+    for line in (HERE / (suite + ".tsv")).read_text().splitlines():
         relative, digest = line.split("\t")
         file = root / relative
         raw = file.read_bytes()
@@ -29,7 +29,7 @@ def tasks(root):
         if task.get("force_ec2") or task["snapshot"]["en"] != "snapshot_used_en":
             raise ValueError("Unsupported guest")
         out[task["id"]] = raw
-    if len(out) != 12:
+    if len(out) != {"navigation": 12, "settings": 17}[suite]:
         raise ValueError("Missing tasks")
     return out
 
@@ -77,6 +77,37 @@ class Guest:
         if self.front() != "Finder":
             raise RuntimeError("Guest reset failed")
 
+    def preferences(self, key, *, initial):
+        # Only the disposable guest receives these fixed commands.
+        if key[:6] in ("2c70d1", "eac769", "a3373c"):
+            volume = 71 if initial else 100
+            result = self.call(
+                f"""osascript -e 'set volume output volume {volume} without output muted' -e 'output volume of (get volume settings)'"""
+            )
+            if result != str(volume):
+                raise RuntimeError("Guest volume unavailable")
+            return
+        commands = {
+            "4fe32b": "defaults delete com.apple.dock autohide 2>/dev/null || true; killall Dock",
+            "694e8a": "defaults delete com.apple.dock mineffect 2>/dev/null || true; killall Dock",
+            "94cab5": "defaults delete -g KeyRepeat",
+            "957ae8": "defaults delete -g InitialKeyRepeat",
+            "17fed3": "defaults write com.apple.ncprefs content_visibility -int 2",
+            "2624f0": "defaults -currentHost write com.apple.screensaver idleTime -int 0",
+            "23c1ac": "defaults delete -g AppleAccentColor",
+            "bce6df": "defaults delete -g AppleAccentColor",
+            "c8973c": "defaults delete com.apple.universalaccess hoverTypingEnabled",
+            "ac8d6f": "defaults delete com.apple.universalaccess hoverTextEnabled",
+            "c9242": "defaults delete com.apple.universalaccess closeViewHotkeysEnabled",
+            "a44cfc": 'defaults write com.apple.controlcenter "NSStatusItem Visible AirDrop" -int 0',
+            "160a4b": 'defaults write com.apple.controlcenter "NSStatusItem Visible FocusModes" -int 0',
+            "ce71a": "defaults delete -g AppleInterfaceStyle",
+        }
+        command = commands[key[:6]]
+        if command.startswith("defaults delete") and ";" not in command:
+            command += " 2>/dev/null || true"
+        self.call(command)
+
     def front(self):
         return self.call(
             """osascript -e 'tell application "System Events" to get name of first process whose frontmost is true' """
@@ -114,7 +145,6 @@ async def free(page, request):
     from freefall.safety.gate import SafetyGate
     from freefall.safety.killswitch import KillSwitch
     from freefall.types import DisplayGeometry, Frame
-
 
     clock = SessionClock()
     ring = FrameRing()
@@ -290,7 +320,7 @@ async def main(args):
 
     from ostone.worker import device_lock
 
-    files = tasks(args.checkout.resolve())
+    files = tasks(args.checkout.resolve(), args.suite)
     if args.case:
         files = {args.case: files[args.case]}
     sky = args.product == "skydive"
@@ -299,7 +329,7 @@ async def main(args):
     folder.mkdir(exist_ok=True, parents=True)
     digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
     src = HERE.parents[1] / "ostone" / "Launcher.swift"
-    assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", "navigation.tsv")]
+    assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", args.suite + ".tsv")]
     if sky:
         assets.append(src)
     profile = dict(
@@ -357,12 +387,20 @@ async def main(args):
             for key, file, path in todo:
                 task = json.loads(file)
                 guest.reset()
-                await asyncio.sleep(task["before_action_delay_seconds"])
-                if guest.grade(task) != 0:
-                    raise ValueError("Pre-existing success")
-                status, actions = await drive(browser, guest, task, launcher)
-                await asyncio.sleep(task["before_grading_delay_seconds"])
-                grade = guest.grade(task)
+                settings = args.suite == "settings"
+                try:
+                    if settings:
+                        guest.preferences(key, initial=True)
+                    await asyncio.sleep(task["before_action_delay_seconds"])
+                    if guest.grade(task) != 0:
+                        raise ValueError("Pre-existing success")
+                    status, actions = await drive(browser, guest, task, launcher)
+                    await asyncio.sleep(task["before_grading_delay_seconds"])
+                    grade = guest.grade(task)
+                finally:
+                    if settings:
+                        guest.reset()
+                        guest.preferences(key, initial=False)
                 row = dict(
                     id=key,
                     profile=profile,
@@ -386,6 +424,7 @@ if __name__ == "__main__":
     p.add_argument("product", choices=["skydive", "freefall"])
     p.add_argument("--ssh", type=Path)
     p.add_argument("--case")
+    p.add_argument("--suite", choices=("navigation", "settings"), default="navigation")
     p.add_argument("--prior-profile", action="append", default=[])
     p.add_argument("--offline", action="store_true")
     args = p.parse_args()

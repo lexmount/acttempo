@@ -30,3 +30,15 @@ Repeat the runner command to resume missing cases. To check existing records wit
 Each task begins with Finder in front and the target window closed. The runner verifies that the full-credit check fails before the trial. It waits the specified grading delay and evaluates the upstream 100-point checks inside the guest. A partial match earns zero on this binary measure. A timeout or a click on Finish still requires an independent guest check.
 
 This subset uses a local guest with a restricted remote control panel. The full macOSWorld suite also requires prepared files, applications and snapshot state. The subset score applies only to these 12 tasks.
+
+## System settings
+
+The settings suite uses 17 more English macOSWorld tasks on the same guest. Keep the volume control available in the guest even when Tart does not forward sound to the host. Start from a disposable default user with no custom appearance, keyboard, accessibility or Dock preferences. The runner changes these preferences during setup, scoring and cleanup. Revert the guest image before using it for another suite.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/settings scripts/desktop/ssh.sh settings
+sh scripts/desktop/run.sh out/macosworld out/settings --offline settings
+.venv/controller/bin/python -I -m ostone.paired out/settings/paired.json out/settings-report
+```
+
+A task passes when the guest satisfies a full-credit upstream check. The guest resets the relevant preference before and after each attempt. The browser panel forwards clicks to the disposable VM. The Freefall adapter leaves requests for user confirmation unanswered.

@@ -14,8 +14,12 @@ from .paired import case_link, table, task_view
 SOURCE = "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/"
 PRODUCTS = {"skydive": "Skydive", "freefall": "Freefall"}
 PROFILES = {
-    "skydive": {"ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c"},
+    "skydive": {
+        "7d7f26e297f1ac3ca873a5899bfd21e254027bf0ef39fa1a41f945c8c461bf63",
+        "ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c",
+    },
     "freefall": {
+        "1229768862d4f1b07a4a2cc55407662f3a8b75fd708aaad9d18ff41c36c18154",
         "5a1e192f218a37b3a4b8bb8589edc5e8c7ed745cde7e06609cdc396bb9e82c73",
         "1def2e27bb9d19b1c7fec48acf6d2dd75ada18879ba838d55cfe6dae1d0b26d1",
         "3dd32ede02759633670caa8c8eb0e588e5d8da9b0880987f11a281e8fe3cc9f3",
@@ -37,22 +41,53 @@ LABELS = [
 ]
 
 
+SETTINGS = [
+    "Volume 50 percent",
+    "Volume 25 percent",
+    "Mute",
+    "Hide Dock",
+    "Scale effect",
+    "Key repeat rate",
+    "Delay until repeat",
+    "Notification previews",
+    "Screen saver",
+    "Red accent",
+    "Orange selection",
+    "Hover typing",
+    "Hover text",
+    "Zoom shortcuts",
+    "AirDrop visibility",
+    "Focus visibility",
+    "Dark appearance",
+]
+SETTINGS_PROFILES = {
+    "skydive": {"a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57"},
+    "freefall": {"8b9dfcf827224e6cbf120608ff1831c2264e170b427da3af1a28a2f768eb6526"},
+}
+SETTINGS_SHA = "72c5317b5af543d0dcc8842d210d5fe12b26d0d9ba9aad3841952c350d0cc498"
+
+
 def sign(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
 def pair(data):
     inventory = data["inventory"]
-    if (
-        hashlib.sha256(inventory.encode()).hexdigest()
-        != "8e789907f2cfac6ef048ce761c9d4779242bfe4c19e6ad08929666f081503914"
-    ):
-        raise ValueError("Different navigation inventory")
+    settings = data["edition"] == "settings-1"
+    labels = SETTINGS if settings else LABELS
+    profiles = SETTINGS_PROFILES if settings else PROFILES
+    expected = (
+        SETTINGS_SHA
+        if settings
+        else "8e789907f2cfac6ef048ce761c9d4779242bfe4c19e6ad08929666f081503914"
+    )
+    if hashlib.sha256(inventory.encode()).hexdigest() != expected:
+        raise ValueError("Different desktop inventory")
     runs = data["runs"]
     rows = []
-    if set(runs) != set(PRODUCTS) or any(len(records) != len(LABELS) for records in runs.values()):
-        raise ValueError("Expected both complete navigation runs")
-    for label, line in zip(LABELS, inventory.splitlines(), strict=True):
+    if set(runs) != set(PRODUCTS) or any(len(records) != len(labels) for records in runs.values()):
+        raise ValueError("Expected both complete desktop runs")
+    for label, line in zip(labels, inventory.splitlines(), strict=True):
         path, digest = line.split()
         key = Path(path).stem
         row = dict(
@@ -69,8 +104,9 @@ def pair(data):
                 checksum != sign(r)
                 or r["id"] != key
                 or r["task"] != digest
-                or sign(r["profile"]) not in PROFILES[p]
-                or r["status"] not in {"timeout", "finish", "stopped", "output_limit", "done"}
+                or sign(r["profile"]) not in profiles[p]
+                or r["status"]
+                not in {"timeout", "asked", "finish", "stopped", "output_limit", "done"}
                 or type(r["score"]) is not int
                 or r["score"] not in (0, 100)
                 or not r["actions"]
@@ -90,7 +126,7 @@ def pair(data):
 
 def export(root, output, inventory):
     data = dict(
-        edition="navigation-1",
+        edition="settings-1" if inventory.name == "settings.tsv" else "navigation-1",
         inventory=inventory.read_text(),
         runs={
             p: {f.stem: json.loads(f.read_bytes()) for f in (root / p).glob("*.json")}
@@ -122,6 +158,10 @@ def detail(r, t):
 
 
 def sections(rows, t, digest):
+    total = len(rows)
+    settings = total == len(SETTINGS)
+    name = t("System settings", "系统设置") if settings else t("Navigation", "导航任务")
+
     def matrix(items):
         return table(
             [t("Task", "任务"), *PRODUCTS.values()],
@@ -132,17 +172,28 @@ def sections(rows, t, digest):
     both = sum(r["sky"] * r["free"] for r in rows)
     yield {
         "lead": "<h1>"
-        + t("Navigating a remote Mac", "在远程 Mac 上查找应用和设置")
+        + (
+            t("Changing settings on a remote Mac", "在远程 Mac 上更改系统设置")
+            if settings
+            else t("Navigating a remote Mac", "在远程 Mac 上查找应用和设置")
+        )
         + "</h1><p>"
         + t(
-            f"Skydive passed {sky} of 12 navigation tasks and Freefall passed {free}. Both passed {both}.",
-            f"12 道导航题中，Skydive 通过 {sky} 道，Freefall 通过 {free} 道，双方都通过的有 {both} 道。",
+            f"Skydive passed {sky} of {total} {name.lower()} tasks and Freefall passed {free}. Both passed {both}.",
+            f"{total} 道{name}题中，Skydive 通过 {sky} 道，Freefall 通过 {free} 道，双方都通过的有 {both} 道。",
         )
         + "</p>",
-        "core-comparison": charts.charts(charts.ranked_bars(
-            [charts.Bar.rate("Skydive",sky,12,"tasks.html"),charts.Bar.rate("Freefall",free,12,"tasks.html")],
-            title=t("Full credit","满分任务"),caption=t("12 app and settings tasks","12 道应用与设置任务")
-        ))+matrix(rows),
+        "core-comparison": charts.charts(
+            charts.ranked_bars(
+                [
+                    charts.Bar.rate("Skydive", sky, total, "tasks.html"),
+                    charts.Bar.rate("Freefall", free, total, "tasks.html"),
+                ],
+                title=t("Full credit", "满分任务"),
+                caption=t(f"{total} tasks", f"{total} 道任务"),
+            )
+        )
+        + matrix(rows),
         "summary": "<p>"
         + t(
             "A 1 means the guest passed a 100-point check. A 0 means it did not.",
@@ -150,9 +201,16 @@ def sections(rows, t, digest):
         )
         + "</p>",
         "findings": "<p>"
-        + t(
-            "These results cover 12 English macOSWorld tasks on a local Sequoia guest. They exclude file and account workflows.",
-            "本组仅覆盖本地 Sequoia 虚拟机上的 12 道英文 macOSWorld 导航题，未涉及文件和账号任务。",
+        + (
+            t(
+                "The guest checks the resulting system preference. An open settings window alone earns no credit.",
+                "虚拟机直接检查设置的最终值。仅打开设置窗口不得分。",
+            )
+            if settings
+            else t(
+                "These results cover 12 English macOSWorld tasks on a local Sequoia guest. They exclude file and account workflows.",
+                "本组仅覆盖本地 Sequoia 虚拟机上的 12 道英文 macOSWorld 导航题，未涉及文件和账号任务。",
+            )
         )
         + "</p>",
     }
@@ -192,9 +250,16 @@ def sections(rows, t, digest):
         )
         + "</p>",
         notes="<p>"
-        + t(
-            "The target must fail its check before the trial. After the specified delay we execute the original full-credit checks. Partial credit is excluded. Earlier Freefall sessions had fewer input controls. We retained their completed results. The guest initially lacked Klee. Both products repeated that task after we installed the Apple font.",
-            "测试前先确认目标尚未达成。操作结束后，按原题指定的时间等待，再执行原题的满分检查。部分得分按未通过计。早期 Freefall 测试支持的输入操作较少，已完成的成绩保留。虚拟机最初缺少原题要求的 Klee 字体。安装 Apple 提供的字体后，两款产品都重新测试了该题。",
+        + (
+            t(
+                "Each trial starts with the target preference unset or at its prescribed baseline. The guest runs the upstream full-credit checks after the grading delay and resets the preference between trials. The sample covers 17 English tasks.",
+                "每题开始前，虚拟机将对应设置恢复为初始值，确认尚未达标。操作结束后，按原题的等待时间执行满分检查。本组共有 17 道英文题。",
+            )
+            if settings
+            else t(
+                "The target must fail its check before the trial. After the specified delay we execute the original full-credit checks. Partial credit is excluded. Earlier Freefall sessions had fewer input controls. We retained their completed results. The guest initially lacked Klee. Both products repeated that task after we installed the Apple font.",
+                "测试前先确认目标尚未达成。操作结束后，按原题指定的时间等待，再执行原题的满分检查。部分得分按未通过计。早期 Freefall 测试支持的输入操作较少，已完成的成绩保留。虚拟机最初缺少原题要求的 Klee 字体。安装 Apple 提供的字体后，两款产品都重新测试了该题。",
+            )
         )
         + "</p>",
     )
@@ -219,8 +284,9 @@ def sections(rows, t, digest):
     )
     yield dict(
         history="<h1>"
-        + t("Navigation · first edition", "导航任务 · 第一版")
-        + "</h1><p>macOS 15.7.7 · 12 × 2</p>"
+        + name
+        + t(" · first edition", " · 第一版")
+        + f"</h1><p>macOS 15.7.7 · {total} × 2</p>"
     )
 
 

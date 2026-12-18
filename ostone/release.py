@@ -74,8 +74,18 @@ DESKTOP_TITLES = {
 }
 
 
+SETTINGS_TITLES = {
+    "en": "Changing system settings on a remote Mac · OStone",
+    "zh": "远程 Mac 系统设置任务对比 · OStone",
+}
+
+
 def titles(edition):
-    return {"action-1": ACTION_TITLES, "navigation-1": DESKTOP_TITLES}.get(edition, TITLES)
+    return {
+        "action-1": ACTION_TITLES,
+        "navigation-1": DESKTOP_TITLES,
+        "settings-1": SETTINGS_TITLES,
+    }.get(edition, TITLES)
 
 
 def track(folder, language):
@@ -221,6 +231,13 @@ def metadata(state):
         item["evidenceSha256"] = digest
         item["urls"][lang] = BASE + "/s/" + r["slug"]
         item["versions"][lang] = r["versionId"]
+    if editions == {"settings-1"}:
+        item.update(
+            title=SETTINGS_TITLES["en"],
+            summary="Compare 17 preference changes on a local macOS Sequoia guest.",
+            benchmarkIds=["macosworld"],
+        )
+        return {"reports": {"macosworld-settings": item}}
     if editions == {"navigation-1"}:
         item.update(
             title=DESKTOP_TITLES["en"],
