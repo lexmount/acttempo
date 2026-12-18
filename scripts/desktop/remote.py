@@ -30,7 +30,10 @@ def tasks(root, suite="navigation"):
         if task.get("force_ec2") or task["snapshot"]["en"] != "snapshot_used_en":
             raise ValueError("Unsupported guest")
         out[task["id"]] = raw
-    if len(out) != {"navigation": 12, "settings": 17, "chess": 3, "reminders": 5}[suite]:
+    if (
+        len(out)
+        != {"navigation": 12, "settings": 17, "chess": 3, "reminders": 5, "contacts": 4}[suite]
+    ):
         raise ValueError("Missing tasks")
     return out
 
@@ -50,7 +53,7 @@ def valid(cmd):
         "settings",
     }:
         return True
-    if re.fullmatch(r"text [A-Za-z ]{1,48}", cmd):
+    if re.fullmatch(r"text [A-Za-z0-9 ]{1,48}", cmd):
         return True
     pos = re.fullmatch(r"(?:click|double|up|down) ([0-9]{1,4}) ([0-9]{1,3})", cmd)
     return bool(pos and int(pos[1]) < 1024 and int(pos[2]) < 768)
@@ -146,6 +149,31 @@ if (count (every reminder whose completed is false and name is "Call him")) is n
         if initial and key.startswith("e8bc0b"):
             self.call("open -F -a Reminders")
 
+    def contacts(self, key, *, initial):
+        # No personal address book is a valid fixture.
+        script = """tell application "Contacts"
+if not (exists (first person whose name is "Managed via Tart")) then error "Expected Tart"
+"""
+        if not initial:
+            script += """repeat with n in {"Ong KC","Yumi Asai","KC Ong","Asai Yumi"}
+    set testName to contents of n
+    if exists (first person whose name is testName) then delete (first person whose name is testName)
+end repeat
+if exists group "Work" then delete group "Work"
+if exists group "Shopping" then delete group "Shopping"
+save
+"""
+        script += """if (count people) is not 1 or (count groups) is not 0 then error "Expected empty Tart address book"
+"""
+        if initial and key.startswith("648247"):
+            script += """make new group with properties {name:"Shopping"}
+save
+if not (exists group "Shopping") then error "Fixture unavailable"
+"""
+        script += "quit\nend tell"
+        self.call("osascript -e " + shlex.quote(script))
+        self.call("sleep 1; if pgrep -x Contacts >/dev/null; then exit 1; fi")
+
     def front(self):
         return self.call(
             """osascript -e 'tell application "System Events" to get name of first process whose frontmost is true' """
@@ -171,6 +199,18 @@ def remote_key(key):
     if key in {f"f{i}" for i in range(1, 13)}:
         return key.upper()
     return browser_key(key)
+
+
+def terminal_status(result, history):
+    # Keep the reason category without storing typed text or planner responses.
+    if result.status != "stopped" or not re.fullmatch(r"[a-z]+ denied", result.summary or ""):
+        return result.status
+    last = history[-1] if history else ""
+    if last.endswith("(denied: the focused element is unknown (not confirmed))"):
+        return "unknown_focus"
+    if last.endswith("(not confirmed))"):
+        return "unconfirmed"
+    return "denied"
 
 
 async def free(page, request):
@@ -254,7 +294,7 @@ async def free(page, request):
                 "Planner error: "
                 + result.error.replace(os.environ["OPENAI_API_KEY"], "[redacted]")[:130]
             )
-        return result.status
+        return terminal_status(result, brain.confirmed)
     except Done:
         return "finish"
     except TimeoutError:
@@ -430,6 +470,7 @@ async def main(args):
                     "settings": guest.preferences,
                     "chess": guest.chess,
                     "reminders": guest.reminders,
+                    "contacts": guest.contacts,
                 }.get(args.suite)
                 if setup:
                     setup(key, initial=True)
@@ -441,7 +482,7 @@ async def main(args):
                             raise ValueError("Wrong initial application")
                     if guest.grade(task) != 0:
                         raise ValueError("Pre-existing success")
-                    if args.suite == "reminders":
+                    if args.suite in ("reminders", "contacts"):
                         expected = "Reminders" if key.startswith("e8bc0b") else "Finder"
                         if guest.front() != expected:
                             raise ValueError("Wrong initial application")
@@ -476,7 +517,9 @@ if __name__ == "__main__":
     p.add_argument("--ssh", type=Path)
     p.add_argument("--case")
     p.add_argument(
-        "--suite", choices=("navigation", "settings", "chess", "reminders"), default="navigation"
+        "--suite",
+        choices=("navigation", "settings", "chess", "reminders", "contacts"),
+        default="navigation",
     )
     p.add_argument("--prior-profile", action="append", default=[])
     p.add_argument("--offline", action="store_true")

@@ -10,9 +10,19 @@ script = runpy.run_path(str(ROOT / "remote.py"))
 class GuestTests(unittest.TestCase):
     def test_guest_input_is_limited_to_remote_controls(self):
         valid = script["valid"]
-        for command in ("click 0 0", "click 1023 767", "text Activity Monitor", "open", "apps"):
+        for command in (
+            "click 0 0",
+            "click 1023 767",
+            "text Activity Monitor",
+            "text 96910380",
+            "open",
+            "apps",
+        ):
             self.assertTrue(valid(command))
         for command in (
+            "text 1234\nopen",
+            "text １２３４",
+            "text " + "1" * 49,
             "click 1024 5",
             "click 1 768",
             "click -2 4",
@@ -56,6 +66,18 @@ class GuestTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             script["Guest"].grade(guest, task)
 
+    def test_stop_reason_requires_an_explicit_denial(self):
+        from types import SimpleNamespace
+
+        status = script["terminal_status"]
+        result = SimpleNamespace(status="stopped", summary="press denied")
+        history = ["press return (denied: the focused element is unknown (not confirmed))"]
+        self.assertEqual(status(result, history), "unknown_focus")
+        self.assertEqual(status(result, ["click (denied: risk (not confirmed))"]), "unconfirmed")
+        self.assertEqual(status(result, []), "denied")
+        result.summary = "Esc pressed twice"
+        self.assertEqual(status(result, history), "stopped")
+
     def test_function_keys_are_confined_to_browser_keyboard(self):
         for i in range(1, 13):
             self.assertEqual(script["remote_key"](f"f{i}"), f"F{i}")
@@ -75,6 +97,9 @@ class NavigationPublicationTests(unittest.TestCase):
 
     def test_reminders_drilldown_checks_completion(self):
         self.check_release("reminders", 5, "REMINDER_PROFILES")
+
+    def test_contacts_drilldown_checks_membership(self):
+        self.check_release("contacts", 4, "CONTACT_PROFILES")
 
     def check_release(self, suite, count, registry):
         import json

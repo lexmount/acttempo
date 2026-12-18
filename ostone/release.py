@@ -85,6 +85,10 @@ def titles(edition):
         "action-1": ACTION_TITLES,
         "navigation-1": DESKTOP_TITLES,
         "settings-1": SETTINGS_TITLES,
+        "contacts-1": {
+            "en": "Managing contacts and lists on a Mac · OStone",
+            "zh": "Mac 通讯录任务对比 · OStone",
+        },
         "reminders-1": {
             "en": "Managing reminders on a Mac · OStone",
             "zh": "Mac 提醒事项任务对比 · OStone",
@@ -243,6 +247,7 @@ def metadata(state):
         "chess-1": "Compare three Apple Chess tasks on a local macOS Sequoia guest.",
         "settings-1": "Compare 17 preference changes on a local macOS Sequoia guest.",
         "navigation-1": "Compare app and settings navigation on a local macOS Sequoia guest.",
+        "contacts-1": "Compare four tasks in Apple Contacts on a local macOS Sequoia guest.",
         "reminders-1": "Compare five tasks in Apple Reminders on a local macOS Sequoia guest.",
     }
     if len(editions) == 1 and (edition := next(iter(editions))) in summaries:
