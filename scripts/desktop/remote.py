@@ -57,6 +57,7 @@ def tasks(root, suite="navigation"):
             "snapshot_usedApps_en"
             if (DIALOGS[task["id"][:6]][0] if suite == "dialogs" else suite)
             in ("music", "editor", "quicktime")
+            or (suite == "lookup" and task["id"].startswith("09a146"))
             or (suite == "transfers" and not task["id"].startswith("9fe98f"))
             else "snapshot_used_en"
         )
@@ -81,15 +82,18 @@ def tasks(root, suite="navigation"):
             "quicktime": 5,
             "transfers": 5,
             "dialogs": len(DIALOGS),
+            "lookup": 5,
         }[suite]
     ):
         raise ValueError("Missing tasks")
     return out
 
 
-def valid(cmd, *, editor=False, calculator=False, finder=False):
+def valid(cmd, *, editor=False, calculator=False, finder=False, lookup=False):
     if not isinstance(cmd, str):
         return False
+    if lookup and cmd == "spotlight":
+        return True
     if finder and cmd in ("preview", "trash", "folder", "copy", "paste"):
         return True
     if calculator and cmd.startswith("text "):
@@ -339,6 +343,64 @@ quit
 end tell"""
         self.call("osascript -e " + shlex.quote(script))
 
+    def lookup(self, key, *, initial):
+        # A clean result must not come from an earlier copy of the file.
+        if initial:
+            self.search_file = False
+        self.call("""set -e
+defaults delete com.apple.Spotlight userHasMovedWindow 2>/dev/null || true
+defaults delete com.apple.Spotlight lastWindowPosition 2>/dev/null || true
+killall -u "$(id -u)" Spotlight 2>/dev/null || true
+sleep 1""")
+        if key.startswith(("858e1e", "4aace8")):
+            return
+        name = "Multimedia/Separated_images/png/000000.png"
+        path = "/Users/admin/Documents/000000.png"
+        if initial:
+            digest = json.loads((HERE / "fixtures.json").read_bytes())[name]
+            raw = (self.fixtures / name).read_bytes()
+            if hashlib.sha256(raw).hexdigest() != digest:
+                raise ValueError("Invalid search fixture")
+            self.call(
+                f"""set -e
+test "$HOME" = /Users/admin
+mdutil -s /System/Volumes/Data | grep -q 'Indexing enabled'
+test ! -e {path}
+test ! -L {path}
+set -C
+base64 -D > {path}""",
+                base64.b64encode(raw).decode(),
+            )
+            self.search_file = True
+            self.call(
+                f"""set -e
+mdimport {path}
+for i in {{1..30}}; do
+  if test "$(mdfind 'kMDItemFSName == "000000.png"')" = "{path}"; then exit 0; fi
+  sleep 1
+done
+exit 1""",
+                timeout=100,
+            )
+        elif self.search_file:
+            self.call(f"""set -e
+mkdir -p ~/ostone/archive.noindex
+dir=$(mktemp -d "$HOME/ostone/archive.noindex/trial.XXXXXXXX")
+if test -f {path}; then mv {path} "$dir/"; fi""")
+            self.search_file = False
+
+    def music_files(self):
+        if self.front() != "Music":
+            return False
+        return (
+            self.call("""osascript -e 'tell application "System Events" to tell process "Music"
+if (count windows) is 0 then return false
+if name of window 1 is not "Files" then return false
+return exists static text "Media Location:" of group 1 of window 1
+end tell'""")
+            == "true"
+        )
+
     def finder(self, key, *, initial):
         if initial:
             self.file_trial = None
@@ -352,8 +414,9 @@ test ! -e "$HOME/Desktop/unzipped_contents.zip"
 test ! -L "$HOME/Desktop/unzipped_contents.zip"
 ls -A "$HOME/.Trash" >/dev/null
 test ! -e "$HOME/.Trash/unzipped_contents.zip"
-mktemp -d "$HOME/ostone/trial.XXXXXXXX" """)
-            if not re.fullmatch(r"/Users/admin/ostone/trial\.[a-zA-Z0-9]+", root):
+mkdir -p "$HOME/ostone/archive.noindex"
+mktemp -d "$HOME/ostone/archive.noindex/trial.XXXXXXXX" """)
+            if not re.fullmatch(r"/Users/admin/ostone/archive\.noindex/trial\.[a-zA-Z0-9]+", root):
                 raise ValueError("Unexpected trial directory")
             self.call(
                 f"set -e; base64 -D | tar -xf - -C {root}; mv {root}/benchmark_files ~/Documents/",
@@ -769,6 +832,7 @@ async def drive(browser, guest, task, launcher, suite):
                 cmd,
                 editor=suite == "editor",
                 calculator=calc,
+                lookup=suite == "lookup",
                 finder=suite in ("finder", "quicktime", "transfers"),
             )
             or len(actions) >= 100
@@ -803,6 +867,13 @@ async def drive(browser, guest, task, launcher, suite):
     try:
         await page.expose_binding("remote", rpc)
         await page.set_content((HERE / "remote.html").read_text())
+        if suite == "lookup":
+            await page.evaluate("""() => {
+              const b=document.createElement("button");
+              b.textContent="Spotlight";
+              b.onclick=()=>act("spotlight");
+              document.querySelector("#finish").before(b);
+            }""")
         if calc:
             await page.evaluate("""() => {
               document.querySelector('input').maxLength=100;
@@ -873,7 +944,7 @@ def build_profile(suite, product):
     sky = product == "skydive"
     src = HERE.parents[1] / "ostone" / "Launcher.swift"
     assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", suite + ".tsv")]
-    if suite in ("finder", "quicktime", "transfers", "dialogs"):
+    if suite in ("finder", "quicktime", "transfers", "dialogs", "lookup"):
         assets.append(HERE / "fixtures.json")
     if sky:
         assets.append(src)
@@ -961,6 +1032,8 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
     task = json.loads(file)
     key = task["id"]
     setup_key = key
+    if suite == "lookup" and key.startswith("09a146"):
+        suite = "music"
     if suite == "dialogs":
         suite, base = DIALOGS[key[:6]]
         if suite not in ("finder", "quicktime"):
@@ -980,6 +1053,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         "finder": guest.finder,
         "quicktime": guest.quicktime,
         "transfers": guest.transfers,
+        "lookup": guest.lookup,
         "music": guest.music,
         "editor": guest.editor,
         "dock": guest.dock,
@@ -1018,6 +1092,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
             "finder",
             "quicktime",
             "transfers",
+            "lookup",
         ):
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
@@ -1048,6 +1123,8 @@ async def run_case(suite, guest, file, path, profile, browser, launcher):
         if suite == "calculator":
             row["display"] = guest.display()
             row["last_result"] = guest.call("defaults read com.apple.calculator LastResultValue")
+        if key.startswith("09a146"):
+            row["files_panel"] = guest.music_files()
         row.update(event)
         row["digest"] = sign(row)
         path.with_suffix(".tmp").write_text(json.dumps(row, indent=2))
@@ -1109,7 +1186,7 @@ async def main(args):
             stack.enter_context(device_lock())
         lease = stack.enter_context(guest_lock(args.ssh.resolve()))
         guest = Guest(args.ssh.resolve(), lease)
-        if args.suite in ("finder", "quicktime", "transfers", "dialogs"):
+        if args.suite in ("finder", "quicktime", "transfers", "dialogs", "lookup"):
             guest.fixtures = args.checkout.resolve().parent / "benchmark_files"
             guest.file_tasks = {key: json.loads(raw) for key, raw in files.items()}
         tmp = Path(stack.enter_context(tempfile.TemporaryDirectory()))
@@ -1158,6 +1235,7 @@ if __name__ == "__main__":
             "quicktime",
             "transfers",
             "dialogs",
+            "lookup",
         ),
         default="navigation",
     )

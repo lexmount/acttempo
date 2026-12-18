@@ -35,6 +35,8 @@ def coverage(checkout, root):
             freefall_score="",
             skydive_dialog="",
             freefall_dialog="",
+            freefall_files_panel="",
+            skydive_files_panel="",
             coverage="unmeasured",
             source=SOURCE + relative,
             task_sha256=sha,
@@ -62,8 +64,10 @@ def coverage(checkout, root):
                         json.loads(evidence.read_bytes()), product, key, digest, profiles, edition
                     )
                     row[product] = result["status"]
-                    if suite == "dialogs":
+                    if "dialog" in result:
                         row[product + "_dialog"] = result["dialog"]
+                    if "files_panel" in result:
+                        row[product + "_files_panel"] = result["files_panel"]
                     row[product + "_score"] = result["score"]
                     row["coverage"] = (
                         "paired" if row["coverage"] != "unmeasured" else "only " + product

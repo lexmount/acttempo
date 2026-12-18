@@ -213,6 +213,9 @@ class NavigationPublicationTests(unittest.TestCase):
     def test_reminders_drilldown_checks_completion(self):
         self.check_release("reminders", 5, "REMINDER_PROFILES")
 
+    def test_search_drilldown(self):
+        self.check_release("lookup", 5, "LOOKUP_PROFILES")
+
     def test_dialog_drilldown(self):
         self.check_release("dialogs", 18, "DIALOG_PROFILES")
 
@@ -271,7 +274,11 @@ class NavigationPublicationTests(unittest.TestCase):
                     score=100 if product == "skydive" else 0,
                     actions=[[0.25, "screen", "f" * 64]],
                 )
-                if suite == "dialogs":
+                if suite == "lookup" and key.startswith("09a146"):
+                    row["files_panel"] = False
+                if suite == "dialogs" or (
+                    suite == "lookup" and key.startswith(("8f9f1a", "4aace8"))
+                ):
                     row.update(dialog="gold")
                 if suite == "calculator":
                     row.update(display="0.5", last_result="0E+0")
@@ -302,25 +309,16 @@ class NavigationPublicationTests(unittest.TestCase):
                     )
                 if suite in ("settings", "chess"):
                     self.assertNotIn("Klee", (target / lang / "methods.html").read_text())
-                self.assertEqual(
-                    len(
-                        list(
-                            (target / lang).glob(
-                                {
-                                    "editor": "advanced-*.html",
-                                    "notes": "productivity-*.html",
-                                    "dialogs": "safety-*.html",
-                                    "transfers": "*_*-*.html",
-                                    "quicktime": "media-*.html",
-                                    "finder": "file_management-*.html",
-                                    "notebooks": "productivity-*.html",
-                                    "music": "media-*.html",
-                                }.get(suite, "sys_*.html")
-                            )
-                        )
-                    ),
-                    count,
-                )
+                sources = [line.split()[0] for line in inventory.splitlines()]
+                families = {path.split("/")[1] for path in sources}
+                pages = [
+                    f.read_text()
+                    for family in families
+                    for f in (target / lang).glob(f"{family}-*.html")
+                ]
+                self.assertEqual(len(pages), count)
+                for path in sources:
+                    self.assertEqual(sum(path in page for page in pages), 1, path)
                 self.assertEqual((target / lang / "paired.json").read_bytes(), source.read_bytes())
             row["score"] = 100
             with self.assertRaises(ValueError):

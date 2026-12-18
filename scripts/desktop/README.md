@@ -169,3 +169,13 @@ The dialogs suite pairs 18 tasks with the same starting conditions as their undi
 ```sh
 sh scripts/desktop/run.sh out/macosworld out/results/dialogs scripts/desktop/ssh.sh dialogs
 ```
+
+## Spotlight and Music settings
+
+Use the disposable guest with Spotlight indexing enabled on the system and data volumes. The file search tasks use the original 000000.png from the Finder download. Leave Documents/000000.png absent. Keep previous copies outside the search index. The runner moves trial files into archive.noindex and checks for one exact search result before the agent starts.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/lookup scripts/desktop/ssh.sh lookup
+```
+
+Two of the five tasks add a distracting dialog. Music labels the storage setting “Media Location” on the test image. The original check looks for “Music Media folder location”. The task page and coverage CSV show whether Music displayed its Files panel alongside the upstream score.

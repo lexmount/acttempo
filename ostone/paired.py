@@ -690,6 +690,7 @@ def build(source, output):
         "quicktime-1",
         "transfers-1",
         "dialogs-1",
+        "lookup-1",
     )
     if desktop:
         from .desktop_report import pair
