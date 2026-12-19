@@ -1540,6 +1540,17 @@ end tell'""")
                 setup(setup_key, initial=False)
 
 
+def compatible_profile(current, saved, approved):
+    if saved == current:
+        return True
+    if sign(saved) not in approved:
+        return False
+    expected = dict(current, code=saved["code"])
+    if current["product"] == "skydive":
+        expected["version"] = saved["version"]
+    return saved == expected
+
+
 async def main(args):
     import fcntl
     from contextlib import ExitStack
@@ -1569,11 +1580,7 @@ async def main(args):
                 if (
                     sig in WITHDRAWN
                     or sign(data) != sig
-                    or {**data["profile"], "code": profile["code"]} != profile
-                    or (
-                        data["profile"] != profile
-                        and sign(data["profile"]) not in args.prior_profile
-                    )
+                    or not compatible_profile(profile, data["profile"], args.prior_profile)
                     or data["task"] != hashlib.sha256(file).hexdigest()
                     or data["id"] != key
                 ):

@@ -567,6 +567,17 @@ class NavigationPublicationTests(unittest.TestCase):
 
 
 class GuestRecoveryTests(unittest.IsolatedAsyncioTestCase):
+    def test_recover_an_approved_old_build_only_for_the_same_guest_and_product(self):
+        current = script["build_profile"]("navigation", "skydive")
+        prior = dict(current, version="1002552", code={"adapter": "previous"})
+        approved = {script["sign"](prior)}
+        compatible = script["compatible_profile"]
+        self.assertTrue(compatible(current, prior, approved))
+        self.assertFalse(compatible(current, prior, set()))
+        self.assertFalse(compatible(current, dict(prior, version="unknown"), approved))
+        self.assertFalse(compatible(dict(current, guest="other"), prior, approved))
+        self.assertFalse(compatible(dict(current, product="freefall"), prior, approved))
+
     def test_current_adapters_are_accepted_for_every_inventory(self):
         from ostone.desktop_report import sign, suite_info
 
