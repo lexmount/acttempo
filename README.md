@@ -73,7 +73,7 @@ The export checks 520 records against the HTML and recording hashes, the exact p
 
 ### Check Skydive audio output
 
-Use the test VM with Screen & System Audio Recording access and the official Full-Duplex-Bench recordings. By default the probe plays human interruptions 5, 11 and 14 through the test microphone. The full run covers all 890 recordings. A completed probe in the same output directory is reused when its audio and runner match. ScreenCaptureKit measures output attributed to the Skydive app. Silence on this route leaves stop latency undefined. Other output processes may use a different route.
+Use the test VM or a Mac reserved for foreground testing (`OSTONE_FOREGROUND=1`) with Screen & System Audio Recording access and the official Full-Duplex-Bench recordings. By default the probe plays human interruptions 5, 11 and 14 through the test microphone. The full run covers all 890 recordings. A completed probe in the same output directory is reused when its audio and runner match. ScreenCaptureKit measures output attributed to the Skydive app. Silence on this route leaves stop latency undefined. Other output processes may use a different route.
 
 ```sh
 .venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --all --preflight
@@ -106,6 +106,17 @@ done
 ```
 
 The report command also works offline on a saved evidence pack. It requires 200 captures per cohort. To check one recording, use `python -I -m ostone.playback score user_interruption ../captures --ids 1` in the controller environment. The timing covers Freefall's realtime backend and Swift player. It excludes physical speaker acoustics and the full app's internal transport. A text response never qualifies as a stop.
+
+## Compare playback on the same 400 interruptions
+
+Use the Skydive captures from `--interruptions` and both Freefall cohorts. These commands verify the evidence offline and build the English and Chinese reports. A recording without verified overlap contributes to output detection only.
+
+```sh
+py=.venv/controller/bin/python
+"$py" -I scripts/check-voice.py ../fdb ../voice --interruptions --offline
+"$py" -I -m ostone.acoustic_pair ../captures ../voice ../acoustics.json
+"$py" -I -m ostone.paired ../acoustics.json ../speech-report
+```
 
 ## Run offline checks
 

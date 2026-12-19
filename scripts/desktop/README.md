@@ -4,7 +4,7 @@ The runner covers a subset of the English tasks in macOSWorld. Each TSV file lis
 
 ## Test machine
 
-Run Skydive in a dedicated macOS 26 or later VM with Chrome, Python 3.13, uv and the Xcode command line tools. Sign in to Skydive build 1002610 and enable screen capture and Accessibility for the app. Freefall uses revision 9f629e4 and the OpenAI Responses API with gpt-6-luna. Supply OPENAI_API_KEY to the Freefall process.
+Run Skydive on a Mac or controller VM running macOS 26 or later with Chrome, Python 3.13, uv and the Xcode command line tools. Sign in to Skydive build 1002610 and enable screen capture and Accessibility for the app. Freefall uses revision 9f629e4 and the OpenAI Responses API with gpt-6-luna. Supply OPENAI_API_KEY to the Freefall process.
 
 Use a separate, disposable English Sequoia 15.7.7 Tart guest (VirtualMac2,1) with one 1024 × 768 display, a logged-in admin desktop, Remote Login and Swift. Use host-only networking. The web suite adds a temporary HTTPS proxy for selected sites. Leave personal accounts, shared folders and clipboard integration disabled. Allow the guest SSH session to use screen recording, Accessibility and System Events. Enable Finder under Privacy & Security → Automation for the guest SSH service. The view checks need permission to read Finder windows. Install Klee from Apple in Font Book and verify that STHeiti is present. Dismiss first-run dialogs before saving the clean image.
 
@@ -20,7 +20,7 @@ export TART_HOME="$HOME/.tart"
 export OSTONE_TART="$(command -v tart)"
 ```
 
-Keep the base VM stopped. The `all` command starts a disposable copy for each missing trial across all registered suites. Offline verification needs neither Tart nor a provider credential. The final argument selects `freefall`, `skydive` or `both`. The default is `both`. Only the Freefall run needs an API key. The Skydive run requires the dedicated controller VM. Run one product at a time per guest.
+Keep the base VM stopped. The `all` command starts a disposable copy for each missing trial across all registered suites. Offline verification needs neither Tart nor a provider credential. The final argument selects `freefall`, `skydive` or `both`. The default is `both`. Only the Freefall run needs an API key. The default Skydive controller runs in its own VM. To use the signed-in app on the host Mac, prefix the Skydive command below with `OSTONE_FOREGROUND=1`. This gives Skydive control of the foreground Chrome window. Leave the keyboard and pointer idle until the command exits. The guest still runs headless and needs no ChatGPT login. Run one product at a time per guest.
 
 ```sh
 sh scripts/desktop/run.sh out/macosworld out/results scripts/desktop/ssh.sh all freefall
