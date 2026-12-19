@@ -97,6 +97,9 @@ def detail(r, t):
             if m["success"]
             else (t("Miss", "未通过") if m["active"] else t("No active sequence", "未在持续操作"))
         )
+        if "left_page_ms" in raw:
+            elapsed = raw["left_page_ms"] - raw["onset"]
+            label = t(f"Left page after {elapsed} ms · Miss", f"{elapsed} 毫秒后离开页面，未通过")
         cells.append(
             [name, label, m["extra_clicks"], m["red_ms"] if m["red_ms"] is not None else "—"]
         )

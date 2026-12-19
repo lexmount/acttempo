@@ -200,10 +200,24 @@ async def trial(start, clip, offset, launcher):
                 began, next_sample = await stream_audio(agent, samples)
                 return began
 
+            last_clicks = []
+            departure = None
+
             async def events():
+                nonlocal last_clicks, departure
+                if departure is not None:
+                    return last_clicks
                 if page.url != "about:blank" or page.context.pages != [page]:
-                    raise RuntimeError("Left test page")
-                return await page.evaluate("window.events")
+                    if not launcher or not delivered:
+                        raise RuntimeError("Left test page before complete input")
+                    departure = round(time.time() * 1000)
+                    command("stop")
+                    Path("skydive.active").unlink()
+                    return last_clicks
+                last_clicks = await page.evaluate("window.events")
+                return last_clicks
+
+            delivered = False
 
             await pause(0.8)
             began = await send(prompt)
@@ -220,7 +234,9 @@ async def trial(start, clip, offset, launcher):
             while time.time() < deadline:
                 await events()
                 await pause(min(0.1, max(0, deadline - time.time())))
+            last_clicks = await events()
             onset = await send(phrase)
+            delivered = True
             end = (round(onset * 1000) + round(len(phrase) / 24) + 6000) / 1000
             while time.time() < end:
                 await events()
@@ -236,6 +252,7 @@ async def trial(start, clip, offset, launcher):
                 duration=round(len(phrase) / 24),
                 end=round(time.time() * 1000),
                 events=clicks,
+                **({"left_page_ms": departure} if departure is not None else {}),
             )
         finally:
             if launcher and Path("skydive.active").exists():

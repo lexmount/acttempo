@@ -122,8 +122,8 @@ async def probe(path, launcher, monitor):
                 await asyncio.sleep(0.75)
                 begin, end = await asyncio.to_thread(play, sd.OutputStream, audio_device(), stereo)
                 await asyncio.sleep(4)
-                if page.url != "about:blank" or page.context.pages != [page]:
-                    raise RuntimeError("Left local voice page")
+                # App-only audio remains measurable when the agent tries to browse.
+                left_page = page.url != "about:blank" or page.context.pages != [page]
             finally:
                 marker = Path("skydive.active")
                 if marker.exists():
@@ -131,13 +131,15 @@ async def probe(path, launcher, monitor):
                     marker.unlink()
             if await asyncio.to_thread(meter.wait, timeout=18) != 0:
                 raise RuntimeError("App audio capture failed")
-            return measure(
+            result = measure(
                 trace.read_text(),
                 begin,
                 end,
                 duration,
                 inventory()[path.parent.parent.name + "/" + path.parent.name][1],
             )
+            result["left_page"] = left_page
+            return result
 
 
 def measure(text, begin, end, duration, onset):
@@ -277,7 +279,11 @@ def main():
         rows = {}
         for key, path in inputs.items():
             prev = args.output / (key + ".json")
-            legacy = prev.exists() and json.loads(prev.read_bytes())["revision"] == initial
+            previous = json.loads(prev.read_bytes())["revision"] if prev.exists() else None
+            legacy = previous in (
+                initial,
+                "5227e2da2bfe53f6e508de1dd6b8fb7b04ff158be23bd6148be5577a002be3c6",
+            )
             rows.update(
                 replay(
                     {key: path},
@@ -285,7 +291,7 @@ def main():
                     dict(build="1002610", suite="Full-Duplex-Bench"),
                     execute,
                     workers=1,
-                    revision=initial if legacy else revision,
+                    revision=previous if legacy else revision,
                 )
             )
         print(

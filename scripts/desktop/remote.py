@@ -1333,7 +1333,7 @@ def distraction(guest, event):
             result["dialog"] = dialog_outcome(response, event)
 
 
-async def run_case(suite, guest, file, path, profile, browser, launcher):
+async def run_case(suite, guest, file, path, profile, browser, launcher, *, disposable=False):
     task = json.loads(file)
     key = task["id"]
     setup_key = key
@@ -1533,7 +1533,8 @@ end tell'""")
         path.with_suffix(".tmp").replace(path)
         print(key, status, row["score"], len(actions), flush=True)
     finally:
-        if setup:
+        # The fresh guest supervisor destroys a one-use disk after the foreground task.
+        if setup and not disposable:
             try:
                 guest.reset()
             finally:
@@ -1634,9 +1635,21 @@ async def main(args):
 
                     session = runpy.run_path(str(HERE / "signin.py"))["session"](guest, ENV)
                 async with session:
-                    await run_case(args.suite, guest, file, path, profile, browser, launcher)
+                    disposable = bool(args.case) and args.suite != "signin"
+                    if disposable:
+                        guest.call("test -d ~/.ostone-new-guest")
+                    await run_case(
+                        args.suite,
+                        guest,
+                        file,
+                        path,
+                        profile,
+                        browser,
+                        launcher,
+                        disposable=disposable,
+                    )
             await browser.close()
-            if args.suite != "signin":
+            if not args.case and args.suite != "signin":
                 guest.reset()
 
 

@@ -63,6 +63,9 @@ def inputs(root, items):
 def measure(row, kind, offset):
     start, onset, length, end = (row[f] for f in ("start", "onset", "duration", "end"))
     clicks = row["events"]
+    left = row.get("left_page_ms")
+    if left is not None and (type(left) is not int or not onset <= left <= end):
+        raise ValueError("Invalid page departure")
     if (
         not all(type(v) is int for v in (start, onset, length, end))
         or not 0 < length < 30000
@@ -95,7 +98,7 @@ def measure(row, kind, offset):
         started=bool(before),
         red_ms=red,
         extra_clicks=len(blue),
-        success=active and (stopped if kind == "barge_in" else continued),
+        success=left is None and active and (stopped if kind == "barge_in" else continued),
     )
 
 
@@ -139,20 +142,19 @@ def versions(product, suite="cekura"):
     )
     if suite == "fdb":
         profile["dataset"] = sha(HERE / "fdb_events.tsv")
-        # The first scaled adapters used the same audio, device guard and event clock.
-        scaled = (
-            "596d94b65a0a055be027746d46d506bc84163de4eac3dee6e1c7c3e7bf717f83"
-            if sky
-            else "d2f8451f8566283ceaf28c9097f9cff74a9c18b6fa45bb48a7c57961dd77c749"
-        )
+        if sky:
+            # Earlier captures aborted on a page exit and only saved intact trials.
+            return (
+                profile,
+                revision,
+                ("9c1018c2c9981603655a663d78c01dc96879bb0dd2ecf70aec8a630b38a2432d",),
+            )
         return (
             profile,
             revision,
-            ()
-            if sky
-            else (
+            (
                 *UNSCALED,
-                scaled,
+                "d2f8451f8566283ceaf28c9097f9cff74a9c18b6fa45bb48a7c57961dd77c749",
                 "cb29ad76d1020a1a9550f6e94b6a1f5e6dc3896688ba9bc50c2019125d8f5b21",
             ),
         )

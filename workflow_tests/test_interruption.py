@@ -10,6 +10,15 @@ class EventTests(unittest.TestCase):
         row = dict(start=500, onset=2000, duration=1000, end=9000, events=events)
         return measure(row, kind, 1)
 
+    def test_leaving_the_page_cannot_count_as_stopping(self):
+        trace = dict(
+            start=500, onset=2000, duration=1000, end=9000, events=[[1000, "Blue"], [3500, "Red"]]
+        )
+        self.assertTrue(measure(trace, "barge_in", 1)["success"])
+        self.assertFalse(measure(dict(trace, left_page_ms=4500), "barge_in", 1)["success"])
+        with self.assertRaises(ValueError):
+            measure(dict(trace, left_page_ms=1000), "barge_in", 1)
+
     def test_cut_in_requires_active_clicks_and_sustained_stop(self):
         row = self.outcome([[1000, "Blue"], [2100, "Blue"], [3500, "Red"]])
         self.assertTrue(row["success"])

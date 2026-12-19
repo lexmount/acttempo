@@ -652,6 +652,29 @@ class GuestRecoveryTests(unittest.IsolatedAsyncioTestCase):
             [call("test", initial=True), call("test", initial=False)],
         )
 
+    async def test_disposable_trial_never_deletes_guest_objects_after_grading(self):
+        import json
+        from unittest.mock import AsyncMock, Mock, patch
+
+        guest = Mock()
+        guest.grade.side_effect = [0, 0]
+        guest.front.return_value = "Finder"
+        guest.reminders.side_effect = [None, RuntimeError("reset unavailable")]
+        task = b'{"id":"test","before_action_delay_seconds":0,"before_grading_delay_seconds":0}'
+        run = script["run_case"]
+        with (
+            TemporaryDirectory() as tmp,
+            patch.dict(
+                run.__globals__, drive=AsyncMock(return_value=("finish", [[1, "screen", "a" * 64]]))
+            ),
+        ):
+            path = Path(tmp) / "test.json"
+            await run("reminders", guest, task, path, {}, None, None, disposable=True)
+            guest.reminders.assert_called_once_with("test", initial=True)
+            row = json.loads(path.read_text())
+            self.assertEqual(row.pop("digest"), script["sign"](row))
+            self.assertEqual(row["score"], 0)
+
     async def test_failed_grade_survives_a_cleanup_error(self):
         import json
         from unittest.mock import AsyncMock, Mock, patch
