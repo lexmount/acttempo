@@ -4,10 +4,10 @@ import argparse
 import hashlib
 import json
 import os
-import shutil
 import tempfile
 import time
 from http.client import IncompleteRead
+from importlib.metadata import distribution
 from pathlib import Path
 from urllib.error import URLError
 
@@ -240,7 +240,14 @@ def package(source, folder, language):
             entry((root / language / "index.html").read_text(), language)
         )
         for name in ("NOTICE", "LICENSE"):
-            shutil.copyfile(Path(__file__).resolve().parents[1] / name, root / (name + ".txt"))
+            checkout = Path(__file__).resolve().parents[1]
+            if (checkout / "pyproject.toml").is_file():
+                text = (checkout / name).read_text()
+            else:
+                text = distribution("ostone").read_text("licenses/" + name)
+            if not text:
+                raise ValueError(f"Missing OStone {name}")
+            (root / (name + ".txt")).write_text(text)
 
         def check():
             if (root / language / "paired.json").read_bytes() != source.read_bytes():
