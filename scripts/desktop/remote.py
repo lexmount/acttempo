@@ -1045,8 +1045,8 @@ async def drive(browser, guest, task, launcher, suite):
         )
     )
 
-    async def read():
-        raw = await asyncio.wait_for(pipe.stdout.readline(), 12)
+    async def read(timeout=12):
+        raw = await asyncio.wait_for(pipe.stdout.readline(), timeout)
         if not raw:
             raise RuntimeError("Guest closed")
         return raw.decode().strip()
@@ -1100,7 +1100,8 @@ async def drive(browser, guest, task, launcher, suite):
                 result = "ok"
             else:
                 pipe.stdin.write((cmd + "\n").encode())
-                result = await read()
+                # Guest.swift injects up to 512 characters at 50 ms per key.
+                result = await read(35 if cmd.startswith("source ") else 12)
             if result == "unavailable":
                 return None
             if result != "ok":
@@ -1207,7 +1208,11 @@ async def drive(browser, guest, task, launcher, suite):
         closed = True
         if page.url != "about:blank" or page.context.pages != [page]:
             raise RuntimeError("Left page")
-        await asyncio.wait_for(page.evaluate("() => {window.done=true;return window.queue}"), 15)
+        # Only drain an in-flight command and its final frame after the input deadline.
+        await asyncio.wait_for(
+            page.evaluate("() => {window.done=true;return window.queue}"),
+            50 if suite == "authoring" else 15,
+        )
         return status, actions
     finally:
         closed = True
