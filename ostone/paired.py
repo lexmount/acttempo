@@ -713,6 +713,11 @@ def build(source, output):
         from .desktop_report import pair
 
         rows = pair(data)
+    elif isinstance(data, dict) and data.get("edition") == "fdb-acoustic-1":
+        from . import acoustic_pair
+
+        action = acoustic_pair.EDITION
+        rows = acoustic_pair.rows(data)
     elif action:
         from .action_report import pair
 
@@ -771,6 +776,13 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
         render_detail = desktop_report.detail
         stamp = desktop_report.copy_for(rows[0]["edition"], t)[0]
         suite = "macOSWorld"
+    elif action == "fdb-acoustic-1":
+        from . import acoustic_pair
+
+        pages = acoustic_pair.sections(rows, t, digest)
+        render_detail = acoustic_pair.detail
+        stamp = t("Playback interruption", "语音打断")
+        suite = "Full-Duplex-Bench"
     elif action:
         from . import action_report
 

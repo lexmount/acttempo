@@ -83,6 +83,10 @@ SETTINGS_TITLES = {
 def titles(edition):
     return {
         "action-1": ACTION_TITLES,
+        "fdb-acoustic-1": {
+            "en": "Measuring speech interruption on Full-Duplex-Bench · OStone",
+            "zh": "Full-Duplex-Bench 语音打断与停声延迟 · OStone",
+        },
         "fdb-action-1": {
             "en": "When agents stop clicking on Full-Duplex-Bench · OStone",
             "zh": "Full-Duplex-Bench 操作打断评测 · OStone",
@@ -336,6 +340,13 @@ def metadata(state):
             benchmarkIds=["macosworld"],
         )
         return {"reports": {"macosworld-" + edition.removesuffix("-1"): item}}
+    if editions == {"fdb-acoustic-1"}:
+        item.update(
+            title=titles("fdb-acoustic-1")["en"],
+            summary="Measure audio output and verified stops on 400 spoken interruptions.",
+            benchmarkIds=["full-duplex-bench"],
+        )
+        return {"reports": {"fdb-acoustic": item}}
     if editions == {"fdb-action-1"}:
         item.update(
             title=titles("fdb-action-1")["en"],
