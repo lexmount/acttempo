@@ -599,8 +599,8 @@ base64 -D > {path}""",
             self.search_file = True
             self.call(
                 f"""set -e
-mdimport {path}
-for i in {{1..30}}; do
+for i in {{1..80}}; do
+  case "$i" in 1|31|61) mdimport {path} ;; esac
   if test "$(mdfind 'kMDItemFSName == "000000.png"')" = "{path}"; then exit 0; fi
   sleep 1
 done
