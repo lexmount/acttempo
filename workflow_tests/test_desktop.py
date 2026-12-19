@@ -726,6 +726,8 @@ class DesktopGraderTests(unittest.TestCase):
                 cmd = f"""(echo 'Not authorized to send Apple events to Finder. (-1743)' >&2) 2>/dev/null | grep -q column || echo {verdict}"""
                 with self.assertRaisesRegex(RuntimeError, "permission"):
                     guest.grade({"grading_command": [[cmd, 100]]})
+                with self.assertRaisesRegex(RuntimeError, "timed out"):
+                    guest.grade({"grading_command": [[f"echo '(-1712)' >&2; echo {verdict}", 100]]})
             self.assertEqual(guest.grade({"grading_command": [["echo False", 100]]}), 0)
             self.assertEqual(guest.grade({"grading_command": [["echo True", 100]]}), 100)
 

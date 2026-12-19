@@ -197,6 +197,8 @@ class Guest:
             timeout=timeout,
             capture_output=True,
         )
+        if "(-1712)" in result.stderr:
+            raise RuntimeError("Guest Apple event timed out")
         if any(
             error in result.stderr
             for error in (
@@ -846,7 +848,9 @@ end tell"""
             if points != 100:
                 continue
             # A shell pipeline can hide an Apple Events denial behind either verdict.
-            value = self.call(command.replace("2>/dev/null", ""))
+            check = command.replace("2>/dev/null", "")
+            # Let Apple Events report its own timeout before closing the SSH connection.
+            value = self.call(check, timeout=75) if "osascript" in check else self.call(check)
             answer = value.splitlines()[-1].strip().lower() if value else ""
             if answer == "true":
                 return 100
