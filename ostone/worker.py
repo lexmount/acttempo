@@ -20,14 +20,16 @@ def code_id():
 
 
 def require_vm():
-    # A process lock cannot exclude a person using the same desktop.
+    # A foreground session requires a per-process opt-in.
     try:
         model = subprocess.check_output(
             ["/usr/sbin/sysctl", "-n", "hw.model"], text=True, timeout=5, stderr=subprocess.DEVNULL
         ).strip()
     except (OSError, subprocess.SubprocessError) as exc:
         raise RuntimeError("Cannot verify a dedicated macOS VM") from exc
-    if not model.startswith("VirtualMac"):
+    if not model.startswith("VirtualMac") and not (
+        model.startswith("Mac") and os.environ.get("OSTONE_FOREGROUND") == "1"
+    ):
         raise RuntimeError("Live device access requires a dedicated macOS VM")
 
 

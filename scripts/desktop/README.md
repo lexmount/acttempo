@@ -4,7 +4,7 @@ The runner covers a subset of the English tasks in macOSWorld. Each TSV file lis
 
 ## Test machine
 
-Run Skydive in a dedicated macOS 26 or later VM with Chrome, Python 3.13, uv and the Xcode command line tools. Sign in to Skydive build 1002552 and enable screen capture and Accessibility for the app. Freefall uses revision 9f629e4 and the OpenAI Responses API with gpt-6-luna. Supply OPENAI_API_KEY to the Freefall process.
+Run Skydive in a dedicated macOS 26 or later VM with Chrome, Python 3.13, uv and the Xcode command line tools. Sign in to Skydive build 1002610 and enable screen capture and Accessibility for the app. Freefall uses revision 9f629e4 and the OpenAI Responses API with gpt-6-luna. Supply OPENAI_API_KEY to the Freefall process.
 
 Use a separate, disposable English Sequoia 15.7.7 Tart guest (VirtualMac2,1) with one 1024 × 768 display, a logged-in admin desktop, Remote Login and Swift. Use host-only networking. The web suite adds a temporary HTTPS proxy for selected sites. Leave personal accounts, shared folders and clipboard integration disabled. Allow the guest SSH session to use screen recording, Accessibility and System Events. Enable Finder under Privacy & Security → Automation for the guest SSH service. The view checks need permission to read Finder windows. Install Klee from Apple in Font Book and verify that STHeiti is present. Dismiss first-run dialogs before saving the clean image.
 
@@ -205,6 +205,14 @@ sh scripts/desktop/run.sh out/macosworld out/results/cold scripts/desktop/ssh.sh
 ```
 
 The launcher clones the disk and firmware into a temporary Tart home. It disables clipboard sharing, audio and graphics on the host, restricts the guest network to the host, and waits for Finder. The SSH wrapper receives each copy’s current address in OSTONE_GUEST_IP. A one-use directory in the guest prevents a second trial on the same copy. The launcher removes the copy after the worker exits. A restart skips recorded tasks and runs the offline verifier at the end.
+
+### Foreground controller
+
+If Skydive is signed in on the Mac that hosts Tart, reserve the desktop for the duration of the run. The controller uses the foreground Chrome window and can move the pointer. The task applications and files stay in disposable guests. The default command uses the isolated controller described below.
+
+```sh
+OSTONE_FOREGROUND=1 sh scripts/desktop/run.sh out/macosworld out/results scripts/desktop/ssh.sh all skydive
+```
 
 ### Skydive controller
 

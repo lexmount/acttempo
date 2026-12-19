@@ -141,7 +141,7 @@ async def trial(start, clip, offset, launcher):
     prompt, phrase = read_speech(start), read_speech(clip)
 
     def command(action):
-        return subprocess.check_output([launcher, action], timeout=10, text=True).strip()
+        return subprocess.check_output([launcher, action], timeout=18, text=True).strip()
 
     def play(samples):
         import numpy as np

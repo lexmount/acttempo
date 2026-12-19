@@ -71,6 +71,9 @@ if __name__ == "__main__":
     worker = scripts.parent / ".venv/worker/bin/python"
     python = [sys.executable, "-I"]
     clean = dict(HOME=str(Path.home()), PATH=os.defpath)
+    sky_env = clean.copy()
+    if options and os.getenv("OSTONE_FOREGROUND") == "1":
+        sky_env["OSTONE_FOREGROUND"] = "1"
     live = python + ["-m", "ostone.interruption", audio, output]
     raise SystemExit(
         supervise(
@@ -79,7 +82,7 @@ if __name__ == "__main__":
                 [
                     (
                         live + [product, "--worker", worker, *options],
-                        clean
+                        sky_env
                         if product == "skydive"
                         else dict(clean, OPENAI_API_KEY=os.environ["OPENAI_API_KEY"]),
                     )

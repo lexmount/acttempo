@@ -1119,7 +1119,10 @@ async def drive(browser, guest, task, launcher, suite):
         return data
 
     def launch(action):
-        return subprocess.check_output([launcher, action], text=True, env=ENV, timeout=10).strip()
+        launcher_env = dict(ENV, OSTONE_FOREGROUND=os.getenv("OSTONE_FOREGROUND", ""))
+        return subprocess.check_output(
+            [launcher, action], text=True, env=launcher_env, timeout=10
+        ).strip()
 
     start = time.monotonic()
     try:
@@ -1252,7 +1255,7 @@ def build_profile(suite, product):
         assets.append(src)
     profile = dict(
         product=product,
-        version="1002552" if sky else "9f629e4 " + MODEL,
+        version="1002610" if sky else "9f629e4 " + MODEL,
         guest="VirtualMac2,1 15.7.7",
         code={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in assets},
     )

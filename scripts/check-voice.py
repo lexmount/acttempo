@@ -85,7 +85,7 @@ async def probe(path, launcher, monitor):
     from ostone.worker import require_vm
 
     def command(action):
-        return subprocess.check_output([launcher, action], text=True, timeout=10).strip()
+        return subprocess.check_output([launcher, action], text=True, timeout=18).strip()
 
     require_vm()
     audio_device()
@@ -190,12 +190,28 @@ def measure(text, begin, end, duration, onset):
     return result
 
 
+def select_clips(all_clips, interruptions):
+    if all_clips:
+        return list(inventory())
+    if interruptions:
+        return [
+            f"{suite}/{i}"
+            for i in range(1, 201)
+            for suite in (SUITE, "synthetic_user_interruption")
+        ]
+    return [f"{SUITE}/{i}" for i in CLIPS]
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("audio", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--worker", type=Path)
-    p.add_argument("--all", action="store_true", help="Use all 890 pinned input recordings")
+    selection = p.add_mutually_exclusive_group()
+    selection.add_argument(
+        "--interruptions", action="store_true", help="Use both 200-clip Freefall cohorts"
+    )
+    selection.add_argument("--all", action="store_true", help="Use all 890 pinned input recordings")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--preflight", action="store_true")
     mode.add_argument("--offline", action="store_true")
@@ -206,7 +222,7 @@ def main():
     from ostone.batch import replay
     from ostone.worker import device_lock
 
-    keys = list(inventory()) if args.all else [f"{SUITE}/{i}" for i in CLIPS]
+    keys = select_clips(args.all, args.interruptions)
     inputs = {key.replace("/", "-"): input_path(args.audio, key) for key in keys}
     if args.preflight:
         samples = 0
@@ -218,6 +234,8 @@ def main():
         p.error("Live capture needs --worker")
     sources = [Path(package).with_name("Launcher.swift"), HERE / "measure-output.swift"]
     env = {"HOME": str(Path.home()), "PATH": os.defpath}
+    if os.getenv("OSTONE_FOREGROUND") == "1":
+        env["OSTONE_FOREGROUND"] = "1"
     with nullcontext() if args.offline else device_lock(), tempfile.TemporaryDirectory() as tmp:
         launcher, monitor = [Path(tmp) / k for k in ("launcher", "monitor")]
         if not args.offline:
@@ -225,7 +243,7 @@ def main():
                 subprocess.run(["/usr/bin/swiftc", source, "-o", target], check=True, timeout=60)
             version = subprocess.check_output([launcher, "version"], text=True, timeout=10).strip()
 
-            if version != "1002552":
+            if version != "1002610":
                 raise ValueError("Unexpected Skydive build")
 
         def execute(path):
@@ -253,14 +271,23 @@ def main():
                         subprocess.run([launcher, "stop"], env=env, check=True, timeout=10)
                 return json.loads(raw)
 
-        rows = replay(
-            inputs,
-            args.output,
-            dict(build="1002552", suite="Full-Duplex-Bench"),
-            execute,
-            workers=1,
-            revision=canonical_json_sha256([file_sha256(f) for f in [*sources, __file__]]),
-        )
+        # The initial three probes used the same capture and analysis code.
+        initial = "333a6e4b9c689486a5b26fa0c09f5ac30cf2720fc4a82ca360a6dfb3a9ac8d93"
+        revision = canonical_json_sha256([file_sha256(f) for f in [*sources, __file__]])
+        rows = {}
+        for key, path in inputs.items():
+            prev = args.output / (key + ".json")
+            legacy = prev.exists() and json.loads(prev.read_bytes())["revision"] == initial
+            rows.update(
+                replay(
+                    {key: path},
+                    args.output,
+                    dict(build="1002610", suite="Full-Duplex-Bench"),
+                    execute,
+                    workers=1,
+                    revision=initial if legacy else revision,
+                )
+            )
         print(
             json.dumps(
                 dict(

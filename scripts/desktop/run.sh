@@ -40,7 +40,7 @@ if [ "$disposable" = 1 ] && [ "$3" != --offline ] && [ -z "${OSTONE_CASE:-}" ]; 
   done
   exec sh "$0" "$checkout" "$output" --offline "$suite" "$product"
 fi
-if [ "$3" != --offline ] && [ "$product" = skydive ] && [ "$disposable" = 1 ] && [ "${OSTONE_GUEST_IP:-}" != 127.0.0.1 ]; then
+if [ "$3" != --offline ] && [ "$product" = skydive ] && [ "$disposable" = 1 ] && [ "${OSTONE_FOREGROUND:-}" != 1 ] && [ "${OSTONE_GUEST_IP:-}" != 127.0.0.1 ]; then
   unset OPENAI_API_KEY
   exec "$controller" -I "$scripts/controller.py" "$checkout" "$output" "$suite"
 fi
@@ -70,6 +70,6 @@ if [ "$product" != skydive ]; then
 fi
 unset OPENAI_API_KEY
 profiles=$(prior_profiles skydive)
-env -i HOME="$HOME" PATH=/usr/bin:/bin OSTONE_GUEST_IP="${OSTONE_GUEST_IP:-}" "$worker" -I "$scripts/remote.py" "$checkout" "$output" skydive --suite "$suite" "$@" $profiles
+env -i HOME="$HOME" PATH=/usr/bin:/bin OSTONE_FOREGROUND="${OSTONE_FOREGROUND:-}" OSTONE_GUEST_IP="${OSTONE_GUEST_IP:-}" "$worker" -I "$scripts/remote.py" "$checkout" "$output" skydive --suite "$suite" "$@" $profiles
 [ "$product" = both ] || exit 0
 "$controller" -I -m ostone.desktop_report "$output" "$output/paired.json" --inventory "$scripts/$suite.tsv"

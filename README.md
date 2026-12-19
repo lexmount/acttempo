@@ -78,6 +78,7 @@ Use the test VM with Screen & System Audio Recording access and the official Ful
 ```sh
 .venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --all --preflight
 .venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --worker .venv/worker/bin/python
+.venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --interruptions --worker .venv/worker/bin/python
 .venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --all --worker .venv/worker/bin/python
 .venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --all --offline
 ```
@@ -271,6 +272,8 @@ Unpack the public [Full-Duplex-Bench](https://github.com/DanielLin94144/Full-Dup
 sh scripts/setup-standalone.sh
 sh scripts/run-interruptions.sh ../fdb out/fdb-events --suite fdb
 ```
+
+Skydive build 1002610 can also run on a Mac reserved for foreground tests. Prefix the command with `OSTONE_FOREGROUND=1`. Keep Chrome in front and BlackHole 2ch as the input. The runner waits for the microphone control before sending the first recording. The same option works with `scripts/check-voice.py` to measure audio output. These commands share an exclusive device lock.
 
 The command checks 498 caller clips, collects both products and writes paired.json only after all records pass validation. A restart uses the stored evidence. To check one product offline, run the following command with either product name.
 

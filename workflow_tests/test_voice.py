@@ -6,6 +6,22 @@ measure = runpy.run_path(str(Path(__file__).parents[1] / "scripts/check-voice.py
 
 
 class TestCapture(unittest.TestCase):
+    def test_interruption_comparison_uses_both_complete_cohorts(self):
+        select = runpy.run_path(str(Path(__file__).parents[1] / "scripts/check-voice.py"))[
+            "select_clips"
+        ]
+        paired = select(False, True)
+        self.assertEqual(len(paired), 400)
+        self.assertEqual(
+            set(paired),
+            {
+                f"{source}/{i}"
+                for source in ("user_interruption", "synthetic_user_interruption")
+                for i in range(1, 201)
+            },
+        )
+        self.assertTrue(set(select(False, False)) < set(paired) < set(select(True, False)))
+
     def sample(self, peak=0):
         return ["ready,100,20", *[f"{20 + i / 50},0.02,{peak}" for i in range(-30, 211)], "end"]
 
