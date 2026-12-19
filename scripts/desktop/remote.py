@@ -848,6 +848,8 @@ end tell"""
             if points != 100:
                 continue
             # A shell pipeline can hide an Apple Events denial behind either verdict.
+            if 'tell application "QuickTime Player" to get rate of document 1' in command:
+                self.call("echo close-playback-menu | ~/ostone/guest")
             check = command.replace("2>/dev/null", "")
             # Let Apple Events report its own timeout before closing the SSH connection.
             value = self.call(check, timeout=75) if "osascript" in check else self.call(check)

@@ -64,6 +64,19 @@ while let line = readLine() {
     usleep(300000)
     key(13,[.maskCommand,.maskAlternate])
     usleep(500000)
+  case "close-playback-menu":
+    // QuickTime blocks Apple events while a popup or its submenu is tracking.
+    for _ in 0..<2 {
+      guard let app = NSWorkspace.shared.frontmostApplication,
+        app.bundleIdentifier == "com.apple.QuickTimePlayerX",
+        let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]],
+        windows.contains(where: {
+          $0[kCGWindowOwnerPID as String] as? Int32 == app.processIdentifier &&
+            $0[kCGWindowLayer as String] as? Int32 == CGWindowLevelForKey(.popUpMenuWindow)
+        }) else { break }
+      key(53)
+      usleep(250000)
+    }
   case "screen": print(try picture()); fflush(stdout); continue
   case "apps", "utilities":
     NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == "com.apple.finder" })?.activate(options: [])
