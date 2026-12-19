@@ -70,6 +70,12 @@ if [ "$product" != skydive ]; then
 fi
 unset OPENAI_API_KEY
 profiles=$(prior_profiles skydive)
-env -i HOME="$HOME" PATH=/usr/bin:/bin OSTONE_FOREGROUND="${OSTONE_FOREGROUND:-}" OSTONE_GUEST_IP="${OSTONE_GUEST_IP:-}" "$worker" -I "$scripts/remote.py" "$checkout" "$output" skydive --suite "$suite" "$@" $profiles
+helper=$HOME/.ssh/ostone-screen-auth
+if [ "$suite" = signin ] && [ -n "${OSTONE_SCREEN_HELPER:-}" ]; then
+  helper=$OSTONE_SCREEN_HELPER
+fi
+env -i HOME="$HOME" PATH=/usr/bin:/bin OSTONE_FOREGROUND="${OSTONE_FOREGROUND:-}" \
+  OSTONE_GUEST_IP="${OSTONE_GUEST_IP:-}" OSTONE_SCREEN_HELPER="$helper" \
+  "$worker" -I "$scripts/remote.py" "$checkout" "$output" skydive --suite "$suite" "$@" $profiles
 [ "$product" = both ] || exit 0
 "$controller" -I -m ostone.desktop_report "$output" "$output/paired.json" --inventory "$scripts/$suite.tsv"
