@@ -9,7 +9,7 @@ import os
 import subprocess
 import tempfile
 import time
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 
@@ -23,8 +23,24 @@ def clone(source, target):
         raise OSError(code, os.strerror(code))
 
 
+class BootExit(RuntimeError):
+    pass
+
+
 @contextmanager
 def fresh(tart, home, name, ssh):
+    # macOS may need time to release the last host-only interface.
+    with ExitStack() as stack:
+        try:
+            ip = stack.enter_context(boot(tart, home, name, ssh))
+        except BootExit:
+            time.sleep(90)
+            ip = stack.enter_context(boot(tart, home, name, ssh))
+        yield ip
+
+
+@contextmanager
+def boot(tart, home, name, ssh):
     if not name or name.startswith((".", "-")) or "/" in name:
         raise ValueError("Expected a local guest name")
     base = home / "vms" / name
@@ -63,7 +79,7 @@ def fresh(tart, home, name, ssh):
                 deadline = time.monotonic() + 160
                 while time.monotonic() < deadline:
                     if proc.poll() is not None:
-                        raise RuntimeError("Disposable VM exited before login")
+                        raise BootExit("Disposable VM exited before login")
                     try:
                         ip = ipaddress.IPv4Address(
                             subprocess.check_output(

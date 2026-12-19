@@ -761,6 +761,31 @@ class FreshGuestTests(unittest.TestCase):
             ):
                 self.fail("Started a copy of a running guest")
 
+    def test_boot_retry_cannot_replay_a_started_task(self):
+        from contextlib import contextmanager
+        from unittest.mock import patch
+
+        helper = runpy.run_path(str(ROOT / "fresh.py"))
+        entered = []
+
+        @contextmanager
+        def boot(*args):
+            entered.append(args)
+            if len(entered) == 1:
+                raise helper["BootExit"]("no network")
+            yield "192.168.128.2"
+
+        with (
+            patch.dict(helper["fresh"].__wrapped__.__globals__, boot=boot),
+            patch("time.sleep") as sleep,
+            self.assertRaisesRegex(helper["BootExit"], "in trial"),
+            helper["fresh"]("tart", "home", "base", "ssh") as ip,
+        ):
+            self.assertEqual(ip, "192.168.128.2")
+            raise helper["BootExit"]("in trial")
+        self.assertEqual(len(entered), 2)
+        sleep.assert_called_once()
+
     def test_disallow_linked_disk(self):
         helper = runpy.run_path(str(ROOT / "fresh.py"))
         with TemporaryDirectory() as tmp:
