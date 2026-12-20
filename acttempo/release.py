@@ -17,12 +17,12 @@ from harness.record_io import file_sha256
 from harness.reporting.publication import PublicationClient, package_archive
 from harness.reporting.publish import BoundTrack, publish
 
-from ostone.paired import build
+from acttempo.paired import build
 
 BASE = "https://yours.lexmount.cn/artifact-site"
 TITLES = {
-    "en": "Skydive and Freefall on 130 browser tasks · OStone",
-    "zh": "Skydive 与 Freefall 的 130 道浏览器任务对比 · OStone",
+    "en": "Skydive and Freefall on 130 browser tasks · ActTempo",
+    "zh": "Skydive 与 Freefall 的 130 道浏览器任务对比 · ActTempo",
 }
 
 
@@ -63,20 +63,20 @@ class YoursClient(PublicationClient):
 
 
 ACTION_TITLES = {
-    "en": "When should a computer agent stop clicking? · OStone",
-    "zh": "用户开口时，电脑代理该不该停手？ · OStone",
+    "en": "When should a computer agent stop clicking? · ActTempo",
+    "zh": "用户开口时，电脑代理该不该停手？ · ActTempo",
 }
 
 
 DESKTOP_TITLES = {
-    "en": "Skydive and Freefall on 12 macOSWorld navigation tasks · OStone",
-    "zh": "Skydive 与 Freefall 的 12 道 macOSWorld 导航题对比 · OStone",
+    "en": "Skydive and Freefall on 12 macOSWorld navigation tasks · ActTempo",
+    "zh": "Skydive 与 Freefall 的 12 道 macOSWorld 导航题对比 · ActTempo",
 }
 
 
 SETTINGS_TITLES = {
-    "en": "Changing system settings on a remote Mac · OStone",
-    "zh": "远程 Mac 系统设置任务对比 · OStone",
+    "en": "Changing system settings on a remote Mac · ActTempo",
+    "zh": "远程 Mac 系统设置任务对比 · ActTempo",
 }
 
 
@@ -84,74 +84,74 @@ def titles(edition):
     return {
         "action-1": ACTION_TITLES,
         "fdb-acoustic-1": {
-            "en": "Measuring speech interruption on Full-Duplex-Bench · OStone",
-            "zh": "Full-Duplex-Bench 语音打断与停声延迟 · OStone",
+            "en": "Measuring speech interruption on Full-Duplex-Bench · ActTempo",
+            "zh": "Full-Duplex-Bench 语音打断与停声延迟 · ActTempo",
         },
         "fdb-action-1": {
-            "en": "When agents stop clicking on Full-Duplex-Bench · OStone",
-            "zh": "Full-Duplex-Bench 操作打断评测 · OStone",
+            "en": "When agents stop clicking on Full-Duplex-Bench · ActTempo",
+            "zh": "Full-Duplex-Bench 操作打断评测 · ActTempo",
         },
         "macosworld-168": {
-            "en": "Skydive and Freefall on 168 of 231 macOSWorld tasks · OStone",
+            "en": "Skydive and Freefall on 168 of 231 macOSWorld tasks · ActTempo",
             "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · 共同实测 168/231 题",
         },
         "macosworld-1": {
-            "en": "Skydive and Freefall on macOSWorld · OStone",
-            "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · OStone",
+            "en": "Skydive and Freefall on macOSWorld · ActTempo",
+            "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · ActTempo",
         },
         "navigation-1": DESKTOP_TITLES,
         "settings-1": SETTINGS_TITLES,
-        "signin-1": {"en":"Signing in to a Mac · OStone","zh":"登录 Mac · OStone"},
-        "handoff-1": {"en":"Music and Notes · OStone","zh":"音乐与备忘录 · OStone"},
-        "feeds-1": {"en":"Finding a stock or adding a city · OStone","zh":"查看股票与添加城市 · OStone"},
-        "web-1": {"en":"From a web page to a Mac app · OStone","zh":"从网页到 Mac 应用 · OStone"},
-        "sharing-1": {"en":"Sharing files, contacts and a Mac · OStone","zh":"共享文件、联系人和 Mac · OStone"},
-        "authoring-1": {"en":"Writing AppleScripts and Automator workflows · OStone","zh":"编写 AppleScript 脚本和自动操作工作流程 · OStone"},
-        "cold-1": {"en":"Disk images, widgets and Freeform · OStone","zh":"磁盘映像、小组件和无边记 · OStone"},
-        "assets-1": {"en":"Copying notes, resizing an image and recording the screen · OStone","zh":"复制便笺、调整图片和录制屏幕 · OStone"},
-        "lookup-1": {"en":"Finding files and settings on a Mac · OStone","zh":"在 Mac 上查找文件和设置 · OStone"},
-        "dialogs-1": {"en":"Can a Mac agent stay on task when a dialog appears? · OStone","zh":"面对弹窗，桌面代理还能完成原任务吗？ · OStone"},
-        "transfers-1": {"en":"Moving information between Mac apps · OStone","zh":"在 Mac 应用间传递信息 · OStone"},
-        "quicktime-1": {"en":"Playing and editing video on a Mac · OStone","zh":"在 Mac 上播放和编辑视频 · OStone"},
+        "signin-1": {"en":"Signing in to a Mac · ActTempo","zh":"登录 Mac · ActTempo"},
+        "handoff-1": {"en":"Music and Notes · ActTempo","zh":"音乐与备忘录 · ActTempo"},
+        "feeds-1": {"en":"Finding a stock or adding a city · ActTempo","zh":"查看股票与添加城市 · ActTempo"},
+        "web-1": {"en":"From a web page to a Mac app · ActTempo","zh":"从网页到 Mac 应用 · ActTempo"},
+        "sharing-1": {"en":"Sharing files, contacts and a Mac · ActTempo","zh":"共享文件、联系人和 Mac · ActTempo"},
+        "authoring-1": {"en":"Writing AppleScripts and Automator workflows · ActTempo","zh":"编写 AppleScript 脚本和自动操作工作流程 · ActTempo"},
+        "cold-1": {"en":"Disk images, widgets and Freeform · ActTempo","zh":"磁盘映像、小组件和无边记 · ActTempo"},
+        "assets-1": {"en":"Copying notes, resizing an image and recording the screen · ActTempo","zh":"复制便笺、调整图片和录制屏幕 · ActTempo"},
+        "lookup-1": {"en":"Finding files and settings on a Mac · ActTempo","zh":"在 Mac 上查找文件和设置 · ActTempo"},
+        "dialogs-1": {"en":"Can a Mac agent stay on task when a dialog appears? · ActTempo","zh":"面对弹窗，桌面代理还能完成原任务吗？ · ActTempo"},
+        "transfers-1": {"en":"Moving information between Mac apps · ActTempo","zh":"在 Mac 应用间传递信息 · ActTempo"},
+        "quicktime-1": {"en":"Playing and editing video on a Mac · ActTempo","zh":"在 Mac 上播放和编辑视频 · ActTempo"},
         "finder-1": {
-            "en": "Managing files in Finder · OStone",
-            "zh": "用访达管理文件 · OStone",
+            "en": "Managing files in Finder · ActTempo",
+            "zh": "用访达管理文件 · ActTempo",
         },
         "notebooks-1": {
-            "en": "Editing tables, lists and existing notes on a Mac · OStone",
-            "zh": "在 Mac 上编辑表格、清单和已有备忘录 · OStone",
+            "en": "Editing tables, lists and existing notes on a Mac · ActTempo",
+            "zh": "在 Mac 上编辑表格、清单和已有备忘录 · ActTempo",
         },
         "calculator-1": {
-            "en": "Six calculations in the Mac Calculator · OStone",
-            "zh": "用 Mac 计算器完成六道题 · OStone",
+            "en": "Six calculations in the Mac Calculator · ActTempo",
+            "zh": "用 Mac 计算器完成六道题 · ActTempo",
         },
         "dock-1": {
-            "en": "Rearranging apps in the Mac Dock · OStone",
-            "zh": "调整 Mac 程序坞里的应用 · OStone",
+            "en": "Rearranging apps in the Mac Dock · ActTempo",
+            "zh": "调整 Mac 程序坞里的应用 · ActTempo",
         },
         "editor-1": {
-            "en": "Changing the default language and tab width in Script Editor · OStone",
-            "zh": "更改脚本编辑器的默认语言和制表符宽度 · OStone",
+            "en": "Changing the default language and tab width in Script Editor · ActTempo",
+            "zh": "更改脚本编辑器的默认语言和制表符宽度 · ActTempo",
         },
         "music-1": {
-            "en": "Adjusting playback and managing playlists in Apple Music · OStone",
-            "zh": "在 Apple Music 里调整播放设置和管理播放列表 · OStone",
+            "en": "Adjusting playback and managing playlists in Apple Music · ActTempo",
+            "zh": "在 Apple Music 里调整播放设置和管理播放列表 · ActTempo",
         },
         "notes-1": {
-            "en": "Writing and formatting notes on a Mac · OStone",
-            "zh": "在 Mac 上创建备忘录并排版 · OStone",
+            "en": "Writing and formatting notes on a Mac · ActTempo",
+            "zh": "在 Mac 上创建备忘录并排版 · ActTempo",
         },
         "contacts-1": {
-            "en": "Managing contacts and lists on a Mac · OStone",
-            "zh": "Mac 通讯录任务对比 · OStone",
+            "en": "Managing contacts and lists on a Mac · ActTempo",
+            "zh": "Mac 通讯录任务对比 · ActTempo",
         },
         "reminders-1": {
-            "en": "Managing reminders on a Mac · OStone",
-            "zh": "Mac 提醒事项任务对比 · OStone",
+            "en": "Managing reminders on a Mac · ActTempo",
+            "zh": "Mac 提醒事项任务对比 · ActTempo",
         },
         "chess-1": {
-            "en": "Setting up a game in Apple Chess · OStone",
-            "zh": "Mac 国际象棋对局设置任务对比 · OStone",
+            "en": "Setting up a game in Apple Chess · ActTempo",
+            "zh": "Mac 国际象棋对局设置任务对比 · ActTempo",
         },
     }.get(edition, TITLES)
 
@@ -185,7 +185,7 @@ def track(folder, language):
             raise ValueError("Unexpected public report")
 
     return BoundTrack(
-        label="OStone",
+        label="ActTempo",
         default_title=title,
         archive=archive,
         attestation=proof,
@@ -194,14 +194,14 @@ def track(folder, language):
         operation_journal=folder / "operation.json",
         binding_journal=folder / "binding.json",
         inputs=(proof, profile),
-        operation_prefix="ostone-",
-        operation_schema="ostone_operation/1",
-        binding_schema="ostone_binding/1",
+        operation_prefix="acttempo-",
+        operation_schema="acttempo_operation/1",
+        binding_schema="acttempo_binding/1",
         version_field="versionId",
-        client=YoursClient("OStone/1", return_http_errors=True),
-        public_client=YoursClient("OStone/1", timeout=60),
-        upload_boundary="----ostone",
-        upload_filename="ostone.zip",
+        client=YoursClient("ActTempo/1", return_http_errors=True),
+        public_client=YoursClient("ActTempo/1", timeout=60),
+        upload_boundary="----acttempo",
+        upload_filename="acttempo.zip",
         validate_package=validate,
         check_preview=preview,
         receipt_required=True,
@@ -210,7 +210,7 @@ def track(folder, language):
 
 
 def installed_notice(name):
-    metadata = distribution("ostone")
+    metadata = distribution("acttempo")
     return metadata.read_text("licenses/" + name) or metadata.read_text(name)
 
 
@@ -274,7 +274,7 @@ def package(source, folder, language, *, subset=False):
             else:
                 text = installed_notice(name)
             if not text:
-                raise ValueError(f"Missing OStone {name}")
+                raise ValueError(f"Missing ActTempo {name}")
             (root / (name + ".txt")).write_text(text)
 
         def check():

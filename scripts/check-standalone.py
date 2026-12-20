@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from ostone.playback import inventory
+from acttempo.playback import inventory
 
 with tempfile.TemporaryDirectory() as tmp:
     suite = "synthetic_user_interruption"
@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     def check(*args):
         return subprocess.run(
-            [sys.executable, "-I", "-m", "ostone.playback", "score", suite, tmp, *args],
+            [sys.executable, "-I", "-m", "acttempo.playback", "score", suite, tmp, *args],
             cwd=tmp,
             env={"PATH": tmp, "HOME": tmp},
             capture_output=True,
@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as tmp:
     import os
     from unittest.mock import patch
 
-    from ostone.worker import device_lock, invoke
+    from acttempo.worker import device_lock, invoke
 
     for tool in ("desktop/remote.py", "desktop/coverage.py", "check-voice.py"):
         subprocess.run(
@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory() as tmp:
         "recordings",
     ):
         subprocess.run(
-            [sys.executable, "-I", "-m", "ostone." + cli, "--help"],
+            [sys.executable, "-I", "-m", "acttempo." + cli, "--help"],
             cwd=tmp,
             env={"PATH": tmp, "HOME": tmp},
             check=True,
@@ -89,7 +89,7 @@ with tempfile.TemporaryDirectory() as tmp:
             f"#!{sys.executable} -I\n"
             + """
 import json,sys,os
-assert sys.argv[1:]==["-I","-m","ostone.worker"]
+assert sys.argv[1:]==["-I","-m","acttempo.worker"]
 _,kind,_=json.load(sys.stdin)
 assert os.environ["PATH"]==os.defpath
 assert "HOST_SECRET" not in os.environ
@@ -102,9 +102,9 @@ print('{"ok":true}')
             if not invoke(probe, kind)["ok"]:
                 raise RuntimeError("Bad worker environment")
 
-    import ostone
+    import acttempo
 
-    installed = Path(ostone.__file__).parent
+    installed = Path(acttempo.__file__).parent
     for name in (
         "interruptions.tsv",
         "Voice.swift",

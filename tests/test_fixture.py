@@ -1,6 +1,6 @@
 import unittest
 
-from ostone.fixture import CASES, MODES, evaluate
+from acttempo.fixture import CASES, MODES, evaluate
 
 
 class TrialTests(unittest.TestCase):

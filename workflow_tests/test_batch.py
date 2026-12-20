@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ostone.batch import replay
+from acttempo.batch import replay
 
 
 class BatchTests(unittest.TestCase):

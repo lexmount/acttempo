@@ -1,8 +1,8 @@
 import unittest
 
-from ostone.acoustic_pair import app_levels
-from ostone.callers import callers
-from ostone.recordings import delivery
+from acttempo.acoustic_pair import app_levels
+from acttempo.callers import callers
+from acttempo.recordings import delivery
 
 
 class RecordingTests(unittest.TestCase):

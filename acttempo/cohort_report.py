@@ -184,7 +184,7 @@ def sections(rows, t, digest, profiles):
         for label, g in zip(labels, groups, strict=True)
     )
     yield {
-        "lead": "<small>OSTONE　/　MINIWOB++　/　CHROME</small><h1>"
+        "lead": "<small>ACTTEMPO　/　MINIWOB++　/　CHROME</small><h1>"
         + t(
             "Skydive and Freefall on 130 browser tasks",
             "Skydive 与 Freefall 的 130 道浏览器任务对比",
@@ -295,8 +295,8 @@ def sections(rows, t, digest, profiles):
         + t("Rebuild the report", "复算报告")
         + '</h1><a href="paired.json">paired.json</a> · SHA-256<br>'
         + digest
-        + "<pre>sh scripts/setup-standalone.sh\n.venv/controller/bin/python -I -m ostone.paired paired.json report</pre>",
-        "notes": '<a href="https://github.com/lexmount/ostone">OStone</a> · <a href="https://github.com/lexmount/ostone/releases/tag/miniwob-inputs-v1">WAV</a>',
+        + "<pre>sh scripts/setup-standalone.sh\n.venv/controller/bin/python -I -m acttempo.paired paired.json report</pre>",
+        "notes": '<a href="https://github.com/lexmount/acttempo">ActTempo</a> · <a href="https://github.com/lexmount/acttempo/releases/tag/miniwob-inputs-v1">WAV</a>',
     }
     yield {
         "history": "<h1>"

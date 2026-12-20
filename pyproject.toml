@@ -1,5 +1,5 @@
 [project]
-name = "ostone"
+name = "acttempo"
 version = "0.1.0"
 description = "Computer use and multimodal agent evaluation"
 requires-python = ">=3.11"
@@ -8,10 +8,10 @@ readme = "README.md"
 keywords = ["computer-use", "agent-evaluation", "multimodal-agents", "voice-agents", "benchmark"]
 
 [project.urls]
-Homepage = "https://lexmount-ostone.pages.dev/"
-Repository = "https://github.com/lexmount/ostone"
-Issues = "https://github.com/lexmount/ostone/issues"
-Reports = "https://github.com/lexmount/ostone-site"
+Homepage = "https://lexmount-acttempo.pages.dev/"
+Repository = "https://github.com/lexmount/acttempo"
+Issues = "https://github.com/lexmount/acttempo/issues"
+Reports = "https://github.com/lexmount/acttempo-site"
 
 [tool.ruff]
 line-length = 100
@@ -23,7 +23,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["ostone"]
+packages = ["acttempo"]
 
 [tool.setuptools.package-data]
-ostone = ["Voice.swift", "Launcher.swift", "fdb.tsv", "callers.tsv", "fdb_events.tsv", "wob.tsv", "miniwob.tsv", "interruptions.tsv"]
+acttempo = ["Voice.swift", "Launcher.swift", "fdb.tsv", "callers.tsv", "fdb_events.tsv", "wob.tsv", "miniwob.tsv", "interruptions.tsv"]

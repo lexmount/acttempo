@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from ostone.interruption import inputs, inventory, measure
+from acttempo.interruption import inputs, inventory, measure
 
 
 class EventTests(unittest.TestCase):
@@ -68,7 +68,7 @@ class TransportTests(unittest.TestCase):
     def test_overlapping_response_is_retained_and_lost_connection_is_rejected(self):
         from types import SimpleNamespace
 
-        from ostone.action_live import conflicts
+        from acttempo.action_live import conflicts
 
         metrics = SimpleNamespace(errors=["conversation_already_has_active_response"])
         agent = SimpleNamespace(metrics=metrics, closed=False, loops=[])
@@ -82,7 +82,7 @@ class TransportTests(unittest.TestCase):
             conflicts(agent)
 
     def test_incomplete_pair_rejected_even_if_both_sides_match(self):
-        from ostone.action_report import pair
+        from acttempo.action_report import pair
 
         with self.assertRaises(ValueError):
             pair({"edition": "action-1", "runs": {"skydive": {}, "freefall": {}}})
@@ -94,9 +94,9 @@ class EvidenceTests(unittest.TestCase):
 
         from harness.record_io import canonical_json_sha256 as sign
 
-        from ostone.action_report import pair
-        from ostone.interruption import versions
-        from ostone.release import package, track
+        from acttempo.action_report import pair
+        from acttempo.interruption import versions
+        from acttempo.release import package, track
 
         data = {"edition": "action-1", "runs": {}}
         for product in ("skydive", "freefall"):
@@ -131,7 +131,7 @@ class EvidenceTests(unittest.TestCase):
                 self.assertNotIn("MiniWoB", report.default_title)
         with self.assertRaises(ValueError):
             pair(dict(data, outcomes={}))
-        from ostone.action_report import cue
+        from acttempo.action_report import cue
 
         def english(en, _zh):
             return en
@@ -157,12 +157,12 @@ class RevisionTests(unittest.TestCase):
     def test_controller_change_invalidates_both_workers(self):
         from unittest.mock import patch
 
-        from ostone.interruption import sha, versions
+        from acttempo.interruption import sha, versions
 
         for product in ("skydive", "freefall"):
             _, original, _ = versions(product)
             with patch(
-                "ostone.interruption.sha",
+                "acttempo.interruption.sha",
                 lambda path: "0" * 64 if path.name == "interruption.py" else sha(path),
             ):
                 _, current, history = versions(product)
@@ -263,7 +263,7 @@ raise SystemExit(run([[([sys.executable,"-c",sys.argv[2]],None)]]))
 
 class DuplexEvents(unittest.TestCase):
     def test_paired_audio_retains_both_schedules(self):
-        from ostone.interruption import events, versions
+        from acttempo.interruption import events, versions
 
         clips = events()
         for i in range(1, 201):
@@ -285,9 +285,9 @@ class FullDuplexReportTests(unittest.TestCase):
 
         from harness.record_io import canonical_json_sha256 as sign
 
-        from ostone.interruption import events, versions
-        from ostone.paired import build
-        from ostone.release import titles
+        from acttempo.interruption import events, versions
+        from acttempo.paired import build
+        from acttempo.release import titles
 
         data = {"edition": "fdb-action-1", "runs": {}}
         for product in ("skydive", "freefall"):

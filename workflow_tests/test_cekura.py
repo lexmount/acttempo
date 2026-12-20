@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from ostone.batch import replay
+from acttempo.batch import replay
 
 
 class DisconnectTest(unittest.TestCase):
@@ -54,7 +54,7 @@ class DisconnectTest(unittest.TestCase):
             patch("asyncio.sleep", lambda _: sleep(0)),
             tempfile.TemporaryDirectory() as tmp,
         ):
-            from ostone.cekura import call
+            from acttempo.cekura import call
 
             path = Path(tmp) / "input.flac"
             path.touch()

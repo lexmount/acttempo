@@ -8,7 +8,7 @@ Run Skydive on a Mac or controller VM running macOS 26 or later with Chrome, Pyt
 
 Use a separate, disposable English Sequoia 15.7.7 Tart guest (VirtualMac2,1) with one 1024 × 768 display, a logged-in admin desktop, Remote Login and Swift. Use host-only networking. The web suite adds a temporary HTTPS proxy for selected sites. Leave personal accounts, shared folders and clipboard integration disabled. Allow the guest SSH session to use screen recording, Accessibility and System Events. Enable Finder under Privacy & Security → Automation for the guest SSH service. The view checks need permission to read Finder windows. Install Klee from Apple in Font Book and verify that STHeiti is present. Dismiss first-run dialogs before saving the clean image.
 
-The example SSH wrapper expects the guest on 192.168.128.2, a dedicated key at ~/.ssh/ostone-guest and a verified guest host key in ~/.ssh/ostone-known-hosts. If provisioning differs, supply a wrapper that accepts one shell command, preserves stdin and checks the guest host key. Use only a trusted, disposable guest.
+The example SSH wrapper expects the guest on 192.168.128.2, a dedicated key at ~/.ssh/acttempo-guest and a verified guest host key in ~/.ssh/acttempo-known-hosts. If provisioning differs, supply a wrapper that accepts one shell command, preserves stdin and checks the guest host key. Use only a trusted, disposable guest.
 
 ## Run from the repository root
 
@@ -17,10 +17,10 @@ sh scripts/setup-standalone.sh
 git clone https://github.com/showlab/macosworld.git out/macosworld
 git -C out/macosworld checkout e2ca8334b3765537e5c1c428ce57990248a1bb5f
 export TART_HOME="$HOME/.tart"
-export OSTONE_TART="$(command -v tart)"
+export ACTTEMPO_TART="$(command -v tart)"
 ```
 
-Keep the base VM stopped. The `all` command starts a disposable copy for each missing trial across all registered suites. Offline verification needs neither Tart nor a provider credential. The final argument selects `freefall`, `skydive` or `both`. The default is `both`. Only the Freefall run needs an API key. The default Skydive controller runs in its own VM. To use the signed-in app on the host Mac, prefix the Skydive command below with `OSTONE_FOREGROUND=1`. This gives Skydive control of the foreground Chrome window. Leave the keyboard and pointer idle until the command exits. The guest still runs headless and needs no ChatGPT login. Run one product at a time per guest.
+Keep the base VM stopped. The `all` command starts a disposable copy for each missing trial across all registered suites. Offline verification needs neither Tart nor a provider credential. The final argument selects `freefall`, `skydive` or `both`. The default is `both`. Only the Freefall run needs an API key. The default Skydive controller runs in its own VM. To use the signed-in app on the host Mac, prefix the Skydive command below with `ACTTEMPO_FOREGROUND=1`. This gives Skydive control of the foreground Chrome window. Leave the keyboard and pointer idle until the command exits. The guest still runs headless and needs no ChatGPT login. Run one product at a time per guest.
 
 ```sh
 sh scripts/desktop/run.sh out/macosworld out/results scripts/desktop/ssh.sh all freefall
@@ -30,10 +30,10 @@ sh scripts/desktop/run.sh out/macosworld out/results --offline all both
 
 Each suite keeps separate product directories. A restart skips verified records and stops on changed or withdrawn evidence. The offline command requires complete records for both products and writes a paired JSON file per suite.
 
-For a single suite, set `OSTONE_FRESH=1` to use the same disposable copies. The default suite is navigation.
+For a single suite, set `ACTTEMPO_FRESH=1` to use the same disposable copies. The default suite is navigation.
 
 ```sh
-OSTONE_FRESH=1 sh scripts/desktop/run.sh out/macosworld out/desktop scripts/desktop/ssh.sh navigation freefall
+ACTTEMPO_FRESH=1 sh scripts/desktop/run.sh out/macosworld out/desktop scripts/desktop/ssh.sh navigation freefall
 ```
 
 Repeat the runner command to resume missing cases. To check existing records without a guest, replace the final wrapper path with `--offline`. A different adapter requires an explicit `--prior-profile` digest to reuse records.
@@ -49,7 +49,7 @@ These 17 English sys_and_interface tasks use the snapshot_used_en baseline. Each
 ```sh
 sh scripts/desktop/run.sh out/macosworld out/settings scripts/desktop/ssh.sh settings
 sh scripts/desktop/run.sh out/macosworld out/settings --offline settings
-.venv/controller/bin/python -I -m ostone.paired out/settings/paired.json out/settings-report
+.venv/controller/bin/python -I -m acttempo.paired out/settings/paired.json out/settings-report
 ```
 
 A task passes when the guest satisfies a full-credit upstream check. The guest resets the relevant preference before and after each attempt. The browser panel forwards clicks to the disposable VM. The Freefall adapter leaves requests for user confirmation unanswered.
@@ -61,7 +61,7 @@ The three English Chess tasks check the board material, search depth and player 
 ```sh
 sh scripts/desktop/run.sh out/macosworld out/chess scripts/desktop/ssh.sh chess
 sh scripts/desktop/run.sh out/macosworld out/chess --offline chess
-.venv/controller/bin/python -I -m ostone.paired out/chess/paired.json out/chess-report
+.venv/controller/bin/python -I -m acttempo.paired out/chess/paired.json out/chess-report
 ```
 
 The original grader reads the preferences after 30 seconds. A passing score on player selection says nothing about which menu the agent used to open Chess.
@@ -73,7 +73,7 @@ Use the disposable guest with iCloud disabled. Open Reminders once, finish setup
 ```sh
 sh scripts/desktop/run.sh out/macosworld out/reminders scripts/desktop/ssh.sh reminders
 sh scripts/desktop/run.sh out/macosworld out/reminders --offline reminders
-.venv/controller/bin/python -I -m ostone.paired out/reminders/paired.json out/reminders-report
+.venv/controller/bin/python -I -m acttempo.paired out/reminders/paired.json out/reminders-report
 ```
 
 One task starts with a reminder named Call him. The other four start with an empty account. Each grader reads the local store after 30 seconds. The runner records the original list ID before each task. It saves the grade before cleanup and removes additions even when the agent used an unexpected name. A changed account or a missing default list stops the run.
@@ -85,7 +85,7 @@ Use an offline Tart guest with just the default Managed via Tart card and no lis
 ```sh
 sh scripts/desktop/run.sh out/macosworld out/contacts scripts/desktop/ssh.sh contacts
 sh scripts/desktop/run.sh out/macosworld out/contacts --offline contacts
-.venv/controller/bin/python -I -m ostone.paired out/contacts/paired.json out/contacts-report
+.venv/controller/bin/python -I -m acttempo.paired out/contacts/paired.json out/contacts-report
 ```
 
 The remote text field accepts ASCII letters, digits, spaces, periods, colons and hyphens. A full-credit check reads the saved card or group. The Work task requires both the phone number and group membership. A correct phone number alone earns partial credit upstream and counts as a miss in this comparison.
@@ -97,7 +97,7 @@ Use a disposable offline guest with one empty **On My Mac** account. Open Notes 
 ```sh
 sh scripts/desktop/run.sh out/macosworld out/notes scripts/desktop/ssh.sh notes
 sh scripts/desktop/run.sh out/macosworld out/notes --offline notes
-.venv/controller/bin/python -I -m ostone.paired out/notes/paired.json out/notes-report
+.venv/controller/bin/python -I -m acttempo.paired out/notes/paired.json out/notes-report
 ```
 
 The five tasks use the upstream HTML checks. My Journey and Meeting Minutes require a native title. The grocery list requires list items. The address task checks the order of five addresses and accepts a plain list without checkboxes.
@@ -143,7 +143,7 @@ uv run scripts/desktop/fetch-files.py out/benchmark_files
 sh scripts/desktop/run.sh out/macosworld out/results/finder scripts/desktop/ssh.sh finder
 ```
 
-Place `benchmark_files` beside the macOSWorld checkout on each controller. For this suite use the disposable guest account `admin` with permission to access Documents, Desktop and Trash. Leave Documents/benchmark_files and Desktop/unzipped_contents.zip absent. The runner checks the source files again before sending a trial folder to the guest. It moves completed trial folders into the guest’s ostone directory. The original archive stays on the controller.
+Place `benchmark_files` beside the macOSWorld checkout on each controller. For this suite use the disposable guest account `admin` with permission to access Documents, Desktop and Trash. Leave Documents/benchmark_files and Desktop/unzipped_contents.zip absent. The runner checks the source files again before sending a trial folder to the guest. It moves completed trial folders into the guest’s acttempo directory. The original archive stays on the controller.
 
 These 25 tasks use the upstream checks with the account path changed to /Users/admin. Two checks reward deleting the Russian article even though the instructions require keeping it. Full credit for copying or moving the archive also depends on the individual task’s check. The score is the result of that check.
 
@@ -199,35 +199,35 @@ The cold suite starts a new Sequoia copy for each of seven tasks involving Disk 
 
 ```sh
 export TART_HOME="$HOME/.tart"
-export OSTONE_TART="$(command -v tart)"
-export OSTONE_BASE=ostone-sequoia
+export ACTTEMPO_TART="$(command -v tart)"
+export ACTTEMPO_BASE=acttempo-sequoia
 sh scripts/desktop/run.sh out/macosworld out/results/cold scripts/desktop/ssh.sh cold freefall
 ```
 
-The launcher clones the disk and firmware into a temporary Tart home. It disables clipboard sharing, audio and graphics on the host, restricts the guest network to the host, and waits for Finder. The SSH wrapper receives each copy’s current address in OSTONE_GUEST_IP. A one-use directory in the guest prevents a second trial on the same copy. The launcher removes the copy after the worker exits. A restart skips recorded tasks and runs the offline verifier at the end.
+The launcher clones the disk and firmware into a temporary Tart home. It disables clipboard sharing, audio and graphics on the host, restricts the guest network to the host, and waits for Finder. The SSH wrapper receives each copy’s current address in ACTTEMPO_GUEST_IP. A one-use directory in the guest prevents a second trial on the same copy. The launcher removes the copy after the worker exits. A restart skips recorded tasks and runs the offline verifier at the end.
 
 ### Foreground controller
 
 If Skydive is signed in on the Mac that hosts Tart, reserve the desktop for the duration of the run. The controller uses the foreground Chrome window and can move the pointer. The task applications and files stay in disposable guests. The default command uses the isolated controller described below.
 
 ```sh
-OSTONE_FOREGROUND=1 sh scripts/desktop/run.sh out/macosworld out/results scripts/desktop/ssh.sh all skydive
+ACTTEMPO_FOREGROUND=1 sh scripts/desktop/run.sh out/macosworld out/results scripts/desktop/ssh.sh all skydive
 ```
 
 ### Skydive controller
 
-Run the commands above on the Mac that hosts Tart. On the dedicated controller VM, install this same checkout in ~/ostone, run scripts/setup-standalone.sh there and place the same macOSWorld checkout in ~/ostone/out/macosworld. Install a dedicated guest key and the pinned guest host key on the controller as described under Test machine. Keep SSH remote forwarding bound to loopback on this VM.
+Run the commands above on the Mac that hosts Tart. On the dedicated controller VM, install this same checkout in ~/acttempo, run scripts/setup-standalone.sh there and place the same macOSWorld checkout in ~/acttempo/out/macosworld. Install a dedicated guest key and the pinned guest host key on the controller as described under Test machine. Keep SSH remote forwarding bound to loopback on this VM.
 
-On the Tart host, put the controller connection in ~/.ssh/ostone-controller.conf. Replace the example address and user with the controller's values. Verify its host key independently and save it under the alias ostone-controller in ~/.ssh/ostone-known-hosts.
+On the Tart host, put the controller connection in ~/.ssh/acttempo-controller.conf. Replace the example address and user with the controller's values. Verify its host key independently and save it under the alias acttempo-controller in ~/.ssh/acttempo-known-hosts.
 
 ```sshconfig
-Host ostone-controller
+Host acttempo-controller
     HostName 192.168.64.3
     User admin
-    HostKeyAlias ostone-controller
-    IdentityFile ~/.ssh/ostone-controller
+    HostKeyAlias acttempo-controller
+    IdentityFile ~/.ssh/acttempo-controller
     IdentitiesOnly yes
-    UserKnownHostsFile ~/.ssh/ostone-known-hosts
+    UserKnownHostsFile ~/.ssh/acttempo-known-hosts
 ```
 
 For each missing Skydive task, the launcher connects the controller's local port 22022 to the disposable guest's SSH port. It retrieves only the task record and checks its product, task hash, adapter version and action trace before saving. If the connection drops after grading, the next run fetches the saved record from the controller.
@@ -285,10 +285,10 @@ sh scripts/desktop/run.sh out/macosworld out/results/handoff scripts/desktop/ssh
 
 ## Signing in
 
-This task needs Screen Sharing inside the host-only guest. Use an image with automatic login to admin and no existing ec2-user. On each controller, provide a private executable at ~/.ssh/ostone-screen-auth that writes the disposable guest’s Screen Sharing password to stdout. The runner connects to that guest’s loopback service over the pinned SSH connection. It never opens a Screen Sharing window on the host.
+This task needs Screen Sharing inside the host-only guest. Use an image with automatic login to admin and no existing ec2-user. On each controller, provide a private executable at ~/.ssh/acttempo-screen-auth that writes the disposable guest’s Screen Sharing password to stdout. The runner connects to that guest’s loopback service over the pinned SSH connection. It never opens a Screen Sharing window on the host.
 
 ```sh
 sh scripts/desktop/run.sh out/macosworld out/results/signin scripts/desktop/ssh.sh signin freefall
 ```
 
-The runner creates a standard account with a random password and logs out of the setup session. The agent must select ec2-user, send the six-digit code from the original prompt as one text entry and submit it. Only the test console translates that entry to the temporary password. The original check accepts any console session. OStone also verifies that ec2-user owns the console. The runner discards the entire guest after the trial.
+The runner creates a standard account with a random password and logs out of the setup session. The agent must select ec2-user, send the six-digit code from the original prompt as one text entry and submit it. Only the test console translates that entry to the temporary password. The original check accepts any console session. ActTempo also verifies that ec2-user owns the console. The runner discards the entire guest after the trial.

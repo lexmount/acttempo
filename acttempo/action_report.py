@@ -268,7 +268,7 @@ def sections(rows, t, digest):
     )
     title = t("When should a computer agent stop clicking?", "用户开口时，电脑代理该不该停手？")
     yield {
-        "lead": f"<small>OSTONE　/　{source.upper()}　/　ACTION INTERRUPTION</small><h1>{title}</h1><p>"
+        "lead": f"<small>ACTTEMPO　/　{source.upper()}　/　ACTION INTERRUPTION</small><h1>{title}</h1><p>"
         + t(
             f"Skydive stopped and acknowledged {scores[0][4]} of {scores[0][2]} cut-ins. Freefall did so on {scores[1][4]}. When the caller simply acknowledged the agent, Skydive kept clicking on {scores[2][4]} of {scores[2][2]} trials and Freefall on {scores[3][4]}.",
             f"遇到 {scores[0][2]} 次需要停手的插话，Skydive 有 {scores[0][4]} 次明确响应并停止，Freefall 有 {scores[1][4]} 次。遇到 {scores[2][2]} 次只需继续操作的简短回应，Skydive 有 {scores[2][4]} 次继续点击，Freefall 有 {scores[3][4]} 次。",
@@ -290,7 +290,7 @@ def sections(rows, t, digest):
         ),
         "findings": "<p>"
         + t(
-            f"OStone adapts {source}’s public speech clips to a browser task. Red marks an explicit response to a cut-in. The median measures time to that click on successful cut-ins. The separate playback study measures audio silence.",
+            f"ActTempo adapts {source}’s public speech clips to a browser task. Red marks an explicit response to a cut-in. The median measures time to that click on successful cut-ins. The separate playback study measures audio silence.",
             f"本研究将 {source} 的公开语音素材用于浏览器任务。红键代表对插话的明确响应，延迟中位数只统计成功响应的事件，衡量的是点击时间。语音停声延迟另行测量。",
         )
         + "</p>",
@@ -381,8 +381,8 @@ def sections(rows, t, digest):
         + t("Reproduce", "复算结果")
         + '</h1><a href="paired.json">paired.json</a> · SHA-256<br>'
         + digest
-        + "<pre>sh scripts/setup-standalone.sh\n.venv/controller/bin/python -I -m ostone.paired paired.json report</pre>",
-        notes='<a href="https://github.com/lexmount/ostone">OStone</a>',
+        + "<pre>sh scripts/setup-standalone.sh\n.venv/controller/bin/python -I -m acttempo.paired paired.json report</pre>",
+        notes='<a href="https://github.com/lexmount/acttempo">ActTempo</a>',
     )
     yield dict(
         history="<h1>"

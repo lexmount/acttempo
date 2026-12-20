@@ -120,7 +120,7 @@ def access(ip, ssh, env, *, feeds=False, handoff=None):
                     "/bin/sh",
                     ssh,
                     f"""set -e
-test -d ~/.ostone-new-guest
+test -d ~/.acttempo-new-guest
 test "$(sysctl -n hw.model)" = VirtualMac2,1
 test "$(echo "$SSH_CONNECTION"|cut -d' ' -f1,3)" = "{host} {ip}"
 sudo -n networksetup -setsecurewebproxy Ethernet {host} {port}

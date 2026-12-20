@@ -3,8 +3,8 @@
 set -eu
 [ "$#" -eq 1 ] || exit 2
 port=22
-if [ "${OSTONE_GUEST_IP:-}" = 127.0.0.1 ]; then port=22022; fi
+if [ "${ACTTEMPO_GUEST_IP:-}" = 127.0.0.1 ]; then port=22022; fi
 exec /usr/bin/ssh -p "$port" -F /dev/null -T -o BatchMode=yes -o IdentitiesOnly=yes \
-  -i "$HOME/.ssh/ostone-guest" -o ForwardAgent=no -o ClearAllForwardings=yes \
+  -i "$HOME/.ssh/acttempo-guest" -o ForwardAgent=no -o ClearAllForwardings=yes \
   -o ConnectTimeout=8 -o StrictHostKeyChecking=yes \
-  -o UserKnownHostsFile="$HOME/.ssh/ostone-known-hosts" -o HostKeyAlias=192.168.128.2 "admin@${OSTONE_GUEST_IP:-192.168.128.2}" "$1"
+  -o UserKnownHostsFile="$HOME/.ssh/acttempo-known-hosts" -o HostKeyAlias=192.168.128.2 "admin@${ACTTEMPO_GUEST_IP:-192.168.128.2}" "$1"

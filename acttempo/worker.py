@@ -28,7 +28,7 @@ def require_vm():
     except (OSError, subprocess.SubprocessError) as exc:
         raise RuntimeError("Cannot verify a dedicated macOS VM") from exc
     if not model.startswith("VirtualMac") and not (
-        model.startswith("Mac") and os.environ.get("OSTONE_FOREGROUND") == "1"
+        model.startswith("Mac") and os.environ.get("ACTTEMPO_FOREGROUND") == "1"
     ):
         raise RuntimeError("Live device access requires a dedicated macOS VM")
 
@@ -38,13 +38,13 @@ def device_lock():
     import fcntl
 
     require_vm()
-    directory = Path.home() / "Library" / "Caches" / "ostone"
+    directory = Path.home() / "Library" / "Caches" / "acttempo"
     directory.mkdir(parents=True, exist_ok=True)
     with (directory / "devices.lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
-            raise RuntimeError("OStone desktop or audio device busy") from exc
+            raise RuntimeError("ActTempo desktop or audio device busy") from exc
         yield
 
 
@@ -58,7 +58,7 @@ def invoke(python, kind, **kwargs):
     with tempfile.TemporaryDirectory() as tmp:
         try:
             result = subprocess.run(
-                [str(python.absolute()), "-I", "-m", "ostone.worker"],
+                [str(python.absolute()), "-I", "-m", "acttempo.worker"],
                 cwd=tmp,
                 env=env,
                 input=json.dumps([code_id(), kind, kwargs], default=str),
@@ -76,7 +76,7 @@ def invoke(python, kind, **kwargs):
 async def main():
     expected, kind, kw = json.load(sys.stdin)
     if expected != code_id():
-        raise ValueError("Reinstall both OStone environments")
+        raise ValueError("Reinstall both ActTempo environments")
     if kind == "cekura":
         from .cekura import run
 
