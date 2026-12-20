@@ -59,7 +59,15 @@ with tempfile.TemporaryDirectory() as tmp:
             stdout=subprocess.DEVNULL,
             timeout=30,
         )
-    for cli in ("interruption", "browser_live", "cohort", "playback", "cekura", "playback_report"):
+    for cli in (
+        "interruption",
+        "browser_live",
+        "cohort",
+        "playback",
+        "cekura",
+        "playback_report",
+        "recordings",
+    ):
         subprocess.run(
             [sys.executable, "-I", "-m", "ostone." + cli, "--help"],
             cwd=tmp,

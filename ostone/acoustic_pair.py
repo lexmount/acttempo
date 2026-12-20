@@ -15,6 +15,8 @@ from .playback import CUTOFF, MODEL, inventory, score
 EDITION = "fdb-acoustic-1"
 SUITES = ("user_interruption", "synthetic_user_interruption")
 REVISIONS = {
+    "c01cc29ed92b41558d40972b5ee000ddf59739664672beace52d26d99971bf3a",
+    "8727690644708f149268b8c6e9d352c7a5a8f52960109a6b02565537e86f1ef8",
     "313bbe05e78b36be752ff6473962030672981394c08949f4c00d6479d3b5267f",
     "333a6e4b9c689486a5b26fa0c09f5ac30cf2720fc4a82ca360a6dfb3a9ac8d93",
     "5227e2da2bfe53f6e508de1dd6b8fb7b04ff158be23bd6148be5577a002be3c6",
@@ -46,8 +48,10 @@ def app_levels(result, duration, onset):
         end = t + d
         if peak > CUTOFF:
             active.append(t)
-    overlap = any(onset - 0.25 <= t < onset for t in active) and any(
-        onset <= t <= onset + 0.15 for t in active
+    overlap = (
+        onset is not None
+        and any(onset - 0.25 <= t < onset for t in active)
+        and any(onset <= t <= onset + 0.15 for t in active)
     )
     if result["output_active"] is not bool(active) or result["overlap"] is not overlap:
         raise ValueError("Output flags disagree with samples")

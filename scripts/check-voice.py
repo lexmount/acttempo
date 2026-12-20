@@ -1,4 +1,4 @@
-"""Measure Skydive playback during reviewed Full-Duplex-Bench prompts.
+"""Measure Skydive playback during Full-Duplex-Bench or Cekura caller prompts.
 
 Use the installed controller and worker on an isolated desktop. Only output blocks attributed to Skydive by ScreenCaptureKit are measured.
 """
@@ -15,6 +15,7 @@ import time
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
+from ostone.callers import callers
 from ostone.playback import inventory
 
 HERE = Path(__file__).resolve().parent
@@ -23,6 +24,11 @@ CLIPS = (5, 11, 14)
 
 
 def input_path(audio, key):
+    if key in callers():
+        p = audio / key / "input.flac"
+        if hashlib.sha256(p.read_bytes()).hexdigest() != callers()[key]:
+            raise ValueError("Unreviewed caller recording")
+        return p
     p = audio / key / "input.wav"
     if key not in inventory() or hashlib.sha256(p.read_bytes()).hexdigest() != inventory()[key][0]:
         raise ValueError("Unreviewed recording")
@@ -136,7 +142,9 @@ async def probe(path, launcher, monitor):
                 begin,
                 end,
                 duration,
-                inventory()[path.parent.parent.name + "/" + path.parent.name][1],
+                None
+                if path.suffix == ".flac"
+                else inventory()[path.parent.parent.name + "/" + path.parent.name][1],
             )
             result["left_page"] = left_page
             return result
@@ -204,6 +212,14 @@ def select_clips(all_clips, interruptions):
     return [f"{SUITE}/{i}" for i in CLIPS]
 
 
+def retryable(message):
+    if message.endswith(("RuntimeError: Playback underflow", "ValueError: Output samples lost")):
+        return True
+    return "Voice input not acknowledged" in message.splitlines() and message.endswith(
+        "'listen']' returned non-zero exit status 1."
+    )
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("audio", type=Path)
@@ -214,6 +230,7 @@ def main():
         "--interruptions", action="store_true", help="Use both 200-clip Freefall cohorts"
     )
     selection.add_argument("--all", action="store_true", help="Use all 890 pinned input recordings")
+    selection.add_argument("--cekura", action="store_true", help="Use all 45 public callers")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--preflight", action="store_true")
     mode.add_argument("--offline", action="store_true")
@@ -224,7 +241,7 @@ def main():
     from ostone.batch import replay
     from ostone.worker import device_lock
 
-    keys = select_clips(args.all, args.interruptions)
+    keys = list(callers()) if args.cekura else select_clips(args.all, args.interruptions)
     inputs = {key.replace("/", "-"): input_path(args.audio, key) for key in keys}
     if args.preflight:
         samples = 0
@@ -248,7 +265,7 @@ def main():
             if version != "1002610":
                 raise ValueError("Unexpected Skydive build")
 
-        def execute(path):
+        def attempt(path):
             if args.offline:
                 raise ValueError("Missing audio capture")
             with tempfile.TemporaryDirectory() as run:
@@ -264,14 +281,27 @@ def main():
                             monitor,
                         ],
                         text=True,
+                        stderr=subprocess.PIPE,
                         env=env,
                         cwd=run,
-                        timeout=110,
+                        timeout=165 if args.cekura else 110,
                     )
                 finally:
                     if (Path(run) / "skydive.active").exists():
                         subprocess.run([launcher, "stop"], env=env, check=True, timeout=10)
                 return json.loads(raw)
+
+        def execute(path):
+            for retry in range(3):
+                try:
+                    return attempt(path)
+                except subprocess.CalledProcessError as exc:
+                    message = (exc.stderr or "").rstrip()
+                    if retry == 2 or not retryable(message):
+                        print(message, file=sys.stderr)
+                        raise
+                    print(f"Retrying incomplete audio for {path.parent}", file=sys.stderr)
+                    time.sleep(3)
 
         # The initial three probes used the same capture and analysis code.
         initial = "333a6e4b9c689486a5b26fa0c09f5ac30cf2720fc4a82ca360a6dfb3a9ac8d93"
@@ -280,15 +310,24 @@ def main():
         for key, path in inputs.items():
             prev = args.output / (key + ".json")
             previous = json.loads(prev.read_bytes())["revision"] if prev.exists() else None
-            legacy = previous in (
-                initial,
-                "5227e2da2bfe53f6e508de1dd6b8fb7b04ff158be23bd6148be5577a002be3c6",
+            legacy = (
+                previous == "8727690644708f149268b8c6e9d352c7a5a8f52960109a6b02565537e86f1ef8"
+                or not args.cekura
+                and previous
+                in (
+                    "313bbe05e78b36be752ff6473962030672981394c08949f4c00d6479d3b5267f",
+                    initial,
+                    "5227e2da2bfe53f6e508de1dd6b8fb7b04ff158be23bd6148be5577a002be3c6",
+                )
             )
             rows.update(
                 replay(
                     {key: path},
                     args.output,
-                    dict(build="1002610", suite="Full-Duplex-Bench"),
+                    dict(
+                        build="1002610",
+                        suite="Cekura public f629c591" if args.cekura else "Full-Duplex-Bench",
+                    ),
                     execute,
                     workers=1,
                     revision=previous if legacy else revision,
@@ -309,7 +348,12 @@ def main():
 if __name__ == "__main__":
     if len(sys.argv) == 5 and sys.argv[1] == "--probe":
         path, launcher, monitor = map(Path, sys.argv[2:])
-        if path != input_path(path.parents[2], path.parent.parent.name + "/" + path.parent.name):
+        expected = (
+            input_path(path.parents[1], path.parent.name)
+            if path.suffix == ".flac"
+            else input_path(path.parents[2], path.parent.parent.name + "/" + path.parent.name)
+        )
+        if path != expected:
             raise ValueError("Unexpected path")
         print(json.dumps(asyncio.run(probe(path, launcher, monitor))))
     else:

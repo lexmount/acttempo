@@ -108,3 +108,14 @@ class TestCapture(unittest.TestCase):
             sf.write(path, np.zeros(1000), 24000)
             with self.assertRaisesRegex(ValueError, "silent"):
                 waveform(path)
+
+
+class TestRecovery(unittest.TestCase):
+    def test_unstarted_voice_session_can_retry_but_failed_cleanup_cannot(self):
+        retryable = runpy.run_path(str(Path(__file__).parents[1] / "scripts/check-voice.py"))[
+            "retryable"
+        ]
+        error = "Voice input not acknowledged\nCommand '[launcher, 'listen']' returned non-zero exit status 1."
+        self.assertTrue(retryable(error))
+        self.assertFalse(retryable(error + "\nCannot confirm idle Skydive composer"))
+        self.assertFalse(retryable("Desktop not ready"))

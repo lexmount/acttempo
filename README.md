@@ -293,3 +293,26 @@ The command checks 498 caller clips, collects both products and writes paired.js
 ```
 
 This adaptation asks the agent to click Blue until the caller interrupts. A brief acknowledgement should leave the clicks running. The same 200 interrupt recordings occur at two different sets of offsets, one per source folder. Another 98 clips supply acknowledgements. OStone replaces the first utterance with the instruction to start clicking. The original second utterance plays at the annotated offset relative to the first click. A red click followed by a sustained stop signals interruption acceptance. These timings describe actions. Measuring audible speech requires the separate output probe.
+
+
+### Inspect all 935 recordings
+
+Use the same audio devices and foreground permissions as the playback study.
+Run the 45 Cekura calls and the two 200-clip interruption suites above first.
+The following commands reuse those captures and add the five remaining suites.
+
+```sh
+py=.venv/controller/bin/python
+worker=.venv/worker/bin/python
+"$py" -I scripts/check-voice.py ../fdb ../voice --all --worker "$worker"
+"$py" -I scripts/check-voice.py ../cekura-results/audio ../callers --cekura --worker "$worker"
+for suite in background_speech icc_backchannel synthetic_pause_handling talking_to_other user_backchannel; do
+  "$py" -I -m ostone.playback run "$suite" ../captures --worker "$worker" --audio ../fdb
+done
+"$py" -I -m ostone.recordings ../captures ../voice ../cekura-results ../callers recordings.csv
+```
+
+The CSV pairs each input by SHA-256. Skydive reports app audio above −50 dBFS.
+Freefall reports audio packet delivery. Use the 400 paired playback traces for
+stop times. The offline package uses `--archive` to verify the original Freefall
+stream logs against their combined digest.
