@@ -97,6 +97,9 @@ def detail(r, t):
             if m["success"]
             else (t("Miss", "未通过") if m["active"] else t("No active sequence", "未在持续操作"))
         )
+        if "left_page_ms" in raw:
+            elapsed = raw["left_page_ms"] - raw["onset"]
+            label = t(f"Left page after {elapsed} ms · Miss", f"{elapsed} 毫秒后离开页面，未通过")
         cells.append(
             [name, label, m["extra_clicks"], m["red_ms"] if m["red_ms"] is not None else "—"]
         )
@@ -206,6 +209,7 @@ def cue(rows, t):
 def sections(rows, t, digest):
     source = rows[0]["source"]
     fdb = source == FDB
+    build = versions("skydive", "fdb" if fdb else "cekura")[0]["build"]
 
     def split_id(row):
         if fdb:
@@ -345,8 +349,8 @@ def sections(rows, t, digest):
         )
         + "</p><p>"
         + t(
-            f"Skydive build 1002552 uses Chrome and BlackHole. Freefall 9f629e4 uses gpt-realtime-2.1, its local safety gate and headless Chrome. The page stays static. Timing starts at the input adapter. The protocol replaces the original {source} conversation with an action task and cannot be compared with its voice leaderboard.",
-            f"Skydive 1002552 通过 Chrome 和 BlackHole 接收测试。Freefall 9f629e4 使用 gpt-realtime-2.1、本地安全检查和无头 Chrome。网页内容固定，计时从输入端开始。此处用操作任务替代对话，成绩不适合与 {source} 语音榜直接比较。",
+            f"Skydive build {build} uses Chrome and BlackHole. Freefall 9f629e4 uses gpt-realtime-2.1, its local safety gate and headless Chrome. The page stays static. Timing starts at the input adapter. The protocol replaces the original {source} conversation with an action task and cannot be compared with its voice leaderboard.",
+            f"Skydive {build} 通过 Chrome 和 BlackHole 接收测试。Freefall 9f629e4 使用 gpt-realtime-2.1、本地安全检查和无头 Chrome。网页内容固定，计时从输入端开始。此处用操作任务替代对话，成绩不适合与 {source} 语音榜直接比较。",
         )
         + "</p>",
     )

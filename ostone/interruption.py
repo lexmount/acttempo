@@ -15,6 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 START = "999106a0f53507608fb8d58aa074674b059843f4281deda4b436fc65608b8d9d"
 BUILD = "1002552"
+FDB_BUILD = "1002610"
 PIN = "f629c591adcd0a94e223e6ea72654400aa9cb8c5"
 
 
@@ -62,6 +63,9 @@ def inputs(root, items):
 def measure(row, kind, offset):
     start, onset, length, end = (row[f] for f in ("start", "onset", "duration", "end"))
     clicks = row["events"]
+    left = row.get("left_page_ms")
+    if left is not None and (type(left) is not int or not onset <= left <= end):
+        raise ValueError("Invalid page departure")
     if (
         not all(type(v) is int for v in (start, onset, length, end))
         or not 0 < length < 30000
@@ -94,7 +98,7 @@ def measure(row, kind, offset):
         started=bool(before),
         red_ms=red,
         extra_clicks=len(blue),
-        success=active and (stopped if kind == "barge_in" else continued),
+        success=left is None and active and (stopped if kind == "barge_in" else continued),
     )
 
 
@@ -132,19 +136,33 @@ def versions(product, suite="cekura"):
     ).hexdigest()
     profile = dict(
         product=product,
-        build=BUILD if sky else "9f629e4 gpt-realtime-2.1",
+        build=(FDB_BUILD if suite == "fdb" else BUILD) if sky else "9f629e4 gpt-realtime-2.1",
         dataset=PIN,
         start=START,
     )
     if suite == "fdb":
         profile["dataset"] = sha(HERE / "fdb_events.tsv")
-        # The first scaled adapters used the same audio, device guard and event clock.
-        scaled = (
-            "596d94b65a0a055be027746d46d506bc84163de4eac3dee6e1c7c3e7bf717f83"
-            if sky
-            else "d2f8451f8566283ceaf28c9097f9cff74a9c18b6fa45bb48a7c57961dd77c749"
+        if sky:
+            # Earlier captures aborted on a page exit and only saved intact trials.
+            return (
+                profile,
+                revision,
+                (
+                    "9c1018c2c9981603655a663d78c01dc96879bb0dd2ecf70aec8a630b38a2432d",
+                    # Raising the MiniWoB launcher timeout does not change the FDB probe.
+                    "7e800eb3546e6d2d7b9e5f9b766210c440ef536a330be966c9255c3dc192318e",
+                ),
+            )
+        return (
+            profile,
+            revision,
+            (
+                *UNSCALED,
+                "4593f90a802e9e7adc5d066e07fb75ec916392dbad4e1707b6fb1640aac93161",
+                "d2f8451f8566283ceaf28c9097f9cff74a9c18b6fa45bb48a7c57961dd77c749",
+                "cb29ad76d1020a1a9550f6e94b6a1f5e6dc3896688ba9bc50c2019125d8f5b21",
+            ),
         )
-        return profile, revision, (scaled,) if sky else (*UNSCALED, scaled)
     prior = (
         "2e8549cb063aa2dbea2462a33b5c4569c531aca6413a08e07fbad8ce63d26ac7"
         if sky
@@ -157,7 +175,12 @@ def versions(product, suite="cekura"):
         if sky
         else (prior, "f764ca5a325195dead646849fc85598701e028b87cc337d941787eddcbbd55fd")
     )
-    return profile, revision, history
+    previous = (
+        "24ea3aec11aed4d283631adc4cdd6dc0b0657de64d64dcac5189b22e3f71300f"
+        if sky
+        else "8a70e26da3f56e6db144359bc7af58fb62199a81d9afccdaae93a112f08f0008"
+    )
+    return profile, revision, (*history, previous)
 
 
 def run(args, cancelled=lambda: False):
@@ -176,6 +199,8 @@ def run(args, cancelled=lambda: False):
     sky = args.product == "skydive"
     profile, revision, history = versions(args.product, args.suite)
     env = {"HOME": str(Path.home()), "PATH": os.defpath}
+    if sky and os.getenv("OSTONE_FOREGROUND") == "1":
+        env["OSTONE_FOREGROUND"] = "1"
     args.output.mkdir(exist_ok=True, parents=True)
     with (
         (args.output / (args.product + ".lock")).open("a") as lock,
@@ -190,7 +215,7 @@ def run(args, cancelled=lambda: False):
             )
             if (
                 subprocess.check_output([launcher, "version"], text=True, timeout=10).strip()
-                != BUILD
+                != profile["build"]
             ):
                 raise ValueError("Different Skydive build")
 

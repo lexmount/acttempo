@@ -1,20 +1,57 @@
 #!/bin/sh
 # Arguments: macOSWorld checkout, record directory, SSH wrapper or --offline
 set -eu
-[ "$#" -eq 3 ] || [ "$#" -eq 4 ] || exit 2
-suite=${4:-navigation}
-case "$suite" in navigation|settings|chess|reminders|contacts|notes) ;; *) exit 2 ;; esac
+[ "$#" -ge 3 ] && [ "$#" -le 5 ] || exit 2
+product=${5:-both}
+case "$product" in both|freefall|skydive) ;; *) exit 2 ;; esac
 scripts=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$scripts/../.." && pwd)
 worker="$root/.venv/worker/bin/python"
 controller="$root/.venv/controller/bin/python"
+suite=${4:-navigation}
+if [ "$suite" = all ]; then
+  unset OSTONE_CASE
+  export OSTONE_FRESH=1
+  for inventory in "$(dirname "$0")"/*.tsv; do
+    name=$(basename "$inventory" .tsv)
+    sh "$0" "$1" "$2/$name" "$3" "$name" "$product"
+  done
+  if [ "$product" = both ]; then
+    "$controller" -I "$scripts/coverage.py" "$1" "$2" "$2/coverage.csv" --require-paired
+  fi
+  exit 0
+fi
+case "$suite" in navigation|settings|chess|reminders|contacts|notes|music|editor|dock|calculator|notebooks|finder|quicktime|transfers|dialogs|lookup|assets|cold|authoring|sharing|web|feeds|handoff|signin) ;; *) exit 2 ;; esac
 checkout=$1
 output=$2
+case "$suite" in cold|authoring|sharing|web|feeds|handoff|signin) disposable=1 ;; *) disposable=${OSTONE_FRESH:-0} ;; esac
+if [ "$disposable" = 1 ] && [ "$3" != --offline ] && [ -z "${OSTONE_CASE:-}" ]; then
+  for entrant in freefall skydive; do
+    if [ "$product" != both ] && [ "$product" != "$entrant" ]; then continue; fi
+    while read -r path digest; do
+      id=$(basename "$path" .json)
+      if [ -f "$output/$entrant/$id.json" ]; then continue; fi
+      mode=
+      case "$suite" in web|feeds|handoff) mode=--"$suite" ;; esac
+      OSTONE_CASE=$id "$controller" -I "$scripts/fresh.py" $mode "${OSTONE_TART:?Set OSTONE_TART}" \
+        "${TART_HOME:?Set TART_HOME}" "${OSTONE_BASE:-ostone-sequoia}" "$3" \
+        sh "$0" "$checkout" "$output" "$3" "$suite" "$entrant" </dev/null
+    done <"$scripts/$suite.tsv"
+  done
+  exec sh "$0" "$checkout" "$output" --offline "$suite" "$product"
+fi
+if [ "$3" != --offline ] && [ "$product" = skydive ] && [ "$disposable" = 1 ] && [ "${OSTONE_FOREGROUND:-}" != 1 ] && [ "${OSTONE_GUEST_IP:-}" != 127.0.0.1 ]; then
+  unset OPENAI_API_KEY
+  exec "$controller" -I "$scripts/controller.py" "$checkout" "$output" "$suite"
+fi
 if [ "$3" = --offline ]; then
   set -- --offline
 else
-  : "${OPENAI_API_KEY:?Set the Freefall provider credential}"
+  if [ "$product" != skydive ]; then
+    : "${OPENAI_API_KEY:?Set the Freefall provider credential}"
+  fi
   set -- --ssh "$3"
+  if [ "$disposable" = 1 ]; then set -- "$@" --case "${OSTONE_CASE:?}"; fi
 fi
 # Reuse only the exact adapter builds accepted by the paired report.
 prior_profiles() {
@@ -26,9 +63,19 @@ for digest in sorted(profiles):
     print("--prior-profile", digest)
 ' "$suite" "$1"
 }
-profiles=$(prior_profiles freefall)
-"$worker" -I "$scripts/remote.py" "$checkout" "$output" freefall --suite "$suite" "$@" $profiles
+if [ "$product" != skydive ]; then
+  profiles=$(prior_profiles freefall)
+  "$worker" -I "$scripts/remote.py" "$checkout" "$output" freefall --suite "$suite" "$@" $profiles
+  [ "$product" != freefall ] || exit 0
+fi
 unset OPENAI_API_KEY
 profiles=$(prior_profiles skydive)
-env -i HOME="$HOME" PATH=/usr/bin:/bin "$worker" -I "$scripts/remote.py" "$checkout" "$output" skydive --suite "$suite" "$@" $profiles
+helper=$HOME/.ssh/ostone-screen-auth
+if [ "$suite" = signin ] && [ -n "${OSTONE_SCREEN_HELPER:-}" ]; then
+  helper=$OSTONE_SCREEN_HELPER
+fi
+env -i HOME="$HOME" PATH=/usr/bin:/bin OSTONE_FOREGROUND="${OSTONE_FOREGROUND:-}" \
+  OSTONE_GUEST_IP="${OSTONE_GUEST_IP:-}" OSTONE_SCREEN_HELPER="$helper" \
+  "$worker" -I "$scripts/remote.py" "$checkout" "$output" skydive --suite "$suite" "$@" $profiles
+[ "$product" = both ] || exit 0
 "$controller" -I -m ostone.desktop_report "$output" "$output/paired.json" --inventory "$scripts/$suite.tsv"

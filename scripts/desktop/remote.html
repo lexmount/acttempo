@@ -8,7 +8,7 @@ input{width:90%}#finish{background:#145532;color:white;width:94%}
 <aside>
 <h1>Remote Mac</h1>
 <p id="goal"></p>
-<p>Click the image or use the controls below. To launch an app, open its folder, send its name, then click Open.</p>
+<p>Click or drag on the image or use the controls below. To launch an app, open its folder, send its name, then click Open.</p>
 <button data-key="apps">Applications</button><button data-key="utilities">Utilities</button>
 <input maxlength="48" placeholder="Text for remote Mac" aria-label="Text for remote Mac">
 <button id="send">Send text</button><button data-key="open">Open</button>
@@ -34,8 +34,31 @@ function act(cmd){
 }
 document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>act(b.dataset.key));
 img.onwheel=e=>{e.preventDefault();act((e.deltaY<0?"up ":"down ")+Math.floor(e.offsetX*1024/img.clientWidth)+' '+Math.floor(e.offsetY*768/img.clientHeight))};
-let pending;
+let pending, origin, dragged;
+img.onpointerdown=e=>{
+ origin=e.button===0?[e.offsetX,e.offsetY]:null;
+ dragged=false;
+ if(origin)img.setPointerCapture(e.pointerId);
+};
+function hoverPoint(e){
+ e.stopImmediatePropagation();
+ origin=null;
+ dragged=true;
+ act("hover "+Math.floor(e.offsetX*1024/img.clientWidth)+" "+Math.floor(e.offsetY*768/img.clientHeight));
+}
+img.onpointercancel=()=>{origin=null;dragged=true};
+img.onpointerup=e=>{
+ if(!origin)return;
+ const [x,y]=origin;
+ origin=null;
+ if(Math.hypot(x-e.offsetX,y-e.offsetY)<5)return;
+ dragged=true;
+ const point=(a,b)=>Math.floor(a*1024/img.clientWidth)+" "+Math.floor(b*768/img.clientHeight);
+ if(e.offsetX>=0 && e.offsetX<img.clientWidth && e.offsetY>=0 && e.offsetY<img.clientHeight)
+  act("drag "+point(x,y)+" "+point(e.offsetX,e.offsetY));
+};
 img.onclick=e=>{
+ if(dragged)return;
  const point=Math.floor(e.offsetX*1024/img.clientWidth)+' '+Math.floor(e.offsetY*768/img.clientHeight);
  if(e.detail===2 && pending){
   pending("double "+point);

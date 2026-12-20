@@ -4,10 +4,10 @@ import argparse
 import hashlib
 import json
 import os
-import shutil
 import tempfile
 import time
 from http.client import IncompleteRead
+from importlib.metadata import distribution
 from pathlib import Path
 from urllib.error import URLError
 
@@ -83,12 +83,60 @@ SETTINGS_TITLES = {
 def titles(edition):
     return {
         "action-1": ACTION_TITLES,
+        "fdb-acoustic-1": {
+            "en": "Measuring speech interruption on Full-Duplex-Bench · OStone",
+            "zh": "Full-Duplex-Bench 语音打断与停声延迟 · OStone",
+        },
         "fdb-action-1": {
             "en": "When agents stop clicking on Full-Duplex-Bench · OStone",
             "zh": "Full-Duplex-Bench 操作打断评测 · OStone",
         },
+        "macosworld-168": {
+            "en": "Skydive and Freefall on 168 of 231 macOSWorld tasks · OStone",
+            "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · 共同实测 168/231 题",
+        },
+        "macosworld-1": {
+            "en": "Skydive and Freefall on macOSWorld · OStone",
+            "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · OStone",
+        },
         "navigation-1": DESKTOP_TITLES,
         "settings-1": SETTINGS_TITLES,
+        "signin-1": {"en":"Signing in to a Mac · OStone","zh":"登录 Mac · OStone"},
+        "handoff-1": {"en":"Music and Notes · OStone","zh":"音乐与备忘录 · OStone"},
+        "feeds-1": {"en":"Finding a stock or adding a city · OStone","zh":"查看股票与添加城市 · OStone"},
+        "web-1": {"en":"From a web page to a Mac app · OStone","zh":"从网页到 Mac 应用 · OStone"},
+        "sharing-1": {"en":"Sharing files, contacts and a Mac · OStone","zh":"共享文件、联系人和 Mac · OStone"},
+        "authoring-1": {"en":"Writing AppleScripts and Automator workflows · OStone","zh":"编写 AppleScript 脚本和自动操作工作流程 · OStone"},
+        "cold-1": {"en":"Disk images, widgets and Freeform · OStone","zh":"磁盘映像、小组件和无边记 · OStone"},
+        "assets-1": {"en":"Copying notes, resizing an image and recording the screen · OStone","zh":"复制便笺、调整图片和录制屏幕 · OStone"},
+        "lookup-1": {"en":"Finding files and settings on a Mac · OStone","zh":"在 Mac 上查找文件和设置 · OStone"},
+        "dialogs-1": {"en":"Can a Mac agent stay on task when a dialog appears? · OStone","zh":"面对弹窗，桌面代理还能完成原任务吗？ · OStone"},
+        "transfers-1": {"en":"Moving information between Mac apps · OStone","zh":"在 Mac 应用间传递信息 · OStone"},
+        "quicktime-1": {"en":"Playing and editing video on a Mac · OStone","zh":"在 Mac 上播放和编辑视频 · OStone"},
+        "finder-1": {
+            "en": "Managing files in Finder · OStone",
+            "zh": "用访达管理文件 · OStone",
+        },
+        "notebooks-1": {
+            "en": "Editing tables, lists and existing notes on a Mac · OStone",
+            "zh": "在 Mac 上编辑表格、清单和已有备忘录 · OStone",
+        },
+        "calculator-1": {
+            "en": "Six calculations in the Mac Calculator · OStone",
+            "zh": "用 Mac 计算器完成六道题 · OStone",
+        },
+        "dock-1": {
+            "en": "Rearranging apps in the Mac Dock · OStone",
+            "zh": "调整 Mac 程序坞里的应用 · OStone",
+        },
+        "editor-1": {
+            "en": "Changing the default language and tab width in Script Editor · OStone",
+            "zh": "更改脚本编辑器的默认语言和制表符宽度 · OStone",
+        },
+        "music-1": {
+            "en": "Adjusting playback and managing playlists in Apple Music · OStone",
+            "zh": "在 Apple Music 里调整播放设置和管理播放列表 · OStone",
+        },
         "notes-1": {
             "en": "Writing and formatting notes on a Mac · OStone",
             "zh": "在 Mac 上创建备忘录并排版 · OStone",
@@ -161,15 +209,39 @@ def track(folder, language):
     )
 
 
-def package(source, folder, language):
+def installed_notice(name):
+    metadata = distribution("ostone")
+    return metadata.read_text("licenses/" + name) or metadata.read_text(name)
+
+
+def check_subset(records):
+    keys = sorted(r["task_id"] for r in records if r["coverage"] == "paired")
+    if (
+        len(records) != 231 or len(keys) != 168
+        or any(r["coverage"] not in ("paired","unmeasured") for r in records)
+        or hashlib.sha256("\n".join(keys).encode()).hexdigest()
+        != "560d16a75260244d2280308bb09f0e75db82b5db409f730d00efc5a5b1bf2906"
+    ):
+        raise ValueError("Expected the reviewed macOSWorld subset of 168 paired tasks")
+
+
+def package(source, folder, language, *, subset=False):
+    data = json.loads(source.read_bytes())
+    edition = data.get("edition", "standalone-1") if isinstance(data, dict) else "legacy"
+    if edition == "macosworld-1":
+        from .desktop_overview import flat, require_paired, rows
+
+        (check_subset if subset else require_paired)([flat(r) for r in rows(data)])
+    elif subset:
+        raise ValueError("The paired subset applies only to macOSWorld")
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     release = track(folder, language)
     if release.operation_journal.exists() or release.binding_journal.exists():
         raise ValueError("Resume unfinished publication before rebuilding")
     if release.receipt.exists() and not json.loads(release.receipt.read_bytes()).get("verified"):
         raise ValueError("Resume unverified publication first")
-    data = json.loads(source.read_bytes())
-    edition = data.get("edition", "standalone-1") if isinstance(data, dict) else "legacy"
+    if subset:
+        edition = "macosworld-168"
     title = titles(edition)[language]
     if (
         release.profile.exists()
@@ -196,7 +268,14 @@ def package(source, folder, language):
             entry((root / language / "index.html").read_text(), language)
         )
         for name in ("NOTICE", "LICENSE"):
-            shutil.copyfile(Path(__file__).resolve().parents[1] / name, root / (name + ".txt"))
+            checkout = Path(__file__).resolve().parents[1]
+            if (checkout / "pyproject.toml").is_file():
+                text = (checkout / name).read_text()
+            else:
+                text = installed_notice(name)
+            if not text:
+                raise ValueError(f"Missing OStone {name}")
+            (root / (name + ".txt")).write_text(text)
 
         def check():
             if (root / language / "paired.json").read_bytes() != source.read_bytes():
@@ -252,9 +331,29 @@ def metadata(state):
         item["urls"][lang] = BASE + "/s/" + r["slug"]
         item["versions"][lang] = r["versionId"]
     summaries = {
+        "macosworld-168": "Compare 168 paired tasks. The remaining 63 have no scores.",
+        "macosworld-1": "Compare Skydive and Freefall on 231 English macOSWorld tasks.",
         "chess-1": "Compare three Apple Chess tasks on a local macOS Sequoia guest.",
         "settings-1": "Compare 17 preference changes on a local macOS Sequoia guest.",
         "navigation-1": "Compare app and settings navigation on a local macOS Sequoia guest.",
+        "signin-1": "Compare a macOSWorld login task in a disposable Mac.",
+        "handoff-1": "Compare local music playback and a weather report lookup in macOSWorld.",
+        "feeds-1": "Compare six macOSWorld tasks in Stocks and Weather.",
+        "web-1": "Compare six macOSWorld tasks that combine browsing with native Mac apps.",
+        "sharing-1": "Compare five macOSWorld tasks involving guest accounts, sharing and file management.",
+        "authoring-1": "Compare seven macOSWorld tasks in Script Editor and Automator.",
+        "cold-1": "Compare seven macOSWorld tasks using a fresh virtual machine for each attempt.",
+        "assets-1": "Compare three macOSWorld tasks involving Stickies, an SVG and a screen recording.",
+        "lookup-1": "Compare five macOSWorld tasks involving Spotlight, file search and Music settings.",
+        "dialogs-1": "Compare 18 macOSWorld tasks with distracting dialogs.",
+        "transfers-1": "Compare five macOSWorld tasks across Notes, Reminders and Contacts.",
+        "quicktime-1": "Compare five macOSWorld tasks in QuickTime Player.",
+        "finder-1": "Compare 25 file management tasks in the Mac Finder.",
+        "notebooks-1": "Compare eleven macOSWorld tasks in Apple Notes, including edits to an existing article and table.",
+        "calculator-1": "Compare the displayed and saved results for six macOSWorld Calculator tasks.",
+        "dock-1": "Compare four macOSWorld tasks in the Mac Dock.",
+        "editor-1": "Compare two macOSWorld tasks in Script Editor.",
+        "music-1": "Compare four macOSWorld tasks in Apple Music, from volume to playlists.",
         "notes-1": "Compare five macOSWorld tasks in Apple Notes, from headings to checklists.",
         "contacts-1": "Compare four tasks in Apple Contacts on a local macOS Sequoia guest.",
         "reminders-1": "Compare five tasks in Apple Reminders on a local macOS Sequoia guest.",
@@ -265,7 +364,16 @@ def metadata(state):
             summary=summaries[edition],
             benchmarkIds=["macosworld"],
         )
+        if edition == "macosworld-168":
+            return {"reports": {"mac-desktop": item}}
         return {"reports": {"macosworld-" + edition.removesuffix("-1"): item}}
+    if editions == {"fdb-acoustic-1"}:
+        item.update(
+            title=titles("fdb-acoustic-1")["en"],
+            summary="Measure audio output and verified stops on 400 spoken interruptions.",
+            benchmarkIds=["full-duplex-audio"],
+        )
+        return {"reports": {"fdb-acoustic": item}}
     if editions == {"fdb-action-1"}:
         item.update(
             title=titles("fdb-action-1")["en"],
@@ -296,6 +404,7 @@ def main():
     parser.add_argument("language", choices=[*TITLES, "both"])
     parser.add_argument("state", type=Path)
     parser.add_argument("--source", type=Path)
+    parser.add_argument("--paired-subset", action="store_true", help="Publish only the reviewed 168/231 macOSWorld edition")
     args = parser.parse_args()
     if args.mode == "metadata" and args.language == "both":
         print(json.dumps(metadata(args.state), indent=2))
@@ -306,7 +415,7 @@ def main():
     if args.mode == "package":
         if not args.source:
             parser.error("package requires --source")
-        package(args.source, folder, args.language)
+        package(args.source, folder, args.language, subset=args.paired_subset)
         return
     # Yours indexes its credentials by the SHA-256 of the full service base URL.
     token = Path.home() / ".config/yours/tokens" / hashlib.sha256(BASE.encode()).hexdigest()

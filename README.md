@@ -73,11 +73,17 @@ The export checks 520 records against the HTML and recording hashes, the exact p
 
 ### Check Skydive audio output
 
-Use the test VM with Screen & System Audio Recording access and the official Full-Duplex-Bench recordings. The probe plays human interruptions 5, 11 and 14 through the test microphone. ScreenCaptureKit measures output attributed to the Skydive app. Silence on this route leaves stop latency undefined. Other output processes may use a different route.
+Use the test VM or a Mac reserved for foreground testing (`OSTONE_FOREGROUND=1`) with Screen & System Audio Recording access and the official Full-Duplex-Bench recordings. By default the probe plays human interruptions 5, 11 and 14 through the test microphone. The full run covers all 890 recordings. A completed probe in the same output directory is reused when its audio and runner match. ScreenCaptureKit measures output attributed to the Skydive app. Silence on this route leaves stop latency undefined. Other output processes may use a different route.
 
 ```sh
+.venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --all --preflight
 .venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --worker .venv/worker/bin/python
+.venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --interruptions --worker .venv/worker/bin/python
+.venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --all --worker .venv/worker/bin/python
+.venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --all --offline
 ```
+
+Preflight verifies the recordings and converts them to 48 kHz without opening an audio device. The offline command checks saved captures. For the 400 annotated interruptions, `quiet_ms` measures the time from the caller’s interruption to the first 250 ms of sustained silence after overlapping audio. A pause can also occur naturally. The measurement alone cannot establish that Skydive accepted the interruption. The other 490 recordings contribute only to output detection.
 
 ### Test an interrupted desktop run
 
@@ -100,6 +106,17 @@ done
 ```
 
 The report command also works offline on a saved evidence pack. It requires 200 captures per cohort. To check one recording, use `python -I -m ostone.playback score user_interruption ../captures --ids 1` in the controller environment. The timing covers Freefall's realtime backend and Swift player. It excludes physical speaker acoustics and the full app's internal transport. A text response never qualifies as a stop.
+
+## Compare playback on the same 400 interruptions
+
+Use the Skydive captures from `--interruptions` and both Freefall cohorts. These commands verify the evidence offline and build the English and Chinese reports. A recording without verified overlap contributes to output detection only.
+
+```sh
+py=.venv/controller/bin/python
+"$py" -I scripts/check-voice.py ../fdb ../voice --interruptions --offline
+"$py" -I -m ostone.acoustic_pair ../captures ../voice ../acoustics.json
+"$py" -I -m ostone.paired ../acoustics.json ../speech-report
+```
 
 ## Run offline checks
 
@@ -252,11 +269,18 @@ Resume a failed publication with the same mode before repackaging. Webstone
 checks the uploaded files against the archive. Copy the verified entry from
 `catalog.json` into the site’s `reports/metadata.json`. Keep other entries intact.
 
-### Remote Mac navigation
+### macOSWorld
 
-[Run the 12 English macOSWorld navigation tasks](scripts/desktop/README.md)
-on an isolated Sequoia guest. The paired command controls both products, checks
-native window state in the guest and saves the commands and frame digests.
+[Run desktop tasks on an isolated Mac](scripts/desktop/README.md) and build a
+bilingual report. The inventory covers all 231 English tasks. The comparison
+uses only tasks with verified results for both products. The audit shows how
+the comparison changes when either session lacks a focus report or a required
+confirmation. The original scores remain available for each task.
+
+The default publication command requires 231 paired tasks. For the 168-task
+edition, add `--paired-subset` to the package command. This checks the exact
+task IDs and rejects any one-sided measurement. Use a separate publication
+directory for each edition.
 
 ### Full-Duplex-Bench caller events
 
@@ -267,6 +291,8 @@ sh scripts/setup-standalone.sh
 sh scripts/run-interruptions.sh ../fdb out/fdb-events --suite fdb
 ```
 
+Skydive build 1002610 can also run on a Mac reserved for foreground tests. Prefix the command with `OSTONE_FOREGROUND=1`. Keep Chrome in front and BlackHole 2ch as the input. The runner waits for the microphone control before sending the first recording. The same option works with `scripts/check-voice.py` to measure audio output. These commands share an exclusive device lock.
+
 The command checks 498 caller clips, collects both products and writes paired.json only after all records pass validation. A restart uses the stored evidence. To check one product offline, run the following command with either product name.
 
 ```sh
@@ -274,3 +300,26 @@ The command checks 498 caller clips, collects both products and writes paired.js
 ```
 
 This adaptation asks the agent to click Blue until the caller interrupts. A brief acknowledgement should leave the clicks running. The same 200 interrupt recordings occur at two different sets of offsets, one per source folder. Another 98 clips supply acknowledgements. OStone replaces the first utterance with the instruction to start clicking. The original second utterance plays at the annotated offset relative to the first click. A red click followed by a sustained stop signals interruption acceptance. These timings describe actions. Measuring audible speech requires the separate output probe.
+
+
+### Inspect all 935 recordings
+
+Use the same audio devices and foreground permissions as the playback study.
+Run the 45 Cekura calls and the two 200-clip interruption suites above first.
+The following commands reuse those captures and add the five remaining suites.
+
+```sh
+py=.venv/controller/bin/python
+worker=.venv/worker/bin/python
+"$py" -I scripts/check-voice.py ../fdb ../voice --all --worker "$worker"
+"$py" -I scripts/check-voice.py ../cekura-results/audio ../callers --cekura --worker "$worker"
+for suite in background_speech icc_backchannel synthetic_pause_handling talking_to_other user_backchannel; do
+  "$py" -I -m ostone.playback run "$suite" ../captures --worker "$worker" --audio ../fdb
+done
+"$py" -I -m ostone.recordings ../captures ../voice ../cekura-results ../callers recordings.csv
+```
+
+The CSV pairs each input by SHA-256. Skydive reports app audio above −50 dBFS.
+Freefall reports audio packet delivery. Use the 400 paired playback traces for
+stop times. The offline package uses `--archive` to verify the original Freefall
+stream logs against their combined digest.

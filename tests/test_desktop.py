@@ -11,6 +11,19 @@ DESKTOP = Path(__file__).resolve().parents[1] / "scripts" / "desktop"
 
 
 class DesktopTests(unittest.TestCase):
+    def test_foreground_requires_opt_in_and_keeps_exclusive_access(self):
+        import os
+
+        with (
+            tempfile.TemporaryDirectory() as home,
+            patch.object(Path, "home", return_value=Path(home)),
+            patch("subprocess.check_output", return_value="Mac16,10"),
+            patch.dict(os.environ, {"OSTONE_FOREGROUND": "1"}),
+            device_lock(),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "busy"), device_lock():
+                self.fail("Two jobs acquired the same foreground desktop")
+
     def test_shared_mac_refuses_live_input(self):
         with (
             tempfile.TemporaryDirectory() as home,

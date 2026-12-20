@@ -1,11 +1,11 @@
 import AppKit
 import ApplicationServices
 
-// Refuse shared hardware before accessing windows or posting input.
+// Shared hardware requires explicit foreground mode.
 var model = [CChar](repeating: 0, count: 256)
 var size = model.count
 guard sysctlbyname("hw.model", &model, &size, nil, 0) == 0,
-  String(cString: model).hasPrefix("VirtualMac") else {
+  String(cString: model).hasPrefix("VirtualMac") || (String(cString: model).hasPrefix("Mac") && ProcessInfo.processInfo.environment["OSTONE_FOREGROUND"] == "1") else {
   FileHandle.standardError.write(Data("Requires a dedicated macOS VM\n".utf8))
   exit(78)
 }
@@ -49,19 +49,29 @@ func paused() -> Bool {
 guard CommandLine.arguments.count == 2 else { fail("Expected one command") }
 switch CommandLine.arguments[1] {
 case "check":
-  if find("Instructions") == nil {
-    guard let menu = attr(root, "AXMenuBar"),
-      let item = controls(menu as! AXUIElement).first(where: {
-        attr($0, "AXTitle") as? String == "Show Composer"
-      }),
-      AXUIElementPerformAction(item, "AXPress" as CFString) == .success
-    else { fail("Composer unavailable") }
-    for _ in 0..<30 {
+  func ready() -> Bool {
+    find("Instructions") != nil && find("Speak to Skydive") != nil
+  }
+  func toggle(_ label: String) -> Bool {
+    guard let bar = attr(root, "AXMenuBar"),
+      let item = controls(bar as! AXUIElement).first(where: {
+        attr($0, "AXTitle") as? String == label
+      }) else { return false }
+    return AXUIElementPerformAction(item, "AXPress" as CFString) == .success
+  }
+  if !ready() {
+    if !toggle("Show Composer") {
+      guard find("Cancel voice connection") == nil, find("Mute microphone") == nil,
+        find("Instructions") == nil, toggle("Hide Composer") else { fail("Composer busy") }
+      usleep(600000)
+      guard toggle("Show Composer") else { fail("Composer unavailable") }
+    }
+    for _ in 0..<35 {
       usleep(100000)
-      if find("Instructions") != nil { break }
+      if ready() { break }
     }
   }
-  guard find("Instructions") != nil else { fail("Composer did not open") }
+  guard ready() else { fail("Composer did not open") }
   print(paused() ? "paused" : "ready")
 case "version":
   guard let url = app.bundleURL, let info = Bundle(url: url)?.infoDictionary,
@@ -74,9 +84,9 @@ case "listen":
   else { fail("Desktop not ready") }
   try Data().write(to: URL(fileURLWithPath: "skydive.active"), options: .withoutOverwriting)
   press("Speak to Skydive")
-  for _ in 0..<25 {
+  for _ in 0..<120 {
     usleep(100000)
-    if find("Speak to Skydive") == nil && find("Stop Skydive") != nil {
+    if find("Mute microphone") != nil && find("Cancel voice connection") == nil && find("Stop Skydive") != nil {
       print("listening")
       exit(0)
     }

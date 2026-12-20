@@ -51,7 +51,8 @@ while let line = readLine() {
   switch line {
   case "reset":
     let names: Set<String> = ["Chess","Dictionary","Maps","Activity Monitor","Voice Memos",
-                             "Stickies","System Information","Font Book","System Settings","ColorSync Utility"]
+                             "Stickies","System Information","Font Book","System Settings","ColorSync Utility",
+                             "TextEdit","Preview","Archive Utility"]
     for app in NSWorkspace.shared.runningApplications where names.contains(app.localizedName ?? "") {
       app.terminate()
     }
@@ -59,8 +60,23 @@ while let line = readLine() {
     guard let finder = NSRunningApplication.runningApplications(withBundleIdentifier:"com.apple.finder").first,
       finder.activate(options:[]) else { exit(6) }
     usleep(400000)
+    key(4,[.maskCommand,.maskAlternate]) // Finder → Hide Others
+    usleep(300000)
     key(13,[.maskCommand,.maskAlternate])
     usleep(500000)
+  case "close-playback-menu":
+    // QuickTime blocks Apple events while a popup or its submenu is tracking.
+    for _ in 0..<2 {
+      guard let app = NSWorkspace.shared.frontmostApplication,
+        app.bundleIdentifier == "com.apple.QuickTimePlayerX",
+        let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]],
+        windows.contains(where: {
+          $0[kCGWindowOwnerPID as String] as? Int32 == app.processIdentifier &&
+            $0[kCGWindowLayer as String] as? Int32 == CGWindowLevelForKey(.popUpMenuWindow)
+        }) else { break }
+      key(53)
+      usleep(250000)
+    }
   case "screen": print(try picture()); fflush(stdout); continue
   case "apps", "utilities":
     NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == "com.apple.finder" })?.activate(options: [])
@@ -73,9 +89,74 @@ while let line = readLine() {
   case "esc": key(53)
   case "select": key(0, .maskCommand)
   case "delete": key(51)
+  case "note-copy", "note-paste":
+    guard let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+      ["com.apple.Safari", "com.apple.Notes"].contains(app) else {
+      print("unavailable"); fflush(stdout); continue
+    }
+    key(line == "note-copy" ? 8 : 9, .maskCommand)
+  case "preview", "trash", "folder", "copy", "paste":
+    guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder" else {
+      print("unavailable"); fflush(stdout); continue
+    }
+    switch line {
+    case "preview": key(49)
+    case "trash": key(51,.maskCommand)
+    case "folder": key(45,[.maskCommand,.maskShift])
+    case "copy": key(8,.maskCommand)
+    default: key(9,.maskCommand)
+    }
   default:
     let args = line.split(separator: " ")
-    if line.hasPrefix("text "), line.count <= 53,
+    if args.count == 5, args[0] == "drag" {
+      let coords = args.dropFirst().compactMap { Int($0) }
+      guard coords.count == 4, coords.enumerated().allSatisfy({ i, v in
+        (0..<(i % 2 == 0 ? 1024 : 768)).contains(v)
+      }) else { print("denied"); fflush(stdout); continue }
+      func mouse(_ kind: CGEventType, _ step: Int) {
+        let point = CGPoint(x: coords[0] + (coords[2] - coords[0]) * step / 30,
+                            y: coords[1] + (coords[3] - coords[1]) * step / 30)
+        guard let event = CGEvent(mouseEventSource:nil, mouseType:kind,
+                                  mouseCursorPosition:point, mouseButton:.left) else {exit(7)}
+        event.flags = []
+        event.setIntegerValueField(.mouseEventClickState, value: 1)
+        event.post(tap:.cghidEventTap)
+      }
+      mouse(.mouseMoved, 0)
+      usleep(120000)
+      mouse(.leftMouseDown, 0)
+      usleep(70000)
+      for step in 1...30 {
+        mouse(.leftMouseDragged, step)
+        usleep(20000)
+      }
+      usleep(400000)
+      mouse(.leftMouseUp, 30)
+    } else if line.hasPrefix("url "), (5...260).contains(line.count),
+      line.dropFirst(4).allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || " .:/%+_=*()^-".contains($0)) })
+    {
+      for ch in line.dropFirst(4) {
+        guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.Safari" else { exit(8) }
+        key(0, [], String(ch))
+      }
+    } else if line.hasPrefix("math "), (6...105).contains(line.count),
+      line.dropFirst(5).allSatisfy({ "0123456789.+*/()=^-".contains($0) })
+    {
+      for ch in line.dropFirst(5) {
+        guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.calculator"
+        else { exit(8) }
+        if ch == "=" { key(36) } else { key(0, [], String(ch)) }
+      }
+    } else if line.hasPrefix("source "), let data = Data(base64Encoded: String(line.dropFirst(7))),
+       let value = String(data:data, encoding:.utf8), (1...512).contains(value.count),
+       value.allSatisfy({ $0 == "\n" || ($0.isASCII && !$0.isNewline && $0 >= " " && $0 <= "~") }) {
+      for ch in value {
+        guard let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+              ["com.apple.ScriptEditor2","com.apple.Automator"].contains(app)
+        else { exit(8) }
+        if ch == "\n" { key(36) } else { key(0,[],String(ch)) }
+      }
+    } else if line.hasPrefix("text "), line.count <= 53,
       line.dropFirst(5).allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || " .:-".contains($0)) })
     {
       for ch in line.dropFirst(5) { key(0, [], String(ch)) }

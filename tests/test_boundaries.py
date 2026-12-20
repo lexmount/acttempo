@@ -41,7 +41,9 @@ class TrialBoundaries(unittest.IsolatedAsyncioTestCase):
             patch.object(Path, "unlink") as unlink,
         ):
             with self.assertRaises(subprocess.CalledProcessError):
-                await remote["drive"](browser, Mock(), {"task": {"en": "Finish"}}, "launcher")
+                await remote["drive"](
+                    browser, Mock(), {"task": {"en": "Finish"}}, "launcher", "navigation"
+                )
         self.assertEqual(launch.call_count, 3)
         unlink.assert_not_called()
         pipe.stdin.close.assert_called_once()

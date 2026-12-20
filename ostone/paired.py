@@ -124,10 +124,10 @@ def task_view(rows, t, *, modes=None):
             outcomes[k] = explorer.Outcome("pass" if value == 1 else "fail", label, case_link(r))
         tasks.append(
             explorer.Task(
-                f'<a href="{case_link(r)}">{r["id"]}</a> · {r["arm"]}',
+                f'<a href="{case_link(r)}">{esc(r.get("label", r["id"]))}</a> · {r["arm"]}',
                 outcomes,
                 {"arm": r["arm"]},
-                r["id"],
+                r.get("label", r["id"]),
             )
         )
     return explorer.same_task_explorer(
@@ -139,7 +139,11 @@ def task_view(rows, t, *, modes=None):
         filters=[
             explorer.Filter(
                 "arm",
-                t("Event", "事件") if modes else t("Input", "输入"),
+                t("Category", "类别")
+                if modes and rows and "label" in rows[0]
+                else t("Event", "事件")
+                if modes
+                else t("Input", "输入"),
                 [
                     ("", labels.any),
                     *(modes or [("typed", t("Text", "文字")), ("audio", t("Speech", "语音"))]),
@@ -681,11 +685,39 @@ def build(source, output):
         "reminders-1",
         "contacts-1",
         "notes-1",
+        "music-1",
+        "editor-1",
+        "dock-1",
+        "calculator-1",
+        "notebooks-1",
+        "finder-1",
+        "quicktime-1",
+        "transfers-1",
+        "dialogs-1",
+        "lookup-1",
+        "assets-1",
+        "cold-1",
+        "authoring-1",
+        "signin-1",
+        "handoff-1",
+        "feeds-1",
+        "web-1",
+        "sharing-1",
     )
-    if desktop:
+    if isinstance(data, dict) and data.get("edition") == "macosworld-1":
+        from . import desktop_overview
+
+        desktop = desktop_overview.EDITION
+        rows = desktop_overview.rows(data)
+    elif desktop:
         from .desktop_report import pair
 
         rows = pair(data)
+    elif isinstance(data, dict) and data.get("edition") == "fdb-acoustic-1":
+        from . import acoustic_pair
+
+        action = acoustic_pair.EDITION
+        rows = acoustic_pair.rows(data)
     elif action:
         from .action_report import pair
 
@@ -730,13 +762,27 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
         return en if language == "en" else zh
 
     suite = "MiniWoB++"
-    if desktop:
+    if desktop == "macosworld-1":
+        from . import desktop_overview
+
+        pages = desktop_overview.sections(rows, t, digest)
+        render_detail = desktop_overview.detail
+        stamp = "e2ca833"
+        suite = "macOSWorld"
+    elif desktop:
         from . import desktop_report
 
         pages = desktop_report.sections(rows, t, digest)
         render_detail = desktop_report.detail
         stamp = desktop_report.copy_for(rows[0]["edition"], t)[0]
         suite = "macOSWorld"
+    elif action == "fdb-acoustic-1":
+        from . import acoustic_pair
+
+        pages = acoustic_pair.sections(rows, t, digest)
+        render_detail = acoustic_pair.detail
+        stamp = t("Playback interruption", "语音打断")
+        suite = "Full-Duplex-Bench"
     elif action:
         from . import action_report
 
@@ -786,6 +832,11 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
         (folder / page.route).write_text(html, encoding="utf-8")
 
     for page, content in zip(PAGES, pages, strict=True):
+        if page.role == "review" and (desktop == "macosworld-1" or action is True or (profiles and not desktop and not action)):
+            from .failure_review import render
+
+            study = "desktop" if desktop else "action" if action else "browser"
+            content["notes"] = content.get("notes","") + render(rows, study, t)
         emit(page, content)
     for r in rows:
         emit(Page("case", "results", case_link(r), r["id"]), render_detail(r, t))

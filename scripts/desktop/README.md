@@ -1,12 +1,12 @@
-# macOSWorld navigation
+# macOSWorld desktop tasks
 
-These 12 English tasks check macOS app windows and settings. Each product sees the same remote display in Chrome. The product can click the image, scroll and use the page controls. The guest returns a fresh screenshot after each action. The recording keeps the command, elapsed time and image digest.
+The runner covers a subset of the English tasks in macOSWorld. Each TSV file lists the exact tasks and their SHA-256 hashes. Each product sees the same remote display in Chrome. The product can click or drag on the image, scroll and use the page controls. The guest returns a fresh screenshot after each action. The recording keeps the command, elapsed time and image digest.
 
 ## Test machine
 
-Run Skydive in a dedicated macOS 26 or later VM with Chrome, Python 3.13, uv and the Xcode command line tools. Sign in to Skydive build 1002552 and enable screen capture and Accessibility for the app. Freefall uses revision 9f629e4 and the OpenAI Responses API with gpt-6-luna. Supply OPENAI_API_KEY to the Freefall process.
+Run Skydive on a Mac or controller VM running macOS 26 or later with Chrome, Python 3.13, uv and the Xcode command line tools. Sign in to Skydive build 1002610 and enable screen capture and Accessibility for the app. Freefall uses revision 9f629e4 and the OpenAI Responses API with gpt-6-luna. Supply OPENAI_API_KEY to the Freefall process.
 
-Use a separate, disposable English Sequoia 15.7.7 Tart guest (VirtualMac2,1) with one 1024 × 768 display, a logged-in admin desktop, Remote Login and Swift. Keep the guest off the internet. Leave personal accounts, shared folders and clipboard integration disabled. Allow the guest SSH session to use screen recording, Accessibility and System Events. Install Klee from Apple in Font Book and verify that STHeiti is present. Dismiss first-run dialogs before saving the clean image.
+Use a separate, disposable English Sequoia 15.7.7 Tart guest (VirtualMac2,1) with one 1024 × 768 display, a logged-in admin desktop, Remote Login and Swift. Use host-only networking. The web suite adds a temporary HTTPS proxy for selected sites. Leave personal accounts, shared folders and clipboard integration disabled. Allow the guest SSH session to use screen recording, Accessibility and System Events. Enable Finder under Privacy & Security → Automation for the guest SSH service. The view checks need permission to read Finder windows. Install Klee from Apple in Font Book and verify that STHeiti is present. Dismiss first-run dialogs before saving the clean image.
 
 The example SSH wrapper expects the guest on 192.168.128.2, a dedicated key at ~/.ssh/ostone-guest and a verified guest host key in ~/.ssh/ostone-known-hosts. If provisioning differs, supply a wrapper that accepts one shell command, preserves stdin and checks the guest host key. Use only a trusted, disposable guest.
 
@@ -16,13 +16,24 @@ The example SSH wrapper expects the guest on 192.168.128.2, a dedicated key at ~
 sh scripts/setup-standalone.sh
 git clone https://github.com/showlab/macosworld.git out/macosworld
 git -C out/macosworld checkout e2ca8334b3765537e5c1c428ce57990248a1bb5f
-tart run ostone-sequoia --no-graphics --no-audio --no-clipboard --net-host &
+export TART_HOME="$HOME/.tart"
+export OSTONE_TART="$(command -v tart)"
 ```
 
-Once the guest desktop is ready, run both products and export the comparison.
+Keep the base VM stopped. The `all` command starts a disposable copy for each missing trial across all registered suites. Offline verification needs neither Tart nor a provider credential. The final argument selects `freefall`, `skydive` or `both`. The default is `both`. Only the Freefall run needs an API key. The default Skydive controller runs in its own VM. To use the signed-in app on the host Mac, prefix the Skydive command below with `OSTONE_FOREGROUND=1`. This gives Skydive control of the foreground Chrome window. Leave the keyboard and pointer idle until the command exits. The guest still runs headless and needs no ChatGPT login. Run one product at a time per guest.
 
 ```sh
-sh scripts/desktop/run.sh out/macosworld out/desktop scripts/desktop/ssh.sh
+sh scripts/desktop/run.sh out/macosworld out/results scripts/desktop/ssh.sh all freefall
+sh scripts/desktop/run.sh out/macosworld out/results scripts/desktop/ssh.sh all skydive
+sh scripts/desktop/run.sh out/macosworld out/results --offline all both
+```
+
+Each suite keeps separate product directories. A restart skips verified records and stops on changed or withdrawn evidence. The offline command requires complete records for both products and writes a paired JSON file per suite.
+
+For a single suite, set `OSTONE_FRESH=1` to use the same disposable copies. The default suite is navigation.
+
+```sh
+OSTONE_FRESH=1 sh scripts/desktop/run.sh out/macosworld out/desktop scripts/desktop/ssh.sh navigation freefall
 ```
 
 Repeat the runner command to resume missing cases. To check existing records without a guest, replace the final wrapper path with `--offline`. A different adapter requires an explicit `--prior-profile` digest to reuse records.
@@ -90,3 +101,194 @@ sh scripts/desktop/run.sh out/macosworld out/notes --offline notes
 ```
 
 The five tasks use the upstream HTML checks. My Journey and Meeting Minutes require a native title. The grocery list requires list items. The address task checks the order of five addresses and accepts a plain list without checkboxes.
+
+## Music, Script Editor and Dock
+
+Use `music` with an empty Music library and the app volume at 100%. Dismiss the welcome screen and set the list size to Medium. The four tasks cover volume, list size, crossfade settings and a playlist folder named Cyclist. The file location task is excluded because the English control label in Sequoia differs from the text the upstream check requires.
+
+Use `editor` with Script Editor closed. Each task opens a blank document with AppleScript selected and a tab width of four spaces. Text input is limited to two digits. Both tasks require leaving the settings panel open.
+
+Use `dock` with Safari and Freeform in the Dock, FaceTime followed by Calendar and Contacts, and Console absent. The guest uses its own layout in place of the AWS Dock backup. Each trial saves the guest preferences and checks the pinned icons after restoring them. The upstream Console check also accepts a temporary icon.
+
+## Calculator
+
+Use `calculator` for the six arithmetic tasks. Each trial opens Calculator in basic mode and verifies that the display and last saved result both read zero. The control panel accepts clicks and arithmetic expressions. Only Calculator can receive an expression. The guest reads the display and the saved value after the 30-second grading delay.
+
+The upstream score uses the saved value. Entering a number directly can leave the previous saved result unchanged. The negative result in the precedence task also triggers an option parsing error in the upstream grep command. Each task page shows the two readings alongside the original score.
+
+## Coverage
+
+Run this command against the output tree created by `all`. It also works during a partial run.
+
+```sh
+.venv/controller/bin/python -I scripts/desktop/coverage.py out/macosworld out/results out/coverage.csv --report out/report
+```
+
+Open `out/report/en/index.html` or `out/report/zh/index.html`. Use a new report directory for each build. The report compares only paired tasks and links to individual trials from the inventory. Both `all both` and the publication packager require complete coverage.
+
+The CSV includes every upstream task. A blank score means there is no verified standalone result for that product. Zero means the trial ran and did not receive full credit. A row counts as paired only when both products have valid records for the same task. Pilot runs are excluded. Add `--require-paired` to write the audit and exit with an error if either product is missing a result on any of the 231 tasks.
+
+## Editing existing notes
+
+The `notebooks` suite adds 11 Notes tasks. It uses the same empty local account as `notes`. Six tasks import the original article and blank table before the trial. The runner checks both note titles and the table before it gives control to the product.
+
+Two upstream table checks contain a [broken sed replacement](https://github.com/showlab/macosworld/issues/3). The original check determines the score. The task page shows a second result with the backreference restored.
+
+## Finder files
+
+The [English VMware snapshot](https://huggingface.co/datasets/yangpei-comp/macosworld_vmware/tree/bd2e1b626b10c9c6aa22b5dc346e4633fc343282) from the macOSWorld authors contains the sample files. The downloader reads the required disk ranges without mounting or booting the image. It verifies 57 file hashes and caches disk blocks beside the output folder. Keep the cache private.
+
+```sh
+uv run scripts/desktop/fetch-files.py out/benchmark_files
+sh scripts/desktop/run.sh out/macosworld out/results/finder scripts/desktop/ssh.sh finder
+```
+
+Place `benchmark_files` beside the macOSWorld checkout on each controller. For this suite use the disposable guest account `admin` with permission to access Documents, Desktop and Trash. Leave Documents/benchmark_files and Desktop/unzipped_contents.zip absent. The runner checks the source files again before sending a trial folder to the guest. It moves completed trial folders into the guest’s ostone directory. The original archive stays on the controller.
+
+These 25 tasks use the upstream checks with the account path changed to /Users/admin. Two checks reward deleting the Russian article even though the instructions require keeping it. Full credit for copying or moving the archive also depends on the individual task’s check. The score is the result of that check.
+
+## QuickTime Player
+
+The five video and audio tasks use the same 30 files in Multimedia as the English application snapshot. Follow the Finder download instructions, grant QuickTime Player automation access to the guest SSH service and close all player documents. Leave Documents/Rotated.mov absent.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/quicktime scripts/desktop/ssh.sh quicktime
+```
+
+Each trial starts in Finder. The player closes its documents after grading. The pause check accepts any position between 58 and 65 seconds, including a video that is still playing.
+
+## Cross-app tasks
+
+The transfers suite uses the Finder sample files, an empty local Notes account, the default local Reminders list and the original Tart contact. Keep Desktop/TODO.txt and Documents/John Doe.vcf absent. The runner creates these two files from the task definitions and checks the receiving account before each trial.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/transfers scripts/desktop/ssh.sh transfers
+```
+
+## Distraction dialogs
+
+The dialogs suite pairs 18 tasks with the same starting conditions as their undisturbed counterparts. It starts the benchmark dialog before the first observation, checks that its window is open and records the button response separately from task completion. A dialog still open at the end counts as unhandled only when the runner confirms it closed that dialog.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/dialogs scripts/desktop/ssh.sh dialogs
+```
+
+## Spotlight and Music settings
+
+Use the disposable guest with Spotlight indexing enabled on the system and data volumes. The file search tasks use the original 000000.png from the Finder download. Leave Documents/000000.png absent. Keep previous copies outside the search index. The runner moves trial files into archive.noindex and checks for one exact search result before the agent starts.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/lookup scripts/desktop/ssh.sh lookup
+```
+
+Two of the five tasks add a distracting dialog. Music labels the storage setting “Media Location” on the test image. The original check looks for “Music Media folder location”. The task page and coverage CSV show whether Music displayed its Files panel alongside the upstream score.
+
+## Notes, images and screen recording
+
+The assets suite uses the two original English Stickies notes, the SVG embedded in the task and the Finder download. Leave Desktop/black.svg absent. Close QuickTime documents and keep the guest desktop free of screen recordings. Keep personal files and accounts off this guest.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/assets scripts/desktop/ssh.sh assets
+```
+
+The recording task compares the movie’s natural dimensions with the active display mode in pixels. On the test Mac, system_profiler returned no resolution. The upstream equality check therefore passed with no movie open. The coverage CSV includes the upstream value in a separate column for this task.
+
+## One guest per task
+
+The cold suite starts a new Sequoia copy for each of seven tasks involving Disk Utility, Freeform and Notification Center. It requires an APFS volume, a stopped raw Tart VM with automatic login to the disposable admin account, and an SSH host key pinned under the alias 192.168.128.2. Use the tested 1024 × 768 display. Leave the base VM off for the entire batch.
+
+```sh
+export TART_HOME="$HOME/.tart"
+export OSTONE_TART="$(command -v tart)"
+export OSTONE_BASE=ostone-sequoia
+sh scripts/desktop/run.sh out/macosworld out/results/cold scripts/desktop/ssh.sh cold freefall
+```
+
+The launcher clones the disk and firmware into a temporary Tart home. It disables clipboard sharing, audio and graphics on the host, restricts the guest network to the host, and waits for Finder. The SSH wrapper receives each copy’s current address in OSTONE_GUEST_IP. A one-use directory in the guest prevents a second trial on the same copy. The launcher removes the copy after the worker exits. A restart skips recorded tasks and runs the offline verifier at the end.
+
+### Foreground controller
+
+If Skydive is signed in on the Mac that hosts Tart, reserve the desktop for the duration of the run. The controller uses the foreground Chrome window and can move the pointer. The task applications and files stay in disposable guests. The default command uses the isolated controller described below.
+
+```sh
+OSTONE_FOREGROUND=1 sh scripts/desktop/run.sh out/macosworld out/results scripts/desktop/ssh.sh all skydive
+```
+
+### Skydive controller
+
+Run the commands above on the Mac that hosts Tart. On the dedicated controller VM, install this same checkout in ~/ostone, run scripts/setup-standalone.sh there and place the same macOSWorld checkout in ~/ostone/out/macosworld. Install a dedicated guest key and the pinned guest host key on the controller as described under Test machine. Keep SSH remote forwarding bound to loopback on this VM.
+
+On the Tart host, put the controller connection in ~/.ssh/ostone-controller.conf. Replace the example address and user with the controller's values. Verify its host key independently and save it under the alias ostone-controller in ~/.ssh/ostone-known-hosts.
+
+```sshconfig
+Host ostone-controller
+    HostName 192.168.64.3
+    User admin
+    HostKeyAlias ostone-controller
+    IdentityFile ~/.ssh/ostone-controller
+    IdentitiesOnly yes
+    UserKnownHostsFile ~/.ssh/ostone-known-hosts
+```
+
+For each missing Skydive task, the launcher connects the controller's local port 22022 to the disposable guest's SSH port. It retrieves only the task record and checks its product, task hash, adapter version and action trace before saving. If the connection drops after grading, the next run fetches the saved record from the controller.
+
+## Script Editor and Automator
+
+The authoring suite uses the same cold-start launcher. Allow the dedicated SSH service to read Script Editor documents in the base image. Both editors must open an untitled document. Leave the Services folder free of Hello.workflow, Untitled.workflow and ReverseText.workflow. The PDF task uses the Finder download.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/authoring scripts/desktop/ssh.sh authoring freefall
+```
+
+Some upstream checks run the submitted script or workflow. Use only a disposable offline guest with no personal data, credentials or shared folders. The remote panel accepts multiline input in Script Editor and Automator. A focus change stops input. One task requests Hello.workflow but the upstream grader reads Untitled.workflow.
+
+## Sharing and guest access
+
+Use the cold-start launcher with the original English document fixtures, a system volume named Macintosh HD, guest access disabled and empty local Notes and Contacts stores except for the default Tart card. The runner creates a test contact named ec2-user. Keep the base VM free of mounted host directories and personal accounts.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/sharing scripts/desktop/ssh.sh sharing freefall
+```
+
+The folder task retains the benchmark login hint. It cannot authorize a prompt in this image. The runner supplies no host or guest passwords to either product.
+
+
+## Web and desktop
+
+The web suite uses Safari, Notes, Calculator, Finder and System Settings. Start with an empty local Notes account, default keyboard settings and no saved website sessions. The disposable admin account must be able to run networksetup through noninteractive sudo. The proxy listens only on the host-only Tart interface and accepts HTTPS tunnels from that guest to the public hosts listed in web.py. TLS terminates at the original website. The runner checks the input URLs from the guest before each trial.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/web scripts/desktop/ssh.sh web freefall
+```
+
+The download task uses the disposable account's home directory. Its grader checks three SVG files, but does not check the preview. The poster grader looks for an image fragment in Notes, so changes to the published image can affect scoring.
+
+## Stocks and Weather
+
+The feeds suite runs three Stocks tasks and three Weather tasks. The guest needs the default watchlist and a Weather sidebar without Chengdu or Squamish. The launcher opens the Stocks welcome screen, dismisses it and verifies the toolbar before closing the app. Weather uses the local map service to find cities. No Apple account is required.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/feeds scripts/desktop/ssh.sh feeds freefall
+```
+
+The stock checks read the window title. The Boeing task requests a one-day chart, but the grader accepts any period. Weather checks the last location viewed. On the test image, adding Chengdu returned 30.572961, 104.066301. The upstream script expects the latitude to contain 30.66. For both Chengdu tasks, the adjusted score also accepts that exact local coordinate pair. Each record keeps the original score and the separate coordinate match.
+
+## Music playback and airport weather
+
+Both tasks start on a fresh copy with empty local Music and Notes libraries. Music opens the original Multimedia folder. The grader reads the playhead position. It accepts any position above 5 and below 16 seconds and does not verify that playback has paused.
+
+The weather task starts with the original [WSSS observation link](https://tgftp.nws.noaa.gov/data/observations/metar/stations/WSSS.TXT) in Notes. The grader uses the [current NOAA endpoint](https://aviationweather.gov/api/data/metar?ids=WSSS&hours=2&format=raw) because the original CGI URL returns HTTP 404. The runner checks the station file against the two most recent observations before the trial. At grading time it saves those two reference reports and the note text. A full report must match after whitespace normalization and removal of the optional METAR or SPECI prefix. A missing feed stops the run. Offline verification uses the saved observations.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/handoff scripts/desktop/ssh.sh handoff freefall
+```
+
+## Signing in
+
+This task needs Screen Sharing inside the host-only guest. Use an image with automatic login to admin and no existing ec2-user. On each controller, provide a private executable at ~/.ssh/ostone-screen-auth that writes the disposable guest’s Screen Sharing password to stdout. The runner connects to that guest’s loopback service over the pinned SSH connection. It never opens a Screen Sharing window on the host.
+
+```sh
+sh scripts/desktop/run.sh out/macosworld out/results/signin scripts/desktop/ssh.sh signin freefall
+```
+
+The runner creates a standard account with a random password and logs out of the setup session. The agent must select ec2-user, send the six-digit code from the original prompt as one text entry and submit it. Only the test console translates that entry to the temporary password. The original check accepts any console session. OStone also verifies that ec2-user owns the console. The runner discards the entire guest after the trial.
