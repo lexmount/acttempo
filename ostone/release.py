@@ -91,6 +91,10 @@ def titles(edition):
             "en": "When agents stop clicking on Full-Duplex-Bench · OStone",
             "zh": "Full-Duplex-Bench 操作打断评测 · OStone",
         },
+        "macosworld-168": {
+            "en": "Skydive and Freefall on 168 of 231 macOSWorld tasks · OStone",
+            "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · 共同实测 168/231 题",
+        },
         "macosworld-1": {
             "en": "Skydive and Freefall on macOSWorld · OStone",
             "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · OStone",
@@ -205,19 +209,34 @@ def track(folder, language):
     )
 
 
-def package(source, folder, language):
+def check_subset(records):
+    keys = sorted(r["task_id"] for r in records if r["coverage"] == "paired")
+    if (
+        len(records) != 231 or len(keys) != 168
+        or any(r["coverage"] not in ("paired","unmeasured") for r in records)
+        or hashlib.sha256("\n".join(keys).encode()).hexdigest()
+        != "560d16a75260244d2280308bb09f0e75db82b5db409f730d00efc5a5b1bf2906"
+    ):
+        raise ValueError("Expected the reviewed macOSWorld subset of 168 paired tasks")
+
+
+def package(source, folder, language, *, subset=False):
     data = json.loads(source.read_bytes())
     edition = data.get("edition", "standalone-1") if isinstance(data, dict) else "legacy"
     if edition == "macosworld-1":
         from .desktop_overview import flat, require_paired, rows
 
-        require_paired([flat(r) for r in rows(data)])
+        (check_subset if subset else require_paired)([flat(r) for r in rows(data)])
+    elif subset:
+        raise ValueError("The paired subset applies only to macOSWorld")
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     release = track(folder, language)
     if release.operation_journal.exists() or release.binding_journal.exists():
         raise ValueError("Resume unfinished publication before rebuilding")
     if release.receipt.exists() and not json.loads(release.receipt.read_bytes()).get("verified"):
         raise ValueError("Resume unverified publication first")
+    if subset:
+        edition = "macosworld-168"
     title = titles(edition)[language]
     if (
         release.profile.exists()
@@ -307,6 +326,7 @@ def metadata(state):
         item["urls"][lang] = BASE + "/s/" + r["slug"]
         item["versions"][lang] = r["versionId"]
     summaries = {
+        "macosworld-168": "Compare 168 paired tasks. The remaining 63 have no scores.",
         "macosworld-1": "Compare Skydive and Freefall on 231 English macOSWorld tasks.",
         "chess-1": "Compare three Apple Chess tasks on a local macOS Sequoia guest.",
         "settings-1": "Compare 17 preference changes on a local macOS Sequoia guest.",
@@ -339,12 +359,14 @@ def metadata(state):
             summary=summaries[edition],
             benchmarkIds=["macosworld"],
         )
+        if edition == "macosworld-168":
+            return {"reports": {"mac-desktop": item}}
         return {"reports": {"macosworld-" + edition.removesuffix("-1"): item}}
     if editions == {"fdb-acoustic-1"}:
         item.update(
             title=titles("fdb-acoustic-1")["en"],
             summary="Measure audio output and verified stops on 400 spoken interruptions.",
-            benchmarkIds=["full-duplex-bench"],
+            benchmarkIds=["full-duplex-audio"],
         )
         return {"reports": {"fdb-acoustic": item}}
     if editions == {"fdb-action-1"}:
@@ -377,6 +399,7 @@ def main():
     parser.add_argument("language", choices=[*TITLES, "both"])
     parser.add_argument("state", type=Path)
     parser.add_argument("--source", type=Path)
+    parser.add_argument("--paired-subset", action="store_true", help="Publish only the reviewed 168/231 macOSWorld edition")
     args = parser.parse_args()
     if args.mode == "metadata" and args.language == "both":
         print(json.dumps(metadata(args.state), indent=2))
@@ -387,7 +410,7 @@ def main():
     if args.mode == "package":
         if not args.source:
             parser.error("package requires --source")
-        package(args.source, folder, args.language)
+        package(args.source, folder, args.language, subset=args.paired_subset)
         return
     # Yours indexes its credentials by the SHA-256 of the full service base URL.
     token = Path.home() / ".config/yours/tokens" / hashlib.sha256(BASE.encode()).hexdigest()

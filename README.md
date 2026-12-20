@@ -273,7 +273,14 @@ checks the uploaded files against the archive. Copy the verified entry from
 
 [Run desktop tasks on an isolated Mac](scripts/desktop/README.md) and build a
 bilingual report. The inventory covers all 231 English tasks. The comparison
-uses only tasks with verified results for both products.
+uses only tasks with verified results for both products. The audit shows how
+the comparison changes when either session lacks a focus report or a required
+confirmation. The original scores remain available for each task.
+
+The default publication command requires 231 paired tasks. For the 168-task
+edition, add `--paired-subset` to the package command. This checks the exact
+task IDs and rejects any one-sided measurement. Use a separate publication
+directory for each edition.
 
 ### Full-Duplex-Bench caller events
 

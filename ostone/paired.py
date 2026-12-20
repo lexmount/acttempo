@@ -832,6 +832,11 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
         (folder / page.route).write_text(html, encoding="utf-8")
 
     for page, content in zip(PAGES, pages, strict=True):
+        if page.role == "review" and (desktop == "macosworld-1" or action is True or (profiles and not desktop and not action)):
+            from .failure_review import render
+
+            study = "desktop" if desktop else "action" if action else "browser"
+            content["notes"] = content.get("notes","") + render(rows, study, t)
         emit(page, content)
     for r in rows:
         emit(Page("case", "results", case_link(r), r["id"]), render_detail(r, t))
