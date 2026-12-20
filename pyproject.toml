@@ -8,7 +8,7 @@ readme = "README.md"
 keywords = ["computer-use", "agent-evaluation", "multimodal-agents", "voice-agents", "benchmark"]
 
 [project.urls]
-Homepage = "https://lexmount-acttempo.pages.dev/"
+Homepage = "https://github.com/lexmount/acttempo"
 Repository = "https://github.com/lexmount/acttempo"
 Issues = "https://github.com/lexmount/acttempo/issues"
 Reports = "https://github.com/lexmount/acttempo-site"

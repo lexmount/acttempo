@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/lexmount/acttempo/actions/workflows/check.yml/badge.svg)](https://github.com/lexmount/acttempo/actions/workflows/check.yml)
 [![License](https://img.shields.io/badge/code-Apache--2.0-51735b)](LICENSE)
-[![Reports](https://img.shields.io/badge/Reports-ActTempo-51735b)](https://lexmount-acttempo.pages.dev/)
+[![Reports](https://img.shields.io/badge/Reports-ActTempo-51735b)](https://github.com/lexmount/acttempo-site/tree/main/reports)
 
 ActTempo measures how quickly a computer agent responds and whether it finishes the task. Can an agent follow a spoken correction, find the right control and leave the application in the requested state?
 
@@ -47,7 +47,7 @@ sh scripts/setup-standalone.sh
 .venv/worker/bin/freefall speech-model install whisper:small
 git clone https://github.com/Farama-Foundation/miniwob-plusplus ../miniwob-plusplus
 git -C ../miniwob-plusplus checkout 63ef788082fc5f51bd8f134ff8135831f6621457
-curl -fL https://github.com/lexmount/acttempo/releases/download/miniwob-inputs-v1/ActTempo-inputs.zip -o ../ActTempo-inputs.zip
+curl -fL -H 'Accept: application/octet-stream' https://api.github.com/repos/lexmount/acttempo/releases/assets/900007955 -o ../ActTempo-inputs.zip
 echo "60046a09d0d542ffebc25748899f465b0b7cd6bd028a858506506530f10770b2  ../ActTempo-inputs.zip" | shasum -a 256 -c -
 unzip ../ActTempo-inputs.zip -d ../inputs
 sh scripts/run-paired.sh ../miniwob-plusplus ../inputs/wob ../results "$MODEL" click-button
@@ -233,7 +233,7 @@ The script uses Freefall’s scripted provider, local decider and dry-run backen
 
 ## Rebuild the MiniWoB++ comparison
 
-Download `paired.json` from the [standalone report](https://lexmount-acttempo-reports.pages.dev/en/reproduce.html).
+Download `paired.json` from the [standalone report](https://yours.lexmount.cn/artifact-site/s/9xK1C69T0BJ0).
 From a checkout with Python 3.13, choose an unused output directory and run
 
 ```sh
