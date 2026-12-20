@@ -944,6 +944,12 @@ def planner_error(error):
     )
 
 
+def input_timeout(command):
+    if command.startswith("url "):
+        return 12 + len(command[4:]) * 0.05
+    return 35 if command.startswith("source ") else 12
+
+
 async def free(page, request):
     from freefall.act.executor import Executor
     from freefall.act.quartz import DryRunBackend
@@ -1107,7 +1113,7 @@ async def drive(browser, guest, task, launcher, suite):
             else:
                 pipe.stdin.write((cmd + "\n").encode())
                 # Guest.swift injects up to 512 characters at 50 ms per key.
-                result = await read(35 if cmd.startswith("source ") else 12)
+                result = await read(input_timeout(cmd))
             if result == "unavailable":
                 return None
             if result != "ok":
@@ -1142,8 +1148,8 @@ async def drive(browser, guest, task, launcher, suite):
                const b=document.createElement("button");
                b.textContent="Hover";
                b.onclick=()=>{b.disabled=true;img.addEventListener("pointerup",e=>{
-                 e.stopImmediatePropagation();origin=null;b.disabled=false;
-                 act("hover "+Math.floor(e.offsetX*1024/img.clientWidth)+" "+Math.floor(e.offsetY*768/img.clientHeight));
+                 b.disabled=false;
+                 hoverPoint(e);
                },{capture:true,once:true})};
                document.querySelector("#finish").before(b);
             }""")

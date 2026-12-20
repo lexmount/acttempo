@@ -40,6 +40,12 @@ img.onpointerdown=e=>{
  dragged=false;
  if(origin)img.setPointerCapture(e.pointerId);
 };
+function hoverPoint(e){
+ e.stopImmediatePropagation();
+ origin=null;
+ dragged=true;
+ act("hover "+Math.floor(e.offsetX*1024/img.clientWidth)+" "+Math.floor(e.offsetY*768/img.clientHeight));
+}
 img.onpointercancel=()=>{origin=null;dragged=true};
 img.onpointerup=e=>{
  if(!origin)return;

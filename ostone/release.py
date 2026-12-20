@@ -209,6 +209,11 @@ def track(folder, language):
     )
 
 
+def installed_notice(name):
+    metadata = distribution("ostone")
+    return metadata.read_text("licenses/" + name) or metadata.read_text(name)
+
+
 def check_subset(records):
     keys = sorted(r["task_id"] for r in records if r["coverage"] == "paired")
     if (
@@ -267,7 +272,7 @@ def package(source, folder, language, *, subset=False):
             if (checkout / "pyproject.toml").is_file():
                 text = (checkout / name).read_text()
             else:
-                text = distribution("ostone").read_text("licenses/" + name)
+                text = installed_notice(name)
             if not text:
                 raise ValueError(f"Missing OStone {name}")
             (root / (name + ".txt")).write_text(text)

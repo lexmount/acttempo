@@ -8,6 +8,8 @@ import argparse
 import hashlib
 import io
 import json
+import os
+import tempfile
 import time
 from pathlib import Path
 
@@ -126,8 +128,10 @@ def extract(client, cache, out):
             raise ValueError(f"Different file: {name}")
         if not dest.exists():
             dest.parent.mkdir(parents=True, exist_ok=True)
-            with dest.open("xb") as f:
-                f.write(data)
+            with tempfile.TemporaryDirectory(dir=dest.parent) as staging:
+                ready = Path(staging) / "verified"
+                ready.write_bytes(data)
+                os.link(ready, dest)
     print(f"Verified {len(files)} files")
 
 

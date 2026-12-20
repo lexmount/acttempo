@@ -43,3 +43,12 @@ class TestRelease(unittest.TestCase):
             track.archive.write_bytes(b"modified")
             with self.assertRaises(ValueError):
                 track.validate_package()
+
+
+class WheelMetadata(unittest.TestCase):
+    def test_read_notice_from_both_wheel_layouts(self):
+
+        with patch("ostone.release.distribution") as dist:
+            for filename in ("licenses/NOTICE", "NOTICE"):
+                dist.return_value.read_text.side_effect = {filename: "terms"}.get
+                self.assertEqual(pub.installed_notice("NOTICE"), "terms")

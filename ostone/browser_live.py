@@ -47,7 +47,7 @@ async def sky_trial(page, path, reference, launcher, arm, wav):
     import time
 
     def command(action):
-        return subprocess.check_output([launcher, action], text=True, timeout=10).strip()
+        return subprocess.check_output([launcher, action], text=True, timeout=18).strip()
 
     if arm == "audio":
         audio_device()

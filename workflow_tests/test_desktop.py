@@ -808,3 +808,11 @@ class AuthoringInputTests(unittest.TestCase):
         self.assertFalse(validate(source))
         for invalid in ("text ", "source Zm9v", "text x\x00", "text " + "x" * 513):
             self.assertFalse(validate(invalid, authoring=True))
+
+
+class InputBudget(unittest.TestCase):
+    def test_long_safari_input_keeps_time_for_acknowledgement(self):
+        timeout = script["input_timeout"]
+        self.assertGreater(timeout("url " + "a" * 256), 256 * 0.05 + 2)
+        self.assertGreater(timeout("source " + "x" * 680), 512 * 0.05 + 2)
+        self.assertEqual(timeout("screen"), 12)

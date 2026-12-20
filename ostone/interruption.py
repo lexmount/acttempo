@@ -147,13 +147,18 @@ def versions(product, suite="cekura"):
             return (
                 profile,
                 revision,
-                ("9c1018c2c9981603655a663d78c01dc96879bb0dd2ecf70aec8a630b38a2432d",),
+                (
+                    "9c1018c2c9981603655a663d78c01dc96879bb0dd2ecf70aec8a630b38a2432d",
+                    # Raising the MiniWoB launcher timeout does not change the FDB probe.
+                    "7e800eb3546e6d2d7b9e5f9b766210c440ef536a330be966c9255c3dc192318e",
+                ),
             )
         return (
             profile,
             revision,
             (
                 *UNSCALED,
+                "4593f90a802e9e7adc5d066e07fb75ec916392dbad4e1707b6fb1640aac93161",
                 "d2f8451f8566283ceaf28c9097f9cff74a9c18b6fa45bb48a7c57961dd77c749",
                 "cb29ad76d1020a1a9550f6e94b6a1f5e6dc3896688ba9bc50c2019125d8f5b21",
             ),

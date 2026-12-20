@@ -61,3 +61,17 @@ test("scaled drag sends a single gesture, with no trailing click or outside drop
   await context.queue
   assert.deepEqual(calls, ["drag 420 720 440 200"])
 })
+
+test("selecting a hover point consumes the browser click but not the next gesture",async()=>{
+  const {context, image, click, calls} = panel()
+  const event = {button:0, offsetX:12, offsetY:30, pointerId:1, stopImmediatePropagation(){}}
+  image.onpointerdown(event)
+  context.hoverPoint(event)
+  click(1)
+  image.onpointerdown(event)
+  image.onpointerup(event)
+  click(1)
+  context.act("return")
+  await context.queue
+  assert.deepEqual(calls, ["hover 12 30","click 12 30","return"])
+})
