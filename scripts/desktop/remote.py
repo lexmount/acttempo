@@ -1113,6 +1113,8 @@ async def drive(browser, guest, task, launcher, suite):
                 else:
                     return None
             if calc and cmd.startswith("text "):
+                if await asyncio.to_thread(guest.front) != "Calculator":
+                    return None
                 cmd = "math " + cmd[5:]
             if signin and await asyncio.to_thread(guest.call, "stat -f %Su /dev/console") != "root":
                 return None

@@ -833,6 +833,37 @@ class InputBudget(unittest.TestCase):
 
 
 class SlowGuest(unittest.IsolatedAsyncioTestCase):
+    async def test_calculator_input_after_focus_loss_leaves_helper_running(self):
+        import asyncio
+        from unittest.mock import AsyncMock, Mock, patch
+
+        page = AsyncMock()
+        page.url = "about:blank"
+        page.main_frame = "main"
+        page.context.pages = [page]
+        page.evaluate.return_value = False
+        browser = AsyncMock()
+        browser.new_page.return_value = page
+        pipe = Mock()
+        pipe.wait = AsyncMock()
+        guest = Mock()
+        guest.front.return_value = "Finder"
+        pipe.stdin.write.side_effect = AssertionError("Input sent outside Calculator")
+
+        async def free(*args):
+            rpc = page.expose_binding.await_args.args[1]
+            self.assertIsNone(await rpc(dict(frame="main"), "text 123"))
+            return "finish"
+
+        with (
+            patch.dict(script["drive"].__globals__, free=free),
+            patch.object(asyncio, "create_subprocess_exec", return_value=pipe),
+        ):
+            await script["drive"](browser, guest, dict(task=dict(en="test")), None, "calculator")
+        assert guest.front.call_count == 1
+        pipe.stdin.write.assert_not_called()
+
+
     async def test_finish_during_slow_front_check_prevents_late_typing(self):
         import asyncio
         import threading
