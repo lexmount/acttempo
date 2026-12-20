@@ -816,3 +816,64 @@ class InputBudget(unittest.TestCase):
         self.assertGreater(timeout("url " + "a" * 256), 256 * 0.05 + 2)
         self.assertGreater(timeout("source " + "x" * 680), 512 * 0.05 + 2)
         self.assertEqual(timeout("screen"), 12)
+
+    def test_input_accepted_at_deadline_can_finish_and_return_a_frame(self):
+        for cmd in ("url " + "a" * 256, "source " + "b" * 684, "math 1+1"):
+            self.assertGreater(script["DRAIN_TIMEOUT"], script["input_timeout"](cmd) + 0.8 + 12)
+
+    def test_calculator_reading_does_not_mask_connection_failure(self):
+        from unittest.mock import Mock
+
+        guest = Mock()
+        guest.call.side_effect = ["unavailable", RuntimeError("lost SSH")]
+        display = script["Guest"].display
+        self.assertEqual(display(guest), "unavailable")
+        with self.assertRaisesRegex(RuntimeError, "lost SSH"):
+            display(guest)
+
+
+class SlowGuest(unittest.IsolatedAsyncioTestCase):
+    async def test_finish_during_slow_front_check_prevents_late_typing(self):
+        import asyncio
+        import threading
+        from unittest.mock import AsyncMock, Mock, patch
+
+        page = AsyncMock()
+        page.url = "about:blank"
+        page.main_frame = "main"
+        page.context.pages = [page]
+        page.evaluate.return_value = False
+        browser = AsyncMock()
+        browser.new_page.return_value = page
+        pipe = Mock()
+        pipe.wait = AsyncMock()
+        guest = Mock()
+        gate = threading.Event()
+
+        def front():
+            assert threading.current_thread() != threading.main_thread()
+            assert gate.wait(2)
+            return "Safari"
+
+        guest.front.side_effect = front
+
+        async def free(*args):
+            rpc = page.expose_binding.await_args.args[1]
+            pending = asyncio.create_task(rpc(dict(frame="main"), "text https://example.org"))
+            for _ in range(100):
+                if guest.front.called:
+                    break
+                await asyncio.sleep(0.01)
+            assert guest.front.called
+            page.evaluate.return_value = True
+            gate.set()
+            assert await pending is None
+            return "finish"
+
+        with (
+            patch.dict(script["drive"].__globals__, free=free),
+            patch.object(asyncio, "create_subprocess_exec", return_value=pipe),
+        ):
+            await script["drive"](browser, guest, dict(task=dict(en="test")), None, "web")
+        assert guest.front.call_count == 1
+        pipe.stdin.write.assert_not_called()

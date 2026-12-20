@@ -803,9 +803,15 @@ end tell'""")
             raise ValueError("Calculator failed to reset")
 
     def display(self):
-        script = """tell application "System Events" to tell process "Calculator"
+        script = """tell application "System Events"
+if not (exists process "Calculator") then return "unavailable"
+tell process "Calculator"
+if not (exists window 1) then return "unavailable"
+if not (exists group 1 of group 1 of group 1 of splitter group 1 of group 1 of window 1) then return "unavailable"
 set panel to group 1 of group 1 of group 1 of splitter group 1 of group 1 of window 1
+if not (exists last static text of last scroll area of panel) then return "unavailable"
 return value of last static text of last scroll area of panel
+end tell
 end tell"""
         return self.call("osascript -e " + shlex.quote(script)).replace("\u200e", "").strip()
 
@@ -950,6 +956,9 @@ def input_timeout(command):
     return 35 if command.startswith("source ") else 12
 
 
+DRAIN_TIMEOUT = max(input_timeout("source "), input_timeout("url " + "a" * 256)) + 1 + 15 + 2
+
+
 async def free(page, request):
     from freefall.act.executor import Executor
     from freefall.act.quartz import DryRunBackend
@@ -1089,25 +1098,29 @@ async def drive(browser, guest, task, launcher, suite):
             if await page.evaluate("window.done") or closed or time.monotonic() >= deadline:
                 return None
             guest.check_lease()
-            if suite == "authoring" and cmd.startswith("text ") and not valid(cmd):
-                if guest.front() not in ("Script Editor", "Automator"):
-                    return None
-                cmd = "source " + base64.b64encode(cmd[5:].encode()).decode()
             if station and cmd in ("copy", "paste"):
                 cmd = "note-" + cmd
-            if (suite == "web" or station) and cmd.startswith("text ") and not valid(cmd):
-                if guest.front() == "Calculator" and valid(cmd, calculator=True):
+            if cmd.startswith("text ") and not valid(cmd) and (station or suite in ("authoring", "web")):
+                front = await asyncio.to_thread(guest.front)
+                if suite == "authoring":
+                    if front not in ("Script Editor", "Automator"):
+                        return None
+                    cmd = "source " + base64.b64encode(cmd[5:].encode()).decode()
+                elif front == "Calculator" and valid(cmd, calculator=True):
                     cmd = "math " + cmd[5:]
-                elif guest.front() == "Safari":
+                elif front == "Safari":
                     cmd = "url " + cmd[5:]
                 else:
                     return None
             if calc and cmd.startswith("text "):
                 cmd = "math " + cmd[5:]
+            if signin and await asyncio.to_thread(guest.call, "stat -f %Su /dev/console") != "root":
+                return None
+            if await page.evaluate("window.done") or closed or time.monotonic() >= deadline:
+                return None
+            guest.check_lease()
             if signin:
-                if guest.call(
-                    "stat -f %Su /dev/console"
-                ) != "root" or not await guest.console.perform(cmd):
+                if not await guest.console.perform(cmd):
                     return None
                 result = "ok"
             else:
@@ -1223,7 +1236,9 @@ async def drive(browser, guest, task, launcher, suite):
         # Only drain an in-flight command and its final frame after the input deadline.
         await asyncio.wait_for(
             page.evaluate("() => {window.done=true;return window.queue}"),
-            50 if suite == "authoring" else 15,
+            # At most one command can already be running. Its input allowance
+            # includes the longest source/URL injection, then a fresh frame.
+            DRAIN_TIMEOUT,
         )
         return status, actions
     finally:
