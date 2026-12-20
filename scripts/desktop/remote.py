@@ -643,12 +643,12 @@ mkdir -p "$HOME/ostone/archive.noindex"
 mktemp -d "$HOME/ostone/archive.noindex/trial.XXXXXXXX" """)
             if not re.fullmatch(r"/Users/admin/ostone/archive\.noindex/trial\.[a-zA-Z0-9]+", root):
                 raise ValueError("Unexpected trial directory")
+            self.file_trial = root
             self.call(
                 f"set -e; base64 -D | tar -xf - -C {root}; mv {root}/benchmark_files ~/Documents/",
                 encoded,
                 timeout=90,
             )
-            self.file_trial = root
             if folder:
                 self.call("open " + shlex.quote("/Users/admin/Documents/benchmark_files/" + folder))
             else:

@@ -877,3 +877,31 @@ class SlowGuest(unittest.IsolatedAsyncioTestCase):
             await script["drive"](browser, guest, dict(task=dict(en="test")), None, "web")
         assert guest.front.call_count == 1
         pipe.stdin.write.assert_not_called()
+
+
+class FixtureRecovery(unittest.TestCase):
+    def test_remote_move_may_succeed_before_connection_breaks(self):
+        from unittest.mock import Mock, patch
+
+        finder = script["Guest"].finder
+        root = "/Users/admin/ostone/archive.noindex/trial.12345678"
+        guest = Mock(file_tasks={"task": {}})
+        guest.call.side_effect = [root, TimeoutError("lost acknowledgement"), ""]
+        with patch.dict(finder.__globals__, fixture_folder=lambda _: "", fixture_archive=lambda *_: "data"):
+            with self.assertRaises(TimeoutError):
+                finder(guest, "task", initial=True)
+            finder(guest, "task", initial=False)
+        self.assertIn("mv ~/Documents/benchmark_files " + root, guest.call.call_args.args[0])
+        self.assertIsNone(guest.file_trial)
+
+    def test_untrusted_archive_path_never_arms_cleanup(self):
+        from unittest.mock import Mock, patch
+
+        finder = script["Guest"].finder
+        guest = Mock(file_tasks={"task": {}})
+        guest.call.return_value = "/Users/admin/Documents"
+        with patch.dict(finder.__globals__, fixture_folder=lambda _: "", fixture_archive=lambda *_: "data"):
+            with self.assertRaises(ValueError):
+                finder(guest, "task", initial=True)
+            finder(guest, "task", initial=False)
+        guest.call.assert_called_once()
