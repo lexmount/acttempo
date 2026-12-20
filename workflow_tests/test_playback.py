@@ -1,6 +1,6 @@
 import unittest
 
-from ostone.playback import inventory, measure, summary
+from acttempo.playback import inventory, measure, summary
 
 
 def sample():

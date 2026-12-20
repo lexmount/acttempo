@@ -1,6 +1,6 @@
 import unittest
 
-from ostone.scores import align, compare, score
+from acttempo.scores import align, compare, score
 
 
 class EvidenceTests(unittest.TestCase):

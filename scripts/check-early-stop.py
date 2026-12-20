@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory() as tmp:
         sys.executable,
         "-I",
         "-m",
-        "ostone.browser_live",
+        "acttempo.browser_live",
         str(args.checkout),
         str(result),
         "--task",

@@ -19,8 +19,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ENV = {"PATH": os.defpath, "HOME": str(Path.home())}
-if os.getenv("OSTONE_GUEST_IP"):
-    ENV["OSTONE_GUEST_IP"] = os.environ["OSTONE_GUEST_IP"]
+if os.getenv("ACTTEMPO_GUEST_IP"):
+    ENV["ACTTEMPO_GUEST_IP"] = os.environ["ACTTEMPO_GUEST_IP"]
 MODEL = "gpt-6-luna"
 
 
@@ -144,7 +144,7 @@ def valid(
 def guest_lock(ssh):
     # The guest owns the lease across controllers, SSH aliases and output paths.
     script = """import fcntl, pathlib, sys
-with (pathlib.Path.home() / ".ostone-desktop.lock").open("a") as lock:
+with (pathlib.Path.home() / ".acttempo-desktop.lock").open("a") as lock:
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     print("locked", flush=True)
     sys.stdin.read()
@@ -178,7 +178,7 @@ class Guest:
         if self.call("sysctl -n hw.model;sw_vers -productVersion") != "VirtualMac2,1\n15.7.7":
             raise ValueError("Requires the dedicated Sequoia VM")
         self.call(
-            "set -e; mkdir -p ~/ostone; cat >~/ostone/Guest.swift; swiftc ~/ostone/Guest.swift -o ~/ostone/guest",
+            "set -e; mkdir -p ~/acttempo; cat >~/acttempo/Guest.swift; swiftc ~/acttempo/Guest.swift -o ~/acttempo/guest",
             (HERE / "Guest.swift").read_text(),
             timeout=60,
         )
@@ -215,7 +215,7 @@ class Guest:
         return result.stdout.strip()
 
     def reset(self):
-        if self.call("echo reset | ~/ostone/guest") != "ok":
+        if self.call("echo reset | ~/acttempo/guest") != "ok":
             raise RuntimeError("Reset unavailable")
         if self.front() != "Finder":
             raise RuntimeError("Guest reset failed")
@@ -381,7 +381,7 @@ end tell"""
             self.reset()
             self.finder(key, initial=True)
             return
-        from ostone.metar import STATION, metar_score
+        from acttempo.metar import STATION, metar_score
 
         self.baseline("notes")
         raw = self.public_text(STATION)
@@ -405,7 +405,7 @@ curl -q -fsSL --max-filesize 16384 --proto '=https' --max-time 20 --proxy "http:
         )
 
     def observations(self):
-        from ostone.metar import REFERENCE, normalize
+        from acttempo.metar import REFERENCE, normalize
 
         return [normalize(line) for line in self.public_text(REFERENCE).splitlines()[:2]]
 
@@ -432,7 +432,7 @@ sleep 10
 osascript -e 'tell application "System Events" to tell process "Stocks"
 if not frontmost or name of window 1 is not "Business News" then error "Unexpected Stocks window"
 end tell'
-echo 'click 515 655' | ~/ostone/guest >/dev/null
+echo 'click 515 655' | ~/acttempo/guest >/dev/null
 sleep 6
 osascript -e 'tell application "System Events" to tell process "Stocks"
 if not (exists toolbar 1 of window 1) then error "No stock list"
@@ -515,7 +515,7 @@ base64 -D > ~/Desktop/black.svg""",
                 self.svg_trial = True
             elif self.svg_trial:
                 self.call("""set -e
-dir=$(mktemp -d "$HOME/ostone/trial.XXXXXXXX")
+dir=$(mktemp -d "$HOME/acttempo/trial.XXXXXXXX")
 if test -f ~/Desktop/black.svg; then mv ~/Desktop/black.svg "$dir/"; fi""")
         elif key.startswith("1ea850"):
             if initial:
@@ -609,8 +609,8 @@ exit 1""",
             )
         elif self.search_file:
             self.call(f"""set -e
-mkdir -p ~/ostone/archive.noindex
-dir=$(mktemp -d "$HOME/ostone/archive.noindex/trial.XXXXXXXX")
+mkdir -p ~/acttempo/archive.noindex
+dir=$(mktemp -d "$HOME/acttempo/archive.noindex/trial.XXXXXXXX")
 if test -f {path}; then mv {path} "$dir/"; fi""")
             self.search_file = False
 
@@ -639,9 +639,9 @@ test ! -e "$HOME/Desktop/unzipped_contents.zip"
 test ! -L "$HOME/Desktop/unzipped_contents.zip"
 ls -A "$HOME/.Trash" >/dev/null
 test ! -e "$HOME/.Trash/unzipped_contents.zip"
-mkdir -p "$HOME/ostone/archive.noindex"
-mktemp -d "$HOME/ostone/archive.noindex/trial.XXXXXXXX" """)
-            if not re.fullmatch(r"/Users/admin/ostone/archive\.noindex/trial\.[a-zA-Z0-9]+", root):
+mkdir -p "$HOME/acttempo/archive.noindex"
+mktemp -d "$HOME/acttempo/archive.noindex/trial.XXXXXXXX" """)
+            if not re.fullmatch(r"/Users/admin/acttempo/archive\.noindex/trial\.[a-zA-Z0-9]+", root):
                 raise ValueError("Unexpected trial directory")
             self.file_trial = root
             self.call(
@@ -686,7 +686,7 @@ if test -f ~/.Trash/unzipped_contents.zip; then mv ~/.Trash/unzipped_contents.zi
                     self.finder(key, initial=False)
                 if self.transfer_path:
                     self.call(
-                        f'set -e; dest=$(mktemp -d "$HOME/ostone/trial.XXXXXXXX"); if test -f {self.transfer_path}; then mv {self.transfer_path} "$dest/"; fi'
+                        f'set -e; dest=$(mktemp -d "$HOME/acttempo/trial.XXXXXXXX"); if test -f {self.transfer_path}; then mv {self.transfer_path} "$dest/"; fi'
                     )
             finally:
                 store(key, initial=False)
@@ -826,11 +826,11 @@ end tell"""
                 or "Console" in items
             ):
                 raise ValueError("Unexpected Dock layout")
-            self.call("defaults export com.apple.dock ~/ostone/dock-baseline.plist")
+            self.call("defaults export com.apple.dock ~/acttempo/dock-baseline.plist")
             self.dock_backup = items.split(", missing value")[0]
         elif self.dock_backup:
             self.call(
-                "set -e; sleep 2; defaults import com.apple.dock ~/ostone/dock-baseline.plist; killall -KILL -u $(id -u) Dock; sleep 4"
+                "set -e; sleep 2; defaults import com.apple.dock ~/acttempo/dock-baseline.plist; killall -KILL -u $(id -u) Dock; sleep 4"
             )
             if self.dock_items().split(", missing value")[0] != self.dock_backup:
                 raise ValueError("Dock restore failed")
@@ -855,7 +855,7 @@ end tell"""
                 continue
             # A shell pipeline can hide an Apple Events denial behind either verdict.
             if 'tell application "QuickTime Player" to get rate of document 1' in command:
-                self.call("echo close-playback-menu | ~/ostone/guest")
+                self.call("echo close-playback-menu | ~/acttempo/guest")
             check = command.replace("2>/dev/null", "")
             # Let Apple Events report its own timeout before closing the SSH connection.
             value = self.call(check, timeout=75) if "osascript" in check else self.call(check)
@@ -921,7 +921,7 @@ def note_bodies(command):
 
 
 def remote_key(key):
-    from ostone.miniwob import browser_key
+    from acttempo.miniwob import browser_key
 
     if key in {f"f{i}" for i in range(1, 13)}:
         return key.upper()
@@ -1058,7 +1058,7 @@ async def drive(browser, guest, task, launcher, suite):
         else await asyncio.create_subprocess_exec(
             "/bin/sh",
             guest.ssh,
-            "~/ostone/guest",
+            "~/acttempo/guest",
             env=ENV,
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
@@ -1147,7 +1147,7 @@ async def drive(browser, guest, task, launcher, suite):
         return data
 
     def launch(action):
-        launcher_env = dict(ENV, OSTONE_FOREGROUND=os.getenv("OSTONE_FOREGROUND", ""))
+        launcher_env = dict(ENV, ACTTEMPO_FOREGROUND=os.getenv("ACTTEMPO_FOREGROUND", ""))
         return subprocess.check_output(
             [launcher, action], text=True, env=launcher_env, timeout=10
         ).strip()
@@ -1264,7 +1264,7 @@ async def drive(browser, guest, task, launcher, suite):
 
 def build_profile(suite, product):
     sky = product == "skydive"
-    src = HERE.parents[1] / "ostone" / "Launcher.swift"
+    src = HERE.parents[1] / "acttempo" / "Launcher.swift"
     assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", suite + ".tsv")]
     if suite in (
         "finder",
@@ -1280,7 +1280,7 @@ def build_profile(suite, product):
     if suite in ("cold", "authoring", "sharing", "web", "feeds", "handoff"):
         assets.append(HERE / "fresh.py")
     if suite == "handoff":
-        assets.extend([HERE / "fixtures.json", HERE.parents[1] / "ostone" / "metar.py"])
+        assets.extend([HERE / "fixtures.json", HERE.parents[1] / "acttempo" / "metar.py"])
     if suite in ("web", "feeds", "handoff"):
         assets.append(HERE / "web.py")
     if suite == "signin":
@@ -1392,7 +1392,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher, *, disp
         ]
     if suite in ("cold", "authoring", "sharing", "web", "feeds", "handoff"):
         guest.call("""set -e
-rmdir ~/.ostone-new-guest
+rmdir ~/.acttempo-new-guest
 test "$HOME" = /Users/admin
 test ! -e ~/Documents/Empty.dmg
 test ! -e ~/Documents/Empty.dmg.cdr""")
@@ -1481,7 +1481,7 @@ end tell'""")
             if guest.recording_dimensions()[1] != "none":
                 raise ValueError("Recording already open")
         elif key.startswith("252f44"):
-            from ostone.metar import metar_score
+            from acttempo.metar import metar_score
 
             if metar_score(guest.observations(), guest.station_note()):
                 raise ValueError("Pre-existing observation")
@@ -1590,8 +1590,8 @@ async def main(args):
     import fcntl
     from contextlib import ExitStack
 
-    from ostone.desktop_evidence import WITHDRAWN
-    from ostone.worker import device_lock
+    from acttempo.desktop_evidence import WITHDRAWN
+    from acttempo.worker import device_lock
 
     files = tasks(args.checkout.resolve(), args.suite)
     if args.case:
@@ -1600,7 +1600,7 @@ async def main(args):
     root = args.output.resolve()
     folder = root / args.product
     folder.mkdir(exist_ok=True, parents=True)
-    src = HERE.parents[1] / "ostone" / "Launcher.swift"
+    src = HERE.parents[1] / "acttempo" / "Launcher.swift"
     profile = build_profile(args.suite, args.product)
     print("Profile", sign(profile), flush=True)
     with ExitStack() as stack:
@@ -1671,7 +1671,7 @@ async def main(args):
                 async with session:
                     disposable = bool(args.case) and args.suite != "signin"
                     if disposable:
-                        guest.call("test -d ~/.ostone-new-guest")
+                        guest.call("test -d ~/.acttempo-new-guest")
                     await run_case(
                         args.suite,
                         guest,

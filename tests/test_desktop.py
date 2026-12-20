@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from ostone.worker import device_lock
+from acttempo.worker import device_lock
 
 DESKTOP = Path(__file__).resolve().parents[1] / "scripts" / "desktop"
 
@@ -18,7 +18,7 @@ class DesktopTests(unittest.TestCase):
             tempfile.TemporaryDirectory() as home,
             patch.object(Path, "home", return_value=Path(home)),
             patch("subprocess.check_output", return_value="Mac16,10"),
-            patch.dict(os.environ, {"OSTONE_FOREGROUND": "1"}),
+            patch.dict(os.environ, {"ACTTEMPO_FOREGROUND": "1"}),
             device_lock(),
         ):
             with self.assertRaisesRegex(RuntimeError, "busy"), device_lock():
@@ -35,7 +35,7 @@ class DesktopTests(unittest.TestCase):
                         self.fail("acquired global input on a shared Mac")
 
     def test_native_workers_refuse_shared_input_before_starting_a_browser(self):
-        from ostone import action_live, browser_live
+        from acttempo import action_live, browser_live
 
         with patch("subprocess.check_output", return_value="Mac16,10\n"):
             for trial in (
@@ -64,7 +64,7 @@ class DesktopTests(unittest.TestCase):
                     self.fail("two simultaneous controllers")
 
     def test_only_headless_fdb_records_can_resume_from_shared_hardware(self):
-        from ostone.interruption import versions
+        from acttempo.interruption import versions
 
         _, current, native = versions("skydive", "fdb")
         _, _, headless = versions("freefall", "fdb")

@@ -1,7 +1,7 @@
 import unittest
 
-from ostone.failure_review import classify, flags, render
-from ostone.release import check_subset
+from acttempo.failure_review import classify, flags, render
+from acttempo.release import check_subset
 
 
 class FailureReview(unittest.TestCase):

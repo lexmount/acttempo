@@ -8,9 +8,9 @@ from statistics import median
 
 from harness.reporting import shell
 
-from ostone import acoustic_pair, action_report, cohort, desktop_overview
-from ostone.callers import callers
-from ostone.playback import inventory
+from acttempo import acoustic_pair, action_report, cohort, desktop_overview
+from acttempo.callers import callers
+from acttempo.playback import inventory
 
 
 def recording_summary(path, t):
@@ -124,7 +124,7 @@ def build(root):
             )
         header = shell.header(
             language=lang,
-            brand="OStone",
+            brand="ActTempo",
             home=lang + ".html",
             links=[(lang + ".html", t("Comparison", "对比"))],
             current=lang + ".html",
@@ -143,7 +143,7 @@ def build(root):
             f"共 {len(sound)} 条录音，Skydive 有 {sound_count} 条检测到应用声音，无法估算停声延迟。下表只对 Freefall 停声与打断信号吻合的样本计算中位数。",
         )
         page = f"""<!doctype html><html lang="{lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Skydive × Freefall · OStone</title><link rel="stylesheet" href="macOSWorld/report.css">{shell.HEAD_SCRIPT}
+<title>Skydive × Freefall · ActTempo</title><link rel="stylesheet" href="macOSWorld/report.css">{shell.HEAD_SCRIPT}
 <style>
 main table{{min-width:0!important}}main table :is(th,td){{white-space:normal!important}}td span{{display:block;font-size:.85em;color:var(--muted)}}
 @media(max-width:620px){{main table{{table-layout:fixed}}main th,main td{{font-size:12px!important;padding:8px 4px!important}}main th:first-child{{width:32%}}}}

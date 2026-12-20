@@ -5,7 +5,7 @@ import csv
 import json
 from pathlib import Path
 
-from ostone.desktop_overview import collect, flat, require_paired, rows
+from acttempo.desktop_overview import collect, flat, require_paired, rows
 
 
 def coverage(checkout, root):
@@ -37,7 +37,7 @@ if __name__ == "__main__":
     if args.report:
         from tempfile import TemporaryDirectory
 
-        from ostone.paired import build
+        from acttempo.paired import build
 
         with TemporaryDirectory() as tmp:
             source = Path(tmp) / "paired.json"

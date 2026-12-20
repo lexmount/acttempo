@@ -1,6 +1,6 @@
 # Measuring a voice-operated computer
 
-A spoken request can fail before the planner sees it. It can also produce the right words and the wrong click. OStone reports the following measurements separately.
+A spoken request can fail before the planner sees it. It can also produce the right words and the wrong click. ActTempo reports the following measurements separately.
 
 | Question | First choice | Primary outcome | Useful control |
 |---|---|---|---|
@@ -22,7 +22,7 @@ For desktop work, use the suite's native reset and evaluator in an isolated gues
 
 ## Offline scoring
 
-The functions in [tracks.py](ostone/tracks.py) accept observed outcomes. For pause handling, pass ordered start/end pairs and annotated pause intervals in seconds. For MiniWoB, supply the expected task IDs and both input arms at one seed. Only a terminal raw reward of one counts as full credit. For DuplexWorld, pass scored (task, trial, success) triples for a single system and world. Every task receives one vote regardless of repeat count.
+The functions in [tracks.py](acttempo/tracks.py) accept observed outcomes. For pause handling, pass ordered start/end pairs and annotated pause intervals in seconds. For MiniWoB, supply the expected task IDs and both input arms at one seed. Only a terminal raw reward of one counts as full credit. For DuplexWorld, pass scored (task, trial, success) triples for a single system and world. Every task receives one vote regardless of repeat count.
 
 ## Coverage for the English comparison
 

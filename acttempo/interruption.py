@@ -199,8 +199,8 @@ def run(args, cancelled=lambda: False):
     sky = args.product == "skydive"
     profile, revision, history = versions(args.product, args.suite)
     env = {"HOME": str(Path.home()), "PATH": os.defpath}
-    if sky and os.getenv("OSTONE_FOREGROUND") == "1":
-        env["OSTONE_FOREGROUND"] = "1"
+    if sky and os.getenv("ACTTEMPO_FOREGROUND") == "1":
+        env["ACTTEMPO_FOREGROUND"] = "1"
     args.output.mkdir(exist_ok=True, parents=True)
     with (
         (args.output / (args.product + ".lock")).open("a") as lock,
@@ -228,7 +228,7 @@ def run(args, cancelled=lambda: False):
             with tempfile.TemporaryDirectory() as cwd:
                 try:
                     raw = subprocess.check_output(
-                        [args.worker.absolute(), "-I", "-m", "ostone.action_live"],
+                        [args.worker.absolute(), "-I", "-m", "acttempo.action_live"],
                         input=json.dumps(
                             [revision, key, args.audio.absolute(), launcher, args.suite],
                             default=str,

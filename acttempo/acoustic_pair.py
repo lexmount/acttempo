@@ -200,8 +200,8 @@ def sections(items, t, digest):
     matched = sum(r["status"] == "matched" for r in items)
     headline = t("How quickly did playback stop?", "用户插话后，多久能听到回应停下来？")
     explanation = t(
-        f"Freefall produced {matched} stops that matched an interruption signal. Skydive produced detectable sound on {sky} of 400 clips. Its stop latency could not be estimated.",
-        f"Freefall 有 {matched} 次停声能与打断信号对应。Skydive 在 400 条录音中有 {sky} 条检测到输出声音，无法估算停声延迟。",
+        f"Freefall stopped in sync with an interruption signal on {matched}/400 clips ({matched/400:.1%}). Skydive produced detectable sound on {sky} of 400 clips. Its stop latency could not be estimated.",
+        f"Freefall 有 {matched}/400 次停声与打断信号吻合（{matched/400:.1%}）。Skydive 在 400 条录音中有 {sky} 条检测到输出声音，无法估算停声延迟。",
     )
     caption = t("Clips with audible output above the threshold", "检测到超过阈值的输出声音")
 
@@ -324,7 +324,7 @@ def sections(items, t, digest):
         notes=f"<p>Skydive · {t('Verified overlaps', '确认重叠')} {sum(r['sky_overlap'] for r in items)}/400</p>",
     )
     yield dict(
-        commands=f"<h1>{t('Reproduce', '复算')}</h1><pre>python -m ostone.acoustic_pair captures skydive paired.json\npython -m ostone.paired paired.json report</pre>",
+        commands=f"<h1>{t('Reproduce', '复算')}</h1><pre>python -m acttempo.acoustic_pair captures skydive paired.json\npython -m acttempo.paired paired.json report</pre>",
         notes=f'<p><a href="paired.json">JSON</a> · SHA-256 {digest}</p><p>{t("The first command requires raw measurements. The second rebuilds these pages from the linked file.", "第一条命令需要两组原始测量记录。第二条命令可使用本页提供的 JSON 重建报告。")}</p>',
     )
     yield dict(

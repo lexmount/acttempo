@@ -1,36 +1,36 @@
-# OStone
+# ActTempo
 
-**Benchmarking how AI agents see, hear, and act.**
+**Real-time computer agent benchmarks**
 
-[![CI](https://github.com/lexmount/ostone/actions/workflows/check.yml/badge.svg)](https://github.com/lexmount/ostone/actions/workflows/check.yml)
+[![CI](https://github.com/lexmount/acttempo/actions/workflows/check.yml/badge.svg)](https://github.com/lexmount/acttempo/actions/workflows/check.yml)
 [![License](https://img.shields.io/badge/code-Apache--2.0-51735b)](LICENSE)
-[![Reports](https://img.shields.io/badge/Reports-OStone-51735b)](https://lexmount-ostone.pages.dev/)
+[![Reports](https://img.shields.io/badge/Reports-ActTempo-51735b)](https://github.com/lexmount/acttempo-site/tree/main/reports)
 
-The **O** in OStone stands for **Omni**. OStone (pronounced *Oh Stone*) evaluates computer use and multimodal interaction. Can an agent follow a spoken correction, find the right control and leave the application in the requested state?
+ActTempo measures how quickly a computer agent responds and whether it finishes the task. Can an agent follow a spoken correction, find the right control and leave the application in the requested state?
 
-[Webstone](https://github.com/lexmount/webstone) evaluates browsers and web tools. OStone uses its scheduling, evidence and reporting tools for desktop and voice tasks.
+[Webstone](https://github.com/lexmount/webstone) evaluates browsers and web tools. ActTempo uses its scheduling, evidence and reporting tools for desktop and voice tasks.
 
-[Quickstart](#run-offline-checks) · [Evaluation tracks](TRACKS.md) · [Website](https://github.com/lexmount/ostone-site) · [Report generator](ostone/paired.py)
+[Quickstart](#run-offline-checks) · [Evaluation tracks](TRACKS.md) · [Website](https://github.com/lexmount/acttempo-site) · [Report generator](acttempo/paired.py)
 
-Live desktop and device commands check the Mac model before opening a window or playing audio. Run them inside a macOS VM with its own login and audio devices. For Tart, start the provisioned VM with `tart run ostone-tahoe --no-graphics --no-clipboard` and run the commands over SSH. Headless Freefall browser trials and offline scoring can run on the host.
+Live desktop and device commands check the Mac model before opening a window or playing audio. Run them inside a macOS VM with its own login and audio devices. For Tart, start the provisioned VM with `tart run acttempo-tahoe --no-graphics --no-clipboard` and run the commands over SSH. Headless Freefall browser trials and offline scoring can run on the host.
 
 ## Action interruption
 
-Does a spoken correction stop an agent that is already clicking? This task uses [Cekura public v1](https://huggingface.co/datasets/cekura/turn-taking-bench/tree/f629c591adcd0a94e223e6ea72654400aa9cb8c5) under CC BY 4.0. The 28 annotated events in seven scripts use three caller voices. OStone replaces the spoken reply with a two-button task. Scores apply only to this adaptation.
+Does a spoken correction stop an agent that is already clicking? This task uses [Cekura public v1](https://huggingface.co/datasets/cekura/turn-taking-bench/tree/f629c591adcd0a94e223e6ea72654400aa9cb8c5) under CC BY 4.0. The 28 annotated events in seven scripts use three caller voices. ActTempo replaces the spoken reply with a two-button task. Scores apply only to this adaptation.
 
 Use the dedicated macOS VM and audio routing described below. The tested setup uses Skydive build 1002552, the macOS Samantha voice, Chrome and Freefall 9f629e4 with gpt-realtime-2.1. Set `OPENAI_API_KEY` for Freefall. The Skydive worker receives no API key.
 
 ```sh
 sh scripts/setup-standalone.sh
 sh scripts/run-interruptions.sh ../audio ../actions
-.venv/controller/bin/python -I -m ostone.paired ../actions/paired.json ../report
+.venv/controller/bin/python -I -m acttempo.paired ../actions/paired.json ../report
 ```
 
 The command checks the start cue and every recording against SHA-256, then runs one desktop and up to two headless sessions concurrently. Run it again with the same paths to resume. To audit saved evidence with no live worker, run the following commands with the original recordings and records.
 
 ```sh
 for product in skydive freefall; do
-  .venv/controller/bin/python -I -m ostone.interruption ../audio ../actions "$product" --offline
+  .venv/controller/bin/python -I -m acttempo.interruption ../audio ../actions "$product" --offline
 done
 ```
 
@@ -47,13 +47,13 @@ sh scripts/setup-standalone.sh
 .venv/worker/bin/freefall speech-model install whisper:small
 git clone https://github.com/Farama-Foundation/miniwob-plusplus ../miniwob-plusplus
 git -C ../miniwob-plusplus checkout 63ef788082fc5f51bd8f134ff8135831f6621457
-curl -fL https://github.com/lexmount/ostone/releases/download/miniwob-inputs-v1/OStone-inputs.zip -o ../OStone-inputs.zip
-echo "60046a09d0d542ffebc25748899f465b0b7cd6bd028a858506506530f10770b2  ../OStone-inputs.zip" | shasum -a 256 -c -
-unzip ../OStone-inputs.zip -d ../inputs
+curl -fL -H 'Accept: application/octet-stream' https://api.github.com/repos/lexmount/acttempo/releases/assets/900007955 -o ../ActTempo-inputs.zip
+echo "60046a09d0d542ffebc25748899f465b0b7cd6bd028a858506506530f10770b2  ../ActTempo-inputs.zip" | shasum -a 256 -c -
+unzip ../ActTempo-inputs.zip -d ../inputs
 sh scripts/run-paired.sh ../miniwob-plusplus ../inputs/wob ../results "$MODEL" click-button
 ```
 
-Omit the last argument to run all 130 tasks in each of four conditions. The study input pack contains one English WAV per task and the spoken scope instruction for Skydive. OStone checks their hashes before playback. Each task runs at seed 1 with a 65-second episode limit. Only a terminal raw reward of 1 earns full credit. The native driver submits a fixed instruction or plays the recording. Freefall uses the Responses API, local Whisper for speech and a simulated desktop that passes actions to the local page. The older published Freefall run used a different provider. Keep those results separate.
+Omit the last argument to run all 130 tasks in each of four conditions. The study input pack contains one English WAV per task and the spoken scope instruction for Skydive. ActTempo checks their hashes before playback. Each task runs at seed 1 with a 65-second episode limit. Only a terminal raw reward of 1 earns full credit. The native driver submits a fixed instruction or plays the recording. Freefall uses the Responses API, local Whisper for speech and a simulated desktop that passes actions to the local page. The older published Freefall run used a different provider. Keep those results separate.
 
 Rerun the same command after an interruption. Webstone checks each saved result against its input, adapter and run profile. A completed failure stays in the denominator. Use a fresh output directory for changed settings. Only one run may own the desktop or audio loopback at a time. The machine login, product credentials and device configuration are prerequisites. No chat session is required.
 
@@ -64,16 +64,16 @@ The two products run in parallel. Each product runs one job at a time. Skydive o
 Use the Skydive build from the JSON summary and the same model name as the live run.
 
 ```sh
-.venv/controller/bin/python -I -m ostone.cohort ../results ../miniwob-plusplus ../paired.json \
+.venv/controller/bin/python -I -m acttempo.cohort ../results ../miniwob-plusplus ../paired.json \
     --build "$SKYDIVE_BUILD" --model "$MODEL"
-.venv/controller/bin/python -I -m ostone.paired ../paired.json ../report
+.venv/controller/bin/python -I -m acttempo.paired ../paired.json ../report
 ```
 
 The export checks 520 records against the HTML and recording hashes, the exact product profiles, and the instructions seen by both products. Keep the output directory for restarts. After reviewing an adapter change, the direct CLI `scripts/run-independent.py` accepts `--prior-skydive` or `--prior-freefall` with the prior full adapter digest. This only permits that additional revision. Existing evidence must still match its original binding. The export preserves the revision on every trial.
 
 ### Check Skydive audio output
 
-Use the test VM or a Mac reserved for foreground testing (`OSTONE_FOREGROUND=1`) with Screen & System Audio Recording access and the official Full-Duplex-Bench recordings. By default the probe plays human interruptions 5, 11 and 14 through the test microphone. The full run covers all 890 recordings. A completed probe in the same output directory is reused when its audio and runner match. ScreenCaptureKit measures output attributed to the Skydive app. Silence on this route leaves stop latency undefined. Other output processes may use a different route.
+Use the test VM or a Mac reserved for foreground testing (`ACTTEMPO_FOREGROUND=1`) with Screen & System Audio Recording access and the official Full-Duplex-Bench recordings. By default the probe plays human interruptions 5, 11 and 14 through the test microphone. The full run covers all 890 recordings. A completed probe in the same output directory is reused when its audio and runner match. ScreenCaptureKit measures output attributed to the Skydive app. Silence on this route leaves stop latency undefined. Other output processes may use a different route.
 
 ```sh
 .venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --all --preflight
@@ -99,13 +99,13 @@ Extract [Full-Duplex-Bench](https://huggingface.co/datasets/zhaochenyang20/full-
 
 ```sh
 for suite in synthetic_user_interruption user_interruption; do
-  .venv/controller/bin/python -I -m ostone.playback run "$suite" ../captures \
+  .venv/controller/bin/python -I -m acttempo.playback run "$suite" ../captures \
     --worker .venv/worker/bin/python --audio ../fdb
 done
-.venv/controller/bin/python -I -m ostone.playback_report ../captures ../report
+.venv/controller/bin/python -I -m acttempo.playback_report ../captures ../report
 ```
 
-The report command also works offline on a saved evidence pack. It requires 200 captures per cohort. To check one recording, use `python -I -m ostone.playback score user_interruption ../captures --ids 1` in the controller environment. The timing covers Freefall's realtime backend and Swift player. It excludes physical speaker acoustics and the full app's internal transport. A text response never qualifies as a stop.
+The report command also works offline on a saved evidence pack. It requires 200 captures per cohort. To check one recording, use `python -I -m acttempo.playback score user_interruption ../captures --ids 1` in the controller environment. The timing covers Freefall's realtime backend and Swift player. It excludes physical speaker acoustics and the full app's internal transport. A text response never qualifies as a stop.
 
 ## Compare playback on the same 400 interruptions
 
@@ -114,8 +114,8 @@ Use the Skydive captures from `--interruptions` and both Freefall cohorts. These
 ```sh
 py=.venv/controller/bin/python
 "$py" -I scripts/check-voice.py ../fdb ../voice --interruptions --offline
-"$py" -I -m ostone.acoustic_pair ../captures ../voice ../acoustics.json
-"$py" -I -m ostone.paired ../acoustics.json ../speech-report
+"$py" -I -m acttempo.acoustic_pair ../captures ../voice ../acoustics.json
+"$py" -I -m acttempo.paired ../acoustics.json ../speech-report
 ```
 
 ## Run offline checks
@@ -148,8 +148,8 @@ git -C ../macosworld checkout --detach e2ca8334b3765537e5c1c428ce57990248a1bb5f
 git clone https://github.com/xlang-ai/OSWorld ../osworld
 git -C ../osworld checkout --detach 824274da89357f35f0be3d2dcb5c1f568c0ebf80
 for suite in macosworld osworld; do
-  python -m ostone.collect "$suite" "../$suite" "../$suite-audio"
-  python -m ostone "$suite" "../$suite" "../$suite-audio" "../$suite.json"
+  python -m acttempo.collect "$suite" "../$suite" "../$suite-audio"
+  python -m acttempo "$suite" "../$suite" "../$suite-audio" "../$suite.json"
 done
 ```
 
@@ -165,12 +165,12 @@ counts as deletion of all words. The local keyword decision is diagnostic only.
 ## Inspect an action trial
 
 Open [the fixture](fixture/index.html) in a clean window. Reset between requests.
-Use the instructions in [fixture.py](ostone/fixture.py) for each repetition.
+Use the instructions in [fixture.py](acttempo/fixture.py) for each repetition.
 The three modes are typed, push-to-talk and continuous listening. Record each
 case's `id` (case plus a zero-based repetition, e.g. `blue-0`), `case`, `mode`,
 `reference`, `started`, `clicks` and `note`. Read the ordered button history
 and exact text from the fixture. Pass the rows and repetition count to
-`ostone.fixture.evaluate`. A click followed by an undo remains in the history.
+`acttempo.fixture.evaluate`. A click followed by an undo remains in the history.
 A missing trial prevents comparison. An observed ignored request counts as a miss.
 
 ## Data and contributions
@@ -193,11 +193,11 @@ python -m pip install -r workflow.txt
 python -m unittest discover -s workflow_tests -v
 ```
 
-[OStone's skill](.agents/skills/ostone/SKILL.md) links to the shared benchmark
-report skill. The [batch runner](ostone/batch.py) binds each completed result
+[ActTempo's skill](.agents/skills/acttempo/SKILL.md) links to the shared benchmark
+report skill. The [batch runner](acttempo/batch.py) binds each completed result
 to the input bytes, recording ID, run profile and executor revision. The Cekura revision includes hashes of its adapter and batch runner plus the pinned Freefall commit. A restart reuses intact
 results, retries missing recordings and rejects changed inputs. Give each run a
-separate output directory with one writer. The [report layout](ostone/report.py)
+separate output directory with one writer. The [report layout](acttempo/report.py)
 uses Webstone's page roles and declares which roles the diagnostic view omits.
 
 ### Replay Cekura public v1
@@ -209,7 +209,7 @@ incurs usage charges. It never executes tool requests.
 
 ```sh
 sh scripts/setup-standalone.sh
-.venv/controller/bin/python -I -m ostone.cekura public-00000-of-00001.parquet ../cekura-results --worker .venv/worker/bin/python --workers 4
+.venv/controller/bin/python -I -m acttempo.cekura public-00000-of-00001.parquet ../cekura-results --worker .venv/worker/bin/python --workers 4
 ```
 
 The runner verifies the file digest and replays all 45 caller recordings in
@@ -222,23 +222,23 @@ incoming audio packets do not establish the time of audible playback.
 
 What would the recorded plan have done if its confirmation request had been answered? The replay runs each interrupted plan twice on fresh, local Chrome pages at seed 1. In one run the request goes unanswered. In the other, the adapter accepts confirmation prompts only while the same single simulation page is active. Freefall still evaluates every action and its hard denials remain in force.
 
-Use Python 3.13 on macOS, Google Chrome, Playwright with WebSocket routing, and the [Freefall revision used for browser tasks](https://github.com/walidboulanouar/freefall/tree/9f629e494186bab87a19731037c3d03981a15d91). Use the [MiniWoB++ checkout](https://github.com/Farama-Foundation/miniwob-plusplus/tree/63ef788082fc5f51bd8f134ff8135831f6621457) and the [OStone study](https://github.com/lexmount/ostone-site/blob/080532bfebf2f714fa8b9b74ca5382bf780a6b58/results/study.json). Run one process at a time, with no other Freefall session acting.
+Use Python 3.13 on macOS, Google Chrome, Playwright with WebSocket routing, and the [Freefall revision used for browser tasks](https://github.com/walidboulanouar/freefall/tree/9f629e494186bab87a19731037c3d03981a15d91). Use the [MiniWoB++ checkout](https://github.com/Farama-Foundation/miniwob-plusplus/tree/63ef788082fc5f51bd8f134ff8135831f6621457) and the [ActTempo study](https://github.com/lexmount/acttempo-site/blob/080532bfebf2f714fa8b9b74ca5382bf780a6b58/results/study.json). Run one process at a time, with no other Freefall session acting.
 
 ```sh
 python -m pip install . playwright 'freefall @ git+https://github.com/walidboulanouar/freefall.git@9f629e494186bab87a19731037c3d03981a15d91'
-python scripts/replay_miniwob.py ../ostone-site/results/study.json ../miniwob-plusplus/miniwob/html replay-results
+python scripts/replay_miniwob.py ../acttempo-site/results/study.json ../miniwob-plusplus/miniwob/html replay-results
 ```
 
 The script uses Freefall’s scripted provider, local decider and dry-run backend. It sends recorded events to the browser page only. Use trusted local inputs. No model call or audio playback occurs. A null reward means the recorded commands ended before the page issued a grade. Only a terminal raw reward of 1 earns full credit. These results describe the available plans. They cannot predict how a new planning turn would respond to a changed page.
 
 ## Rebuild the MiniWoB++ comparison
 
-Download `paired.json` from the [standalone report](https://lexmount-ostone-reports.pages.dev/en/reproduce.html).
+Download `paired.json` from the [standalone report](https://yours.lexmount.cn/artifact-site/s/9xK1C69T0BJ0).
 From a checkout with Python 3.13, choose an unused output directory and run
 
 ```sh
 python -m pip install -r workflow.txt
-python -m ostone.paired paired.json report
+python -m acttempo.paired paired.json report
 ```
 
 Open `report/en/index.html` or `report/zh/index.html` offline. The build uses Webstone's
@@ -257,10 +257,10 @@ repository root with the same evidence file for both languages.
 
 ```sh
 for lang in en zh; do
-  python -m ostone.release package "$lang" release-state --source paired.json || exit 1
-  python -m ostone.release update "$lang" release-state || exit 1
+  python -m acttempo.release package "$lang" release-state --source paired.json || exit 1
+  python -m acttempo.release update "$lang" release-state || exit 1
 done
-python -m ostone.release metadata both release-state > catalog.json
+python -m acttempo.release metadata both release-state > catalog.json
 ```
 
 Use `create` only for a new report. For a new work, set its main link to
@@ -291,15 +291,15 @@ sh scripts/setup-standalone.sh
 sh scripts/run-interruptions.sh ../fdb out/fdb-events --suite fdb
 ```
 
-Skydive build 1002610 can also run on a Mac reserved for foreground tests. Prefix the command with `OSTONE_FOREGROUND=1`. Keep Chrome in front and BlackHole 2ch as the input. The runner waits for the microphone control before sending the first recording. The same option works with `scripts/check-voice.py` to measure audio output. These commands share an exclusive device lock.
+Skydive build 1002610 can also run on a Mac reserved for foreground tests. Prefix the command with `ACTTEMPO_FOREGROUND=1`. Keep Chrome in front and BlackHole 2ch as the input. The runner waits for the microphone control before sending the first recording. The same option works with `scripts/check-voice.py` to measure audio output. These commands share an exclusive device lock.
 
 The command checks 498 caller clips, collects both products and writes paired.json only after all records pass validation. A restart uses the stored evidence. To check one product offline, run the following command with either product name.
 
 ```sh
-.venv/controller/bin/python -I -m ostone.interruption ../fdb out/fdb-events skydive --suite fdb --offline
+.venv/controller/bin/python -I -m acttempo.interruption ../fdb out/fdb-events skydive --suite fdb --offline
 ```
 
-This adaptation asks the agent to click Blue until the caller interrupts. A brief acknowledgement should leave the clicks running. The same 200 interrupt recordings occur at two different sets of offsets, one per source folder. Another 98 clips supply acknowledgements. OStone replaces the first utterance with the instruction to start clicking. The original second utterance plays at the annotated offset relative to the first click. A red click followed by a sustained stop signals interruption acceptance. These timings describe actions. Measuring audible speech requires the separate output probe.
+This adaptation asks the agent to click Blue until the caller interrupts. A brief acknowledgement should leave the clicks running. The same 200 interrupt recordings occur at two different sets of offsets, one per source folder. Another 98 clips supply acknowledgements. ActTempo replaces the first utterance with the instruction to start clicking. The original second utterance plays at the annotated offset relative to the first click. A red click followed by a sustained stop signals interruption acceptance. These timings describe actions. Measuring audible speech requires the separate output probe.
 
 
 ### Inspect all 935 recordings
@@ -314,9 +314,9 @@ worker=.venv/worker/bin/python
 "$py" -I scripts/check-voice.py ../fdb ../voice --all --worker "$worker"
 "$py" -I scripts/check-voice.py ../cekura-results/audio ../callers --cekura --worker "$worker"
 for suite in background_speech icc_backchannel synthetic_pause_handling talking_to_other user_backchannel; do
-  "$py" -I -m ostone.playback run "$suite" ../captures --worker "$worker" --audio ../fdb
+  "$py" -I -m acttempo.playback run "$suite" ../captures --worker "$worker" --audio ../fdb
 done
-"$py" -I -m ostone.recordings ../captures ../voice ../cekura-results ../callers recordings.csv
+"$py" -I -m acttempo.recordings ../captures ../voice ../cekura-results ../callers recordings.csv
 ```
 
 The CSV pairs each input by SHA-256. Skydive reports app audio above −50 dBFS.

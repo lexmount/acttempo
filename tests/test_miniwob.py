@@ -1,6 +1,6 @@
 import unittest
 
-from ostone.miniwob import browser_key, plan, simulation_confirm
+from acttempo.miniwob import browser_key, plan, simulation_confirm
 
 
 class TestReplay(unittest.TestCase):

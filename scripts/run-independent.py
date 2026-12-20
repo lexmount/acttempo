@@ -13,7 +13,7 @@ from pathlib import Path
 
 def recordings():
     return dict(
-        line.split("\t") for line in files("ostone").joinpath("wob.tsv").read_text().splitlines()
+        line.split("\t") for line in files("acttempo").joinpath("wob.tsv").read_text().splitlines()
     )
 
 
@@ -26,7 +26,7 @@ def queue(args, product):
         sys.executable,
         "-I",
         "-m",
-        "ostone.browser_live",
+        "acttempo.browser_live",
         str(args.checkout),
         str(args.output),
         "--worker",
@@ -91,7 +91,7 @@ def queue(args, product):
             previous = current
             if not busy:
                 continue
-            from ostone.worker import device_lock
+            from acttempo.worker import device_lock
 
             with device_lock():
                 subprocess.run(
