@@ -1,4 +1,4 @@
-# ostone review guide
+# ActTempo review guide
 
 Apply [AGENTS.md](../../AGENTS.md) and [the track definitions](../../TRACKS.md). For a changed trial or grader, can the checked-in command reproduce the result on the intended inputs? Check interrupted trials, resume behavior and the distinction between offline replay and live measurements.
 
