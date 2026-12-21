@@ -8,14 +8,34 @@ import sys
 import time
 from pathlib import Path
 
-import numpy as np
-import soundfile as sf
-from freefall.audio.sources import resample
-from freefall.live.agent import LIVE_PROMPT, TOOLS
-from freefall.live.openai import OpenAIRealtimeBackend
+
+async def stream(b, read, wire, start):
+    reader = asyncio.create_task(read())
+    try:
+        for i in range(0, len(wire), 1920):
+            await asyncio.sleep(max(0, start + i / 48000 - time.monotonic()))
+            if reader.done():
+                await reader
+                raise RuntimeError("early close")
+            await b.send_audio(wire[i : i + 1920], 24000)
+    finally:
+        try:
+            stopping = reader.cancel()
+            await asyncio.wait({reader})
+            if not (stopping and reader.cancelled()):
+                await reader
+                raise RuntimeError("early close")
+        finally:
+            await b.close()
 
 
 async def run(p, out):
+    import numpy as np
+    import soundfile as sf
+    from freefall.audio.sources import resample
+    from freefall.live.agent import LIVE_PROMPT, TOOLS
+    from freefall.live.openai import OpenAIRealtimeBackend
+
     data, rate = sf.read(p, dtype="float64")
     if data.ndim != 1:
         raise ValueError("Expected mono speech")
@@ -44,19 +64,7 @@ async def run(p, out):
             if ev.kind in ("audio_out", "activity", "interrupted", "turn_complete"):
                 log.append([now, ev.kind, end])
 
-    reader = asyncio.create_task(read())
-    try:
-        wire = pcm + bytes(2 * 48000)
-        for i in range(0, len(wire), 1920):
-            await asyncio.sleep(max(0, start + i / 48000 - time.monotonic()))
-            if reader.done():
-                await reader
-                raise RuntimeError("early close")
-            await b.send_audio(wire[i : i + 1920], 24000)
-    finally:
-        reader.cancel()
-        await asyncio.gather(reader, return_exceptions=True)
-        await b.close()
+    await stream(b, read, pcm + bytes(2 * 48000), start)
     sf.write(out + ".wav", playback, 24000)
     Path(out + ".json").write_text(
         json.dumps(dict(input=hashlib.sha256(p.read_bytes()).hexdigest(), events=log))

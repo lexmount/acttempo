@@ -1,7 +1,11 @@
+import asyncio
 import json
+import runpy
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from unittest.mock import AsyncMock
 
 from acttempo.showcase import MEDIA, export, panel
 
@@ -46,3 +50,31 @@ class Showcase(unittest.TestCase):
                 if item["task"] == "user_interruption/1":
                     self.assertIn("572", html)
                     self.assertIn("1.012", html)
+
+
+class ReplyStream(unittest.IsolatedAsyncioTestCase):
+    async def test_final_packet_failure_is_not_a_successful_capture(self):
+        script = Path(__file__).resolve().parents[1] / "scripts/capture-reply.py"
+        stream = runpy.run_path(str(script))["stream"]
+        client = AsyncMock()
+        sent = asyncio.Event()
+
+        async def fail():
+            await sent.wait()
+            raise RuntimeError("backend failed")
+
+        async def send(*args):
+            sent.set()
+            await asyncio.sleep(0)
+
+        client.send_audio.side_effect = send
+        with self.assertRaisesRegex(RuntimeError, "backend failed"):
+            await stream(client, fail, bytes(1920), time.monotonic())
+        client.close.assert_awaited_once()
+
+    async def test_normal_stop_closes_the_backend(self):
+        script = Path(__file__).resolve().parents[1] / "scripts/capture-reply.py"
+        stream = runpy.run_path(str(script))["stream"]
+        client = AsyncMock()
+        await stream(client, asyncio.Event().wait, bytes(1920), time.monotonic())
+        client.close.assert_awaited_once()
