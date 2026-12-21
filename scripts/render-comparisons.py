@@ -34,6 +34,12 @@ def pair(left, right):
     return rows
 
 
+def audio_filters():
+    return [f"[{2 * i + 1}:a]pan=mono|c0=0.65*c0+0.8*c1,apad[a{i}]" for i in range(2)] + [
+        "[a0][a1]join=inputs=2:channel_layout=stereo:map=0.0-FL|1.0-FR[audio]"
+    ]
+
+
 def render(args):
     from PIL import Image, ImageDraw, ImageFont
 
@@ -70,13 +76,13 @@ def render(args):
         filters.append(
             f"[{2 * i}:v]trim=start={trim},setpts=PTS-STARTPTS,fps=20,{crop}scale=796:700:force_original_aspect_ratio=decrease,pad=800:752:(ow-iw)/2:(oh-ih)/2:color=0x102d29,setsar=1[v{i}]"
         )
-        filters.append(f"[{2 * i + 1}:a]pan=mono|c0=0.65*c0+0.8*c1[a{i}]")
+
     filters.extend(
         [
             "[v0][v1]hstack[body]",
             "[body]pad=1600:896:0:144[base]",
             "[base][4:v]overlay=0:0:format=auto,format=yuv420p[video]",
-            "[a0][a1]join=inputs=2:channel_layout=stereo:map=0.0-FL|1.0-FR,apad[audio]",
+            *audio_filters(),
         ]
     )
     with tempfile.TemporaryDirectory() as tmp:

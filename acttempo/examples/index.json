@@ -64,8 +64,8 @@
   "fae07405dff5a330765bf34671718489b925b617c7f92f1649d4f50b137fe4c0": {
     "task": "NB-21-x1-f-gb",
     "file": "cekura.mp4",
-    "sha256": "f0da4c51aa6d264cd49ce9d6a0a6cad516bc949b350efea008d3ff0121abcbe8",
-    "bytes": 403168,
+    "sha256": "74e7b970fbb8e9264cb4847cf8d31c6faa1d3139f18ee73eeec401b078e07ac0",
+    "bytes": 458378,
     "kind": "paired",
     "en": [
       "Does a correction change the next click?",
@@ -95,8 +95,8 @@
   "61bba536fdd34ea34c4bf7f8976bf9c59dcfc005abad42097c816f0593488212": {
     "task": "user_interruption-1",
     "file": "fdb.mp4",
-    "sha256": "e8889bf63a0acbcf053f9300c0a2a311a1aa1dbf2165a305000ab71d56b2668e",
-    "bytes": 572077,
+    "sha256": "6d726fe775af1338cbd3dff344d1e886e741d37ea514a109a5742534d9cdbba5",
+    "bytes": 672951,
     "kind": "paired",
     "en": [
       "When does the agent stop clicking Blue?",
@@ -126,8 +126,8 @@
   "403d659cd223095f9f5a625fae4557c6f75553537d04e375b9eba31215038eed": {
     "task": "user_interruption/1",
     "file": "acoustic.mp4",
-    "sha256": "0500b98fd77f0ff6070d7d9dc3dc819a80b76364a5b67d1028879e3e562beae9",
-    "bytes": 1374872,
+    "sha256": "d78a2518c1af1482ace8b9904f611c1ac38a2c06e85ef95a4095c49d6d41a462",
+    "bytes": 1387311,
     "kind": "paired",
     "en": [
       "Can you hear the reply stop?",
