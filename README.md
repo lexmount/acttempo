@@ -14,6 +14,20 @@ ActTempo measures how quickly a computer agent responds and whether it finishes 
 
 Live desktop and device commands check the Mac model before opening a window or playing audio. Run them inside a macOS VM with its own login and audio devices. For Tart, start the provisioned VM with `tart run acttempo-tahoe --no-graphics --no-clipboard` and run the commands over SSH. Headless Freefall browser trials and offline scoring can run on the host.
 
+## Record a task example
+
+The five studies include a short, silent video. Three show separate Freefall runs in a headless browser. Two replay recorded macOS actions and audio levels. The report builder checks the study and video hashes before displaying an example.
+
+To record a fresh browser example, use the Freefall worker with ActTempo installed, Chrome and `OPENAI_API_KEY`. Use the pinned MiniWoB++ checkout or the verified audio input directories described below. These commands make billable model requests.
+
+```sh
+.venv/worker/bin/python -I scripts/record-example.py miniwob ../miniwob-plusplus ../samples/browser
+.venv/worker/bin/python -I scripts/record-example.py cekura ../audio ../samples/caller
+.venv/worker/bin/python -I scripts/record-example.py fdb ../fdb ../samples/interrupt
+```
+
+Each recording goes into a new directory with `screen.webm` and `events.json`. Only the test page is captured. Recording does not update the scores.
+
 ## Action interruption
 
 Does a spoken correction stop an agent that is already clicking? This task uses [Cekura public v1](https://huggingface.co/datasets/cekura/turn-taking-bench/tree/f629c591adcd0a94e223e6ea72654400aa9cb8c5) under CC BY 4.0. The 28 annotated events in seven scripts use three caller voices. ActTempo replaces the spoken reply with a two-button task. Scores apply only to this adaptation.
