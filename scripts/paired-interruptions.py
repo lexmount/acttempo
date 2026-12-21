@@ -72,7 +72,7 @@ if __name__ == "__main__":
     python = [sys.executable, "-I"]
     clean = dict(HOME=str(Path.home()), PATH=os.defpath)
     sky_env = clean.copy()
-    if options and os.getenv("ACTTEMPO_FOREGROUND") == "1":
+    if os.getenv("ACTTEMPO_FOREGROUND") == "1":
         sky_env["ACTTEMPO_FOREGROUND"] = "1"
     live = python + ["-m", "acttempo.interruption", audio, output]
     raise SystemExit(

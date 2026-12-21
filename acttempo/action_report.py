@@ -10,7 +10,16 @@ from statistics import median
 from harness.record_io import canonical_json_sha256
 from harness.reporting import charts
 
-from .interruption import PIN, check_legacy_fdb, events, inventory, measure, versions
+from .interruption import (
+    BUILD,
+    FDB_BUILD,
+    PIN,
+    check_legacy_fdb,
+    events,
+    inventory,
+    measure,
+    versions,
+)
 from .paired import NAMES, case_link, table, task_view
 
 FDB = "Full-Duplex-Bench"
@@ -27,12 +36,16 @@ def pair(data, suite="cekura"):
         or any(set(group) != set(items) for group in runs.values())
     ):
         raise ValueError("Expected both complete event sets")
-    profiles = {p: versions(p, suite) for p in PRODUCTS}
+    build = data.get("skydive_build", FDB_BUILD if suite == "fdb" else BUILD)
+    if suite == "fdb" and build != FDB_BUILD:
+        raise ValueError("Unexpected Full-Duplex-Bench build")
+    profiles = {p: versions(p, suite, build=build) for p in PRODUCTS}
     rows = []
     for key, (kind, offset, filename, digest) in items.items():
         row = dict(
             source=FDB if suite == "fdb" else "Cekura",
             id=key,
+            skydive_build=build,
             arm=kind,
             offset=offset,
             file=filename,
@@ -76,6 +89,7 @@ def outcomes(rows):
 
 def export(root, path, suite="cekura"):
     data = dict(
+        skydive_build=FDB_BUILD,
         edition="fdb-action-1" if suite == "fdb" else "action-1",
         runs={
             p: {x.stem: json.loads(x.read_bytes()) for x in (root / p).glob("*.json")}
@@ -209,7 +223,7 @@ def cue(rows, t):
 def sections(rows, t, digest):
     source = rows[0]["source"]
     fdb = source == FDB
-    build = versions("skydive", "fdb" if fdb else "cekura")[0]["build"]
+    build = rows[0]["skydive_build"]
 
     def split_id(row):
         if fdb:

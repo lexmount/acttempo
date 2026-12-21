@@ -12,9 +12,62 @@ ActTempo measures how quickly a computer agent responds and whether it finishes 
 
 [Webstone](https://github.com/lexmount/webstone) evaluates browsers and web tools. ActTempo uses its scheduling, evidence and reporting tools for desktop and voice tasks.
 
-[Quickstart](#run-offline-checks) · [Evaluation tracks](TRACKS.md) · [Website](https://github.com/lexmount/acttempo-site) · [Report generator](acttempo/paired.py)
+[Reproduce results](#reproduce-the-published-comparison) · [Evaluation tracks](TRACKS.md) · [Website](https://github.com/lexmount/acttempo-site) · [Report generator](acttempo/paired.py)
 
-Live desktop and device commands check the Mac model before opening a window or playing audio. Run them inside a macOS VM with its own login and audio devices. For Tart, start the provisioned VM with `tart run acttempo-tahoe --no-graphics --no-clipboard` and run the commands over SSH. Headless Freefall browser trials and offline scoring can run on the host.
+Live desktop and device commands check the Mac model before opening a window or playing audio. By default, run them inside a macOS VM with its own login and audio devices. For Tart, start the provisioned VM with `tart run acttempo-tahoe --no-graphics --no-clipboard` and run the commands over SSH. Headless Freefall browser trials and offline scoring can run on the host.
+
+## Reproduce the published comparison
+
+With Python 3.13 and uv, run these commands from the ActTempo checkout.
+The site repository holds the public trial records. The runner ships the
+scoring code and five example recordings. `workflow.txt` pins Webstone. No account, model API or desktop session is needed to rebuild the reports.
+
+```sh
+git clone https://github.com/lexmount/acttempo-site.git ../acttempo-site
+git -C ../acttempo-site checkout --detach b5ceff5a359219ee928bad08e4dbc8e3adb10ccc
+uv venv --python 3.13 .venv/controller
+uv pip install --python .venv/controller/bin/python -r workflow.txt .
+.venv/controller/bin/python -I scripts/reproduce.py ../acttempo-site ../reports
+```
+
+Open `../reports/summary.json` for counts and `../reports/<study>/en/index.html`
+or `zh/index.html` for case details. Choose a new output directory each time.
+For the dashboard, run `npm ci && npm run build` in the site checkout with Node 22.13+.
+The dashboard links to the public reports on Yours. The copies in
+`../reports` open offline.
+
+Each product has 1,410 trials. The desktop study covers 168 of the 231 English
+tasks. The audio study uses published acoustic observations and trace hashes.
+It measures output detection separately from verified stops. A null stop rate
+means no speech was detected. The five videos show separate example runs.
+
+### Prepare a new live run
+
+On the test Mac, install Samantha, Git, curl and the tools listed in the
+[desktop setup](scripts/desktop/README.md). Run these commands once.
+
+```sh
+sh scripts/setup-standalone.sh
+.venv/controller/bin/python -I scripts/prepare-studies.py ../inputs
+uv run scripts/desktop/fetch-files.py ../inputs/benchmark_files
+.venv/worker/bin/freefall speech-model install whisper:small
+```
+
+The downloader checks the pinned MiniWoB++ and macOSWorld checkouts, the
+ActTempo speech pack on GitHub Releases and the caller audio from
+[Cekura](https://huggingface.co/datasets/cekura/turn-taking-bench) and
+[Full-Duplex-Bench](https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench).
+It reuses verified files. For macOSWorld, also provision the guest and its
+[fixture files](scripts/desktop/README.md) before launching the desktop suites.
+The macOS image, product logins and provider keys are supplied by the operator.
+
+Use `../inputs/miniwob-plusplus` and `../inputs/wob` for the browser runner,
+`../inputs/macosworld` for desktop, `../inputs/cekura` for Cekura and
+`../inputs/fdb` for both Full-Duplex-Bench studies. The commands below describe
+each runner. On a reserved Mac, `ACTTEMPO_FOREGROUND=1` lets Skydive use the
+host keyboard, screen and virtual microphone. Leave it unset on a shared Mac.
+New action runs use Skydive 1002610. The archived Cekura run used 1002552.
+Keep new measurements separate. Model updates and timing can change outcomes.
 
 ## Record a task example
 
@@ -44,7 +97,7 @@ Each run requires a new output directory. Keep `screen.webm`, `audio.wav` and `t
 
 Does a spoken correction stop an agent that is already clicking? This task uses [Cekura public v1](https://huggingface.co/datasets/cekura/turn-taking-bench/tree/f629c591adcd0a94e223e6ea72654400aa9cb8c5) under CC BY 4.0. The 28 annotated events in seven scripts use three caller voices. ActTempo replaces the spoken reply with a two-button task. Scores apply only to this adaptation.
 
-Use the dedicated macOS VM and audio routing described below. The tested setup uses Skydive build 1002552, the macOS Samantha voice, Chrome and Freefall 9f629e4 with gpt-realtime-2.1. Set `OPENAI_API_KEY` for Freefall. The Skydive worker receives no API key.
+Use the dedicated macOS VM and audio routing described below. The new runner uses Skydive build 1002610, the macOS Samantha voice, Chrome and Freefall 9f629e4 with gpt-realtime-2.1. Set `OPENAI_API_KEY` for Freefall. The Skydive worker receives no API key.
 
 ```sh
 sh scripts/setup-standalone.sh

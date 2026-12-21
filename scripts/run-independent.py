@@ -20,6 +20,8 @@ def recordings():
 def queue(args, product):
     native = product == "skydive"
     env = {"HOME": str(Path.home()), "PATH": os.defpath}
+    if native and os.getenv("ACTTEMPO_FOREGROUND") == "1":
+        env["ACTTEMPO_FOREGROUND"] = "1"
     if not native and "OPENAI_API_KEY" in os.environ:
         env["OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY"]
     cmd = [

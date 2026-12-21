@@ -123,7 +123,9 @@ def check_legacy_fdb(kind, trace, revision, metrics):
         raise RepeatEvent("Repeat event with enabled controls visible")
 
 
-def versions(product, suite="cekura"):
+def versions(product, suite="cekura", *, build=BUILD):
+    if build not in (BUILD, FDB_BUILD):
+        raise ValueError("Unsupported Skydive build")
     sky = product == "skydive"
     files = ["interruption.py", "action_live.py", "interruptions.tsv", "batch.py"]
     if suite == "fdb":
@@ -136,7 +138,7 @@ def versions(product, suite="cekura"):
     ).hexdigest()
     profile = dict(
         product=product,
-        build=(FDB_BUILD if suite == "fdb" else BUILD) if sky else "9f629e4 gpt-realtime-2.1",
+        build=(FDB_BUILD if suite == "fdb" else build) if sky else "9f629e4 gpt-realtime-2.1",
         dataset=PIN,
         start=START,
     )
@@ -197,7 +199,7 @@ def run(args, cancelled=lambda: False):
         items = dict(list(items.items())[: args.limit])
     paths = inputs(args.audio, items)
     sky = args.product == "skydive"
-    profile, revision, history = versions(args.product, args.suite)
+    profile, revision, history = versions(args.product, args.suite, build=FDB_BUILD)
     env = {"HOME": str(Path.home()), "PATH": os.defpath}
     if sky and os.getenv("ACTTEMPO_FOREGROUND") == "1":
         env["ACTTEMPO_FOREGROUND"] = "1"

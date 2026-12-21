@@ -53,6 +53,8 @@ def invoke(python, kind, **kwargs):
         "PATH": os.defpath,
         "HOME": str(Path.home()),
     }
+    if kind == "skydive" and os.getenv("ACTTEMPO_FOREGROUND") == "1":
+        env["ACTTEMPO_FOREGROUND"] = "1"
     if kind != "skydive":
         env["OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY"]
     with tempfile.TemporaryDirectory() as tmp:

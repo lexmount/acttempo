@@ -17,7 +17,7 @@ if [ "$suite" = all ]; then
     sh "$0" "$1" "$2/$name" "$3" "$name" "$product"
   done
   if [ "$product" = both ]; then
-    "$controller" -I "$scripts/coverage.py" "$1" "$2" "$2/coverage.csv" --require-paired
+    "$controller" -I "$scripts/coverage.py" "$1" "$2" "$2/coverage.csv" --paired-subset
   fi
   exit 0
 fi

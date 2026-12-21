@@ -96,7 +96,8 @@ with tempfile.TemporaryDirectory() as tmp:
             + """
 import json,sys,os
 assert sys.argv[1:]==["-I","-m","acttempo.worker"]
-_,kind,_=json.load(sys.stdin)
+_,kind,settings=json.load(sys.stdin)
+assert os.environ.get("ACTTEMPO_FOREGROUND")==settings.get("expected")
 assert os.environ["PATH"]==os.defpath
 assert "HOST_SECRET" not in os.environ
 assert ("OPENAI_API_KEY" in os.environ)==(kind!="skydive")
@@ -107,6 +108,10 @@ print('{"ok":true}')
         for kind in ("skydive", "browser", "playback", "cekura"):
             if not invoke(probe, kind)["ok"]:
                 raise RuntimeError("Bad worker environment")
+
+        with patch.dict(os.environ, ACTTEMPO_FOREGROUND="1"):
+            invoke(probe, "skydive", expected="1")
+            invoke(probe, "browser")
 
     import acttempo
 
