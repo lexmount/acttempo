@@ -747,13 +747,17 @@ def build(source, output):
             ).record("paired")
         )
     )
+    from .showcase import export
+
+    sample = export(digest, output)
     for language, other in (("en", "zh"), ("zh", "en")):
-        edition(output, language, other, rows, raw, digest, profiles, action, desktop)
-    (output / "report.css").write_text(style.STYLE + CSS, encoding="utf-8")
+        edition(output, language, other, rows, raw, digest, profiles, action, desktop, sample)
+    sample_css = """.sample{margin:1.5rem 0;padding:1.15rem;border:1px solid #7d998c66;border-radius:14px}.sample h2{margin:.5em 0}.sample summary{cursor:pointer;font-weight:600}.sample video{display:block;width:min(100%,680px);height:auto;margin:1rem auto;border-radius:10px;background:#13252b}"""
+    (output / "report.css").write_text(style.STYLE + CSS + sample_css, encoding="utf-8")
     (output / "explorer.js").write_text(explorer.SCRIPT, encoding="utf-8")
 
 
-def edition(output, language, other, rows, raw, digest, profiles=None, action=False, desktop=False):
+def edition(output, language, other, rows, raw, digest, profiles=None, action=False, desktop=False, sample=None):
     folder = output / language
     folder.mkdir()
     (folder / "paired.json").write_bytes(raw)
@@ -840,7 +844,10 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
                 from .action_report import outcomes
 
                 study_data["outcomes"] = outcomes(rows)
-            content["findings"] = timing_table(study_data, t) + content.get("findings", "")
+            from .showcase import panel
+
+            intro = panel(sample, language) if sample else ""
+            content["findings"] = intro + timing_table(study_data, t) + content.get("findings", "")
         if page.role == "review" and (desktop == "macosworld-1" or action is True or (profiles and not desktop and not action)):
             from .failure_review import render
 
