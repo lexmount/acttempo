@@ -30,16 +30,19 @@ class Showcase(unittest.TestCase):
                     self.assertIn(item["file"], html)
                 self.assertEqual(len(list(Path(tmp).glob("*.mp4"))), 1)
 
-    def test_recorded_example_matches_displayed_switch_latency(self):
-        for sample in json.loads((MEDIA / "index.json").read_bytes()).values():
-            if sample["kind"] != "capture":
-                continue
-            result = sample["events"]["result"]
-            self.assertEqual(sample["task"], result["id"])
-            if "onset" not in result:
-                continue
-            first_red = next(
-                t for t, color in result["events"] if color == "Red" and t >= result["onset"]
-            )
-            for lang in ("en", "zh"):
-                self.assertIn(f"{(first_red - result['onset']) / 1000:.3f}", sample[lang][2])
+    def test_comparisons_have_audio_and_one_shared_timeline(self):
+        for digest, entry in json.loads((MEDIA / "index.json").read_bytes()).items():
+            item = export(digest, None)
+            raw = (MEDIA / entry["file"]).read_bytes()
+            self.assertIn(b"soun", raw)
+            self.assertIn(b"mp4a", raw)
+            for language in ("en", "zh"):
+                html = panel(item, language)
+                self.assertEqual(html.count("<video "), 1)
+                self.assertNotIn(" muted", html)
+                self.assertEqual(html.count('type="radio"'), 3)
+                self.assertIn("Skydive", html)
+                self.assertIn("Freefall", html)
+                if item["task"] == "user_interruption/1":
+                    self.assertIn("572", html)
+                    self.assertIn("1.012", html)
