@@ -1,5 +1,5 @@
 import AVFoundation
-// Receive only Skydive's audio. Persist peak levels and host timestamps, never samples.
+// Receive only Skydive's audio. Persist peak levels and host timestamps, samples only in explicit recording mode.
 import CoreMedia
 import Foundation
 import ScreenCaptureKit
@@ -24,6 +24,12 @@ final class Meter: NSObject, SCStreamOutput, SCStreamDelegate {
           data, atOffset: 0, dataLength: n * 4, destination: $0.baseAddress!)
       }) == noErr
     else { exit(5) }
+    if CommandLine.arguments.last == "--pcm" {
+      let chunk = signal.withUnsafeBytes { Data($0).base64EncodedString() }
+      print("pcm,\(sampleBuffer.presentationTimeStamp.seconds),\(chunk)")
+      fflush(stdout)
+      return
+    }
     let peak = signal.reduce(Float.zero) { max($0, abs($1)) }
     print("\(sampleBuffer.presentationTimeStamp.seconds),\(Double(n)/fmt.mSampleRate),\(peak)")
   }
@@ -56,7 +62,7 @@ func measure(_ seconds: Int) async throws {
     fflush(stdout)
   }
 }
-guard CommandLine.arguments.count == 2, let seconds = Int(CommandLine.arguments[1]),
+guard (CommandLine.arguments.count == 2 || (CommandLine.arguments.count == 3 && CommandLine.arguments.last == "--pcm")), let seconds = Int(CommandLine.arguments[1]),
   (1...180).contains(seconds)
 else { exit(1) }
 // Stop capture even if the controlling worker dies while the stream is starting.

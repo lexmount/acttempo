@@ -47,9 +47,10 @@ class Showcase(unittest.TestCase):
                 self.assertEqual(html.count('type="radio"'), 3)
                 self.assertIn("Skydive", html)
                 self.assertIn("Freefall", html)
-                if item["task"] == "user_interruption/1":
-                    self.assertIn("572", html)
-                    self.assertIn("1.012", html)
+                self.assertIn("独立补录" if language == "zh" else "Recorded separately", html)
+                self.assertNotIn("Reconstructed", html)
+                self.assertEqual(set(entry["recordings"]), {"skydive", "freefall"})
+                self.assertEqual(len({v["screen.webm"] for v in entry["recordings"].values()}), 2)
 
 
 class ReplyStream(unittest.IsolatedAsyncioTestCase):
@@ -78,3 +79,37 @@ class ReplyStream(unittest.IsolatedAsyncioTestCase):
         client = AsyncMock()
         await stream(client, asyncio.Event().wait, bytes(1920), time.monotonic())
         client.close.assert_awaited_once()
+
+
+class RecordingPair(unittest.TestCase):
+    def test_only_matching_intact_trials_can_be_paired(self):
+        import hashlib
+
+        script = Path(__file__).resolve().parents[1] / "scripts/render-comparisons.py"
+        pair = runpy.run_path(str(script))["pair"]
+        with tempfile.TemporaryDirectory() as tmp:
+            left, right = [Path(tmp) / name for name in ("skydive", "freefall")]
+            for folder in (left, right):
+                folder.mkdir()
+                files = {}
+                for name in ("screen.webm", "audio.wav"):
+                    data = (folder.name + name).encode()
+                    (folder / name).write_bytes(data)
+                    files[name] = hashlib.sha256(data).hexdigest()
+                (folder / "trial.json").write_text(
+                    json.dumps(
+                        dict(case="miniwob", task="one", product=folder.name, trim=0.1, files=files)
+                    )
+                )
+            self.assertEqual(len(pair(left, right)), 2)
+            with self.assertRaises(ValueError):
+                pair(right, left)
+            manifest = right / "trial.json"
+            original = manifest.read_text()
+            manifest.write_text(original.replace('"one"', '"two"'))
+            with self.assertRaises(ValueError):
+                pair(left, right)
+            manifest.write_text(original)
+            (left / "audio.wav").write_bytes(b"incomplete")
+            with self.assertRaises(ValueError):
+                pair(left, right)

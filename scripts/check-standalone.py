@@ -50,7 +50,13 @@ with tempfile.TemporaryDirectory() as tmp:
 
     from acttempo.worker import device_lock, invoke
 
-    for tool in ("desktop/remote.py", "desktop/coverage.py", "check-voice.py"):
+    for tool in (
+        "desktop/remote.py",
+        "desktop/coverage.py",
+        "check-voice.py",
+        "record-example.py",
+        "render-comparisons.py",
+    ):
         subprocess.run(
             [sys.executable, "-I", str(Path(__file__).resolve().parent / tool), "--help"],
             cwd=tmp,

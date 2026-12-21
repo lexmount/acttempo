@@ -18,28 +18,27 @@ Live desktop and device commands check the Mac model before opening a window or 
 
 ## Record a task example
 
-The five reports pair Skydive and Freefall on one task per study. A single video keeps both views in sync when you pause, seek or change speed. Choose Both, Skydive or Freefall to frame the same timeline. All views share the audio mix.
+Each video pairs two fresh, unscored runs. Playwright records the task window. The Mac task shows the remote console the agents operate. The voice-only task shows a live input and output meter. Orange rings mark pointer presses, including presses on disabled controls.
 
-The pictures reconstruct events from timestamped records. The spoken tasks use their original prompts. Tones mark actions. In the voice example the Freefall reply comes from a separate, unscored run on the same input. The scored run retained levels and timing only. Skydive had no detected voice output.
+Use headphones. The left channel contains the caller and Skydive app audio from ScreenCaptureKit. The right contains the caller and Freefall’s output buffer, including any interruption that clears the queue. Switching views keeps both channels. The Calculator task is silent. Both videos start with the task prompt or the first remote frame. The shorter recording holds its last frame.
 
-To rebuild the paired examples, use the Freefall worker with NumPy, Pillow and soundfile, a local FFmpeg with H.264 and AAC, and the matching ActTempo Site results. Supply the recorded inputs in `paired-input/wob`, `realtime-action` and `fdb` beneath the input directory. The capture command makes one billable request using `OPENAI_API_KEY`. It writes only Freefall’s output buffer and event times, without playing on host devices.
-
-```sh
-python scripts/capture-reply.py inputs/fdb/user_interruption/1/input.wav reply
-python scripts/render-comparisons.py --results ../acttempo-site/results --inputs inputs --reply reply.wav --fonts /System/Library/Fonts/Supplemental --ffmpeg ffmpeg --out samples
-```
-
-Each new reply has its own timing. Keep the capture log with the clip. Verify the timings and audio before replacing a published example and updating its study digest, clip checksum, byte count and bilingual description in `acttempo/examples/index.json`. The publisher rejects altered files and skips unknown studies.
-
-To record a fresh browser example, use the Freefall worker with ActTempo installed, Chrome and `OPENAI_API_KEY`. Use the pinned MiniWoB++ checkout or the verified audio input directories described below. These commands make billable model requests.
+Use the worker from `sh scripts/setup-standalone.sh`, Chrome, Playwright’s FFmpeg helper (`.venv/worker/bin/playwright install ffmpeg`), and a local FFmpeg with H.264 and AAC. Prepare the pinned checkouts and speech inputs described below. Freefall needs its local Whisper small model and `OPENAI_API_KEY`. Skydive build 1002610 needs an idle English composer with voice off, Accessibility, microphone and screen recording access, BlackHole 2ch as the default input and a separate output. On a reserved physical Mac, set `ACTTEMPO_FOREGROUND=1` for Skydive. The calculator uses the stopped guest and SSH wrapper in the [desktop setup](scripts/desktop/README.md). Export absolute paths for `ACTTEMPO_TART` and `TART_HOME`.
 
 ```sh
-.venv/worker/bin/python -I scripts/record-example.py miniwob ../miniwob-plusplus ../samples/browser
-.venv/worker/bin/python -I scripts/record-example.py cekura ../audio ../samples/caller
-.venv/worker/bin/python -I scripts/record-example.py fdb ../fdb ../samples/interrupt
+worker=.venv/worker/bin/python
+for agent in freefall skydive; do
+  "$worker" -I scripts/record-example.py miniwob "$agent" mini samples/miniwob-"$agent" --audio paired-input/wob
+  "$worker" -I scripts/record-example.py cekura "$agent" realtime-action samples/cekura-"$agent"
+  "$worker" -I scripts/record-example.py fdb "$agent" fdb samples/fdb-"$agent"
+  "$worker" -I scripts/record-example.py acoustic "$agent" fdb samples/acoustic-"$agent"
+  "$worker" -I scripts/record-example.py macosworld "$agent" macosworld samples/macosworld-"$agent" --ssh scripts/desktop/ssh.sh --base acttempo-sequoia
+done
+for task in miniwob cekura fdb acoustic macosworld; do
+  "$worker" -I scripts/render-comparisons.py samples/"$task"-skydive samples/"$task"-freefall samples/"$task".mp4
+done
 ```
 
-Each recording goes into a new directory with `screen.webm` and `events.json`. Only the test page is captured. Recording does not update the scores.
+Each run requires a new output directory. Keep `screen.webm`, `audio.wav` and `trial.json` together. The WAV stores input and output separately. The renderer checks both source hashes, product order and task identity. If the recorder starts late, measure the lead against the visible meter or first accepted click and pass `--video-lead-ms LEFT RIGHT` to adjust the two start points. Playback stays at real speed. Review the footage before sharing it.
 
 ## Action interruption
 

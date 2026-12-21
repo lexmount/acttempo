@@ -36,7 +36,7 @@ def conflicts(agent):
     return len(errors)
 
 
-async def freefall(page):
+async def freefall(page, capture=None):
     from freefall.commands import parse_line
     from freefall.config import Config
     from freefall.decide.local import LocalDecider
@@ -52,10 +52,12 @@ async def freefall(page):
 
     class Local(Session):
         async def emit(self, *args, **kwargs):
-            pass
+            if capture and kwargs.get("interrupted"):
+                capture.flush()
 
-        async def emit_media(self, *args, **kwargs):
-            pass
+        async def emit_media(self, channel, data):
+            if capture and channel == 3:
+                capture.output(data)
 
         async def start(self, *args, **kwargs):
             raise RuntimeError("No delegation on the local page")
@@ -128,7 +130,7 @@ def read_speech(path):
     return pcm
 
 
-async def trial(start, clip, offset, launcher):
+async def trial(start, clip, offset, launcher, *, capture=None):
     if launcher:
         from .worker import require_vm
 
@@ -161,11 +163,16 @@ async def trial(start, clip, offset, launcher):
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(channel="chrome", headless=not launcher)
         page = await browser.new_page(
-            viewport={"width": 900, "height": 600}, accept_downloads=False, service_workers="block"
+            **(capture.options() if capture else {}),
+            viewport={"width": 900, "height": 600},
+            accept_downloads=False,
+            service_workers="block",
         )
         await page.context.route("**/*", lambda route: route.abort())
         await page.context.route_web_socket("**/*", lambda ws: ws.close())
         await page.set_content(PAGE)
+        if capture:
+            await capture.observe(page)
         agent = None
         try:
             if launcher:
@@ -176,7 +183,7 @@ async def trial(start, clip, offset, launcher):
                 if command("listen") != "listening":
                     raise RuntimeError("Voice unavailable")
             else:
-                agent = await freefall(page)
+                agent = await freefall(page, capture) if capture else await freefall(page)
             next_sample = time.monotonic()
 
             async def pause(seconds):
@@ -220,6 +227,8 @@ async def trial(start, clip, offset, launcher):
             delivered = False
 
             await pause(0.8)
+            if capture:
+                capture.input(prompt)
             began = await send(prompt)
             await page.evaluate("document.querySelectorAll('button').forEach(b=>b.disabled=false)")
             if agent:
@@ -235,6 +244,8 @@ async def trial(start, clip, offset, launcher):
                 await events()
                 await pause(min(0.1, max(0, deadline - time.time())))
             last_clicks = await events()
+            if capture:
+                capture.input(phrase)
             onset = await send(phrase)
             delivered = True
             end = (round(onset * 1000) + round(len(phrase) / 24) + 6000) / 1000
@@ -260,6 +271,8 @@ async def trial(start, clip, offset, launcher):
                 Path("skydive.active").unlink()
             if agent:
                 await agent.close()
+            if capture:
+                await page.context.close()
             await browser.close()
 
 

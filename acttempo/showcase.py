@@ -19,7 +19,7 @@ def export(digest, output, media=MEDIA):
     raw = path.read_bytes()
     if (
         len(raw) != item["bytes"]
-        or len(raw) > 500_000
+        or len(raw) > 2_000_000
         or raw[4:8] != b"ftyp"
         or hashlib.sha256(raw).hexdigest() != item["sha256"]
     ):
@@ -44,9 +44,9 @@ def panel(item, language):
     <small>{"同题对比" if zh else "HEAD TO HEAD"} · {escape(item["task"])}</small>
     <h2>{title}</h2><p>{task}</p>
     <details><summary>▶ {"播放对比" if zh else "Watch comparison"} · {(item["bytes"] + 999) // 1000} KB</summary>
-    <p>{"按时间记录重建画面。切换视图不改变共用音轨。" if zh else "Reconstructed timeline. Changing the view keeps the same soundtrack."}</p>
+    <p>{"独立补录，不计入榜单。左声道为 Skydive，右声道为 Freefall。" if zh else "Recorded separately from scored runs. Skydive is on the left channel and Freefall on the right."}</p>
     <fieldset><legend>{"画面" if zh else "View"}</legend>{views}</fieldset>
-    <video controls playsinline preload="none" width="900" height="504" aria-label="{title}" src="../{item["file"]}"></video>
+    <video controls playsinline preload="none" width="1600" height="896" aria-label="{title}" src="../{item["file"]}"></video>
     <a href="../{item["file"]}">{"打开视频" if zh else "Open video"}</a></details>
     <p>{check}</p>
     <small>ActTempo · ACT TEM-poh · {"Act 指行动，Tempo 指节奏。我们测量代理执行任务和响应变化的速度。" if zh else "Act means taking action. Tempo is the pace at which an agent acts and responds to change."}</small></section>"""

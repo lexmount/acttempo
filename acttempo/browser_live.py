@@ -42,7 +42,7 @@ def speech(path):
             raise RuntimeError("Input underflow")
 
 
-async def sky_trial(page, path, reference, launcher, arm, wav):
+async def sky_trial(page, path, reference, launcher, arm, wav, *, capture=None):
     import asyncio
     import time
 
@@ -65,6 +65,8 @@ async def sky_trial(page, path, reference, launcher, arm, wav):
             raise RuntimeError("No acknowledgement")
         if arm == "audio":
             await asyncio.sleep(0.65)
+            if capture:
+                capture.prompt(wav)
             await asyncio.to_thread(speech, wav)
         async with asyncio.timeout(75):
             while True:
@@ -87,7 +89,7 @@ async def sky_trial(page, path, reference, launcher, arm, wav):
             marker.unlink()
 
 
-async def trial(path, arm, wav, model, launcher=None):
+async def trial(path, arm, wav, model, launcher=None, *, capture=None):
     if launcher:
         from .worker import require_vm
 
@@ -105,7 +107,10 @@ async def trial(path, arm, wav, model, launcher=None):
             env={"PATH": os.defpath, "HOME": os.environ["HOME"]},
         )
         page = await browser.new_page(
-            viewport=dict(width=900, height=600), accept_downloads=False, service_workers="block"
+            **(capture.options() if capture else {}),
+            viewport=dict(width=900, height=600),
+            accept_downloads=False,
+            service_workers="block",
         )
         await page.context.route(
             "**/*",
@@ -128,8 +133,18 @@ async def trial(path, arm, wav, model, launcher=None):
             or "Complete the task shown on screen."
         )
         if launcher:
-            return await sky_trial(page, path, reference, launcher, arm, wav)
-        await page.context.close()
+            if capture:
+                await capture.observe(page)
+            try:
+                return await sky_trial(page, path, reference, launcher, arm, wav, capture=capture)
+            finally:
+                if capture:
+                    await page.context.close()
+        if capture:
+            await capture.observe(page)
+            capture.prompt(wav)
+        else:
+            await page.context.close()
         task = reference
         if arm == "audio":
             from freefall.audio.local_speech import LocalTranscription
@@ -140,7 +155,14 @@ async def trial(path, arm, wav, model, launcher=None):
             if not task.strip():
                 raise ValueError("Empty transcription")
         provider = OpenAIResponses(model, api_key=os.environ["OPENAI_API_KEY"])
-        row = await run(browser, path, dict(reference=reference, task=task), True, live=provider)
+        row = await run(
+            browser,
+            path,
+            dict(reference=reference, task=task),
+            True,
+            live=provider,
+            page=page if capture else None,
+        )
         return dict(id=path.stem, arm=arm, reference=reference, task=task, model=model, **row)
 
 

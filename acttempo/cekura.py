@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 
-async def run(p, *, playback=None, model=None):
+async def run(p, *, playback=None, model=None, on_input=None):
     import soundfile as sf
     from freefall.audio.sources import resample
     from freefall.live.agent import LIVE_PROMPT, TOOLS
@@ -46,6 +46,8 @@ async def run(p, *, playback=None, model=None):
         raise ValueError("Expected mono caller audio")
     pcm = resample((data * 32768).round().clip(-32768, 32767).astype("<i2").tobytes(), rate, 24000)
     await b.connect(LIVE_PROMPT, TOOLS)
+    if on_input:
+        on_input(pcm)
     start = time.monotonic()
     reader = asyncio.create_task(read())
     try:
