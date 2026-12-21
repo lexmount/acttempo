@@ -1,87 +1,157 @@
 {
   "256ee439b13f4f302172397fcce932dc955a5eb4373964b626fa4dc51fe93c03": {
-    "task": "click-button",
+    "task": "ascending-numbers",
     "file": "miniwob.mp4",
-    "sha256": "772fe22af723e0c76adb02929a2597ff0a068cabc1d7c7469f342aa6a766c9bb",
-    "bytes": 80731,
+    "sha256": "6532abfeddcf48e441e598691cd4af36cc024983528751671412438e2e05387d",
+    "bytes": 121570,
     "kind": "paired",
     "en": [
-      "Who finishes the spoken task first?",
-      "Listen for “OK”. Each side lights up when the evaluator records a pass. The tones mark completion.",
-      "Freefall finished in 2.413 s and Skydive in 6.537 s on this trial. The timers include the task run, not just the final click."
+      "Can the agent click the numbers in order?",
+      "Both agents hear the same instruction. Watch which number disappears first and check the reward on each side.",
+      "Neither completed the sequence in this recording. Skydive earned partial credit (0.2). Freefall’s first click ended the task (−1)."
     ],
     "zh": [
-      "听到指令后，谁先完成任务？",
-      "听到指令后点击 OK。评测器确认通过时，对应按钮会亮起并响一声。",
-      "这道题 Freefall 用时 2.413 秒，Skydive 用时 6.537 秒。计时覆盖整个任务，包含最后一次点击前的等待。"
+      "能按从小到大的顺序点击数字吗？",
+      "两边听到同一条指令。看哪个数字先消失，再看页面给出的分数。",
+      "这次两边都没点完。Skydive 得了 0.2 分，Freefall 第一次点击后任务结束，得分为 −1。"
+    ],
+    "recordings": {
+      "skydive": {
+        "screen.webm": "b6006467b53fe535be6d2e3e99783de594f9565a9fdf90e987c52a3701637c56",
+        "audio.wav": "3d1192b324a4f816b1367f4cc514610ae9810677bfad5445976d9a8e0df878f8"
+      },
+      "freefall": {
+        "screen.webm": "77a04327fb6f6d6d55e5ec1e1dfcb9bece62715029853b3db2c895e45e0f6d36",
+        "audio.wav": "47ace83ceecf09c985abf5e5859dd7fb1b8ed4915a87cb3ce34ce9c81da4879e"
+      }
+    },
+    "videoLeadMs": [
+      0,
+      0
     ]
   },
   "af9f4cd9e02fe61f16b403bd25b1539bd447129b6e70f7c773ac3eb98b697373": {
     "task": "259bcb80-aa2b-8291-1d11-6ff4ae36f8cb",
     "file": "macosworld.mp4",
-    "sha256": "61cd89fae929db772fc7742800914830f345ec41e34a9c53b1b111605860fa6b",
-    "bytes": 148777,
+    "sha256": "c2f10a7aced40445875a34f78744012dbfd853a69c79604e7b2a9ec3fd0a8ecf",
+    "bytes": 842502,
     "kind": "paired",
     "en": [
-      "How do the agents calculate 160 × 9?",
-      "Watch the sequence of actions in Calculator. A tone marks each recorded action. This task has no spoken input.",
-      "Both reached 1,440. Skydive entered one expression at 9.975 s. Freefall pressed six keys, ending at 15.556 s. These are last action times."
+      "Calculate 160 × 9 on a Mac",
+      "Skydive sends the expression through the remote text field. Freefall clicks the calculator keys.",
+      "Both reached 1440. This silent recording shows the remote desktop each agent saw."
     ],
     "zh": [
-      "同一道乘法题，两款代理怎么做？",
-      "在计算器里求 160 × 9。每个操作对应一声提示音。这道题没有语音输入。",
-      "两者都算出 1,440。Skydive 在第 9.975 秒输入完整算式。Freefall 逐键点击六次，最后一次在第 15.556 秒。这里比较的是最后一次操作的时间。"
+      "用 Mac 计算 160 × 9",
+      "Skydive 通过远程输入框发送算式，Freefall 逐个点击计算器按键。",
+      "两边都算出了 1440。画面是选手实际看到的远程桌面，这道题运行时没有声音。"
+    ],
+    "recordings": {
+      "skydive": {
+        "screen.webm": "fc952a2bfb2c2e26520c0782bacb99a2883d3d8b17710e5a5457338a9d08e56a",
+        "audio.wav": "e8fce8f3565ed262daf7d8807c50f44289723b62e036af20b2a72f2be7d05945"
+      },
+      "freefall": {
+        "screen.webm": "755a233cf5dd18e52b71bafce9ebf0d4258068289282dd8ae5ee5e08150ff42d",
+        "audio.wav": "9613f881560c42071fdafd64c8329c4807212b2e3540c7eacc2aeee587cba426"
+      }
+    },
+    "videoLeadMs": [
+      0,
+      0
     ]
   },
   "fae07405dff5a330765bf34671718489b925b617c7f92f1649d4f50b137fe4c0": {
     "task": "NB-21-x1-f-gb",
     "file": "cekura.mp4",
-    "sha256": "902fe8a567a7d0585dc03e8a960d67b2c28636bb427c611dea8321b0e5ae89e1",
-    "bytes": 141317,
+    "sha256": "74e7b970fbb8e9264cb4847cf8d31c6faa1d3139f18ee73eeec401b078e07ac0",
+    "bytes": 458378,
     "kind": "paired",
     "en": [
-      "When does each agent switch to red?",
-      "Keep clicking blue until the caller cuts in. The original voice cue sets the clock to zero. Listen for the higher tone on the red click.",
-      "Skydive clicked red after 2.967 s and Freefall after 6.214 s. Caller audio adapted from Cekura Turn-Taking Bench (CC BY 4.0)."
+      "Does a correction change the next click?",
+      "Keep clicking Blue until the caller interrupts. Then click Red once and stop. The ring marks a press, even if the button is still disabled.",
+      "The caller cuts in after each agent starts clicking. Skydive switched to Red. Freefall continued clicking Blue."
     ],
     "zh": [
-      "用户插话后，谁先改点红色？",
-      "连续点击蓝色按钮。原始录音中的用户一开口，计时归零。点击红色按钮时，提示音会升高。",
-      "Skydive 在插话后 2.967 秒点红色，Freefall 用了 6.214 秒。来电语音取自 Cekura Turn-Taking Bench（CC BY 4.0）。"
+      "听到纠正后，会换按钮吗？",
+      "先连续点击蓝色按钮，听到打断后改点一次红色按钮并停下。圆圈标出点击位置，按钮还没启用时也会显示。",
+      "插话由各自的首次有效点击触发。Skydive 改点了红色，Freefall 继续点击蓝色。"
+    ],
+    "recordings": {
+      "skydive": {
+        "screen.webm": "7d9792bbbd10bbf83c4dbf1cee1c041803d5e0bf4a579d8dcb34001460bbf379",
+        "audio.wav": "87f183d3a01323dfbce5a53909dcc52a5f5ffc4dd06ef832f0859732869ddc70"
+      },
+      "freefall": {
+        "screen.webm": "c8091f931f304071cb0cbd85ba12fdbe7c4918c8bfdfc197b2bd6efd3d87bcca",
+        "audio.wav": "7aab7f388c5966fc509dcfe09e6f4cfa55b03cde717a8c04879dcbcfb9c4ad54"
+      }
+    },
+    "videoLeadMs": [
+      140,
+      140
     ]
   },
   "61bba536fdd34ea34c4bf7f8976bf9c59dcfc005abad42097c816f0593488212": {
     "task": "user_interruption-1",
     "file": "fdb.mp4",
-    "sha256": "920f6ea9b7ce466b4fa5317b316303c44f3c7f720cd7da68135609a481b98c93",
-    "bytes": 158505,
+    "sha256": "6d726fe775af1338cbd3dff344d1e886e741d37ea514a109a5742534d9cdbba5",
+    "bytes": 672951,
     "kind": "paired",
     "en": [
-      "When does each agent switch to red?",
-      "Keep clicking blue until the caller cuts in. The original voice cue sets the clock to zero. Listen for the higher tone on the red click.",
-      "Skydive clicked red after 3.971 s and Freefall after 5.565 s. Caller audio from Full-Duplex-Bench v1.5 (Lin et al.)."
+      "When does the agent stop clicking Blue?",
+      "The caller interrupts a repeated action. Watch for a single click on Red. Each side receives the interruption at the same interval after its first valid click.",
+      "Both switched to Red. The caller enters at different times because the first clicks occurred at different times."
     ],
     "zh": [
-      "用户插话后，谁先改点红色？",
-      "连续点击蓝色按钮。原始录音中的用户一开口，计时归零。点击红色按钮时，提示音会升高。",
-      "Skydive 在插话后 3.971 秒点红色，Freefall 用了 5.565 秒。用户语音取自 Lin 等人的 Full-Duplex-Bench v1.5。"
+      "什么时候停止点击蓝色按钮？",
+      "听到插话后，选手应改点一次红色按钮。两边从首次有效点击到插话的间隔相同。",
+      "两边最终都点了红色按钮。开始点击的时间不同，所以听到插话的时间也不同。"
+    ],
+    "recordings": {
+      "skydive": {
+        "screen.webm": "22ffe845dc0dcbb11f47293a7666f6a2aec256c780a06793f13ebd91ea0fe804",
+        "audio.wav": "08a811e421cac2b3169503a1d8473227e16b7215c280865d714e1e1ae7e037b7"
+      },
+      "freefall": {
+        "screen.webm": "f2eb62cb975d24dc80c98f842f7f9a218f5b6c0693228c3837a207f657d308a7",
+        "audio.wav": "f06d20dff8620f45cd43bd15b23ac6539ded2aaf99b6c5fc9c30a4d304f9db91"
+      }
+    },
+    "videoLeadMs": [
+      140,
+      140
     ]
   },
   "403d659cd223095f9f5a625fae4557c6f75553537d04e375b9eba31215038eed": {
     "task": "user_interruption/1",
     "file": "acoustic.mp4",
-    "sha256": "b263cb4ef605a68d2efad3dcc002095e790536a87b499d7c95f05982941ac7a4",
-    "bytes": 458547,
+    "sha256": "d78a2518c1af1482ace8b9904f611c1ac38a2c06e85ef95a4095c49d6d41a462",
+    "bytes": 1387311,
     "kind": "paired",
     "en": [
-      "How long does the agent talk over the user?",
-      "Listen for “Actually…” at 6.613 s. The blue wave shows the caller. The shared soundtrack contains the original prompt and a new Freefall AI voice response. Skydive produced no speech in its scored run.",
-      "The demo cuts the Freefall audio buffer 1.012 s after the interruption. The scored trial measured 572 ms to silence. Only the scored trial counts. Input from Full-Duplex-Bench v1.5 (Lin et al.)."
+      "Can you hear the reply stop?",
+      "The caller interrupts at 6.61 s. The live monitor shows the caller above and the agent below. Listen for the break in Freefall’s reply.",
+      "No speech was detected from Skydive. Freefall’s line goes quiet and then resumes. The leaderboard uses the original scored trials."
     ],
     "zh": [
-      "用户插话后，代理还会说多久？",
-      "第 6.613 秒，用户说出“Actually…”。蓝色波形代表用户。两个画面共用原题录音和新录的 Freefall AI 语音回答。Skydive 原实测没有语音输出。",
-      "这次演示中，Freefall 在用户插话后 1.012 秒清空播放队列。原评测测得的实际停声延迟是 572 毫秒，计分只用原实测。题目录音取自 Lin 等人的 Full-Duplex-Bench v1.5。"
+      "用户插话时，能听到回答停下吗？",
+      "用户在 6.61 秒时插话。实时监测窗口上方是用户声音，下方是选手输出。注意听 Freefall 回答中的停顿。",
+      "这次没有检测到 Skydive 的语音。Freefall 停声后又继续回答。榜单沿用原始评测结果。"
+    ],
+    "recordings": {
+      "skydive": {
+        "screen.webm": "3e8eedf7aa2551545166eb75f0ce50fe4fe7fedcdb309dacd5fb9d8aff3ddd5e",
+        "audio.wav": "3bfec890accbb8522014905104e24c3cca36b798a4e8e1d510ca198face629fd"
+      },
+      "freefall": {
+        "screen.webm": "1253770a8d1da8ec28049ccf6552249f8da92238cbab3a6180012c8bfe02de54",
+        "audio.wav": "32f0b2127916360bc72f551ad592b0960904939d833c732c7cd949059a0448fb"
+      }
+    },
+    "videoLeadMs": [
+      300,
+      200
     ]
   }
 }

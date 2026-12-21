@@ -17,28 +17,29 @@ from freefall.types import DisplayGeometry, Frame
 from acttempo.miniwob import browser_key, plan, same_page, simulation_confirm, trial_status
 
 
-async def run(browser, r, record, allow, *, live=None):
+async def run(browser, r, record, allow, *, live=None, page=None):
     task = record["task"]
     scripts = plan(record["trace"]) if live is None else []
-    page = await browser.new_page(
-        viewport=dict(width=900, height=600), accept_downloads=False, service_workers="block"
-    )
-    await page.context.route(
-        "**/*",
-        lambda route: (
-            route.continue_()
-            if route.request.url.startswith(r.parent.parent.as_uri() + "/")
-            else route.abort()
-        ),
-    )
-    await page.context.route_web_socket("**/*", lambda ws: ws.close())
-    await page.goto(r.as_uri(), timeout=12000)
-    await page.wait_for_function(
-        "window.WOB_TASK_READY && window.core && core.cover_div", timeout=5000
-    )
-    await page.evaluate(
-        "Math.seedrandom(1);core.EPISODE_MAX_TIME=65000;core.startEpisodeReal();document.body.style.zoom='2'"
-    )
+    if page is None:
+        page = await browser.new_page(
+            viewport=dict(width=900, height=600), accept_downloads=False, service_workers="block"
+        )
+        await page.context.route(
+            "**/*",
+            lambda route: (
+                route.continue_()
+                if route.request.url.startswith(r.parent.parent.as_uri() + "/")
+                else route.abort()
+            ),
+        )
+        await page.context.route_web_socket("**/*", lambda ws: ws.close())
+        await page.goto(r.as_uri(), timeout=12000)
+        await page.wait_for_function(
+            "window.WOB_TASK_READY && window.core && core.cover_div", timeout=5000
+        )
+        await page.evaluate(
+            "Math.seedrandom(1);core.EPISODE_MAX_TIME=65000;core.startEpisodeReal();document.body.style.zoom='2'"
+        )
     ref = await page.locator("#query").inner_text(timeout=3000)
     if not ref:
         ref = "Complete the task shown on screen."
