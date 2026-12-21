@@ -2,6 +2,8 @@
 
 **Real-time computer agent benchmarks**
 
+Pronounce ActTempo **ACT TEM-poh** /ækt ˈtem.poʊ/. Act describes what an agent does. Tempo describes how quickly it works and reacts to a new instruction.
+
 [![CI](https://github.com/lexmount/acttempo/actions/workflows/check.yml/badge.svg)](https://github.com/lexmount/acttempo/actions/workflows/check.yml)
 [![License](https://img.shields.io/badge/code-Apache--2.0-51735b)](LICENSE)
 [![Reports](https://img.shields.io/badge/Reports-ActTempo-51735b)](https://github.com/lexmount/acttempo-site/tree/main/reports)
@@ -16,7 +18,18 @@ Live desktop and device commands check the Mac model before opening a window or 
 
 ## Record a task example
 
-The five studies include a short, silent video. Three show separate Freefall runs in a headless browser. Two replay recorded macOS actions and audio levels. The report builder checks the study and video hashes before displaying an example.
+The five reports pair Skydive and Freefall on one task per study. A single video keeps both views in sync when you pause, seek or change speed. Choose Both, Skydive or Freefall to frame the same timeline. All views share the audio mix.
+
+The pictures reconstruct events from timestamped records. The spoken tasks use their original prompts. Tones mark actions. In the voice example the Freefall reply comes from a separate, unscored run on the same input. The scored run retained levels and timing only. Skydive had no detected voice output.
+
+To rebuild the paired examples, use the Freefall worker with NumPy, Pillow and soundfile, a local FFmpeg with H.264 and AAC, and the matching ActTempo Site results. Supply the recorded inputs in `paired-input/wob`, `realtime-action` and `fdb` beneath the input directory. The capture command makes one billable request using `OPENAI_API_KEY`. It writes only Freefall’s output buffer and event times, without playing on host devices.
+
+```sh
+python scripts/capture-reply.py inputs/fdb/user_interruption/1/input.wav reply
+python scripts/render-comparisons.py --results ../acttempo-site/results --inputs inputs --reply reply.wav --fonts /System/Library/Fonts/Supplemental --ffmpeg ffmpeg --out samples
+```
+
+Each new reply has its own timing. Keep the capture log with the clip. Verify the timings and audio before replacing a published example and updating its study digest, clip checksum, byte count and bilingual description in `acttempo/examples/index.json`. The publisher rejects altered files and skips unknown studies.
 
 To record a fresh browser example, use the Freefall worker with ActTempo installed, Chrome and `OPENAI_API_KEY`. Use the pinned MiniWoB++ checkout or the verified audio input directories described below. These commands make billable model requests.
 

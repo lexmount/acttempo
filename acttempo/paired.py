@@ -747,13 +747,12 @@ def build(source, output):
             ).record("paired")
         )
     )
-    from .showcase import export
+    from .showcase import PLAYER_CSS, export
 
     sample = export(digest, output)
     for language, other in (("en", "zh"), ("zh", "en")):
         edition(output, language, other, rows, raw, digest, profiles, action, desktop, sample)
-    sample_css = """.sample{margin:1.5rem 0;padding:1.15rem;border:1px solid #7d998c66;border-radius:14px}.sample h2{margin:.5em 0}.sample summary{cursor:pointer;font-weight:600}.sample video{display:block;width:min(100%,680px);height:auto;margin:1rem auto;border-radius:10px;background:#13252b}"""
-    (output / "report.css").write_text(style.STYLE + CSS + sample_css, encoding="utf-8")
+    (output / "report.css").write_text(style.STYLE + CSS + PLAYER_CSS, encoding="utf-8")
     (output / "explorer.js").write_text(explorer.SCRIPT, encoding="utf-8")
 
 

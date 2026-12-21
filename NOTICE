@@ -54,3 +54,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Audio examples
+The Cekura Turn-Taking Bench excerpt NB-21-x1-f-gb is mixed with event tones.
+https://huggingface.co/datasets/cekura/turn-taking-bench (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Full-Duplex-Bench v1.5, user_interruption/1, Lin et al. (2025), MIT.
+https://github.com/DanielLin94144/Full-Duplex-Bench/tree/main/v1_v1.5/dataset
+The MIT permission and warranty terms above apply to this audio as well.
