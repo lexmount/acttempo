@@ -33,7 +33,8 @@ uv pip install --python .venv/controller/bin/python -r workflow.txt .
 Open `../reports/summary.json` for counts and `../reports/<study>/en/index.html`
 or `zh/index.html` for case details. Choose a new output directory each time.
 For the dashboard, run `npm ci && npm run build` in the site checkout with Node 22.13+.
-The site renders the reports locally by default.
+The dashboard links to the public reports on Yours. The copies in
+`../reports` open offline.
 
 Each product has 1,410 trials. The desktop study covers 168 of the 231 English
 tasks. The audio study uses published acoustic observations and trace hashes.
@@ -48,6 +49,7 @@ On the test Mac, install Samantha, Git, curl and the tools listed in the
 ```sh
 sh scripts/setup-standalone.sh
 .venv/controller/bin/python -I scripts/prepare-studies.py ../inputs
+uv run scripts/desktop/fetch-files.py ../inputs/benchmark_files
 .venv/worker/bin/freefall speech-model install whisper:small
 ```
 
