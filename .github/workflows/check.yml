@@ -27,6 +27,14 @@ jobs:
       - run: python -m pip install --no-deps .
       - run: python -I -m acttempo --help
       - run: python -I scripts/check-standalone.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: lexmount/acttempo-site
+          ref: b5ceff5a359219ee928bad08e4dbc8e3adb10ccc
+          path: .published
+          persist-credentials: false
+          sparse-checkout: results
+      - run: python -I scripts/reproduce.py .published "$RUNNER_TEMP/reports"
   native:
     runs-on: macos-latest
     timeout-minutes: 10

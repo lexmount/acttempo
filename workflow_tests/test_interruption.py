@@ -118,6 +118,8 @@ class EvidenceTests(unittest.TestCase):
                     revision=revision, binding=sign([revision, profile, key, sha]), result=trace
                 )
                 runs[key] = dict(row, digest=sign(row))
+        with self.assertRaises(ValueError):
+            pair(dict(data, skydive_build="1002610"))
         rows = pair(data)
         self.assertTrue(all(r["sky"] == 1 and r["free"] == 1 for r in rows))
         with TemporaryDirectory() as temp:
