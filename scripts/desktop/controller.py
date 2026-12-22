@@ -10,7 +10,7 @@ import subprocess
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from acttempo.desktop_report import suite_info, verified_record
+from livearena.desktop_report import suite_info, verified_record
 
 
 def dispatch(checkout, output, suite, key, ip):
@@ -43,8 +43,8 @@ def dispatch(checkout, output, suite, key, ip):
     # can recover it on the next invocation without another product interaction.
     command = f"""set -eu
 test "$(sysctl -n hw.model)" = VirtualMac2,1
-cd "$HOME/acttempo"
-export ACTTEMPO_CASE={key} ACTTEMPO_FRESH=1 ACTTEMPO_GUEST_IP=127.0.0.1
+cd "$HOME/livearena"
+export LIVEARENA_CASE={key} LIVEARENA_FRESH=1 LIVEARENA_GUEST_IP=127.0.0.1
 result=out/results/{suite}/skydive/{key}.json
 if [ ! -f "$result" ]; then
   sh scripts/desktop/run.sh out/macosworld out/results/{suite} scripts/desktop/ssh.sh {suite} skydive >&2
@@ -56,7 +56,7 @@ cat "$result" """
             "/usr/bin/ssh",
             "-T",
             "-F",
-            str(home / ".ssh/acttempo-controller.conf"),
+            str(home / ".ssh/livearena-controller.conf"),
             "-o",
             "StrictHostKeyChecking=yes",
             "-o",
@@ -73,7 +73,7 @@ cat "$result" """
             "ServerAliveCountMax=3",
             "-R",
             f"127.0.0.1:22022:{guest}:22",
-            "acttempo-controller",
+            "livearena-controller",
             command,
         ],
         env={"HOME": str(home), "PATH": os.defpath},
@@ -98,6 +98,6 @@ if __name__ == "__main__":
         args.checkout,
         args.output,
         args.suite,
-        os.environ["ACTTEMPO_CASE"],
-        os.environ["ACTTEMPO_GUEST_IP"],
+        os.environ["LIVEARENA_CASE"],
+        os.environ["LIVEARENA_GUEST_IP"],
     )

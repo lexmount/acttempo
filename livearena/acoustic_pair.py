@@ -324,7 +324,7 @@ def sections(items, t, digest):
         notes=f"<p>Skydive · {t('Verified overlaps', '确认重叠')} {sum(r['sky_overlap'] for r in items)}/400</p>",
     )
     yield dict(
-        commands=f"<h1>{t('Reproduce', '复算')}</h1><pre>python -m acttempo.acoustic_pair captures skydive paired.json\npython -m acttempo.paired paired.json report</pre>",
+        commands=f"<h1>{t('Reproduce', '复算')}</h1><pre>python -m livearena.acoustic_pair captures skydive paired.json\npython -m livearena.paired paired.json report</pre>",
         notes=f'<p><a href="paired.json">JSON</a> · SHA-256 {digest}</p><p>{t("The first command requires raw measurements. The second rebuilds these pages from the linked file.", "第一条命令需要两组原始测量记录。第二条命令可使用本页提供的 JSON 重建报告。")}</p>',
     )
     yield dict(

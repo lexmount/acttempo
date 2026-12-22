@@ -16,8 +16,8 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from acttempo import action_live, browser_live, cekura, interruption, playback
-from acttempo.worker import device_lock
+from livearena import action_live, browser_live, cekura, interruption, playback
+from livearena.worker import device_lock
 
 HERE = Path(__file__).resolve().parent
 RATE = 24000
@@ -293,8 +293,8 @@ async def run(args):
         allowed = {
             "HOME",
             "PATH",
-            "ACTTEMPO_FOREGROUND",
-            "ACTTEMPO_TART",
+            "LIVEARENA_FOREGROUND",
+            "LIVEARENA_TART",
             "TART_HOME",
             "OPENAI_API_KEY",
         }
@@ -305,7 +305,7 @@ async def run(args):
         if sky:
             launcher = Path(tmp) / "launcher"
             for source, exe in [
-                (HERE.parent / "acttempo/Launcher.swift", launcher),
+                (HERE.parent / "livearena/Launcher.swift", launcher),
                 (HERE / "measure-output.swift", "meter"),
             ]:
                 subprocess.run(["swiftc", source, "-o", exe], check=True, timeout=60)
@@ -321,12 +321,12 @@ async def run(args):
                 raise ValueError("Provide guest SSH wrapper")
             fresh = runpy.run_path(str(HERE / "desktop/fresh.py"))["fresh"]
             with fresh(
-                Path(os.environ["ACTTEMPO_TART"]),
+                Path(os.environ["LIVEARENA_TART"]),
                 Path(os.environ["TART_HOME"]),
                 args.base,
                 args.ssh,
             ) as ip:
-                os.environ["ACTTEMPO_GUEST_IP"] = ip
+                os.environ["LIVEARENA_GUEST_IP"] = ip
                 remote = runpy.run_path(str(HERE / "desktop/remote.py"))
                 ns = argparse.Namespace(
                     checkout=root,
@@ -395,5 +395,5 @@ if __name__ == "__main__":
     p.add_argument("product", choices=("freefall", "skydive"))
     for key in ["input", "output", "--audio", "--ssh"]:
         p.add_argument(key, type=lambda v: Path(v).resolve())
-    p.add_argument("--base", default="acttempo-sequoia")
+    p.add_argument("--base", default="livearena-sequoia")
     asyncio.run(run(p.parse_args()))

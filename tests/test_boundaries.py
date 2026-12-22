@@ -6,7 +6,7 @@ from array import array
 from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
-from acttempo.action_live import stream_audio
+from livearena.action_live import stream_audio
 
 remote = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/desktop/remote.py"))
 

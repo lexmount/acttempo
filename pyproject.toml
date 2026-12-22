@@ -1,5 +1,5 @@
 [project]
-name = "acttempo"
+name = "livearena"
 version = "0.1.0"
 description = "Computer use and multimodal agent evaluation"
 requires-python = ">=3.11"
@@ -8,10 +8,10 @@ readme = "README.md"
 keywords = ["computer-use", "agent-evaluation", "multimodal-agents", "voice-agents", "benchmark"]
 
 [project.urls]
-Homepage = "https://github.com/lexmount/acttempo"
-Repository = "https://github.com/lexmount/acttempo"
-Issues = "https://github.com/lexmount/acttempo/issues"
-Reports = "https://github.com/lexmount/acttempo-site"
+Homepage = "https://github.com/lexmount/livearena"
+Repository = "https://github.com/lexmount/livearena"
+Issues = "https://github.com/lexmount/livearena/issues"
+Reports = "https://github.com/lexmount/livearena-site"
 
 [tool.ruff]
 line-length = 100
@@ -23,7 +23,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["acttempo"]
+packages = ["livearena"]
 
 [tool.setuptools.package-data]
-acttempo = ["examples/*.json", "examples/*.mp4", "Voice.swift", "Launcher.swift", "fdb.tsv", "callers.tsv", "fdb_events.tsv", "wob.tsv", "miniwob.tsv", "interruptions.tsv"]
+livearena = ["examples/*.json", "examples/*.mp4", "Voice.swift", "Launcher.swift", "fdb.tsv", "callers.tsv", "fdb_events.tsv", "wob.tsv", "miniwob.tsv", "interruptions.tsv"]

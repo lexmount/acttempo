@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from acttempo import release as pub
+from livearena import release as pub
 from workflow_tests.test_paired import example
 
 
@@ -48,7 +48,7 @@ class TestRelease(unittest.TestCase):
 class WheelMetadata(unittest.TestCase):
     def test_read_notice_from_both_wheel_layouts(self):
 
-        with patch("acttempo.release.distribution") as dist:
+        with patch("livearena.release.distribution") as dist:
             for filename in ("licenses/NOTICE", "NOTICE"):
                 dist.return_value.read_text.side_effect = {filename: "terms"}.get
                 self.assertEqual(pub.installed_notice("NOTICE"), "terms")

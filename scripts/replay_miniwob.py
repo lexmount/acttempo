@@ -7,7 +7,7 @@ from pathlib import Path
 
 from playwright.async_api import async_playwright
 
-from acttempo.browser_trial import run
+from livearena.browser_trial import run
 
 
 async def main():

@@ -1,6 +1,6 @@
 import unittest
 
-from acttempo.paired import counts, validate
+from livearena.paired import counts, validate
 
 
 def example():
@@ -64,7 +64,7 @@ class PairedTests(unittest.TestCase):
 
         from bs4 import BeautifulSoup
 
-        from acttempo.paired import build
+        from livearena.paired import build
 
         rows = example()
         rows[0].update(free=0.99999, actions=[[1, "<untrusted>"]])
@@ -95,7 +95,7 @@ class BreakdownTest(unittest.TestCase):
     def test_comparable_latency_and_full_inventory(self):
         from bs4 import BeautifulSoup
 
-        from acttempo.paired import breakdown, timing
+        from livearena.paired import breakdown, timing
 
         rows = example()[:3]
         rows[0].update(free=1, free_ms=4500)

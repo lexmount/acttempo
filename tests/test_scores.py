@@ -1,6 +1,6 @@
 import unittest
 
-from acttempo.scores import align, compare, score
+from livearena.scores import align, compare, score
 
 
 class EvidenceTests(unittest.TestCase):

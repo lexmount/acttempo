@@ -1,6 +1,6 @@
 import unittest
 
-from acttempo.tracks import paired_tasks, pause_split, task_rate
+from livearena.tracks import paired_tasks, pause_split, task_rate
 
 
 class TrackTests(unittest.TestCase):

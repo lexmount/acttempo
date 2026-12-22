@@ -6,7 +6,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from acttempo.interruption import PIN, START, events, inputs, inventory, sha
+from livearena.interruption import PIN, START, events, inputs, inventory, sha
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("audio", type=Path)

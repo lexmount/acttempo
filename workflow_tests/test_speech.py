@@ -5,8 +5,8 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import soundfile as sf
 
-from acttempo.action_live import read_speech
-from acttempo.interruption import UNSCALED, check_legacy_fdb, versions
+from livearena.action_live import read_speech
+from livearena.interruption import UNSCALED, check_legacy_fdb, versions
 
 
 class SpeechTests(unittest.TestCase):
@@ -48,7 +48,7 @@ class SpeechTests(unittest.TestCase):
 
         from harness.record_io import canonical_json_sha256 as sign
 
-        from acttempo.interruption import events, run, sha
+        from livearena.interruption import events, run, sha
 
         profile, current, _ = versions("freefall", "fdb")
         with TemporaryDirectory() as tmp:
@@ -95,8 +95,8 @@ class SpeechTests(unittest.TestCase):
                 records[key] = path.read_bytes()
             bad = folder / "user_interruption-1.json"
             with (
-                patch("acttempo.interruption.inputs", return_value=files),
-                patch("acttempo.interruption.events", return_value={k: events()[k] for k in files}),
+                patch("livearena.interruption.inputs", return_value=files),
+                patch("livearena.interruption.events", return_value={k: events()[k] for k in files}),
                 patch.dict("os.environ", OPENAI_API_KEY="test"),
                 patch("subprocess.check_output") as worker,
             ):

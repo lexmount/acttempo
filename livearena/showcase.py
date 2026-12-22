@@ -49,7 +49,7 @@ def panel(item, language):
     <video controls playsinline preload="none" width="1600" height="896" aria-label="{title}" src="../{item["file"]}"></video>
     <a href="../{item["file"]}">{"打开视频" if zh else "Open video"}</a></details>
     <p>{check}</p>
-    <small>ActTempo · ACT TEM-poh · {"Act 指行动，Tempo 指节奏。我们测量代理执行任务和响应变化的速度。" if zh else "Act means taking action. Tempo is the pace at which an agent acts and responds to change."}</small></section>"""
+    <small>LiveArena by Lexmount · {"边看，边听，边做。" if zh else "See, hear, act. All at once."}</small></section>"""
 
 
 PLAYER_CSS = """

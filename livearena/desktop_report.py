@@ -2751,8 +2751,8 @@ def sections(rows, t, digest):
         + "</p>",
     )
     yield dict(
-        commands=f'<h1>SHA-256</h1><a href="paired.json">paired.json</a><p>{digest}</p><pre>python -m acttempo.paired paired.json report</pre>',
-        notes='<a href="https://github.com/lexmount/acttempo/tree/main/scripts/desktop">ActTempo</a>',
+        commands=f'<h1>SHA-256</h1><a href="paired.json">paired.json</a><p>{digest}</p><pre>python -m livearena.paired paired.json report</pre>',
+        notes='<a href="https://github.com/lexmount/livearena/tree/main/scripts/desktop">LiveArena</a>',
     )
     yield dict(
         history="<h1>"

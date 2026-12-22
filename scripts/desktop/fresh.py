@@ -60,10 +60,10 @@ def boot(tart, home, name, ssh):
         ):
             raise RuntimeError("Requires a stopped macOS base image with a raw disk")
 
-    with (home / ".acttempo-clone.lock").open("a") as lock:
+    with (home / ".livearena-clone.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         stopped()
-        with tempfile.TemporaryDirectory(prefix="acttempo-", dir=home) as tmp:
+        with tempfile.TemporaryDirectory(prefix="livearena-", dir=home) as tmp:
             target = Path(tmp) / "vms" / name
             target.mkdir(parents=True)
             for part in ("config.json", "nvram.bin", "disk.img"):
@@ -92,7 +92,7 @@ def boot(tart, home, name, ssh):
                         )
                         if not ip.is_private or ip.is_loopback:
                             raise ValueError("Expected a private Tart address")
-                        local["ACTTEMPO_GUEST_IP"] = str(ip)
+                        local["LIVEARENA_GUEST_IP"] = str(ip)
                         ready = subprocess.run(
                             [
                                 "/bin/sh",
@@ -117,7 +117,7 @@ def boot(tart, home, name, ssh):
                     raise TimeoutError("Guest login unavailable")
                 stopped()
                 subprocess.run(
-                    ["/bin/sh", ssh, "mkdir ~/.acttempo-new-guest"], env=local, timeout=12, check=True
+                    ["/bin/sh", ssh, "mkdir ~/.livearena-new-guest"], env=local, timeout=12, check=True
                 )
                 yield str(ip)
                 if proc.poll() is not None:
@@ -156,9 +156,9 @@ if __name__ == "__main__":
             access = web["access"](
                 ip,
                 args.ssh.resolve(),
-                {"HOME": str(Path.home()), "PATH": os.defpath, "ACTTEMPO_GUEST_IP": ip},
+                {"HOME": str(Path.home()), "PATH": os.defpath, "LIVEARENA_GUEST_IP": ip},
                 feeds=args.feeds,
-                handoff=os.environ["ACTTEMPO_CASE"][:6] if args.handoff else None,
+                handoff=os.environ["LIVEARENA_CASE"][:6] if args.handoff else None,
             )
         with access:
-            subprocess.run(args.command, check=True, env=dict(os.environ, ACTTEMPO_GUEST_IP=ip))
+            subprocess.run(args.command, check=True, env=dict(os.environ, LIVEARENA_GUEST_IP=ip))

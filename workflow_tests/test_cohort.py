@@ -3,15 +3,15 @@ from pathlib import Path
 
 from harness.record_io import canonical_json_sha256 as digest
 
-import acttempo
-from acttempo.browser_live import PIN
-from acttempo.cohort import pair, recordings
+import livearena
+from livearena.browser_live import PIN
+from livearena.cohort import pair, recordings
 
 
 def example():
     html = dict(
         line.split("\t")
-        for line in Path(acttempo.__file__).with_name("miniwob.tsv").read_text().splitlines()
+        for line in Path(livearena.__file__).with_name("miniwob.tsv").read_text().splitlines()
     )
     profiles = {}
     runs = {}

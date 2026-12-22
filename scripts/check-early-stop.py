@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory() as tmp:
         sys.executable,
         "-I",
         "-m",
-        "acttempo.browser_live",
+        "livearena.browser_live",
         str(args.checkout),
         str(result),
         "--task",

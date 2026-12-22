@@ -352,12 +352,12 @@ def sections(items, t, digest):
         ),
     )
     yield dict(
-        commands=f'<h1>{t("Rebuild the report", "复算报告")}</h1><a href="paired.json">paired.json</a><p>SHA-256 · {digest}</p><pre>python -m acttempo.paired paired.json report</pre>',
+        commands=f'<h1>{t("Rebuild the report", "复算报告")}</h1><a href="paired.json">paired.json</a><p>SHA-256 · {digest}</p><pre>python -m livearena.paired paired.json report</pre>',
         notes="<p>"
         + t(
             "This command verifies saved trials and rebuilds the report offline. It does not run either product.",
             "该命令离线校验已保存的记录并重新生成报告，不会启动参赛产品。",
         )
-        + '</p><a href="https://github.com/lexmount/acttempo/tree/main/scripts/desktop">ActTempo</a>',
+        + '</p><a href="https://github.com/lexmount/livearena/tree/main/scripts/desktop">LiveArena</a>',
     )
     yield dict(history=f"<h1>macOSWorld · e2ca833</h1><p>{header} {n}/{total}</p>")

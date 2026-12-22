@@ -1,6 +1,6 @@
 import unittest
 
-from acttempo.miniwob import browser_key, plan, simulation_confirm
+from livearena.miniwob import browser_key, plan, simulation_confirm
 
 
 class TestReplay(unittest.TestCase):

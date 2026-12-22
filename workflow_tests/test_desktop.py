@@ -25,9 +25,9 @@ class DesktopCoverageTests(unittest.TestCase):
 
         from bs4 import BeautifulSoup
 
-        from acttempo import desktop_overview as study
-        from acttempo import desktop_report as report
-        from acttempo import paired, release
+        from livearena import desktop_overview as study
+        from livearena import desktop_report as report
+        from livearena import paired, release
 
         def digest(data):
             return hashlib.sha256(data.encode()).hexdigest()
@@ -95,8 +95,8 @@ class DesktopCoverageTests(unittest.TestCase):
         import json
         from unittest.mock import patch
 
-        from acttempo import desktop_overview as study
-        from acttempo.desktop_report import sign
+        from livearena import desktop_overview as study
+        from livearena.desktop_report import sign
 
         def audit(checkout, root):
             return [study.flat(r) for r in study.rows(study.collect(checkout, root, root))]
@@ -295,7 +295,7 @@ class NavigationPublicationTests(unittest.TestCase):
         import subprocess
         from unittest.mock import patch
 
-        from acttempo.desktop_report import sign
+        from livearena.desktop_report import sign
 
         module = runpy.run_path(str(ROOT / "controller.py"))
         dispatch = module["dispatch"]
@@ -389,7 +389,7 @@ class NavigationPublicationTests(unittest.TestCase):
             self.assertEqual(script["Guest"].chengdu(guest), match)
 
     def test_metar_matches_only_complete_recent_observations(self):
-        from acttempo.metar import metar_score
+        from livearena.metar import metar_score
 
         first = "WSSS 182130Z 32003KT 9999 SCT016 BKN160 28/26 Q1010 NOSIG"
         second = "WSSS 182100Z VRB02KT 9999 SCT016 27/26 Q1010 NOSIG"
@@ -469,8 +469,8 @@ class NavigationPublicationTests(unittest.TestCase):
         import json
         from unittest.mock import patch
 
-        from acttempo import desktop_report as report
-        from acttempo.paired import build
+        from livearena import desktop_report as report
+        from livearena.paired import build
 
         inventory = (ROOT / (suite + ".tsv")).read_text()
         profiles = {}
@@ -579,7 +579,7 @@ class GuestRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(compatible(dict(current, product="freefall"), prior, approved))
 
     def test_current_adapters_are_accepted_for_every_inventory(self):
-        from acttempo.desktop_report import sign, suite_info
+        from livearena.desktop_report import sign, suite_info
 
         for inventory in ROOT.glob("*.tsv"):
             _, profiles, _ = suite_info(inventory.stem + "-1")
@@ -915,7 +915,7 @@ class FixtureRecovery(unittest.TestCase):
         from unittest.mock import Mock, patch
 
         finder = script["Guest"].finder
-        root = "/Users/admin/acttempo/archive.noindex/trial.12345678"
+        root = "/Users/admin/livearena/archive.noindex/trial.12345678"
         guest = Mock(file_tasks={"task": {}})
         guest.call.side_effect = [root, TimeoutError("lost acknowledgement"), ""]
         with patch.dict(finder.__globals__, fixture_folder=lambda _: "", fixture_archive=lambda *_: "data"):

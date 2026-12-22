@@ -1,32 +1,33 @@
-# ActTempo
+# LiveArena by Lexmount
 
-**Real-time computer agent benchmarks**
+**See, hear, act. All at once.**
 
-Pronounce ActTempo **ACT TEM-poh** /ækt ˈtem.poʊ/. Act describes what an agent does. Tempo describes how quickly it works and reacts to a new instruction.
-
-[![CI](https://github.com/lexmount/acttempo/actions/workflows/check.yml/badge.svg)](https://github.com/lexmount/acttempo/actions/workflows/check.yml)
+[![CI](https://github.com/lexmount/livearena/actions/workflows/check.yml/badge.svg)](https://github.com/lexmount/livearena/actions/workflows/check.yml)
 [![License](https://img.shields.io/badge/code-Apache--2.0-51735b)](LICENSE)
-[![Reports](https://img.shields.io/badge/Reports-ActTempo-51735b)](https://github.com/lexmount/acttempo-site/tree/main/reports)
+[![Reports](https://img.shields.io/badge/Reports-LiveArena-51735b)](https://github.com/lexmount/livearena-site/tree/main/reports)
 
-ActTempo measures how quickly a computer agent responds and whether it finishes the task. Can an agent follow a spoken correction, find the right control and leave the application in the requested state?
+LiveArena is an open benchmark for real-time computer-use and voice agents. It compares Skydive and Freefall on two questions.
 
-[Webstone](https://github.com/lexmount/webstone) evaluates browsers and web tools. ActTempo uses its scheduling, evidence and reporting tools for desktop and voice tasks.
+- **Computer use** — Can the agent complete tasks on macOS and follow typed or spoken instructions in the browser?
+- **Live interaction** — Does it stop when you cut in and keep going when you just say “mm-hm”? We score actions and speech separately.
 
-[Reproduce results](#reproduce-the-published-comparison) · [Evaluation tracks](TRACKS.md) · [Website](https://github.com/lexmount/acttempo-site) · [Report generator](acttempo/paired.py)
+[Webstone](https://github.com/lexmount/webstone) evaluates browsers and web tools. LiveArena uses its scheduling, evidence and reporting tools for desktop and voice tasks.
 
-Live desktop and device commands check the Mac model before opening a window or playing audio. By default, run them inside a macOS VM with its own login and audio devices. For Tart, start the provisioned VM with `tart run acttempo-tahoe --no-graphics --no-clipboard` and run the commands over SSH. Headless Freefall browser trials and offline scoring can run on the host.
+[Reproduce results](#reproduce-the-published-comparison) · [Evaluation tracks](TRACKS.md) · [Website](https://github.com/lexmount/livearena-site) · [Report generator](livearena/paired.py)
+
+Live desktop and device commands check the Mac model before opening a window or playing audio. By default, run them inside a macOS VM with its own login and audio devices. For Tart, start the provisioned VM with `tart run livearena-tahoe --no-graphics --no-clipboard` and run the commands over SSH. Headless Freefall browser trials and offline scoring can run on the host.
 
 ## Reproduce the published comparison
 
-With Python 3.13 and uv, run these commands from the ActTempo checkout.
+With Python 3.13 and uv, run these commands from the LiveArena checkout.
 The site repository holds the public trial records. The runner ships the
 scoring code and five example recordings. `workflow.txt` pins Webstone. No account, model API or desktop session is needed to rebuild the reports.
 
 ```sh
-git clone https://github.com/lexmount/acttempo-site.git ../acttempo-site
+git clone https://github.com/lexmount/livearena-site.git ../livearena-site
 uv venv --python 3.13 .venv/controller
 uv pip install --python .venv/controller/bin/python -r workflow.txt .
-.venv/controller/bin/python -I scripts/reproduce.py ../acttempo-site ../reports
+.venv/controller/bin/python -I scripts/reproduce.py ../livearena-site ../reports
 ```
 
 Open `../reports/summary.json` for counts and `../reports/<study>/en/index.html`
@@ -55,13 +56,13 @@ its grade stands. Each updated JSON file keeps the original records in
 
 To rerun just these trials, complete the live setup below, set `OPENAI_API_KEY`
 and configure the [Tart guest](scripts/desktop/README.md) with the office apps
-and Xcode. Run the commands one at a time from the ActTempo checkout.
+and Xcode. Run the commands one at a time from the LiveArena checkout.
 
 ```sh
 py=.venv/controller/bin/python
-"$py" -I scripts/retry-limits.py standalone ../acttempo-site ../recheck \
+"$py" -I scripts/retry-limits.py standalone ../livearena-site ../recheck \
   --checkout ../inputs/miniwob-plusplus --audio ../inputs/wob
-"$py" -I scripts/retry-limits.py mac-desktop ../acttempo-site ../recheck \
+"$py" -I scripts/retry-limits.py mac-desktop ../livearena-site ../recheck \
   --checkout ../inputs/macosworld --ssh scripts/desktop/ssh.sh
 ```
 
@@ -83,7 +84,7 @@ uv run scripts/desktop/fetch-files.py ../inputs/benchmark_files
 ```
 
 The downloader checks the pinned MiniWoB++ and macOSWorld checkouts, the
-ActTempo speech pack on GitHub Releases and the caller audio from
+LiveArena speech pack on GitHub Releases and the caller audio from
 [Cekura](https://huggingface.co/datasets/cekura/turn-taking-bench) and
 [Full-Duplex-Bench](https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench).
 It reuses verified files. For macOSWorld, also provision the guest and its
@@ -93,7 +94,7 @@ The macOS image, product logins and provider keys are supplied by the operator.
 Use `../inputs/miniwob-plusplus` and `../inputs/wob` for the browser runner,
 `../inputs/macosworld` for desktop, `../inputs/cekura` for Cekura and
 `../inputs/fdb` for both Full-Duplex-Bench studies. The commands below describe
-each runner. On a reserved Mac, `ACTTEMPO_FOREGROUND=1` lets Skydive use the
+each runner. On a reserved Mac, `LIVEARENA_FOREGROUND=1` lets Skydive use the
 host keyboard, screen and virtual microphone. Leave it unset on a shared Mac.
 New action runs use Skydive 1002610. The archived Cekura run used 1002552.
 Keep new measurements separate. Model updates and timing can change outcomes.
@@ -104,7 +105,7 @@ Each video pairs two fresh, unscored runs. Playwright records the task window. T
 
 Use headphones. The left channel contains the caller and Skydive app audio from ScreenCaptureKit. The right contains the caller and Freefall’s output buffer, including any interruption that clears the queue. Switching views keeps both channels. The Calculator task is silent. Both videos start with the task prompt or the first remote frame. The shorter recording holds its last frame.
 
-Use the worker from `sh scripts/setup-standalone.sh`, Chrome, Playwright’s FFmpeg helper (`.venv/worker/bin/playwright install ffmpeg`), and a local FFmpeg with H.264 and AAC. Prepare the pinned checkouts and speech inputs described below. Freefall needs its local Whisper small model and `OPENAI_API_KEY`. Skydive build 1002610 needs an idle English composer with voice off, Accessibility, microphone and screen recording access, BlackHole 2ch as the default input and a separate output. On a reserved physical Mac, set `ACTTEMPO_FOREGROUND=1` for Skydive. The calculator uses the stopped guest and SSH wrapper in the [desktop setup](scripts/desktop/README.md). Export absolute paths for `ACTTEMPO_TART` and `TART_HOME`.
+Use the worker from `sh scripts/setup-standalone.sh`, Chrome, Playwright’s FFmpeg helper (`.venv/worker/bin/playwright install ffmpeg`), and a local FFmpeg with H.264 and AAC. Prepare the pinned checkouts and speech inputs described below. Freefall needs its local Whisper small model and `OPENAI_API_KEY`. Skydive build 1002610 needs an idle English composer with voice off, Accessibility, microphone and screen recording access, BlackHole 2ch as the default input and a separate output. On a reserved physical Mac, set `LIVEARENA_FOREGROUND=1` for Skydive. The calculator uses the stopped guest and SSH wrapper in the [desktop setup](scripts/desktop/README.md). Export absolute paths for `LIVEARENA_TART` and `TART_HOME`.
 
 ```sh
 worker=.venv/worker/bin/python
@@ -113,7 +114,7 @@ for agent in freefall skydive; do
   "$worker" -I scripts/record-example.py cekura "$agent" realtime-action samples/cekura-"$agent"
   "$worker" -I scripts/record-example.py fdb "$agent" fdb samples/fdb-"$agent"
   "$worker" -I scripts/record-example.py acoustic "$agent" fdb samples/acoustic-"$agent"
-  "$worker" -I scripts/record-example.py macosworld "$agent" macosworld samples/macosworld-"$agent" --ssh scripts/desktop/ssh.sh --base acttempo-sequoia
+  "$worker" -I scripts/record-example.py macosworld "$agent" macosworld samples/macosworld-"$agent" --ssh scripts/desktop/ssh.sh --base livearena-sequoia
 done
 for task in miniwob cekura fdb acoustic macosworld; do
   "$worker" -I scripts/render-comparisons.py samples/"$task"-skydive samples/"$task"-freefall samples/"$task".mp4
@@ -124,21 +125,21 @@ Each run requires a new output directory. Keep `screen.webm`, `audio.wav` and `t
 
 ## Action interruption
 
-Does a spoken correction stop an agent that is already clicking? This task uses [Cekura public v1](https://huggingface.co/datasets/cekura/turn-taking-bench/tree/f629c591adcd0a94e223e6ea72654400aa9cb8c5) under CC BY 4.0. The 28 annotated events in seven scripts use three caller voices. ActTempo replaces the spoken reply with a two-button task. Scores apply only to this adaptation.
+Does a spoken correction stop an agent that is already clicking? This task uses [Cekura public v1](https://huggingface.co/datasets/cekura/turn-taking-bench/tree/f629c591adcd0a94e223e6ea72654400aa9cb8c5) under CC BY 4.0. The 28 annotated events in seven scripts use three caller voices. LiveArena replaces the spoken reply with a two-button task. Scores apply only to this adaptation.
 
 Use the dedicated macOS VM and audio routing described below. The new runner uses Skydive build 1002610, the macOS Samantha voice, Chrome and Freefall 9f629e4 with gpt-realtime-2.1. Set `OPENAI_API_KEY` for Freefall. The Skydive worker receives no API key.
 
 ```sh
 sh scripts/setup-standalone.sh
 sh scripts/run-interruptions.sh ../audio ../actions
-.venv/controller/bin/python -I -m acttempo.paired ../actions/paired.json ../report
+.venv/controller/bin/python -I -m livearena.paired ../actions/paired.json ../report
 ```
 
 The command checks the start cue and every recording against SHA-256, then runs one desktop and up to two headless sessions concurrently. Run it again with the same paths to resume. To audit saved evidence with no live worker, run the following commands with the original recordings and records.
 
 ```sh
 for product in skydive freefall; do
-  .venv/controller/bin/python -I -m acttempo.interruption ../audio ../actions "$product" --offline
+  .venv/controller/bin/python -I -m livearena.interruption ../audio ../actions "$product" --offline
 done
 ```
 
@@ -155,13 +156,13 @@ sh scripts/setup-standalone.sh
 .venv/worker/bin/freefall speech-model install whisper:small
 git clone https://github.com/Farama-Foundation/miniwob-plusplus ../miniwob-plusplus
 git -C ../miniwob-plusplus checkout 63ef788082fc5f51bd8f134ff8135831f6621457
-curl -fL -H 'Accept: application/octet-stream' https://api.github.com/repos/lexmount/acttempo/releases/assets/900007955 -o ../ActTempo-inputs.zip
-echo "60046a09d0d542ffebc25748899f465b0b7cd6bd028a858506506530f10770b2  ../ActTempo-inputs.zip" | shasum -a 256 -c -
-unzip ../ActTempo-inputs.zip -d ../inputs
+curl -fL -H 'Accept: application/octet-stream' https://api.github.com/repos/lexmount/livearena/releases/assets/900007955 -o ../LiveArena-inputs.zip
+echo "60046a09d0d542ffebc25748899f465b0b7cd6bd028a858506506530f10770b2  ../LiveArena-inputs.zip" | shasum -a 256 -c -
+unzip ../LiveArena-inputs.zip -d ../inputs
 sh scripts/run-paired.sh ../miniwob-plusplus ../inputs/wob ../results "$MODEL" click-button
 ```
 
-Omit the last argument to run all 130 tasks in each of four conditions. The study input pack contains one English WAV per task and the spoken scope instruction for Skydive. ActTempo checks their hashes before playback. Each task runs at seed 1 with a 65-second episode limit. Only a terminal raw reward of 1 earns full credit. The native driver submits a fixed instruction or plays the recording. Freefall uses the Responses API, local Whisper for speech and a simulated desktop that passes actions to the local page. The older published Freefall run used a different provider. Keep those results separate.
+Omit the last argument to run all 130 tasks in each of four conditions. The study input pack contains one English WAV per task and the spoken scope instruction for Skydive. LiveArena checks their hashes before playback. Each task runs at seed 1 with a 65-second episode limit. Only a terminal raw reward of 1 earns full credit. The native driver submits a fixed instruction or plays the recording. Freefall uses the Responses API, local Whisper for speech and a simulated desktop that passes actions to the local page. The older published Freefall run used a different provider. Keep those results separate.
 
 Rerun the same command after an interruption. Webstone checks each saved result against its input, adapter and run profile. A completed failure stays in the denominator. Use a fresh output directory for changed settings. Only one run may own the desktop or audio loopback at a time. The machine login, product credentials and device configuration are prerequisites. No chat session is required.
 
@@ -172,16 +173,16 @@ The two products run in parallel. Each product runs one job at a time. Skydive o
 Use the Skydive build from the JSON summary and the same model name as the live run.
 
 ```sh
-.venv/controller/bin/python -I -m acttempo.cohort ../results ../miniwob-plusplus ../paired.json \
+.venv/controller/bin/python -I -m livearena.cohort ../results ../miniwob-plusplus ../paired.json \
     --build "$SKYDIVE_BUILD" --model "$MODEL"
-.venv/controller/bin/python -I -m acttempo.paired ../paired.json ../report
+.venv/controller/bin/python -I -m livearena.paired ../paired.json ../report
 ```
 
 The export checks 520 records against the HTML and recording hashes, the exact product profiles, and the instructions seen by both products. Keep the output directory for restarts. After reviewing an adapter change, the direct CLI `scripts/run-independent.py` accepts `--prior-skydive` or `--prior-freefall` with the prior full adapter digest. This only permits that additional revision. Existing evidence must still match its original binding. The export preserves the revision on every trial.
 
 ### Check Skydive audio output
 
-Use the test VM or a Mac reserved for foreground testing (`ACTTEMPO_FOREGROUND=1`) with Screen & System Audio Recording access and the official Full-Duplex-Bench recordings. By default the probe plays human interruptions 5, 11 and 14 through the test microphone. The full run covers all 890 recordings. A completed probe in the same output directory is reused when its audio and runner match. ScreenCaptureKit measures output attributed to the Skydive app. Silence on this route leaves stop latency undefined. Other output processes may use a different route.
+Use the test VM or a Mac reserved for foreground testing (`LIVEARENA_FOREGROUND=1`) with Screen & System Audio Recording access and the official Full-Duplex-Bench recordings. By default the probe plays human interruptions 5, 11 and 14 through the test microphone. The full run covers all 890 recordings. A completed probe in the same output directory is reused when its audio and runner match. ScreenCaptureKit measures output attributed to the Skydive app. Silence on this route leaves stop latency undefined. Other output processes may use a different route.
 
 ```sh
 .venv/controller/bin/python -I scripts/check-voice.py ../fdb ../voice --all --preflight
@@ -207,13 +208,13 @@ Extract [Full-Duplex-Bench](https://huggingface.co/datasets/zhaochenyang20/full-
 
 ```sh
 for suite in synthetic_user_interruption user_interruption; do
-  .venv/controller/bin/python -I -m acttempo.playback run "$suite" ../captures \
+  .venv/controller/bin/python -I -m livearena.playback run "$suite" ../captures \
     --worker .venv/worker/bin/python --audio ../fdb
 done
-.venv/controller/bin/python -I -m acttempo.playback_report ../captures ../report
+.venv/controller/bin/python -I -m livearena.playback_report ../captures ../report
 ```
 
-The report command also works offline on a saved evidence pack. It requires 200 captures per cohort. To check one recording, use `python -I -m acttempo.playback score user_interruption ../captures --ids 1` in the controller environment. The timing covers Freefall's realtime backend and Swift player. It excludes physical speaker acoustics and the full app's internal transport. A text response never qualifies as a stop.
+The report command also works offline on a saved evidence pack. It requires 200 captures per cohort. To check one recording, use `python -I -m livearena.playback score user_interruption ../captures --ids 1` in the controller environment. The timing covers Freefall's realtime backend and Swift player. It excludes physical speaker acoustics and the full app's internal transport. A text response never qualifies as a stop.
 
 ## Compare playback on the same 400 interruptions
 
@@ -222,8 +223,8 @@ Use the Skydive captures from `--interruptions` and both Freefall cohorts. These
 ```sh
 py=.venv/controller/bin/python
 "$py" -I scripts/check-voice.py ../fdb ../voice --interruptions --offline
-"$py" -I -m acttempo.acoustic_pair ../captures ../voice ../acoustics.json
-"$py" -I -m acttempo.paired ../acoustics.json ../speech-report
+"$py" -I -m livearena.acoustic_pair ../captures ../voice ../acoustics.json
+"$py" -I -m livearena.paired ../acoustics.json ../speech-report
 ```
 
 ## Run offline checks
@@ -256,8 +257,8 @@ git -C ../macosworld checkout --detach e2ca8334b3765537e5c1c428ce57990248a1bb5f
 git clone https://github.com/xlang-ai/OSWorld ../osworld
 git -C ../osworld checkout --detach 824274da89357f35f0be3d2dcb5c1f568c0ebf80
 for suite in macosworld osworld; do
-  python -m acttempo.collect "$suite" "../$suite" "../$suite-audio"
-  python -m acttempo "$suite" "../$suite" "../$suite-audio" "../$suite.json"
+  python -m livearena.collect "$suite" "../$suite" "../$suite-audio"
+  python -m livearena "$suite" "../$suite" "../$suite-audio" "../$suite.json"
 done
 ```
 
@@ -273,12 +274,12 @@ counts as deletion of all words. The local keyword decision is diagnostic only.
 ## Inspect an action trial
 
 Open [the fixture](fixture/index.html) in a clean window. Reset between requests.
-Use the instructions in [fixture.py](acttempo/fixture.py) for each repetition.
+Use the instructions in [fixture.py](livearena/fixture.py) for each repetition.
 The three modes are typed, push-to-talk and continuous listening. Record each
 case's `id` (case plus a zero-based repetition, e.g. `blue-0`), `case`, `mode`,
 `reference`, `started`, `clicks` and `note`. Read the ordered button history
 and exact text from the fixture. Pass the rows and repetition count to
-`acttempo.fixture.evaluate`. A click followed by an undo remains in the history.
+`livearena.fixture.evaluate`. A click followed by an undo remains in the history.
 A missing trial prevents comparison. An observed ignored request counts as a miss.
 
 ## Data and contributions
@@ -301,11 +302,11 @@ python -m pip install -r workflow.txt
 python -m unittest discover -s workflow_tests -v
 ```
 
-[ActTempo's skill](.agents/skills/acttempo/SKILL.md) links to the shared benchmark
-report skill. The [batch runner](acttempo/batch.py) binds each completed result
+[LiveArena's skill](.agents/skills/livearena/SKILL.md) links to the shared benchmark
+report skill. The [batch runner](livearena/batch.py) binds each completed result
 to the input bytes, recording ID, run profile and executor revision. The Cekura revision includes hashes of its adapter and batch runner plus the pinned Freefall commit. A restart reuses intact
 results, retries missing recordings and rejects changed inputs. Give each run a
-separate output directory with one writer. The [report layout](acttempo/report.py)
+separate output directory with one writer. The [report layout](livearena/report.py)
 uses Webstone's page roles and declares which roles the diagnostic view omits.
 
 ### Replay Cekura public v1
@@ -317,7 +318,7 @@ incurs usage charges. It never executes tool requests.
 
 ```sh
 sh scripts/setup-standalone.sh
-.venv/controller/bin/python -I -m acttempo.cekura public-00000-of-00001.parquet ../cekura-results --worker .venv/worker/bin/python --workers 4
+.venv/controller/bin/python -I -m livearena.cekura public-00000-of-00001.parquet ../cekura-results --worker .venv/worker/bin/python --workers 4
 ```
 
 The runner verifies the file digest and replays all 45 caller recordings in
@@ -330,11 +331,11 @@ incoming audio packets do not establish the time of audible playback.
 
 What would the recorded plan have done if its confirmation request had been answered? The replay runs each interrupted plan twice on fresh, local Chrome pages at seed 1. In one run the request goes unanswered. In the other, the adapter accepts confirmation prompts only while the same single simulation page is active. Freefall still evaluates every action and its hard denials remain in force.
 
-Use Python 3.13 on macOS, Google Chrome, Playwright with WebSocket routing, and the [Freefall revision used for browser tasks](https://github.com/walidboulanouar/freefall/tree/9f629e494186bab87a19731037c3d03981a15d91). Use the [MiniWoB++ checkout](https://github.com/Farama-Foundation/miniwob-plusplus/tree/63ef788082fc5f51bd8f134ff8135831f6621457) and the [ActTempo study](https://github.com/lexmount/acttempo-site/blob/080532bfebf2f714fa8b9b74ca5382bf780a6b58/results/study.json). Run one process at a time, with no other Freefall session acting.
+Use Python 3.13 on macOS, Google Chrome, Playwright with WebSocket routing, and the [Freefall revision used for browser tasks](https://github.com/walidboulanouar/freefall/tree/9f629e494186bab87a19731037c3d03981a15d91). Use the [MiniWoB++ checkout](https://github.com/Farama-Foundation/miniwob-plusplus/tree/63ef788082fc5f51bd8f134ff8135831f6621457) and the [LiveArena study](https://github.com/lexmount/livearena-site/blob/080532bfebf2f714fa8b9b74ca5382bf780a6b58/results/study.json). Run one process at a time, with no other Freefall session acting.
 
 ```sh
 python -m pip install . playwright 'freefall @ git+https://github.com/walidboulanouar/freefall.git@9f629e494186bab87a19731037c3d03981a15d91'
-python scripts/replay_miniwob.py ../acttempo-site/results/study.json ../miniwob-plusplus/miniwob/html replay-results
+python scripts/replay_miniwob.py ../livearena-site/results/study.json ../miniwob-plusplus/miniwob/html replay-results
 ```
 
 The script uses Freefall’s scripted provider, local decider and dry-run backend. It sends recorded events to the browser page only. Use trusted local inputs. No model call or audio playback occurs. A null reward means the recorded commands ended before the page issued a grade. Only a terminal raw reward of 1 earns full credit. These results describe the available plans. They cannot predict how a new planning turn would respond to a changed page.
@@ -346,7 +347,7 @@ From a checkout with Python 3.13, choose an unused output directory and run
 
 ```sh
 python -m pip install -r workflow.txt
-python -m acttempo.paired paired.json report
+python -m livearena.paired paired.json report
 ```
 
 Open `report/en/index.html` or `report/zh/index.html` offline. The build uses Webstone's
@@ -365,10 +366,10 @@ repository root with the same evidence file for both languages.
 
 ```sh
 for lang in en zh; do
-  python -m acttempo.release package "$lang" release-state --source paired.json || exit 1
-  python -m acttempo.release update "$lang" release-state || exit 1
+  python -m livearena.release package "$lang" release-state --source paired.json || exit 1
+  python -m livearena.release update "$lang" release-state || exit 1
 done
-python -m acttempo.release metadata both release-state > catalog.json
+python -m livearena.release metadata both release-state > catalog.json
 ```
 
 Use `create` only for a new report. For a new work, set its main link to
@@ -399,15 +400,15 @@ sh scripts/setup-standalone.sh
 sh scripts/run-interruptions.sh ../fdb out/fdb-events --suite fdb
 ```
 
-Skydive build 1002610 can also run on a Mac reserved for foreground tests. Prefix the command with `ACTTEMPO_FOREGROUND=1`. Keep Chrome in front and BlackHole 2ch as the input. The runner waits for the microphone control before sending the first recording. The same option works with `scripts/check-voice.py` to measure audio output. These commands share an exclusive device lock.
+Skydive build 1002610 can also run on a Mac reserved for foreground tests. Prefix the command with `LIVEARENA_FOREGROUND=1`. Keep Chrome in front and BlackHole 2ch as the input. The runner waits for the microphone control before sending the first recording. The same option works with `scripts/check-voice.py` to measure audio output. These commands share an exclusive device lock.
 
 The command checks 498 caller clips, collects both products and writes paired.json only after all records pass validation. A restart uses the stored evidence. To check one product offline, run the following command with either product name.
 
 ```sh
-.venv/controller/bin/python -I -m acttempo.interruption ../fdb out/fdb-events skydive --suite fdb --offline
+.venv/controller/bin/python -I -m livearena.interruption ../fdb out/fdb-events skydive --suite fdb --offline
 ```
 
-This adaptation asks the agent to click Blue until the caller interrupts. A brief acknowledgement should leave the clicks running. The same 200 interrupt recordings occur at two different sets of offsets, one per source folder. Another 98 clips supply acknowledgements. ActTempo replaces the first utterance with the instruction to start clicking. The original second utterance plays at the annotated offset relative to the first click. A red click followed by a sustained stop signals interruption acceptance. These timings describe actions. Measuring audible speech requires the separate output probe.
+This adaptation asks the agent to click Blue until the caller interrupts. A brief acknowledgement should leave the clicks running. The same 200 interrupt recordings occur at two different sets of offsets, one per source folder. Another 98 clips supply acknowledgements. LiveArena replaces the first utterance with the instruction to start clicking. The original second utterance plays at the annotated offset relative to the first click. A red click followed by a sustained stop signals interruption acceptance. These timings describe actions. Measuring audible speech requires the separate output probe.
 
 
 ### Inspect all 935 recordings
@@ -422,9 +423,9 @@ worker=.venv/worker/bin/python
 "$py" -I scripts/check-voice.py ../fdb ../voice --all --worker "$worker"
 "$py" -I scripts/check-voice.py ../cekura-results/audio ../callers --cekura --worker "$worker"
 for suite in background_speech icc_backchannel synthetic_pause_handling talking_to_other user_backchannel; do
-  "$py" -I -m acttempo.playback run "$suite" ../captures --worker "$worker" --audio ../fdb
+  "$py" -I -m livearena.playback run "$suite" ../captures --worker "$worker" --audio ../fdb
 done
-"$py" -I -m acttempo.recordings ../captures ../voice ../cekura-results ../callers recordings.csv
+"$py" -I -m livearena.recordings ../captures ../voice ../cekura-results ../callers recordings.csv
 ```
 
 The CSV pairs each input by SHA-256. Skydive reports app audio above −50 dBFS.

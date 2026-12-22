@@ -1,4 +1,4 @@
-# ActTempo review guide
+# LiveArena review guide
 
 Write PR comments in English by default. This covers preliminary reviews
 (including LexReview), independent maintainer verdicts, inline findings,

@@ -3,7 +3,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from acttempo import budget
+from livearena import budget
 
 
 def pin(data):

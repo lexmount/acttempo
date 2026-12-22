@@ -1,4 +1,4 @@
-"""Run only against a trusted local MiniWoB++ checkout and ActTempo study."""
+"""Run only against a trusted local MiniWoB++ checkout and LiveArena study."""
 
 import asyncio
 import time
@@ -14,7 +14,7 @@ from freefall.safety.gate import SafetyGate
 from freefall.safety.killswitch import KillSwitch
 from freefall.types import DisplayGeometry, Frame
 
-from acttempo.miniwob import browser_key, plan, same_page, simulation_confirm, trial_status
+from livearena.miniwob import browser_key, plan, same_page, simulation_confirm, trial_status
 
 
 async def run(browser, r, record, allow, *, live=None, page=None):

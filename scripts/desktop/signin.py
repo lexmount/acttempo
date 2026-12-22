@@ -71,9 +71,9 @@ async def session(guest, env):
     guest.reset()
     guest.call("""set -e
 test "$(stat -f %Su /dev/console)" = admin
-rmdir ~/.acttempo-new-guest
+rmdir ~/.livearena-new-guest
 if id ec2-user 2>/dev/null; then exit 1; fi""")
-    helper = os.environ.get("ACTTEMPO_SCREEN_HELPER", str(Path.home() / ".ssh/acttempo-screen-auth"))
+    helper = os.environ.get("LIVEARENA_SCREEN_HELPER", str(Path.home() / ".ssh/livearena-screen-auth"))
     auth = subprocess.check_output([helper], env=env, timeout=8, text=True).rstrip("\n")
     proc = await asyncio.create_subprocess_exec(
         "/bin/sh",

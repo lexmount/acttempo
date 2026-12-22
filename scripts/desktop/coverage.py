@@ -5,7 +5,7 @@ import csv
 import json
 from pathlib import Path
 
-from acttempo.desktop_overview import collect, flat, require_paired, rows
+from livearena.desktop_overview import collect, flat, require_paired, rows
 
 
 def coverage(checkout, root):
@@ -31,7 +31,7 @@ if __name__ == "__main__":
         writer.writeheader()
         writer.writerows(records)
     if args.paired_subset:
-        from acttempo.release import check_subset
+        from livearena.release import check_subset
 
         check_subset(records)
     if args.require_paired:
@@ -43,7 +43,7 @@ if __name__ == "__main__":
     if args.report:
         from tempfile import TemporaryDirectory
 
-        from acttempo.paired import build
+        from livearena.paired import build
 
         with TemporaryDirectory() as tmp:
             source = Path(tmp) / "paired.json"
