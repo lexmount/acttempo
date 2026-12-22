@@ -116,6 +116,19 @@ Use `calculator` for the six arithmetic tasks. Each trial opens Calculator in ba
 
 The upstream score uses the saved value. Entering a number directly can leave the previous saved result unchanged. The negative result in the precedence task also triggers an option parsing error in the upstream grep command. Each task page shows the two readings alongside the original score.
 
+## Pages, Numbers, Keynote and Xcode
+
+The `workspace` suite adds 49 tasks. Set BlackHole 2ch as the default input on the Mac running Skydive. The runner uses Samantha to play a fixed instruction through that device. The task itself appears on screen. Allow microphone access for Skydive before starting. On the disposable guest, install Pages, Numbers and Keynote 14.3 and Xcode 16.2 under `/Applications`. Open each app, finish first launch and close any sample windows. Select Xcode with `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`. Check that the SSH session can create a document in each editor without a permission prompt.
+
+Use the same snapshot as the file tasks. From the repository root, fetch the project and the PDF fixtures. Skip the second command if you already have those files.
+
+```sh
+uv run scripts/desktop/fetch-files.py --project out/BenchmarkApp
+uv run scripts/desktop/fetch-files.py out/benchmark_files
+```
+
+Copy `out/BenchmarkApp` (including its hidden Git directory) and `out/benchmark_files` into `~/Benchmark_Backup/` on the guest. Leave both names absent from Documents. The project starts at commit `a68605b` with parent `5ba51e8`. The runner prepares each task in a fresh guest copy and translates the upstream home directory to `/Users/admin`. Two tasks use the same restricted web access as the handoff suite.
+
 ## Coverage
 
 Run this command against the output tree created by `all`. It also works during a partial run.
@@ -124,9 +137,9 @@ Run this command against the output tree created by `all`. It also works during 
 .venv/controller/bin/python -I scripts/desktop/coverage.py out/macosworld out/results out/coverage.csv --report out/report
 ```
 
-Open `out/report/en/index.html` or `out/report/zh/index.html`. Use a new report directory for each build. The report compares only paired tasks and links to individual trials from the inventory. Both `all both` and the publication packager require complete coverage.
+Open `out/report/en/index.html` or `out/report/zh/index.html`. Use a new report directory for each build. The report compares only paired tasks and links to individual trials from the inventory. Use `--paired-subset` to verify the published selection before packaging.
 
-The final check matches both products against the 168 published task IDs. The CSV includes every upstream task. A blank score means there is no verified standalone result for that product. Zero means the trial ran and did not receive full credit. A row counts as paired only when both products have valid records for the same task. Pilot runs are excluded. Add `--require-paired` to write the audit and exit with an error if either product is missing a result on any of the 231 tasks.
+The final check matches both products against the 217 published task IDs. The CSV includes every upstream task. A blank score means there is no verified standalone result for that product. Zero means the trial ran and did not receive full credit. A row counts as paired only when both products have valid records for the same task. Pilot runs are excluded. Add `--require-paired` to write the audit and exit with an error if either product is missing a result on any of the 231 tasks.
 
 ## Editing existing notes
 

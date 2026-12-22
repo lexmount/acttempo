@@ -21,10 +21,10 @@ if [ "$suite" = all ]; then
   fi
   exit 0
 fi
-case "$suite" in navigation|settings|chess|reminders|contacts|notes|music|editor|dock|calculator|notebooks|finder|quicktime|transfers|dialogs|lookup|assets|cold|authoring|sharing|web|feeds|handoff|signin) ;; *) exit 2 ;; esac
+case "$suite" in navigation|settings|chess|reminders|contacts|notes|music|editor|dock|calculator|notebooks|finder|quicktime|transfers|dialogs|lookup|assets|cold|authoring|sharing|web|feeds|handoff|signin|workspace) ;; *) exit 2 ;; esac
 checkout=$1
 output=$2
-case "$suite" in cold|authoring|sharing|web|feeds|handoff|signin) disposable=1 ;; *) disposable=${ACTTEMPO_FRESH:-0} ;; esac
+case "$suite" in cold|authoring|sharing|web|feeds|handoff|signin|workspace) disposable=1 ;; *) disposable=${ACTTEMPO_FRESH:-0} ;; esac
 if [ "$disposable" = 1 ] && [ "$3" != --offline ] && [ -z "${ACTTEMPO_CASE:-}" ]; then
   for entrant in freefall skydive; do
     if [ "$product" != both ] && [ "$product" != "$entrant" ]; then continue; fi
@@ -33,6 +33,7 @@ if [ "$disposable" = 1 ] && [ "$3" != --offline ] && [ -z "${ACTTEMPO_CASE:-}" ]
       if [ -f "$output/$entrant/$id.json" ]; then continue; fi
       mode=
       case "$suite" in web|feeds|handoff) mode=--"$suite" ;; esac
+      case "$suite/$id" in workspace/beec16*|workspace/dd6491*) mode=--handoff ;; esac
       ACTTEMPO_CASE=$id "$controller" -I "$scripts/fresh.py" $mode "${ACTTEMPO_TART:?Set ACTTEMPO_TART}" \
         "${TART_HOME:?Set TART_HOME}" "${ACTTEMPO_BASE:-acttempo-sequoia}" "$3" \
         sh "$0" "$checkout" "$output" "$3" "$suite" "$entrant" </dev/null

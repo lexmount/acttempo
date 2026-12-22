@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import os
+import subprocess
 import tempfile
 import time
 from pathlib import Path
@@ -101,11 +102,21 @@ class Partition(io.RawIOBase):
         return data[skip : skip + n]
 
 
-def extract(client, cache, out):
-    files = json.loads(Path(__file__).with_name("fixtures.json").read_bytes())
+def extract(client, cache, out, *, project=False):
+    source = SOURCE
+    layers = LAYERS
+    if project:
+        source = "/Users/ec2-user/Benchmark_Backup/BenchmarkApp/.git/objects/"
+        layers = LAYERS[:-1] + (
+            ("macOSWorld-000004.vmdk", 118947840),
+            ("macOSWorld-000006.vmdk", 291766272),
+        )
+    files = json.loads(
+        Path(__file__).with_name("project.json" if project else "fixtures.json").read_bytes()
+    )
     cache.mkdir(mode=0o700, parents=True, exist_ok=True)
     disk = None
-    for name, size in LAYERS:
+    for name, size in layers:
         layer = SparseDisk(RemoteDisk(client, cache, name, size), parent=disk)
         if disk and layer.descriptor.attr["parentCID"] != disk.descriptor.attr["CID"]:
             raise ValueError("Unexpected snapshot chain")
@@ -120,7 +131,7 @@ def extract(client, cache, out):
         if dest.exists():
             data = dest.read_bytes()
         else:
-            node = volume.get(SOURCE + name)
+            node = volume.get(source + name)
             if not node.is_file() or node.size > 64 * 1024 * 1024:
                 raise ValueError("Invalid fixture")
             data = node.open().read()
@@ -135,9 +146,35 @@ def extract(client, cache, out):
     print(f"Verified {len(files)} files")
 
 
+def project_fixture(client, cache, out):
+    # Only retrieve the objects reachable from the two task revisions, never hooks or config.
+    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+        repo = Path(tmp) / "BenchmarkApp"
+        subprocess.run(["git", "init", "-q", str(repo)], check=True)
+        extract(client, cache, repo / ".git/objects", project=True)
+        git = ["git", "-C", str(repo)]
+        head = "a68605b0c266b06ab1bbb43a1a772a0f46a7c5ae"
+        subprocess.run([*git, "checkout", "--detach", head], check=True)
+        subprocess.run([*git, "fsck", "--full"], check=True)
+        if (
+            subprocess.check_output([*git, "rev-parse", "HEAD^"], text=True).strip()
+            != "5ba51e89b0f13415468413f62e241a40ec887969"
+        ):
+            raise ValueError("Unexpected initial project")
+        if out.exists():
+            raise FileExistsError(out)
+        repo.rename(out)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--project", action="store_true", help="Extract the Xcode sample into a new directory"
+    )
     args = parser.parse_args()
     with httpx.Client(timeout=50, follow_redirects=True) as client:
-        extract(client, args.output.parent / (".ranges-" + REVISION), args.output)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        (project_fixture if args.project else extract)(
+            client, args.output.parent / (".ranges-" + REVISION), args.output
+        )

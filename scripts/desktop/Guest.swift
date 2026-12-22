@@ -91,7 +91,7 @@ while let line = readLine() {
   case "delete": key(51)
   case "note-copy", "note-paste":
     guard let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
-      ["com.apple.Safari", "com.apple.Notes"].contains(app) else {
+      ["com.apple.Safari", "com.apple.Notes", "com.apple.iWork.Keynote", "com.apple.iWork.Pages", "com.apple.iWork.Numbers", "com.apple.dt.Xcode", "com.apple.Preview", "com.apple.TextEdit"].contains(app) else {
       print("unavailable"); fflush(stdout); continue
     }
     key(line == "note-copy" ? 8 : 9, .maskCommand)
@@ -152,7 +152,7 @@ while let line = readLine() {
        value.allSatisfy({ $0 == "\n" || ($0.isASCII && !$0.isNewline && $0 >= " " && $0 <= "~") }) {
       for ch in value {
         guard let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
-              ["com.apple.ScriptEditor2","com.apple.Automator"].contains(app)
+              ["com.apple.ScriptEditor2","com.apple.Automator","com.apple.iWork.Pages","com.apple.iWork.Keynote","com.apple.iWork.Numbers","com.apple.dt.Xcode"].contains(app)
         else { exit(8) }
         if ch == "\n" { key(36) } else { key(0,[],String(ch)) }
       }

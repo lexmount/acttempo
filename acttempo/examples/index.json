@@ -153,5 +153,36 @@
       300,
       200
     ]
+  },
+  "67a6dc2670bf1fbc04f0c0cca0d1e5dcc003d5101f5b5d368af5b74401572f99": {
+    "task": "259bcb80-aa2b-8291-1d11-6ff4ae36f8cb",
+    "file": "macosworld.mp4",
+    "sha256": "c2f10a7aced40445875a34f78744012dbfd853a69c79604e7b2a9ec3fd0a8ecf",
+    "bytes": 842502,
+    "kind": "paired",
+    "en": [
+      "Calculate 160 × 9 on a Mac",
+      "Skydive sends the expression through the remote text field. Freefall clicks the calculator keys.",
+      "Both reached 1440. This silent recording shows the remote desktop each agent saw."
+    ],
+    "zh": [
+      "用 Mac 计算 160 × 9",
+      "Skydive 通过远程输入框发送算式，Freefall 逐个点击计算器按键。",
+      "两边都算出了 1440。画面是选手实际看到的远程桌面，这道题运行时没有声音。"
+    ],
+    "recordings": {
+      "skydive": {
+        "screen.webm": "fc952a2bfb2c2e26520c0782bacb99a2883d3d8b17710e5a5457338a9d08e56a",
+        "audio.wav": "e8fce8f3565ed262daf7d8807c50f44289723b62e036af20b2a72f2be7d05945"
+      },
+      "freefall": {
+        "screen.webm": "755a233cf5dd18e52b71bafce9ebf0d4258068289282dd8ae5ee5e08150ff42d",
+        "audio.wav": "9613f881560c42071fdafd64c8329c4807212b2e3540c7eacc2aeee587cba426"
+      }
+    },
+    "videoLeadMs": [
+      0,
+      0
+    ]
   }
 }

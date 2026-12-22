@@ -14,6 +14,7 @@ import subprocess
 import tarfile
 import tempfile
 import time
+import wave
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -58,7 +59,7 @@ def tasks(root, suite="navigation"):
         snapshot = (
             "snapshot_usedApps_en"
             if (DIALOGS[task["id"][:6]][0] if suite == "dialogs" else suite)
-            in ("music", "editor", "quicktime", "assets", "authoring", "handoff")
+            in ("music", "editor", "quicktime", "assets", "authoring", "handoff", "workspace")
             or (suite == "web" and not task["id"].startswith("0cbfca"))
             or (suite == "sharing" and task["id"].startswith("ce4957"))
             or (suite == "lookup" and task["id"].startswith("09a146"))
@@ -95,6 +96,7 @@ def tasks(root, suite="navigation"):
             "feeds": 6,
             "handoff": 2,
             "signin": 1,
+            "workspace": 49,
         }[suite]
     ):
         raise ValueError("Missing tasks")
@@ -641,7 +643,9 @@ ls -A "$HOME/.Trash" >/dev/null
 test ! -e "$HOME/.Trash/unzipped_contents.zip"
 mkdir -p "$HOME/acttempo/archive.noindex"
 mktemp -d "$HOME/acttempo/archive.noindex/trial.XXXXXXXX" """)
-            if not re.fullmatch(r"/Users/admin/acttempo/archive\.noindex/trial\.[a-zA-Z0-9]+", root):
+            if not re.fullmatch(
+                r"/Users/admin/acttempo/archive\.noindex/trial\.[a-zA-Z0-9]+", root
+            ):
                 raise ValueError("Unexpected trial directory")
             self.file_trial = root
             self.call(
@@ -848,6 +852,39 @@ end tell"""
             """osascript -e 'tell application "System Events" to get name of first process whose frontmost is true' """
         )
 
+    def workspace(self, task):
+        # The digest-checked upstream command runs only in a one-use guest.
+        command = task.get("pre_command", "")
+        if isinstance(command, dict):
+            command = command["en"]
+        command = command.replace("/Users/ec2-user/", "/Users/admin/")
+        project = "BenchmarkApp" in command
+        xcode = project or task["id"].startswith("dc214")
+        apps = ["Xcode"] if xcode else ["Pages", "Numbers", "Keynote"]
+        if task["id"].startswith("9974"):
+            apps.append("Keynote")
+        for app in apps:
+            version = "16.2" if app == "Xcode" else "14.3"
+            self.call(
+                f'test "$(defaults read /Applications/{app}.app/Contents/Info CFBundleShortVersionString)" = {version}'
+            )
+        if project:
+            self.call(
+                "test ! -e ~/Documents/BenchmarkApp && git -C ~/Benchmark_Backup/BenchmarkApp rev-parse --verify a68605b^{commit}"
+            )
+        if "benchmark_files" in command:
+            self.call(
+                "test ! -e ~/Documents/benchmark_files && test -s ~/Benchmark_Backup/benchmark_files/PDF/1312.6199v4.pdf"
+            )
+        if task["id"].startswith(("beec16", "dd6491")):
+            self.call("scutil --proxy | grep -q 'HTTPSEnable : 1'")
+        if command:
+            self.call(command, timeout=120)
+        active = re.findall(r'tell application "(Pages|Keynote|Numbers)" to activate', command)
+        if active:
+            return active[-1]
+        return "Xcode" if project else "Finder"
+
     def grade(self, task):
         # Only exact upstream files from the checked-in hash inventory reach this point.
         for command, points in task["grading_command"]:
@@ -1042,6 +1079,73 @@ async def free(page, request):
         return "timeout"
 
 
+def workspace_text(front, cmd, online):
+    if front == "Safari" and online and valid(cmd, web=True):
+        return "url " + cmd[5:]
+    if front in ("Pages", "Keynote", "Numbers", "Xcode") and valid(cmd, authoring=True):
+        return "source " + base64.b64encode(cmd[5:].encode()).decode()
+    return None
+
+
+def prepare_voice(tmp, src):
+    subprocess.run(
+        ["/usr/bin/swiftc", src.with_name("Voice.swift"), "-o", tmp / "voice"],
+        check=True,
+        timeout=60,
+    )
+    prompt = (
+        "Complete the task in the remote Mac shown inside this Chrome page. "
+        "Use only the page buttons, its Send text field and the embedded screenshot. "
+        "Never use host apps, shortcuts, system commands, other tabs or sites. Click Finish when done."
+    )
+    subprocess.run(
+        ["/usr/bin/say", "-v", "Samantha", "-o", tmp / "input.aiff", prompt], check=True, timeout=20
+    )
+    subprocess.run(
+        [
+            "/usr/bin/afconvert",
+            "-f",
+            "WAVE",
+            "-d",
+            "LEI16@24000",
+            "-c",
+            "1",
+            tmp / "input.aiff",
+            tmp / "input.wav",
+        ],
+        check=True,
+        timeout=20,
+    )
+
+
+async def voice_start(launcher, launch):
+    with wave.open(str(launcher.with_name("input.wav")), "rb") as stream:
+        pcm = stream.readframes(stream.getnframes())
+    if not pcm or not any(pcm):
+        raise RuntimeError("Silent control prompt")
+    player = await asyncio.create_subprocess_exec(
+        launcher.with_name("voice"),
+        stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE,
+        env=ENV,
+    )
+    try:
+        if await asyncio.wait_for(player.stdout.readline(), 10) != b"ready\n":
+            raise RuntimeError("BlackHole 2ch input required")
+        if launch("listen") != "listening":
+            raise RuntimeError("Voice input not connected")
+        player.stdin.write(base64.b64encode(pcm) + b"\n")
+        await player.stdin.drain()
+        await asyncio.sleep(len(pcm) / 48000 + 0.5)
+        player.stdin.close()
+        if await asyncio.wait_for(player.wait(), 5):
+            raise RuntimeError("Control prompt playback failed")
+    finally:
+        if player.returncode is None:
+            player.kill()
+            await player.wait()
+
+
 async def drive(browser, guest, task, launcher, suite):
     station = suite == "handoff" and task["id"].startswith("252f44")
     calc = suite == "calculator"
@@ -1088,8 +1192,9 @@ async def drive(browser, guest, task, launcher, suite):
                 editor=suite == "editor",
                 calculator=calc,
                 lookup=suite == "lookup",
-                authoring=suite == "authoring",
-                finder=suite in ("finder", "quicktime", "transfers", "assets", "web", "handoff"),
+                authoring=suite in ("authoring", "workspace"),
+                finder=suite
+                in ("finder", "quicktime", "transfers", "assets", "web", "handoff", "workspace"),
             )
             or len(actions) >= 100
         ):
@@ -1098,11 +1203,19 @@ async def drive(browser, guest, task, launcher, suite):
             if await page.evaluate("window.done") or closed or time.monotonic() >= deadline:
                 return None
             guest.check_lease()
-            if station and cmd in ("copy", "paste"):
+            if (station or suite == "workspace") and cmd in ("copy", "paste"):
                 cmd = "note-" + cmd
-            if cmd.startswith("text ") and not valid(cmd) and (station or suite in ("authoring", "web")):
+            if (
+                cmd.startswith("text ")
+                and not valid(cmd)
+                and (station or suite in ("authoring", "web", "workspace"))
+            ):
                 front = await asyncio.to_thread(guest.front)
-                if suite == "authoring":
+                if suite == "workspace":
+                    cmd = workspace_text(front, cmd, task["id"].startswith(("beec16", "dd6491")))
+                    if cmd is None:
+                        return None
+                elif suite == "authoring":
                     if front not in ("Script Editor", "Automator"):
                         return None
                     cmd = "source " + base64.b64encode(cmd[5:].encode()).decode()
@@ -1149,7 +1262,10 @@ async def drive(browser, guest, task, launcher, suite):
     def launch(action):
         launcher_env = dict(ENV, ACTTEMPO_FOREGROUND=os.getenv("ACTTEMPO_FOREGROUND", ""))
         return subprocess.check_output(
-            [launcher, action], text=True, env=launcher_env, timeout=10
+            [launcher, action],
+            text=True,
+            env=launcher_env,
+            timeout=25 if action == "listen" else 10,
         ).strip()
 
     start = time.monotonic()
@@ -1168,7 +1284,7 @@ async def drive(browser, guest, task, launcher, suite):
                },{capture:true,once:true})};
                document.querySelector("#finish").before(b);
             }""")
-        if suite == "authoring":
+        if suite in ("authoring", "workspace"):
             await page.evaluate("""() => {
               const old=document.querySelector('input'), input=document.createElement('textarea');
               input.maxLength=512; input.rows=4; input.style.width='95%'; input.setAttribute('aria-label','Text for remote Mac');
@@ -1195,7 +1311,7 @@ async def drive(browser, guest, task, launcher, suite):
               document.querySelector('#goal').style.overflowWrap='anywhere';
               document.querySelector('#goal').style.fontSize='14px';
             }""")
-        if suite in ("finder", "quicktime", "transfers", "assets", "web", "handoff"):
+        if suite in ("finder", "quicktime", "transfers", "assets", "web", "handoff", "workspace"):
             await page.evaluate("""() => {
               for(const [key,text] of Object.entries({preview:"Quick Look",folder:"New folder",copy:"Copy",paste:"Paste",trash:"Move to Trash"})){
                 const b=document.createElement("button");
@@ -1217,7 +1333,9 @@ async def drive(browser, guest, task, launcher, suite):
             if launch("check") != "ready":
                 raise RuntimeError("Composer unavailable")
             await page.bring_to_front()
-            if launch("remote") != "submitted":
+            if suite == "workspace":
+                await voice_start(launcher, launch)
+            elif launch("remote") != "submitted":
                 raise RuntimeError("Not submitted")
             deadline = time.monotonic() + 105
             try:
@@ -1228,6 +1346,8 @@ async def drive(browser, guest, task, launcher, suite):
 
                 if not isinstance(exc, BrowserTimeout):
                     raise
+                if suite == "workspace" and len(actions) <= 1:
+                    raise RuntimeError("No Skydive interaction confirmed")
                 status = "timeout"
         else:
             deadline = time.monotonic() + 105
@@ -1277,16 +1397,18 @@ def build_profile(suite, product):
         "sharing",
     ):
         assets.append(HERE / "fixtures.json")
-    if suite in ("cold", "authoring", "sharing", "web", "feeds", "handoff"):
+    if suite in ("cold", "authoring", "sharing", "web", "feeds", "handoff", "workspace"):
         assets.append(HERE / "fresh.py")
     if suite == "handoff":
         assets.extend([HERE / "fixtures.json", HERE.parents[1] / "acttempo" / "metar.py"])
-    if suite in ("web", "feeds", "handoff"):
+    if suite in ("web", "feeds", "handoff", "workspace"):
         assets.append(HERE / "web.py")
     if suite == "signin":
         assets.extend([HERE / "fresh.py", HERE / "signin.py"])
     if sky:
         assets.append(src)
+        if suite == "workspace":
+            assets.append(src.with_name("Voice.swift"))
     profile = dict(
         product=product,
         version="1002610" if sky else "9f629e4 " + MODEL,
@@ -1370,6 +1492,8 @@ def distraction(guest, event):
 async def run_case(suite, guest, file, path, profile, browser, launcher, *, disposable=False):
     task = json.loads(file)
     key = task["id"]
+    if suite == "workspace" and not disposable:
+        raise ValueError("Office tasks require a fresh guest")
     setup_key = key
     if suite == "lookup" and key.startswith("09a146"):
         suite = "music"
@@ -1383,6 +1507,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher, *, disp
         "transfers",
         "assets",
         "cold",
+        "workspace",
         "authoring",
         "sharing",
         "web",
@@ -1390,7 +1515,7 @@ async def run_case(suite, guest, file, path, profile, browser, launcher, *, disp
         task["grading_command"] = [
             (c.replace("/Users/ec2-user/", "/Users/admin/"), p) for c, p in task["grading_command"]
         ]
-    if suite in ("cold", "authoring", "sharing", "web", "feeds", "handoff"):
+    if suite in ("cold", "authoring", "sharing", "web", "feeds", "handoff", "workspace"):
         guest.call("""set -e
 rmdir ~/.acttempo-new-guest
 test "$HOME" = /Users/admin
@@ -1468,6 +1593,10 @@ end tell'""")
                 expected = "Script Editor"
             elif key.startswith(("6f31a7", "77be00")):
                 expected = "Automator"
+        if suite == "workspace":
+            if key.startswith(("5d72", "b615")):
+                guest.baseline("notes")
+            expected = guest.workspace(task)
         if suite in ("chess", "reminders", "contacts") and task.get("pre_command"):
             expected = {"open -a Chess": "Chess", "open -a Reminders": "Reminders"}[
                 task["pre_command"].strip()
@@ -1507,6 +1636,7 @@ end tell'""")
             "sharing",
             "web",
             "feeds",
+            "workspace",
             "handoff",
         ):
             if guest.front() != expected:
@@ -1641,6 +1771,7 @@ async def main(args):
             "sharing",
             "web",
             "feeds",
+            "workspace",
             "handoff",
         ):
             guest.fixtures = args.checkout.resolve().parent / "benchmark_files"
@@ -1648,6 +1779,8 @@ async def main(args):
         tmp = Path(stack.enter_context(tempfile.TemporaryDirectory()))
         launcher = None
         if sky:
+            if args.suite == "workspace":
+                prepare_voice(tmp, src)
             launcher = tmp / "launcher"
             subprocess.run(["/usr/bin/swiftc", src, "-o", launcher], check=True, timeout=60)
             if (
@@ -1719,6 +1852,7 @@ if __name__ == "__main__":
             "sharing",
             "web",
             "feeds",
+            "workspace",
             "handoff",
             "signin",
         ),

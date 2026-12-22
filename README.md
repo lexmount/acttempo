@@ -24,7 +24,7 @@ scoring code and five example recordings. `workflow.txt` pins Webstone. No accou
 
 ```sh
 git clone https://github.com/lexmount/acttempo-site.git ../acttempo-site
-git -C ../acttempo-site checkout --detach b5ceff5a359219ee928bad08e4dbc8e3adb10ccc
+git -C ../acttempo-site checkout --detach 71ee24006aeaecb587e26885dc01d2e046a8ffa0
 uv venv --python 3.13 .venv/controller
 uv pip install --python .venv/controller/bin/python -r workflow.txt .
 .venv/controller/bin/python -I scripts/reproduce.py ../acttempo-site ../reports
@@ -36,7 +36,7 @@ For the dashboard, run `npm ci && npm run build` in the site checkout with Node 
 The dashboard links to the public reports on Yours. The copies in
 `../reports` open offline.
 
-Each product has 1,410 trials. The desktop study covers 168 of the 231 English
+Each product has 1,459 trials. The desktop study covers 217 of the 231 English
 tasks. The audio study uses published acoustic observations and trace hashes.
 It measures output detection separately from verified stops. A null stop rate
 means no speech was detected. The five videos show separate example runs.
@@ -356,7 +356,7 @@ uses only tasks with verified results for both products. The audit shows how
 the comparison changes when either session lacks a focus report or a required
 confirmation. The original scores remain available for each task.
 
-The default publication command requires 231 paired tasks. For the 168-task
+The default publication command requires 231 paired tasks. For the 217-task
 edition, add `--paired-subset` to the package command. This checks the exact
 task IDs and rejects any one-sided measurement. Use a separate publication
 directory for each edition.
