@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from acttempo.playback import inventory
+from livestage.playback import inventory
 
 with tempfile.TemporaryDirectory() as tmp:
     suite = "synthetic_user_interruption"
@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     def check(*args):
         return subprocess.run(
-            [sys.executable, "-I", "-m", "acttempo.playback", "score", suite, tmp, *args],
+            [sys.executable, "-I", "-m", "livestage.playback", "score", suite, tmp, *args],
             cwd=tmp,
             env={"PATH": tmp, "HOME": tmp},
             capture_output=True,
@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as tmp:
     import os
     from unittest.mock import patch
 
-    from acttempo.worker import device_lock, invoke
+    from livestage.worker import device_lock, invoke
 
     for tool in (
         "desktop/remote.py",
@@ -76,7 +76,7 @@ with tempfile.TemporaryDirectory() as tmp:
         "recordings",
     ):
         subprocess.run(
-            [sys.executable, "-I", "-m", "acttempo." + cli, "--help"],
+            [sys.executable, "-I", "-m", "livestage." + cli, "--help"],
             cwd=tmp,
             env={"PATH": tmp, "HOME": tmp},
             check=True,
@@ -96,9 +96,9 @@ with tempfile.TemporaryDirectory() as tmp:
             f"#!{sys.executable} -I\n"
             + """
 import json,sys,os
-assert sys.argv[1:]==["-I","-m","acttempo.worker"]
+assert sys.argv[1:]==["-I","-m","livestage.worker"]
 _,kind,settings=json.load(sys.stdin)
-assert os.environ.get("ACTTEMPO_FOREGROUND")==settings.get("expected")
+assert os.environ.get("LIVESTAGE_FOREGROUND")==settings.get("expected")
 assert os.environ["PATH"]==os.defpath
 assert "HOST_SECRET" not in os.environ
 assert ("OPENAI_API_KEY" in os.environ)==(kind!="skydive")
@@ -110,13 +110,13 @@ print('{"ok":true}')
             if not invoke(probe, kind)["ok"]:
                 raise RuntimeError("Bad worker environment")
 
-        with patch.dict(os.environ, ACTTEMPO_FOREGROUND="1"):
+        with patch.dict(os.environ, LIVESTAGE_FOREGROUND="1"):
             invoke(probe, "skydive", expected="1")
             invoke(probe, "browser")
 
-    import acttempo
+    import livestage
 
-    installed = Path(acttempo.__file__).parent
+    installed = Path(livestage.__file__).parent
     for name in (
         "interruptions.tsv",
         "Voice.swift",

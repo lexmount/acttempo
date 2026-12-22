@@ -13,22 +13,22 @@ from pathlib import Path
 
 def recordings():
     return dict(
-        line.split("\t") for line in files("acttempo").joinpath("wob.tsv").read_text().splitlines()
+        line.split("\t") for line in files("livestage").joinpath("wob.tsv").read_text().splitlines()
     )
 
 
 def queue(args, product):
     native = product == "skydive"
     env = {"HOME": str(Path.home()), "PATH": os.defpath}
-    if native and os.getenv("ACTTEMPO_FOREGROUND") == "1":
-        env["ACTTEMPO_FOREGROUND"] = "1"
+    if native and os.getenv("LIVESTAGE_FOREGROUND") == "1":
+        env["LIVESTAGE_FOREGROUND"] = "1"
     if not native and "OPENAI_API_KEY" in os.environ:
         env["OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY"]
     cmd = [
         sys.executable,
         "-I",
         "-m",
-        "acttempo.browser_live",
+        "livestage.browser_live",
         str(args.checkout),
         str(args.output),
         "--worker",
@@ -93,7 +93,7 @@ def queue(args, product):
             previous = current
             if not busy:
                 continue
-            from acttempo.worker import device_lock
+            from livestage.worker import device_lock
 
             with device_lock():
                 subprocess.run(

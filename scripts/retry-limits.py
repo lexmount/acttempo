@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from acttempo import budget, cohort, desktop_overview
+from livestage import budget, cohort, desktop_overview
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,7 +48,7 @@ def run(args):
                         suite,
                         "freefall",
                     ],
-                    env={**os.environ, "ACTTEMPO_FRESH": "1", "ACTTEMPO_CASE": ""},
+                    env={**os.environ, "LIVESTAGE_FRESH": "1", "LIVESTAGE_CASE": ""},
                     check=True,
                 )
     else:
@@ -60,7 +60,7 @@ def run(args):
                         sys.executable,
                         "-I",
                         "-m",
-                        "acttempo.browser_live",
+                        "livestage.browser_live",
                         args.checkout,
                         out / "mini",
                         "--worker",

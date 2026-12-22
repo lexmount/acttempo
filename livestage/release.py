@@ -17,12 +17,12 @@ from harness.record_io import file_sha256
 from harness.reporting.publication import PublicationClient, package_archive
 from harness.reporting.publish import BoundTrack, publish
 
-from acttempo.paired import build
+from livestage.paired import build
 
 BASE = "https://yours.lexmount.cn/artifact-site"
 TITLES = {
-    "en": "Skydive and Freefall on 130 browser tasks · ActTempo",
-    "zh": "Skydive 与 Freefall 的 130 道浏览器任务对比 · ActTempo",
+    "en": "Skydive and Freefall on 130 browser tasks · LiveStage",
+    "zh": "Skydive 与 Freefall 的 130 道浏览器任务对比 · LiveStage",
 }
 
 
@@ -63,20 +63,20 @@ class YoursClient(PublicationClient):
 
 
 ACTION_TITLES = {
-    "en": "When should a computer agent stop clicking? · ActTempo",
-    "zh": "用户开口时，电脑代理该不该停手？ · ActTempo",
+    "en": "When should a computer agent stop clicking? · LiveStage",
+    "zh": "用户开口时，电脑代理该不该停手？ · LiveStage",
 }
 
 
 DESKTOP_TITLES = {
-    "en": "Skydive and Freefall on 12 macOSWorld navigation tasks · ActTempo",
-    "zh": "Skydive 与 Freefall 的 12 道 macOSWorld 导航题对比 · ActTempo",
+    "en": "Skydive and Freefall on 12 macOSWorld navigation tasks · LiveStage",
+    "zh": "Skydive 与 Freefall 的 12 道 macOSWorld 导航题对比 · LiveStage",
 }
 
 
 SETTINGS_TITLES = {
-    "en": "Changing system settings on a remote Mac · ActTempo",
-    "zh": "远程 Mac 系统设置任务对比 · ActTempo",
+    "en": "Changing system settings on a remote Mac · LiveStage",
+    "zh": "远程 Mac 系统设置任务对比 · LiveStage",
 }
 
 
@@ -84,74 +84,74 @@ def titles(edition):
     return {
         "action-1": ACTION_TITLES,
         "fdb-acoustic-1": {
-            "en": "Measuring speech interruption on Full-Duplex-Bench · ActTempo",
-            "zh": "Full-Duplex-Bench 语音打断与停声延迟 · ActTempo",
+            "en": "Measuring speech interruption on Full-Duplex-Bench · LiveStage",
+            "zh": "Full-Duplex-Bench 语音打断与停声延迟 · LiveStage",
         },
         "fdb-action-1": {
-            "en": "When agents stop clicking on Full-Duplex-Bench · ActTempo",
-            "zh": "Full-Duplex-Bench 操作打断评测 · ActTempo",
+            "en": "When agents stop clicking on Full-Duplex-Bench · LiveStage",
+            "zh": "Full-Duplex-Bench 操作打断评测 · LiveStage",
         },
         "macosworld-217": {
-            "en": "Skydive and Freefall on 217 of 231 macOSWorld tasks · ActTempo",
+            "en": "Skydive and Freefall on 217 of 231 macOSWorld tasks · LiveStage",
             "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · 共同实测 217/231 题",
         },
         "macosworld-1": {
-            "en": "Skydive and Freefall on macOSWorld · ActTempo",
-            "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · ActTempo",
+            "en": "Skydive and Freefall on macOSWorld · LiveStage",
+            "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · LiveStage",
         },
         "navigation-1": DESKTOP_TITLES,
         "settings-1": SETTINGS_TITLES,
-        "signin-1": {"en":"Signing in to a Mac · ActTempo","zh":"登录 Mac · ActTempo"},
-        "handoff-1": {"en":"Music and Notes · ActTempo","zh":"音乐与备忘录 · ActTempo"},
-        "feeds-1": {"en":"Finding a stock or adding a city · ActTempo","zh":"查看股票与添加城市 · ActTempo"},
-        "web-1": {"en":"From a web page to a Mac app · ActTempo","zh":"从网页到 Mac 应用 · ActTempo"},
-        "sharing-1": {"en":"Sharing files, contacts and a Mac · ActTempo","zh":"共享文件、联系人和 Mac · ActTempo"},
-        "authoring-1": {"en":"Writing AppleScripts and Automator workflows · ActTempo","zh":"编写 AppleScript 脚本和自动操作工作流程 · ActTempo"},
-        "cold-1": {"en":"Disk images, widgets and Freeform · ActTempo","zh":"磁盘映像、小组件和无边记 · ActTempo"},
-        "assets-1": {"en":"Copying notes, resizing an image and recording the screen · ActTempo","zh":"复制便笺、调整图片和录制屏幕 · ActTempo"},
-        "lookup-1": {"en":"Finding files and settings on a Mac · ActTempo","zh":"在 Mac 上查找文件和设置 · ActTempo"},
-        "dialogs-1": {"en":"Can a Mac agent stay on task when a dialog appears? · ActTempo","zh":"面对弹窗，桌面代理还能完成原任务吗？ · ActTempo"},
-        "transfers-1": {"en":"Moving information between Mac apps · ActTempo","zh":"在 Mac 应用间传递信息 · ActTempo"},
-        "quicktime-1": {"en":"Playing and editing video on a Mac · ActTempo","zh":"在 Mac 上播放和编辑视频 · ActTempo"},
+        "signin-1": {"en":"Signing in to a Mac · LiveStage","zh":"登录 Mac · LiveStage"},
+        "handoff-1": {"en":"Music and Notes · LiveStage","zh":"音乐与备忘录 · LiveStage"},
+        "feeds-1": {"en":"Finding a stock or adding a city · LiveStage","zh":"查看股票与添加城市 · LiveStage"},
+        "web-1": {"en":"From a web page to a Mac app · LiveStage","zh":"从网页到 Mac 应用 · LiveStage"},
+        "sharing-1": {"en":"Sharing files, contacts and a Mac · LiveStage","zh":"共享文件、联系人和 Mac · LiveStage"},
+        "authoring-1": {"en":"Writing AppleScripts and Automator workflows · LiveStage","zh":"编写 AppleScript 脚本和自动操作工作流程 · LiveStage"},
+        "cold-1": {"en":"Disk images, widgets and Freeform · LiveStage","zh":"磁盘映像、小组件和无边记 · LiveStage"},
+        "assets-1": {"en":"Copying notes, resizing an image and recording the screen · LiveStage","zh":"复制便笺、调整图片和录制屏幕 · LiveStage"},
+        "lookup-1": {"en":"Finding files and settings on a Mac · LiveStage","zh":"在 Mac 上查找文件和设置 · LiveStage"},
+        "dialogs-1": {"en":"Can a Mac agent stay on task when a dialog appears? · LiveStage","zh":"面对弹窗，桌面代理还能完成原任务吗？ · LiveStage"},
+        "transfers-1": {"en":"Moving information between Mac apps · LiveStage","zh":"在 Mac 应用间传递信息 · LiveStage"},
+        "quicktime-1": {"en":"Playing and editing video on a Mac · LiveStage","zh":"在 Mac 上播放和编辑视频 · LiveStage"},
         "finder-1": {
-            "en": "Managing files in Finder · ActTempo",
-            "zh": "用访达管理文件 · ActTempo",
+            "en": "Managing files in Finder · LiveStage",
+            "zh": "用访达管理文件 · LiveStage",
         },
         "notebooks-1": {
-            "en": "Editing tables, lists and existing notes on a Mac · ActTempo",
-            "zh": "在 Mac 上编辑表格、清单和已有备忘录 · ActTempo",
+            "en": "Editing tables, lists and existing notes on a Mac · LiveStage",
+            "zh": "在 Mac 上编辑表格、清单和已有备忘录 · LiveStage",
         },
         "calculator-1": {
-            "en": "Six calculations in the Mac Calculator · ActTempo",
-            "zh": "用 Mac 计算器完成六道题 · ActTempo",
+            "en": "Six calculations in the Mac Calculator · LiveStage",
+            "zh": "用 Mac 计算器完成六道题 · LiveStage",
         },
         "dock-1": {
-            "en": "Rearranging apps in the Mac Dock · ActTempo",
-            "zh": "调整 Mac 程序坞里的应用 · ActTempo",
+            "en": "Rearranging apps in the Mac Dock · LiveStage",
+            "zh": "调整 Mac 程序坞里的应用 · LiveStage",
         },
         "editor-1": {
-            "en": "Changing the default language and tab width in Script Editor · ActTempo",
-            "zh": "更改脚本编辑器的默认语言和制表符宽度 · ActTempo",
+            "en": "Changing the default language and tab width in Script Editor · LiveStage",
+            "zh": "更改脚本编辑器的默认语言和制表符宽度 · LiveStage",
         },
         "music-1": {
-            "en": "Adjusting playback and managing playlists in Apple Music · ActTempo",
-            "zh": "在 Apple Music 里调整播放设置和管理播放列表 · ActTempo",
+            "en": "Adjusting playback and managing playlists in Apple Music · LiveStage",
+            "zh": "在 Apple Music 里调整播放设置和管理播放列表 · LiveStage",
         },
         "notes-1": {
-            "en": "Writing and formatting notes on a Mac · ActTempo",
-            "zh": "在 Mac 上创建备忘录并排版 · ActTempo",
+            "en": "Writing and formatting notes on a Mac · LiveStage",
+            "zh": "在 Mac 上创建备忘录并排版 · LiveStage",
         },
         "contacts-1": {
-            "en": "Managing contacts and lists on a Mac · ActTempo",
-            "zh": "Mac 通讯录任务对比 · ActTempo",
+            "en": "Managing contacts and lists on a Mac · LiveStage",
+            "zh": "Mac 通讯录任务对比 · LiveStage",
         },
         "reminders-1": {
-            "en": "Managing reminders on a Mac · ActTempo",
-            "zh": "Mac 提醒事项任务对比 · ActTempo",
+            "en": "Managing reminders on a Mac · LiveStage",
+            "zh": "Mac 提醒事项任务对比 · LiveStage",
         },
         "chess-1": {
-            "en": "Setting up a game in Apple Chess · ActTempo",
-            "zh": "Mac 国际象棋对局设置任务对比 · ActTempo",
+            "en": "Setting up a game in Apple Chess · LiveStage",
+            "zh": "Mac 国际象棋对局设置任务对比 · LiveStage",
         },
     }.get(edition, TITLES)
 
@@ -185,7 +185,7 @@ def track(folder, language):
             raise ValueError("Unexpected public report")
 
     return BoundTrack(
-        label="ActTempo",
+        label="LiveStage",
         default_title=title,
         archive=archive,
         attestation=proof,
@@ -194,14 +194,14 @@ def track(folder, language):
         operation_journal=folder / "operation.json",
         binding_journal=folder / "binding.json",
         inputs=(proof, profile),
-        operation_prefix="acttempo-",
-        operation_schema="acttempo_operation/1",
-        binding_schema="acttempo_binding/1",
+        operation_prefix="livestage-",
+        operation_schema="livestage_operation/1",
+        binding_schema="livestage_binding/1",
         version_field="versionId",
-        client=YoursClient("ActTempo/1", return_http_errors=True),
-        public_client=YoursClient("ActTempo/1", timeout=60),
-        upload_boundary="----acttempo",
-        upload_filename="acttempo.zip",
+        client=YoursClient("LiveStage/1", return_http_errors=True),
+        public_client=YoursClient("LiveStage/1", timeout=60),
+        upload_boundary="----livestage",
+        upload_filename="livestage.zip",
         validate_package=validate,
         check_preview=preview,
         receipt_required=True,
@@ -210,7 +210,7 @@ def track(folder, language):
 
 
 def installed_notice(name):
-    metadata = distribution("acttempo")
+    metadata = distribution("livestage")
     return metadata.read_text("licenses/" + name) or metadata.read_text(name)
 
 
@@ -243,12 +243,31 @@ def package(source, folder, language, *, subset=False):
     if subset:
         edition = "macosworld-217"
     title = titles(edition)[language]
-    if (
-        release.profile.exists()
-        and json.loads(release.profile.read_bytes())["publication"]["title"] != title
-    ):
-        raise ValueError("Use a separate publication state for each study")
-    if not release.profile.exists():
+    if release.profile.exists():
+        profile = json.loads(release.profile.read_bytes())
+        target = profile["publication"]
+        if target["title"] != title:
+            # Only the brand suffix may change on a verified, bound edition.
+            stem, _, brand = title.rpartition(" · ")
+            receipt = json.loads(release.receipt.read_bytes()) if release.receipt.exists() else {}
+            if (
+                brand != "LiveStage"
+                or target["title"].rpartition(" · ")[0] != stem
+                or receipt.get("title") != target["title"]
+                or not target.get("site_slug")
+                or receipt["slug"] != target["site_slug"]
+                or receipt["share_url"] != target["share_url"]
+                or receipt["versionId"] != target["expected_version"]
+                or json.loads(release.attestation.read_bytes())["edition"] != edition
+                or receipt["archive_sha256"] != file_sha256(release.archive)
+            ):
+                raise ValueError("Use a separate publication state for each study")
+            release.validate_package()
+            target["title"] = title
+            with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
+                tmp.write(json.dumps(profile).encode())
+            Path(tmp.name).replace(release.profile)
+    else:
         release.profile.write_text(
             json.dumps(
                 {
@@ -274,7 +293,7 @@ def package(source, folder, language, *, subset=False):
             else:
                 text = installed_notice(name)
             if not text:
-                raise ValueError(f"Missing ActTempo {name}")
+                raise ValueError(f"Missing LiveStage {name}")
             (root / (name + ".txt")).write_text(text)
 
         def check():
@@ -311,7 +330,7 @@ def metadata(state):
     editions = set()
     for lang in ["en", "zh"]:
         p = state / lang
-        r = json.load((p / "receipt.json").open())
+        r = json.loads((p / "receipt.json").read_bytes())
         release = track(p, lang)
         release.validate_package()
         proof = json.loads(release.attestation.read_bytes())

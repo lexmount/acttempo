@@ -1,7 +1,7 @@
 import unittest
 
-from acttempo.failure_review import classify, flags, render
-from acttempo.release import check_subset
+from livestage.failure_review import classify, flags, render
+from livestage.release import check_subset
 
 
 class FailureReview(unittest.TestCase):

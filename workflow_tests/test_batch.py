@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from acttempo.batch import replay
+from livestage.batch import replay
 
 
 class BatchTests(unittest.TestCase):

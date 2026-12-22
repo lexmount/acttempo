@@ -28,7 +28,7 @@ def require_vm():
     except (OSError, subprocess.SubprocessError) as exc:
         raise RuntimeError("Cannot verify a dedicated macOS VM") from exc
     if not model.startswith("VirtualMac") and not (
-        model.startswith("Mac") and os.environ.get("ACTTEMPO_FOREGROUND") == "1"
+        model.startswith("Mac") and os.environ.get("LIVESTAGE_FOREGROUND") == "1"
     ):
         raise RuntimeError("Live device access requires a dedicated macOS VM")
 
@@ -38,13 +38,13 @@ def device_lock():
     import fcntl
 
     require_vm()
-    directory = Path.home() / "Library" / "Caches" / "acttempo"
+    directory = Path.home() / "Library" / "Caches" / "livestage"
     directory.mkdir(parents=True, exist_ok=True)
     with (directory / "devices.lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
-            raise RuntimeError("ActTempo desktop or audio device busy") from exc
+            raise RuntimeError("LiveStage desktop or audio device busy") from exc
         yield
 
 
@@ -53,14 +53,14 @@ def invoke(python, kind, **kwargs):
         "PATH": os.defpath,
         "HOME": str(Path.home()),
     }
-    if kind == "skydive" and os.getenv("ACTTEMPO_FOREGROUND") == "1":
-        env["ACTTEMPO_FOREGROUND"] = "1"
+    if kind == "skydive" and os.getenv("LIVESTAGE_FOREGROUND") == "1":
+        env["LIVESTAGE_FOREGROUND"] = "1"
     if kind != "skydive":
         env["OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY"]
     with tempfile.TemporaryDirectory() as tmp:
         try:
             result = subprocess.run(
-                [str(python.absolute()), "-I", "-m", "acttempo.worker"],
+                [str(python.absolute()), "-I", "-m", "livestage.worker"],
                 cwd=tmp,
                 env=env,
                 input=json.dumps([code_id(), kind, kwargs], default=str),
@@ -78,7 +78,7 @@ def invoke(python, kind, **kwargs):
 async def main():
     expected, kind, kw = json.load(sys.stdin)
     if expected != code_id():
-        raise ValueError("Reinstall both ActTempo environments")
+        raise ValueError("Reinstall both LiveStage environments")
     if kind == "cekura":
         from .cekura import run
 

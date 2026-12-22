@@ -1,6 +1,6 @@
 import unittest
 
-from acttempo.miniwob import same_page, simulation_confirm
+from livestage.miniwob import same_page, simulation_confirm
 
 
 class Navigation(unittest.TestCase):
@@ -15,7 +15,7 @@ class Navigation(unittest.TestCase):
         self.assertFalse(simulation_confirm("confirm", path, path + "#", 1, True))
 
     def test_token_limit_retains_failed_attempt_but_disconnect_retries(self):
-        from acttempo.miniwob import trial_status
+        from livestage.miniwob import trial_status
 
         cap = (
             "provider error: OpenAI Responses: response.incomplete: {'reason': 'max_output_tokens'}"

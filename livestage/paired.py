@@ -363,8 +363,8 @@ def timing(rows, t):
 def analysis(rows, t):
     title = t("Where the gap opens", "差距集中在哪些任务")
     intro = t(
-        "ActTempo groups tasks by their main interaction. Expand a family to inspect every paired run. Times cover the retained attempt, including speech playback where applicable. Earlier retries are excluded. Percentiles use nearest rank.",
-        "ActTempo 按主要操作为每道题分组，展开即可查看组内全部记录。耗时按最终计分的一次运行统计，语音组包含播放时间，不累加此前的重试。百分位按最近秩计算。",
+        "LiveStage groups tasks by their main interaction. Expand a family to inspect every paired run. Times cover the retained attempt, including speech playback where applicable. Earlier retries are excluded. Percentiles use nearest rank.",
+        "LiveStage 按主要操作为每道题分组，展开即可查看组内全部记录。耗时按最终计分的一次运行统计，语音组包含播放时间，不累加此前的重试。百分位按最近秩计算。",
     )
     text = f"<h2>{title}</h2><p>{intro}</p>"
     for arm, label in zip(ARMS, t(["Text", "Speech"], ["文字", "语音"]), strict=True):
@@ -446,7 +446,7 @@ def sections(rows, t, digest):
         c = Counter((r[key] == 1, by_key[r["id"], "audio"][key] == 1) for r in groups[0])
         transition.append([name, c[True, True], c[True, False], c[False, True], c[False, False]])
     yield {
-        "lead": "<small>ACTTEMPO　/　MINIWOB++　/　2026-12-17</small><h1>"
+        "lead": "<small>LiveStage by Lexmount　/　MINIWOB++　/　2026-12-17</small><h1>"
         + t(
             "Skydive and Freefall on 130 browser tasks",
             "Skydive 与 Freefall 的 130 道浏览器任务对比",
@@ -644,7 +644,7 @@ def sections(rows, t, digest):
         + t("Recompute the scores", "复算成绩")
         + '</h1><p><a href="paired.json">paired.json</a> · SHA-256<br>'
         + digest
-        + '</p><a href="https://github.com/lexmount/acttempo">ActTempo</a><pre>python -m pip install -r workflow.txt\npython -m acttempo.paired paired.json report</pre>',
+        + '</p><a href="https://github.com/lexmount/livestage">LiveStage</a><pre>python -m pip install -r workflow.txt\npython -m livestage.paired paired.json report</pre>',
         "notes": "<p>"
         + t(
             "For each input, divide terminal rewards equal to 1 by 130. The file contains click events, Freefall actions, input text and recording hashes. Rebuilding the report makes no model calls.",
@@ -816,7 +816,7 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
     def emit(page, content):
         header = shell.header(
             language=language,
-            brand="ActTempo",
+            brand="LiveStage by Lexmount",
             home="index.html",
             links=links,
             current=page.route,
@@ -827,7 +827,7 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
 <title>{esc(page.title)} · Skydive × Freefall · {suite}</title>
 <link rel="stylesheet" href="../report.css">{shell.HEAD_SCRIPT}</head>
 <body>{header}<main data-page-role="{page.role}">{compose(page.role, content)}</main>
-<footer>ActTempo　/　{suite}　·　{"" if action or desktop else "Seed 1　·　"}{stamp}　<a href="paired.json">JSON</a></footer>
+<footer>LiveStage　/　{suite}　·　{"" if action or desktop else "Seed 1　·　"}{stamp}　<a href="paired.json">JSON</a></footer>
 <script src="../explorer.js"></script></body></html>'''
         document = BeautifulSoup(html, "html.parser")
         check_page(document, page)

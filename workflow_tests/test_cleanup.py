@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
-from acttempo.browser_live import sky_trial
-from acttempo.worker import invoke
+from livestage.browser_live import sky_trial
+from livestage.worker import invoke
 
 
 class NativeCleanup(unittest.TestCase):

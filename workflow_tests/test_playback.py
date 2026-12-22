@@ -1,6 +1,6 @@
 import unittest
 
-from acttempo.playback import inventory, measure, summary
+from livestage.playback import inventory, measure, summary
 
 
 def sample():

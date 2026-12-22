@@ -3,8 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from acttempo.__main__ import evaluate
-from acttempo.corpus import digest
+from livestage.__main__ import evaluate
+from livestage.corpus import digest
 
 
 class CorpusTests(unittest.TestCase):

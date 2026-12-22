@@ -1,6 +1,6 @@
 import unittest
 
-from acttempo.fixture import CASES, MODES, evaluate
+from livestage.fixture import CASES, MODES, evaluate
 
 
 class TrialTests(unittest.TestCase):

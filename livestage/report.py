@@ -1,4 +1,4 @@
-"""Bind ActTempo routes to the shared Webstone report structure."""
+"""Bind LiveStage routes to the shared Webstone report structure."""
 
 from harness.reporting.templates import PAGE_ROLES, Page, TrackTemplate, Variant
 

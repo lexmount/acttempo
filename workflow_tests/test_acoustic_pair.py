@@ -1,6 +1,6 @@
 import unittest
 
-from acttempo.acoustic_pair import app_levels, inventory, rows
+from livestage.acoustic_pair import app_levels, inventory, rows
 
 
 class AcousticPairTests(unittest.TestCase):
