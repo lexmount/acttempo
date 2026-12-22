@@ -3,7 +3,7 @@ import json
 import runpy
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock, patch
 
 from acttempo.desktop_report import pair
 
@@ -12,6 +12,34 @@ REMOTE = runpy.run_path(str(DESKTOP / "remote.py"))
 
 
 class WorkspaceTests(unittest.TestCase):
+    def test_skydive_timeout_keeps_the_initial_frame(self):
+        page = AsyncMock(url="about:blank")
+        page.context.pages = [page]
+        browser = AsyncMock()
+        browser.new_page.return_value = page
+        pipe = Mock(wait=AsyncMock())
+        pipe.stdout.readline = AsyncMock(return_value=b"/9j/2Q==")
+
+        async def evaluate(script, *args):
+            if args:
+                rpc = page.expose_binding.call_args.args[1]
+                await rpc({"frame": page.main_frame}, "screen")
+
+        page.evaluate.side_effect = evaluate
+        page.wait_for_function.side_effect = TimeoutError()
+        task = {"id": "test", "task": {"en": "Create a document"}}
+        drive = REMOTE["drive"]
+        with (
+            patch.dict("sys.modules", {"playwright.async_api": Mock(TimeoutError=TimeoutError)}),
+            patch.dict(drive.__globals__, voice_start=AsyncMock()),
+            patch("asyncio.create_subprocess_exec", return_value=pipe),
+            patch("subprocess.check_output", return_value="ready"),
+            patch.object(Path, "exists", return_value=False),
+        ):
+            status, actions = asyncio.run(drive(browser, Mock(), task, "launcher", "workspace"))
+        self.assertEqual(status, "timeout")
+        self.assertEqual([action[1] for action in actions], ["screen"])
+
     def test_unprovisioned_project_stops_before_opening_xcode(self):
         guest = Mock()
         guest.call.side_effect = [None, RuntimeError("Missing fixture")]

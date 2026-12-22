@@ -1346,8 +1346,6 @@ async def drive(browser, guest, task, launcher, suite):
 
                 if not isinstance(exc, BrowserTimeout):
                     raise
-                if suite == "workspace" and len(actions) <= 1:
-                    raise RuntimeError("No Skydive interaction confirmed")
                 status = "timeout"
         else:
             deadline = time.monotonic() + 105
