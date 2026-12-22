@@ -40,11 +40,11 @@ class FailureReview(unittest.TestCase):
         self.assertIn("inactive", render([r], "action", lambda en, zh: en))
         self.assertEqual(classify(r, "action", "free", "freefall"), "")
 
-    def test_arbitrary_168_tasks_cannot_be_published_as_the_reviewed_subset(self):
+    def test_arbitrary_tasks_cannot_be_published_as_the_reviewed_subset(self):
         with self.assertRaises(ValueError):
             check_subset(
                 [
-                    dict(task_id=str(i), coverage="paired" if i < 168 else "unmeasured")
+                    dict(task_id=str(i), coverage="paired" if i < 217 else "unmeasured")
                     for i in range(231)
                 ]
             )

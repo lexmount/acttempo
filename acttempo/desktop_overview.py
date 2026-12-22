@@ -82,7 +82,7 @@ def rows(data):
             r = tasks[key]
             if r["edition"] or r["digest"] != digest or r["url"] != SOURCE + path:
                 raise ValueError("Conflicting inventory")
-            r.update(edition=edition, label=label)
+            r.update(edition=edition, label=r["label"] if label == key else label)
             for p, code in zip(PRODUCTS, ("sky", "free"), strict=True):
                 if key in runs[p]:
                     r[p] = verified_record(runs[p][key], p, key, digest, profiles, edition)
@@ -232,10 +232,16 @@ def sections(items, t, digest):
     if partial:
         single = sum(sum(p in r for p in PRODUCTS) == 1 for r in items)
         missing = total - n - single
-        caveat += t(
-            f" Only one product ran on {single} tasks. Neither has a verified result on {missing}.",
-            f"另有 {single} 题只有一款产品的有效记录，{missing} 题双方均缺测。",
-        )
+        if single:
+            caveat += t(
+                f" Only one product ran on {single} tasks. Neither has a verified result on {missing}.",
+                f"另有 {single} 题只有一款产品的有效记录，{missing} 题双方均缺测。",
+            )
+        elif missing and all(r["task"].get("force_ec2") for r in items if not r["done"]):
+            caveat = t(
+                f"macOSWorld assigns the remaining {missing} tasks to EC2 Mac instances. They cover iMovie and Maps and are excluded from both pass rates.",
+                f"macOSWorld 指定其余 {missing} 题在 EC2 Mac 上执行，涉及 iMovie 和地图。这些题不计入双方的通过率。",
+            )
     yield dict(
         lead=f"<h1>Skydive × Freefall · macOSWorld</h1><p>{header} {n}/{total}</p><p>{summary}</p>",
         **{
@@ -285,8 +291,8 @@ def sections(items, t, digest):
         lead=f"<h1>{t('How tasks were scored', '评分方法')}</h1>",
         protocol="<p>"
         + t(
-            f"The English tasks come from macOSWorld revision e2ca833. Skydive build {builds} and Freefall 9f629e4 with gpt-6-luna used a Chrome control panel connected to a 1024 × 768 Mac desktop. Each trial allowed up to 105 seconds of interaction. Freefall also had a 100-second planning limit and 25 turns.",
-            f"采用 macOSWorld e2ca833 版英文任务。Skydive {builds} 与 Freefall 9f629e4（gpt-6-luna）通过 Chrome 面板操作 1024 × 768 的 Mac 桌面。每次交互最长 105 秒，Freefall 的规划器还设有 100 秒和 25 轮的上限。",
+            f"The English tasks come from macOSWorld revision e2ca833. Skydive build {builds} and Freefall 9f629e4 with gpt-6-luna used a Chrome control panel connected to a 1024 × 768 Mac desktop. Each trial allowed up to 105 seconds of interaction. Freefall had 100 seconds to plan, with up to 25 turns and its default cap of 600 output tokens per turn.",
+            f"采用 macOSWorld e2ca833 版英文任务。Skydive {builds} 与 Freefall 9f629e4（gpt-6-luna）通过 Chrome 面板操作 1024 × 768 的 Mac 桌面。每次交互最长 105 秒，Freefall 最多规划 100 秒、执行 25 轮，每轮沿用默认的 600 个输出 token 上限。",
         )
         + "</p>",
         notes=table(
@@ -295,6 +301,14 @@ def sections(items, t, digest):
         ),
     )
     statuses = {p: Counter(r[p]["status"] for r in items if p in r) for p in PRODUCTS}
+    capped = [r for r in shared if r["freefall"]["status"] == "output_limit"]
+    cap_note = ""
+    if capped:
+        passed = sum(r["free"] for r in capped)
+        cap_note = t(
+            f"Freefall reached its per-turn output limit on {len(capped)} shared tasks. The Mac showed a completed task in {passed} of those runs. This limit applies to a model response, independent of the account's remaining quota.",
+            f"Freefall 在 {len(capped)} 道共同实测题中达到单轮输出上限，其中 {passed} 题的桌面最终状态仍满足要求。该限制针对单次模型回复，与账号剩余额度无关。",
+        )
     counts_by_status = table(
         [t("Exit status", "结束状态"), *PRODUCTS.values()],
         [[s, *[c[s] for c in statuses.values()]] for s in sorted(set().union(*statuses.values()))],
@@ -306,7 +320,9 @@ def sections(items, t, digest):
         if p in r and r[p].get("upstream_score", r[p]["score"]) != r[p]["score"]
     ]
     yield dict(
-        summary=f"<h1>{t('All recorded trials', '全部实测记录')}</h1>" + counts_by_status,
+        summary=f"<h1>{t('All recorded trials', '全部实测记录')}</h1>"
+        + counts_by_status
+        + (f"<p>{cap_note}</p>" if cap_note else ""),
         notes="<p>"
         + t(
             "Exit status describes how a run ended. The task score comes from the guest state. The table lists cases where a local check changed the original score.",

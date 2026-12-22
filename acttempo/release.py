@@ -91,9 +91,9 @@ def titles(edition):
             "en": "When agents stop clicking on Full-Duplex-Bench · ActTempo",
             "zh": "Full-Duplex-Bench 操作打断评测 · ActTempo",
         },
-        "macosworld-168": {
-            "en": "Skydive and Freefall on 168 of 231 macOSWorld tasks · ActTempo",
-            "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · 共同实测 168/231 题",
+        "macosworld-217": {
+            "en": "Skydive and Freefall on 217 of 231 macOSWorld tasks · ActTempo",
+            "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · 共同实测 217/231 题",
         },
         "macosworld-1": {
             "en": "Skydive and Freefall on macOSWorld · ActTempo",
@@ -217,12 +217,12 @@ def installed_notice(name):
 def check_subset(records):
     keys = sorted(r["task_id"] for r in records if r["coverage"] == "paired")
     if (
-        len(records) != 231 or len(keys) != 168
+        len(records) != 231 or len(keys) != 217
         or any(r["coverage"] not in ("paired","unmeasured") for r in records)
         or hashlib.sha256("\n".join(keys).encode()).hexdigest()
-        != "560d16a75260244d2280308bb09f0e75db82b5db409f730d00efc5a5b1bf2906"
+        != "bcc23a551b912b8b17359a79c1d22e121538b8b9e5d6bcf5358250e882bcad8c"
     ):
-        raise ValueError("Expected the reviewed macOSWorld subset of 168 paired tasks")
+        raise ValueError("Expected the reviewed macOSWorld subset of 217 paired tasks")
 
 
 def package(source, folder, language, *, subset=False):
@@ -241,7 +241,7 @@ def package(source, folder, language, *, subset=False):
     if release.receipt.exists() and not json.loads(release.receipt.read_bytes()).get("verified"):
         raise ValueError("Resume unverified publication first")
     if subset:
-        edition = "macosworld-168"
+        edition = "macosworld-217"
     title = titles(edition)[language]
     if (
         release.profile.exists()
@@ -331,7 +331,7 @@ def metadata(state):
         item["urls"][lang] = BASE + "/s/" + r["slug"]
         item["versions"][lang] = r["versionId"]
     summaries = {
-        "macosworld-168": "Compare 168 paired tasks. The remaining 63 have no scores.",
+        "macosworld-217": "Compare 217 paired tasks. The remaining 14 have no scores.",
         "macosworld-1": "Compare Skydive and Freefall on 231 English macOSWorld tasks.",
         "chess-1": "Compare three Apple Chess tasks on a local macOS Sequoia guest.",
         "settings-1": "Compare 17 preference changes on a local macOS Sequoia guest.",
@@ -364,7 +364,7 @@ def metadata(state):
             summary=summaries[edition],
             benchmarkIds=["macosworld"],
         )
-        if edition == "macosworld-168":
+        if edition == "macosworld-217":
             return {"reports": {"mac-desktop": item}}
         return {"reports": {"macosworld-" + edition.removesuffix("-1"): item}}
     if editions == {"fdb-acoustic-1"}:
@@ -404,7 +404,7 @@ def main():
     parser.add_argument("language", choices=[*TITLES, "both"])
     parser.add_argument("state", type=Path)
     parser.add_argument("--source", type=Path)
-    parser.add_argument("--paired-subset", action="store_true", help="Publish only the reviewed 168/231 macOSWorld edition")
+    parser.add_argument("--paired-subset", action="store_true", help="Publish only the reviewed 217/231 macOSWorld edition")
     args = parser.parse_args()
     if args.mode == "metadata" and args.language == "both":
         print(json.dumps(metadata(args.state), indent=2))

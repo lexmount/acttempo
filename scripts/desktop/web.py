@@ -100,6 +100,8 @@ def access(ip, ssh, env, *, feeds=False, handoff=None):
         server.hosts = FEEDS if feeds else HOSTS
         if handoff is not None:
             server.hosts = {
+                "beec16": {"neurips.cc", "www.neurips.cc"},
+                "dd6491": {"openreview.net", "api.openreview.net", "api2.openreview.net"},
                 "252f44": {"tgftp.nws.noaa.gov", "aviationweather.gov"},
                 "ab24c2": {
                     "bag.itunes.apple.com",

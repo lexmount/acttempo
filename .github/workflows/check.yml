@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: lexmount/acttempo-site
-          ref: b5ceff5a359219ee928bad08e4dbc8e3adb10ccc
+          ref: 71ee24006aeaecb587e26885dc01d2e046a8ffa0
           path: .published
           persist-credentials: false
           sparse-checkout: results

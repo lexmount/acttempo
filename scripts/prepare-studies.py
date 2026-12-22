@@ -96,12 +96,13 @@ def prepare(root):
         for line in table.read_text().splitlines():
             name, digest = line.split("\t")
             tasks[mac / name] = digest
-    if len(tasks) != 168:
+    desktop_count = len(tasks)
+    if desktop_count != 217:
         raise ValueError("Incomplete macOSWorld subset")
     for line in (interruption.HERE / "miniwob.tsv").read_text().splitlines():
         key, digest = line.split("\t")
         tasks[mini / "miniwob/html/miniwob" / (key + ".html")] = digest
-    if len(tasks) != 298:
+    if len(tasks) - desktop_count != 130:
         raise ValueError("Incomplete MiniWoB++ inventory")
     for path, digest in tasks.items():
         if interruption.sha(path) != digest:
@@ -133,7 +134,7 @@ def prepare(root):
         )
     subprocess.run([*command, audio, "--suite", "fdb"], check=True)
     print(
-        "Verified 130 browser tasks, 168 desktop tasks, 84 Cekura events, 498 action clips and 400 speech inputs."
+        f"Verified 130 browser tasks, {desktop_count} desktop tasks, 84 Cekura events, 498 action clips and 400 speech inputs."
     )
 
 

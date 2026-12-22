@@ -11,7 +11,7 @@ from acttempo import acoustic_pair, action_report, cohort, desktop_overview, pai
 # The same cohort can be rebuilt across site commits that only change the UI.
 EVIDENCE = {
     "standalone": "256ee439b13f4f302172397fcce932dc955a5eb4373964b626fa4dc51fe93c03",
-    "mac-desktop": "af9f4cd9e02fe61f16b403bd25b1539bd447129b6e70f7c773ac3eb98b697373",
+    "mac-desktop": "67a6dc2670bf1fbc04f0c0cca0d1e5dcc003d5101f5b5d368af5b74401572f99",
     "actions": "fae07405dff5a330765bf34671718489b925b617c7f92f1649d4f50b137fe4c0",
     "fdb-action": "61bba536fdd34ea34c4bf7f8976bf9c59dcfc005abad42097c816f0593488212",
     "fdb-acoustic": "403d659cd223095f9f5a625fae4557c6f75553537d04e375b9eba31215038eed",
