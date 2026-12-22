@@ -243,12 +243,31 @@ def package(source, folder, language, *, subset=False):
     if subset:
         edition = "macosworld-217"
     title = titles(edition)[language]
-    if (
-        release.profile.exists()
-        and json.loads(release.profile.read_bytes())["publication"]["title"] != title
-    ):
-        raise ValueError("Use a separate publication state for each study")
-    if not release.profile.exists():
+    if release.profile.exists():
+        profile = json.loads(release.profile.read_bytes())
+        target = profile["publication"]
+        if target["title"] != title:
+            # Only the brand suffix may change on a verified, bound edition.
+            stem, _, brand = title.rpartition(" · ")
+            receipt = json.loads(release.receipt.read_bytes()) if release.receipt.exists() else {}
+            if (
+                brand != "LiveArena"
+                or target["title"].rpartition(" · ")[0] != stem
+                or receipt.get("title") != target["title"]
+                or not target.get("site_slug")
+                or receipt["slug"] != target["site_slug"]
+                or receipt["share_url"] != target["share_url"]
+                or receipt["versionId"] != target["expected_version"]
+                or json.loads(release.attestation.read_bytes())["edition"] != edition
+                or receipt["archive_sha256"] != file_sha256(release.archive)
+            ):
+                raise ValueError("Use a separate publication state for each study")
+            release.validate_package()
+            target["title"] = title
+            with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
+                tmp.write(json.dumps(profile).encode())
+            Path(tmp.name).replace(release.profile)
+    else:
         release.profile.write_text(
             json.dumps(
                 {
@@ -311,7 +330,7 @@ def metadata(state):
     editions = set()
     for lang in ["en", "zh"]:
         p = state / lang
-        r = json.load((p / "receipt.json").open())
+        r = json.loads((p / "receipt.json").read_bytes())
         release = track(p, lang)
         release.validate_package()
         proof = json.loads(release.attestation.read_bytes())
