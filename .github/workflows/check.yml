@@ -30,11 +30,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: lexmount/acttempo-site
-          ref: 71ee24006aeaecb587e26885dc01d2e046a8ffa0
+          ref: 79cf1dd5868d246fcb43b555f9a94c7bacaeb73f
           path: .published
           persist-credentials: false
           sparse-checkout: results
-      - run: python -I scripts/reproduce.py .published "$RUNNER_TEMP/reports"
+      - run: python -I scripts/reproduce.py --baseline .published "$RUNNER_TEMP/reports"
   native:
     runs-on: macos-latest
     timeout-minutes: 10

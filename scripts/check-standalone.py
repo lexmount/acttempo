@@ -52,6 +52,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     for tool in (
         "desktop/remote.py",
+        "retry-limits.py",
         "desktop/coverage.py",
         "check-voice.py",
         "record-example.py",

@@ -117,7 +117,10 @@ async def run(browser, r, record, allow, *, live=None, page=None):
         clock=clock,
         killswitch=ks,
         config=BrainConfig(
-            max_turns=len(scripts) if live is None else 16, max_seconds=60, dry_run=False
+            max_turns=len(scripts) if live is None else 16,
+            max_seconds=60,
+            max_tokens=4096 if live is not None else 600,
+            dry_run=False,
         ),
         printer=log.append,
     )

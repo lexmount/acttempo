@@ -1061,7 +1061,7 @@ async def free(page, request):
         gate=SafetyGate(d, live=True),
         clock=clock,
         killswitch=ks,
-        config=BrainConfig(max_turns=25, max_seconds=100, dry_run=False),
+        config=BrainConfig(max_turns=25, max_seconds=100, max_tokens=4096, dry_run=False),
         printer=lambda _: None,
     )
     try:

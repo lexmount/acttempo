@@ -834,11 +834,15 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
         charts.check_charts(document, required=page.role == "home")
         (folder / page.route).write_text(html, encoding="utf-8")
 
+    from . import budget
+
+    retry_data = {}
     for page, content in zip(PAGES, pages, strict=True):
         if page.role == "home" and (action or desktop == "macosworld-1" or (profiles and not desktop)):
             from .performance import render as timing_table
 
             study_data = json.loads(raw)
+            retry_data = study_data
             if action is True:
                 from .action_report import outcomes
 
@@ -846,15 +850,25 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
             from .showcase import panel
 
             intro = panel(sample, language) if sample else ""
+            if "prior_600" in study_data:
+                intro += budget.summary(study_data, rows, t)
             content["findings"] = intro + timing_table(study_data, t) + content.get("findings", "")
         if page.role == "review" and (desktop == "macosworld-1" or action is True or (profiles and not desktop and not action)):
             from .failure_review import render
 
             study = "desktop" if desktop else "action" if action else "browser"
             content["notes"] = content.get("notes","") + render(rows, study, t)
+            if "prior_600" in retry_data:
+                content["notes"] += budget.review(retry_data, rows, t)
         emit(page, content)
     for r in rows:
-        emit(Page("case", "results", case_link(r), r["id"]), render_detail(r, t))
+        case_content = render_detail(r, t)
+        if "prior_600" in retry_data and budget.retried(retry_data, r):
+            case_content["notes"] = "<p>" + t(
+                "Freefall reached the 600-token limit without full credit. This page shows the 4,096-token rerun. The original record is in prior_600 in paired.json.",
+                "Freefall 初次触及 600 token 上限，未获满分。本页展示上限调至 4096 后的补测记录。原记录保存在 paired.json 的 prior_600 中。",
+            ) + "</p>" + case_content.get("notes", "")
+        emit(Page("case", "results", case_link(r), r["id"]), case_content)
 
 
 if __name__ == "__main__":
