@@ -9,6 +9,7 @@ from textwrap import shorten
 
 from harness.reporting import charts
 
+from .budget import BASELINES
 from .desktop_report import PRODUCTS, SOURCE, copy_for, skydive_builds, suite_info, verified_record
 from .desktop_report import detail as suite_detail
 from .paired import case_link, table, task_view
@@ -289,6 +290,12 @@ def sections(items, t, digest):
             for key, name in categories
         ),
     )
+    budget_note = ""
+    if digest == BASELINES[EDITION]:
+        budget_note = t(
+            " Freefall used its default limit of 600 output tokens per planning turn.",
+            "Freefall 每轮规划采用默认的 600 个输出 token 上限。",
+        )
     builds = skydive_builds(items)
     suites = sorted({r["edition"] for r in items if r["edition"]})
     yield dict(
@@ -298,6 +305,7 @@ def sections(items, t, digest):
             f"The English tasks come from macOSWorld revision e2ca833. Skydive build {builds} and Freefall 9f629e4 with gpt-6-luna used a Chrome control panel connected to a 1024 × 768 Mac desktop. Each trial allowed up to 105 seconds of interaction. Freefall had 100 seconds to plan, with up to 25 turns.",
             f"采用 macOSWorld e2ca833 版英文任务。Skydive {builds} 与 Freefall 9f629e4（gpt-6-luna）通过 Chrome 面板操作 1024 × 768 的 Mac 桌面。每次交互最长 105 秒，Freefall 最多规划 100 秒、执行 25 轮。",
         )
+        + budget_note
         + "</p>",
         notes=table(
             [t("Study", "任务组"), t("Scoring and setup", "评分与环境")],
