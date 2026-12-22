@@ -1,5 +1,12 @@
 # ActTempo review guide
 
+Write PR comments in English by default. This covers preliminary reviews
+(including LexReview), independent maintainer verdicts, inline findings,
+follow-up reviews, corrections and author replies. Use another language only
+when the target branch explicitly requires it for review discussions. The
+language of a PR, earlier comments or a private conversation does not set
+this policy. Preserve quotations, identifiers and commands verbatim.
+
 Apply [AGENTS.md](../../AGENTS.md) and [the track definitions](../../TRACKS.md). For a changed trial or grader, can the checked-in command reproduce the result on the intended inputs? Check interrupted trials, resume behavior and the distinction between offline replay and live measurements.
 
 ## How should findings be selected?
