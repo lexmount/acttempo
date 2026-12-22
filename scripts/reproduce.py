@@ -6,7 +6,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from livearena import acoustic_pair, action_report, budget, cohort, desktop_overview, paired
+from livestage import acoustic_pair, action_report, budget, cohort, desktop_overview, paired
 
 # The same cohort can be rebuilt across site commits that only change the UI.
 EVIDENCE = {
@@ -62,7 +62,7 @@ def reproduce(site, output, *, baseline=False):
             source = site / "results" / (name + ".json")
             raw = source.read_bytes()
             if hashlib.sha256(raw).hexdigest() != expected:
-                raise ValueError(f"Different study at {source}. Check the livearena-site revision.")
+                raise ValueError(f"Different study at {source}. Check the livestage-site revision.")
             summary[name] = dict(sha256=expected, **totals(name, json.loads(raw)))
             print(name, summary[name], flush=True)
         for name in summary:

@@ -7,7 +7,7 @@ trap 'rm -rf "$work"' EXIT
 cd "$work"
 mkdir -p Tone.app/Contents/MacOS
 cat >Tone.app/Contents/Info.plist <<'PL'
-<plist version="1.0"><dict><key>CFBundleExecutable</key><string>Tone</string><key>CFBundleIdentifier</key><string>io.lexmount.livearena.control</string><key>CFBundlePackageType</key><string>APPL</string><key>LSUIElement</key><true/></dict></plist>
+<plist version="1.0"><dict><key>CFBundleExecutable</key><string>Tone</string><key>CFBundleIdentifier</key><string>io.lexmount.livestage.control</string><key>CFBundlePackageType</key><string>APPL</string><key>LSUIElement</key><true/></dict></plist>
 PL
 cat >tone.swift <<'SW'
 import AppKit
@@ -29,7 +29,7 @@ Timer.scheduledTimer(withTimeInterval:3,repeats:false){_ in player.scheduleBuffe
 Timer.scheduledTimer(withTimeInterval:9,repeats:false){_ in app.terminate(nil)}
 app.run()
 SW
-sed 's/com.openai.sky.dive/io.lexmount.livearena.control/' "$src" >meter.swift
+sed 's/com.openai.sky.dive/io.lexmount.livestage.control/' "$src" >meter.swift
 swiftc tone.swift -o Tone.app/Contents/MacOS/Tone
 swiftc meter.swift -o meter
 open -g Tone.app

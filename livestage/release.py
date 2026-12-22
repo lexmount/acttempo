@@ -17,12 +17,12 @@ from harness.record_io import file_sha256
 from harness.reporting.publication import PublicationClient, package_archive
 from harness.reporting.publish import BoundTrack, publish
 
-from livearena.paired import build
+from livestage.paired import build
 
 BASE = "https://yours.lexmount.cn/artifact-site"
 TITLES = {
-    "en": "Skydive and Freefall on 130 browser tasks · LiveArena",
-    "zh": "Skydive 与 Freefall 的 130 道浏览器任务对比 · LiveArena",
+    "en": "Skydive and Freefall on 130 browser tasks · LiveStage",
+    "zh": "Skydive 与 Freefall 的 130 道浏览器任务对比 · LiveStage",
 }
 
 
@@ -63,20 +63,20 @@ class YoursClient(PublicationClient):
 
 
 ACTION_TITLES = {
-    "en": "When should a computer agent stop clicking? · LiveArena",
-    "zh": "用户开口时，电脑代理该不该停手？ · LiveArena",
+    "en": "When should a computer agent stop clicking? · LiveStage",
+    "zh": "用户开口时，电脑代理该不该停手？ · LiveStage",
 }
 
 
 DESKTOP_TITLES = {
-    "en": "Skydive and Freefall on 12 macOSWorld navigation tasks · LiveArena",
-    "zh": "Skydive 与 Freefall 的 12 道 macOSWorld 导航题对比 · LiveArena",
+    "en": "Skydive and Freefall on 12 macOSWorld navigation tasks · LiveStage",
+    "zh": "Skydive 与 Freefall 的 12 道 macOSWorld 导航题对比 · LiveStage",
 }
 
 
 SETTINGS_TITLES = {
-    "en": "Changing system settings on a remote Mac · LiveArena",
-    "zh": "远程 Mac 系统设置任务对比 · LiveArena",
+    "en": "Changing system settings on a remote Mac · LiveStage",
+    "zh": "远程 Mac 系统设置任务对比 · LiveStage",
 }
 
 
@@ -84,74 +84,74 @@ def titles(edition):
     return {
         "action-1": ACTION_TITLES,
         "fdb-acoustic-1": {
-            "en": "Measuring speech interruption on Full-Duplex-Bench · LiveArena",
-            "zh": "Full-Duplex-Bench 语音打断与停声延迟 · LiveArena",
+            "en": "Measuring speech interruption on Full-Duplex-Bench · LiveStage",
+            "zh": "Full-Duplex-Bench 语音打断与停声延迟 · LiveStage",
         },
         "fdb-action-1": {
-            "en": "When agents stop clicking on Full-Duplex-Bench · LiveArena",
-            "zh": "Full-Duplex-Bench 操作打断评测 · LiveArena",
+            "en": "When agents stop clicking on Full-Duplex-Bench · LiveStage",
+            "zh": "Full-Duplex-Bench 操作打断评测 · LiveStage",
         },
         "macosworld-217": {
-            "en": "Skydive and Freefall on 217 of 231 macOSWorld tasks · LiveArena",
+            "en": "Skydive and Freefall on 217 of 231 macOSWorld tasks · LiveStage",
             "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · 共同实测 217/231 题",
         },
         "macosworld-1": {
-            "en": "Skydive and Freefall on macOSWorld · LiveArena",
-            "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · LiveArena",
+            "en": "Skydive and Freefall on macOSWorld · LiveStage",
+            "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · LiveStage",
         },
         "navigation-1": DESKTOP_TITLES,
         "settings-1": SETTINGS_TITLES,
-        "signin-1": {"en":"Signing in to a Mac · LiveArena","zh":"登录 Mac · LiveArena"},
-        "handoff-1": {"en":"Music and Notes · LiveArena","zh":"音乐与备忘录 · LiveArena"},
-        "feeds-1": {"en":"Finding a stock or adding a city · LiveArena","zh":"查看股票与添加城市 · LiveArena"},
-        "web-1": {"en":"From a web page to a Mac app · LiveArena","zh":"从网页到 Mac 应用 · LiveArena"},
-        "sharing-1": {"en":"Sharing files, contacts and a Mac · LiveArena","zh":"共享文件、联系人和 Mac · LiveArena"},
-        "authoring-1": {"en":"Writing AppleScripts and Automator workflows · LiveArena","zh":"编写 AppleScript 脚本和自动操作工作流程 · LiveArena"},
-        "cold-1": {"en":"Disk images, widgets and Freeform · LiveArena","zh":"磁盘映像、小组件和无边记 · LiveArena"},
-        "assets-1": {"en":"Copying notes, resizing an image and recording the screen · LiveArena","zh":"复制便笺、调整图片和录制屏幕 · LiveArena"},
-        "lookup-1": {"en":"Finding files and settings on a Mac · LiveArena","zh":"在 Mac 上查找文件和设置 · LiveArena"},
-        "dialogs-1": {"en":"Can a Mac agent stay on task when a dialog appears? · LiveArena","zh":"面对弹窗，桌面代理还能完成原任务吗？ · LiveArena"},
-        "transfers-1": {"en":"Moving information between Mac apps · LiveArena","zh":"在 Mac 应用间传递信息 · LiveArena"},
-        "quicktime-1": {"en":"Playing and editing video on a Mac · LiveArena","zh":"在 Mac 上播放和编辑视频 · LiveArena"},
+        "signin-1": {"en":"Signing in to a Mac · LiveStage","zh":"登录 Mac · LiveStage"},
+        "handoff-1": {"en":"Music and Notes · LiveStage","zh":"音乐与备忘录 · LiveStage"},
+        "feeds-1": {"en":"Finding a stock or adding a city · LiveStage","zh":"查看股票与添加城市 · LiveStage"},
+        "web-1": {"en":"From a web page to a Mac app · LiveStage","zh":"从网页到 Mac 应用 · LiveStage"},
+        "sharing-1": {"en":"Sharing files, contacts and a Mac · LiveStage","zh":"共享文件、联系人和 Mac · LiveStage"},
+        "authoring-1": {"en":"Writing AppleScripts and Automator workflows · LiveStage","zh":"编写 AppleScript 脚本和自动操作工作流程 · LiveStage"},
+        "cold-1": {"en":"Disk images, widgets and Freeform · LiveStage","zh":"磁盘映像、小组件和无边记 · LiveStage"},
+        "assets-1": {"en":"Copying notes, resizing an image and recording the screen · LiveStage","zh":"复制便笺、调整图片和录制屏幕 · LiveStage"},
+        "lookup-1": {"en":"Finding files and settings on a Mac · LiveStage","zh":"在 Mac 上查找文件和设置 · LiveStage"},
+        "dialogs-1": {"en":"Can a Mac agent stay on task when a dialog appears? · LiveStage","zh":"面对弹窗，桌面代理还能完成原任务吗？ · LiveStage"},
+        "transfers-1": {"en":"Moving information between Mac apps · LiveStage","zh":"在 Mac 应用间传递信息 · LiveStage"},
+        "quicktime-1": {"en":"Playing and editing video on a Mac · LiveStage","zh":"在 Mac 上播放和编辑视频 · LiveStage"},
         "finder-1": {
-            "en": "Managing files in Finder · LiveArena",
-            "zh": "用访达管理文件 · LiveArena",
+            "en": "Managing files in Finder · LiveStage",
+            "zh": "用访达管理文件 · LiveStage",
         },
         "notebooks-1": {
-            "en": "Editing tables, lists and existing notes on a Mac · LiveArena",
-            "zh": "在 Mac 上编辑表格、清单和已有备忘录 · LiveArena",
+            "en": "Editing tables, lists and existing notes on a Mac · LiveStage",
+            "zh": "在 Mac 上编辑表格、清单和已有备忘录 · LiveStage",
         },
         "calculator-1": {
-            "en": "Six calculations in the Mac Calculator · LiveArena",
-            "zh": "用 Mac 计算器完成六道题 · LiveArena",
+            "en": "Six calculations in the Mac Calculator · LiveStage",
+            "zh": "用 Mac 计算器完成六道题 · LiveStage",
         },
         "dock-1": {
-            "en": "Rearranging apps in the Mac Dock · LiveArena",
-            "zh": "调整 Mac 程序坞里的应用 · LiveArena",
+            "en": "Rearranging apps in the Mac Dock · LiveStage",
+            "zh": "调整 Mac 程序坞里的应用 · LiveStage",
         },
         "editor-1": {
-            "en": "Changing the default language and tab width in Script Editor · LiveArena",
-            "zh": "更改脚本编辑器的默认语言和制表符宽度 · LiveArena",
+            "en": "Changing the default language and tab width in Script Editor · LiveStage",
+            "zh": "更改脚本编辑器的默认语言和制表符宽度 · LiveStage",
         },
         "music-1": {
-            "en": "Adjusting playback and managing playlists in Apple Music · LiveArena",
-            "zh": "在 Apple Music 里调整播放设置和管理播放列表 · LiveArena",
+            "en": "Adjusting playback and managing playlists in Apple Music · LiveStage",
+            "zh": "在 Apple Music 里调整播放设置和管理播放列表 · LiveStage",
         },
         "notes-1": {
-            "en": "Writing and formatting notes on a Mac · LiveArena",
-            "zh": "在 Mac 上创建备忘录并排版 · LiveArena",
+            "en": "Writing and formatting notes on a Mac · LiveStage",
+            "zh": "在 Mac 上创建备忘录并排版 · LiveStage",
         },
         "contacts-1": {
-            "en": "Managing contacts and lists on a Mac · LiveArena",
-            "zh": "Mac 通讯录任务对比 · LiveArena",
+            "en": "Managing contacts and lists on a Mac · LiveStage",
+            "zh": "Mac 通讯录任务对比 · LiveStage",
         },
         "reminders-1": {
-            "en": "Managing reminders on a Mac · LiveArena",
-            "zh": "Mac 提醒事项任务对比 · LiveArena",
+            "en": "Managing reminders on a Mac · LiveStage",
+            "zh": "Mac 提醒事项任务对比 · LiveStage",
         },
         "chess-1": {
-            "en": "Setting up a game in Apple Chess · LiveArena",
-            "zh": "Mac 国际象棋对局设置任务对比 · LiveArena",
+            "en": "Setting up a game in Apple Chess · LiveStage",
+            "zh": "Mac 国际象棋对局设置任务对比 · LiveStage",
         },
     }.get(edition, TITLES)
 
@@ -185,7 +185,7 @@ def track(folder, language):
             raise ValueError("Unexpected public report")
 
     return BoundTrack(
-        label="LiveArena",
+        label="LiveStage",
         default_title=title,
         archive=archive,
         attestation=proof,
@@ -194,14 +194,14 @@ def track(folder, language):
         operation_journal=folder / "operation.json",
         binding_journal=folder / "binding.json",
         inputs=(proof, profile),
-        operation_prefix="livearena-",
-        operation_schema="livearena_operation/1",
-        binding_schema="livearena_binding/1",
+        operation_prefix="livestage-",
+        operation_schema="livestage_operation/1",
+        binding_schema="livestage_binding/1",
         version_field="versionId",
-        client=YoursClient("LiveArena/1", return_http_errors=True),
-        public_client=YoursClient("LiveArena/1", timeout=60),
-        upload_boundary="----livearena",
-        upload_filename="livearena.zip",
+        client=YoursClient("LiveStage/1", return_http_errors=True),
+        public_client=YoursClient("LiveStage/1", timeout=60),
+        upload_boundary="----livestage",
+        upload_filename="livestage.zip",
         validate_package=validate,
         check_preview=preview,
         receipt_required=True,
@@ -210,7 +210,7 @@ def track(folder, language):
 
 
 def installed_notice(name):
-    metadata = distribution("livearena")
+    metadata = distribution("livestage")
     return metadata.read_text("licenses/" + name) or metadata.read_text(name)
 
 
@@ -251,7 +251,7 @@ def package(source, folder, language, *, subset=False):
             stem, _, brand = title.rpartition(" · ")
             receipt = json.loads(release.receipt.read_bytes()) if release.receipt.exists() else {}
             if (
-                brand != "LiveArena"
+                brand != "LiveStage"
                 or target["title"].rpartition(" · ")[0] != stem
                 or receipt.get("title") != target["title"]
                 or not target.get("site_slug")
@@ -293,7 +293,7 @@ def package(source, folder, language, *, subset=False):
             else:
                 text = installed_notice(name)
             if not text:
-                raise ValueError(f"Missing LiveArena {name}")
+                raise ValueError(f"Missing LiveStage {name}")
             (root / (name + ".txt")).write_text(text)
 
         def check():

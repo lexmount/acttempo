@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock
 
-from livearena.showcase import MEDIA, export, panel
+from livestage.showcase import MEDIA, export, panel
 
 
 class Showcase(unittest.TestCase):

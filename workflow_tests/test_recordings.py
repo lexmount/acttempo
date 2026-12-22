@@ -1,8 +1,8 @@
 import unittest
 
-from livearena.acoustic_pair import app_levels
-from livearena.callers import callers
-from livearena.recordings import delivery
+from livestage.acoustic_pair import app_levels
+from livestage.callers import callers
+from livestage.recordings import delivery
 
 
 class RecordingTests(unittest.TestCase):

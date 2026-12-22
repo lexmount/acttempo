@@ -46,7 +46,7 @@ class ReproductionTests(unittest.TestCase):
                 tools["download"]("invalid:", dest, selected)
 
     def test_live_desktop_profiles_can_be_scored(self):
-        from livearena.desktop_report import suite_info
+        from livestage.desktop_report import suite_info
 
         runner = runpy.run_path(str(SCRIPTS / "desktop/remote.py"))
         for inventory in (SCRIPTS / "desktop").glob("*.tsv"):

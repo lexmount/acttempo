@@ -184,7 +184,7 @@ def sections(rows, t, digest, profiles):
         for label, g in zip(labels, groups, strict=True)
     )
     yield {
-        "lead": "<small>LiveArena by Lexmount　/　MINIWOB++　/　CHROME</small><h1>"
+        "lead": "<small>LiveStage by Lexmount　/　MINIWOB++　/　CHROME</small><h1>"
         + t(
             "Skydive and Freefall on 130 browser tasks",
             "Skydive 与 Freefall 的 130 道浏览器任务对比",
@@ -295,8 +295,8 @@ def sections(rows, t, digest, profiles):
         + t("Rebuild the report", "复算报告")
         + '</h1><a href="paired.json">paired.json</a> · SHA-256<br>'
         + digest
-        + "<pre>sh scripts/setup-standalone.sh\n.venv/controller/bin/python -I -m livearena.paired paired.json report</pre>",
-        "notes": '<a href="https://github.com/lexmount/livearena">LiveArena</a> · <a href="https://github.com/lexmount/livearena/releases/tag/miniwob-inputs-v1">WAV</a>',
+        + "<pre>sh scripts/setup-standalone.sh\n.venv/controller/bin/python -I -m livestage.paired paired.json report</pre>",
+        "notes": '<a href="https://github.com/lexmount/livestage">LiveStage</a> · <a href="https://github.com/lexmount/livestage/releases/tag/miniwob-inputs-v1">WAV</a>',
     }
     yield {
         "history": "<h1>"

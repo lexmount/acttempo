@@ -8,11 +8,11 @@ import tempfile
 from pathlib import Path
 from zipfile import ZipFile
 
-from livearena import interruption, playback
+from livestage import interruption, playback
 
 HERE = Path(__file__).resolve().parent
 HF = "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench/resolve/800e9b2d5493880fdd9e3396e9586344ed707ea8"
-WOB = "https://github.com/lexmount/livearena/releases/download/miniwob-inputs-v1/LiveArena-inputs.zip"
+WOB = "https://github.com/lexmount/livestage/releases/download/miniwob-inputs-v1/LiveStage-inputs.zip"
 
 
 def checkout(path, repo, commit):

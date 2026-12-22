@@ -201,8 +201,8 @@ def run(args, cancelled=lambda: False):
     sky = args.product == "skydive"
     profile, revision, history = versions(args.product, args.suite, build=FDB_BUILD)
     env = {"HOME": str(Path.home()), "PATH": os.defpath}
-    if sky and os.getenv("LIVEARENA_FOREGROUND") == "1":
-        env["LIVEARENA_FOREGROUND"] = "1"
+    if sky and os.getenv("LIVESTAGE_FOREGROUND") == "1":
+        env["LIVESTAGE_FOREGROUND"] = "1"
     args.output.mkdir(exist_ok=True, parents=True)
     with (
         (args.output / (args.product + ".lock")).open("a") as lock,
@@ -230,7 +230,7 @@ def run(args, cancelled=lambda: False):
             with tempfile.TemporaryDirectory() as cwd:
                 try:
                     raw = subprocess.check_output(
-                        [args.worker.absolute(), "-I", "-m", "livearena.action_live"],
+                        [args.worker.absolute(), "-I", "-m", "livestage.action_live"],
                         input=json.dumps(
                             [revision, key, args.audio.absolute(), launcher, args.suite],
                             default=str,

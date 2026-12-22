@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from livearena import release as pub
+from livestage import release as pub
 from workflow_tests.test_paired import example
 
 
@@ -43,7 +43,7 @@ class TestRelease(unittest.TestCase):
                 folder.mkdir()
                 title = pub.TITLES[lang]
                 binding = dict(site_slug=lang, share_url=f"{pub.BASE}/v/{lang}", expected_version="ver_1")
-                for old in ("Another study · Example", title.replace("LiveArena", "Example")):
+                for old in ("Another study · Example", title.replace("LiveStage", "Example")):
                     target = dict(base_url=pub.BASE, title=old, visibility="public", **binding)
                     profile = folder / "profile.json"
                     profile.write_text(json.dumps(dict(language=lang, publication=target)))
@@ -80,7 +80,7 @@ class TestRelease(unittest.TestCase):
 class WheelMetadata(unittest.TestCase):
     def test_read_notice_from_both_wheel_layouts(self):
 
-        with patch("livearena.release.distribution") as dist:
+        with patch("livestage.release.distribution") as dist:
             for filename in ("licenses/NOTICE", "NOTICE"):
                 dist.return_value.read_text.side_effect = {filename: "terms"}.get
                 self.assertEqual(pub.installed_notice("NOTICE"), "terms")

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
-from livearena.desktop_report import pair
+from livestage.desktop_report import pair
 
 DESKTOP = Path(__file__).resolve().parents[1] / "scripts" / "desktop"
 REMOTE = runpy.run_path(str(DESKTOP / "remote.py"))

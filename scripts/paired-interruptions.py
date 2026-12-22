@@ -72,9 +72,9 @@ if __name__ == "__main__":
     python = [sys.executable, "-I"]
     clean = dict(HOME=str(Path.home()), PATH=os.defpath)
     sky_env = clean.copy()
-    if os.getenv("LIVEARENA_FOREGROUND") == "1":
-        sky_env["LIVEARENA_FOREGROUND"] = "1"
-    live = python + ["-m", "livearena.interruption", audio, output]
+    if os.getenv("LIVESTAGE_FOREGROUND") == "1":
+        sky_env["LIVESTAGE_FOREGROUND"] = "1"
+    live = python + ["-m", "livestage.interruption", audio, output]
     raise SystemExit(
         supervise(
             [
@@ -93,7 +93,7 @@ if __name__ == "__main__":
                         python
                         + [
                             "-m",
-                            "livearena.action_report",
+                            "livestage.action_report",
                             output,
                             Path(output) / "paired.json",
                             *options,

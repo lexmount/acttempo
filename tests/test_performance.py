@@ -1,6 +1,6 @@
 import unittest
 
-from livearena.performance import distribution, timings
+from livestage.performance import distribution, timings
 
 
 class Performance(unittest.TestCase):

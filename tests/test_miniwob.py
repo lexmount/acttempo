@@ -1,6 +1,6 @@
 import unittest
 
-from livearena.miniwob import browser_key, plan, simulation_confirm
+from livestage.miniwob import browser_key, plan, simulation_confirm
 
 
 class TestReplay(unittest.TestCase):

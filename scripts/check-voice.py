@@ -15,8 +15,8 @@ import time
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
-from livearena.callers import callers
-from livearena.playback import inventory
+from livestage.callers import callers
+from livestage.playback import inventory
 
 HERE = Path(__file__).resolve().parent
 SUITE = "user_interruption"
@@ -87,8 +87,8 @@ async def probe(path, launcher, monitor):
     import sounddevice as sd
     from playwright.async_api import async_playwright
 
-    from livearena.browser_live import audio_device
-    from livearena.worker import require_vm
+    from livestage.browser_live import audio_device
+    from livestage.worker import require_vm
 
     def command(action):
         return subprocess.check_output([launcher, action], text=True, timeout=18).strip()
@@ -237,9 +237,9 @@ def main():
     args = p.parse_args()
     from harness.record_io import canonical_json_sha256, file_sha256
 
-    from livearena import __file__ as package
-    from livearena.batch import replay
-    from livearena.worker import device_lock
+    from livestage import __file__ as package
+    from livestage.batch import replay
+    from livestage.worker import device_lock
 
     keys = list(callers()) if args.cekura else select_clips(args.all, args.interruptions)
     inputs = {key.replace("/", "-"): input_path(args.audio, key) for key in keys}
@@ -253,8 +253,8 @@ def main():
         p.error("Live capture needs --worker")
     sources = [Path(package).with_name("Launcher.swift"), HERE / "measure-output.swift"]
     env = {"HOME": str(Path.home()), "PATH": os.defpath}
-    if os.getenv("LIVEARENA_FOREGROUND") == "1":
-        env["LIVEARENA_FOREGROUND"] = "1"
+    if os.getenv("LIVESTAGE_FOREGROUND") == "1":
+        env["LIVESTAGE_FOREGROUND"] = "1"
     with nullcontext() if args.offline else device_lock(), tempfile.TemporaryDirectory() as tmp:
         launcher, monitor = [Path(tmp) / k for k in ("launcher", "monitor")]
         if not args.offline:

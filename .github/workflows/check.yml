@@ -25,11 +25,11 @@ jobs:
       - run: python -m pip install -r workflow.txt
       - run: python -m unittest discover -s workflow_tests -v
       - run: python -m pip install --no-deps .
-      - run: python -I -m livearena --help
+      - run: python -I -m livestage --help
       - run: python -I scripts/check-standalone.py
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: lexmount/livearena-site
+          repository: lexmount/livestage-site
           ref: 79cf1dd5868d246fcb43b555f9a94c7bacaeb73f
           path: .published
           persist-credentials: false
@@ -44,8 +44,8 @@ jobs:
           persist-credentials: false
       - run: swiftc scripts/desktop/Guest.swift -o "$RUNNER_TEMP/guest"
       - run: sh -n scripts/desktop/ssh.sh && sh -n scripts/desktop/run.sh
-      - run: swiftc livearena/Launcher.swift -o "$RUNNER_TEMP/launcher"
-      - run: swiftc livearena/Voice.swift -o "$RUNNER_TEMP/player"
+      - run: swiftc livestage/Launcher.swift -o "$RUNNER_TEMP/launcher"
+      - run: swiftc livestage/Voice.swift -o "$RUNNER_TEMP/player"
       - run: swiftc scripts/measure-output.swift -o "$RUNNER_TEMP/activity"
       - run: swiftc scripts/clear-blank.swift -o "$RUNNER_TEMP/recover"
       - run: sh -n scripts/setup-standalone.sh && sh -n scripts/run-paired.sh

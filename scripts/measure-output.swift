@@ -49,7 +49,7 @@ func measure(_ seconds: Int) async throws {
   config.height = 8
   config.minimumFrameInterval = CMTime(value: 1, timescale: 1)
   let meter = Meter()
-  let queue = DispatchQueue(label: "livearena.audio")
+  let queue = DispatchQueue(label: "livestage.audio")
   let stream = SCStream(filter: filter, configuration: config, delegate: meter)
   try stream.addStreamOutput(meter, type: .audio, sampleHandlerQueue: queue)
   try await stream.startCapture()

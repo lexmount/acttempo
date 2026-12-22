@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from livearena.batch import replay
+from livestage.batch import replay
 
 
 class DisconnectTest(unittest.TestCase):
@@ -54,7 +54,7 @@ class DisconnectTest(unittest.TestCase):
             patch("asyncio.sleep", lambda _: sleep(0)),
             tempfile.TemporaryDirectory() as tmp,
         ):
-            from livearena.cekura import call
+            from livestage.cekura import call
 
             path = Path(tmp) / "input.flac"
             path.touch()
