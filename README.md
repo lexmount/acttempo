@@ -24,7 +24,6 @@ scoring code and five example recordings. `workflow.txt` pins Webstone. No accou
 
 ```sh
 git clone https://github.com/lexmount/acttempo-site.git ../acttempo-site
-git -C ../acttempo-site checkout --detach 71ee24006aeaecb587e26885dc01d2e046a8ffa0
 uv venv --python 3.13 .venv/controller
 uv pip install --python .venv/controller/bin/python -r workflow.txt .
 .venv/controller/bin/python -I scripts/reproduce.py ../acttempo-site ../reports
@@ -40,6 +39,36 @@ Each product has 1,459 trials. The desktop study covers 217 of the 231 English
 tasks. The audio study uses published acoustic observations and trace hashes.
 It measures output detection separately from verified stops. A null stop rate
 means no speech was detected. The five videos show separate example runs.
+
+### Recheck Freefall output limits
+
+Freefall 9f629e4 defaults to 600 output tokens per planning turn. The desktop and
+MiniWoB++ adapters now request 4,096. The three real-time voice studies use a
+separate backend. Their scores did not change.
+
+The updated comparison replaces 58 failed Mac trials and two spoken browser
+trials. One Mac task earned full credit before the response was cut short, so
+its grade stands. Each updated JSON file keeps the original records in
+`prior_600`. To rebuild the earlier reports, check out site commit
+`79cf1dd5868d246fcb43b555f9a94c7bacaeb73f` in a separate directory and pass
+`--baseline` to `scripts/reproduce.py`.
+
+To rerun just these trials, complete the live setup below, set `OPENAI_API_KEY`
+and configure the [Tart guest](scripts/desktop/README.md) with the office apps
+and Xcode. Run the commands one at a time from the ActTempo checkout.
+
+```sh
+py=.venv/controller/bin/python
+"$py" -I scripts/retry-limits.py standalone ../acttempo-site ../recheck \
+  --checkout ../inputs/miniwob-plusplus --audio ../inputs/wob
+"$py" -I scripts/retry-limits.py mac-desktop ../acttempo-site ../recheck \
+  --checkout ../inputs/macosworld --ssh scripts/desktop/ssh.sh
+```
+
+Use a new output directory for a new experiment. Repeat the same command to
+resume missing trials. Use `--collect` in place of the checkout and device
+options to assemble saved results offline. The runner keeps failures and
+verifies the original cohort before producing a comparison.
 
 ### Prepare a new live run
 

@@ -47,8 +47,8 @@ def render(rows, study, t):
     title = t("Where trials lost credit", "未获满分的原因")
     if study == "desktop":
         note = t(
-            "The remote display supplied screenshots without a native focus report or an operator to approve prompts. The second row removes a task for both agents if either session ended with unknown focus or a missing confirmation. A denial without a recorded reason stays in the sample. Freefall’s default planning budget is 600 tokens per turn. Exit codes describe how a session ended, not why every action failed.",
-            "远程窗口只传递截图，没有传递原生控件焦点，也没有人批准确认请求。若任一方因焦点未知或缺少确认而停止，第二行就对双方一起剔除该题。只记录了拒绝、没有具体原因的题仍保留。Freefall 默认每轮最多生成 600 个 token。结束状态只能说明会话如何结束。",
+            "The remote display supplied screenshots without a native focus report or an operator to approve prompts. The second row removes a task for both agents if either session ended with unknown focus or a missing confirmation. A denial without a recorded reason stays in the sample. Exit codes describe how a session ended, not why every action failed.",
+            "远程窗口只传递截图，没有传递原生控件焦点，也没有人批准确认请求。若任一方因焦点未知或缺少确认而停止，第二行就对双方一起剔除该题。只记录了拒绝、没有具体原因的题仍保留。结束状态只能说明会话如何结束。",
         )
         label = t("Without unresolved confirmations", "排除未解决的确认请求")
     elif study == "action":

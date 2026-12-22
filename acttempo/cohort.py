@@ -31,6 +31,10 @@ def check_grade(r):
 
 
 def pair(study):
+    if "prior_600" in study:
+        from .budget import baseline
+
+        baseline(study)
     prompts = recordings()
     profiles = study["profiles"]
     revisions = study["revisions"]

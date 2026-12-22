@@ -184,5 +184,67 @@
       0,
       0
     ]
+  },
+  "481638fd336f2f302b9eced21476a40c6bc6e6bef1c2c967e90f4e95db1959e6": {
+    "task": "ascending-numbers",
+    "file": "miniwob.mp4",
+    "sha256": "6532abfeddcf48e441e598691cd4af36cc024983528751671412438e2e05387d",
+    "bytes": 121570,
+    "kind": "paired",
+    "en": [
+      "Can the agent click the numbers in order?",
+      "Both agents hear the same instruction. Watch which number disappears first and check the reward on each side.",
+      "Neither completed the sequence in this recording. Skydive earned partial credit (0.2). Freefall’s first click ended the task (−1)."
+    ],
+    "zh": [
+      "能按从小到大的顺序点击数字吗？",
+      "两边听到同一条指令。看哪个数字先消失，再看页面给出的分数。",
+      "这次两边都没点完。Skydive 得了 0.2 分，Freefall 第一次点击后任务结束，得分为 −1。"
+    ],
+    "recordings": {
+      "skydive": {
+        "screen.webm": "b6006467b53fe535be6d2e3e99783de594f9565a9fdf90e987c52a3701637c56",
+        "audio.wav": "3d1192b324a4f816b1367f4cc514610ae9810677bfad5445976d9a8e0df878f8"
+      },
+      "freefall": {
+        "screen.webm": "77a04327fb6f6d6d55e5ec1e1dfcb9bece62715029853b3db2c895e45e0f6d36",
+        "audio.wav": "47ace83ceecf09c985abf5e5859dd7fb1b8ed4915a87cb3ce34ce9c81da4879e"
+      }
+    },
+    "videoLeadMs": [
+      0,
+      0
+    ]
+  },
+  "0c6ed53177b46d28f85edc0906c4ff05eb1af69dd6e884572e5897be856a1d6a": {
+    "task": "259bcb80-aa2b-8291-1d11-6ff4ae36f8cb",
+    "file": "macosworld.mp4",
+    "sha256": "c2f10a7aced40445875a34f78744012dbfd853a69c79604e7b2a9ec3fd0a8ecf",
+    "bytes": 842502,
+    "kind": "paired",
+    "en": [
+      "Calculate 160 × 9 on a Mac",
+      "Skydive sends the expression through the remote text field. Freefall clicks the calculator keys.",
+      "Both reached 1440. This silent recording shows the remote desktop each agent saw."
+    ],
+    "zh": [
+      "用 Mac 计算 160 × 9",
+      "Skydive 通过远程输入框发送算式，Freefall 逐个点击计算器按键。",
+      "两边都算出了 1440。画面是选手实际看到的远程桌面，这道题运行时没有声音。"
+    ],
+    "recordings": {
+      "skydive": {
+        "screen.webm": "fc952a2bfb2c2e26520c0782bacb99a2883d3d8b17710e5a5457338a9d08e56a",
+        "audio.wav": "e8fce8f3565ed262daf7d8807c50f44289723b62e036af20b2a72f2be7d05945"
+      },
+      "freefall": {
+        "screen.webm": "755a233cf5dd18e52b71bafce9ebf0d4258068289282dd8ae5ee5e08150ff42d",
+        "audio.wav": "9613f881560c42071fdafd64c8329c4807212b2e3540c7eacc2aeee587cba426"
+      }
+    },
+    "videoLeadMs": [
+      0,
+      0
+    ]
   }
 }
