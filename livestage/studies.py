@@ -14,6 +14,7 @@ from . import (
     cohort_report,
     desktop_overview,
     desktop_report,
+    games,
     paired,
     performance,
 )
@@ -31,6 +32,7 @@ class Adapter:
 
 
 ADAPTERS = {
+    "games": Adapter("games", games, games.read, ("Seed 1", "局面编号 1"), timing=False),
     "legacy": Adapter("computer-use", paired, paired.validate, ("Legacy", "早期版"), timing=False),
     "browser": Adapter(
         "computer-use", cohort_report, cohort.pair, ("Standalone", "独立运行版"), "browser"
@@ -81,6 +83,9 @@ class Study:
     def samples(self):
         for row in self.rows:
             group = row["arm"]
+            if self.kind == "games":
+                yield dict(group=group, skydive=row["passed"])
+                continue
             if self.kind == "playback":
                 yield dict(
                     group=acoustic_pair.label(row).replace(".", "_"),
@@ -102,6 +107,7 @@ class Study:
     def snapshot(self):
         return dict(
             edition=self.edition,
+            **({"points": {"skydive": games.points(self.rows)}} if self.kind == "games" else {}),
             sha256=self.digest,
             benchmark=self.spec["benchmark"],
             samples=list(self.samples()),

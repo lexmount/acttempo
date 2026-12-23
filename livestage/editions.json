@@ -1,4 +1,15 @@
 {
+  "game-bench-1": {
+    "kind": "games",
+    "suite": "Game Bench",
+    "benchmark": "game-bench",
+    "key": "game-bench",
+    "summary": "Game Bench official run on the Chinese page, seed 1. The app build was not disclosed.",
+    "titles": {
+      "en": "Skydive on 50 timed browser games",
+      "zh": "Skydive 挑战 50 款限时网页游戏"
+    }
+  },
   "legacy": {
     "kind": "legacy",
     "suite": "MiniWoB++",
