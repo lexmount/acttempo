@@ -198,11 +198,37 @@ def sections(items, t, digest):
     groups = [[r for r in items if r["arm"] == s] for s in SUITES]
     sky, free = [sum(r[k] for r in items) for k in ("sky_active", "free_active")]
     matched = sum(r["status"] == "matched" for r in items)
-    headline = t("How quickly did playback stop?", "用户插话后，多久能听到回应停下来？")
+    headline = t("How quickly did the agent stop speaking?", "用户插话后，代理多久停止说话？")
     explanation = t(
-        f"Freefall stopped in sync with an interruption signal on {matched}/400 clips ({matched/400:.1%}). Skydive produced detectable sound on {sky} of 400 clips. Its stop latency could not be estimated.",
-        f"Freefall 有 {matched}/400 次停声与打断信号吻合（{matched/400:.1%}）。Skydive 在 400 条录音中有 {sky} 条检测到输出声音，无法估算停声延迟。",
+        "The action test checks whether the agent changes what it clicks. Here we listen for a spoken reply already in progress when the user cuts in.",
+        "操作打断看代理听到插话后会不会改点红色。这里测的是语音停声，用户插话时，代理得正在说话，才能算出它多久停下来。",
     )
+    if not sky:
+        explanation += t(
+            " We detected no Skydive speech in 400 clips, so there was no stop to time.",
+            "Skydive 的 400 条录音均未检出语音，因此没有可测的停声时间。",
+        )
+    stops = [r["stop_ms"] for r in items if r["status"] == "matched"]
+    overlap = sum(r["status"] != "no verified overlap" for r in items)
+    explanation += t(
+        f" Freefall produced audio in {free} clips and was speaking at the cut-in in {overlap}. We verified {matched} stops across all 400 clips ({matched/400:.1%}).",
+        f"Freefall 有 {free} 条检出声音，其中 {overlap} 条在插话时仍在播放。全部 400 条中有 {matched} 条确认停声（{matched/400:.1%}）。",
+    )
+    if stops:
+        explanation += t(
+            f" The median time to silence was {median(stops):g} ms across those {matched} stops.",
+            f"只统计这 {matched} 次有效停声，延迟中位数为 {median(stops):g} 毫秒。",
+        )
+    followup = ""
+    if digest == "403d659cd223095f9f5a625fae4557c6f75553537d04e375b9eba31215038eed":
+        followup = "<h2>" + t("Did Skydive hear the prompt?", "Skydive 听到了吗？") + "</h2>"
+        followup += "<p>" + t(
+            "We asked Skydive to say a random word and type it into a blank field. It typed “lighthouse” correctly without saying it. We also replayed two prompts, one about phones and one about fruit. Neither produced speech.",
+            "我们请 Skydive 先读出一个随机词，再填进空白输入框。它正确填入了只在录音里出现的 lighthouse，却没有读出声。另两次复测分别询问手机趋势和吃水果的好处，两次都没有语音回答。",
+        ) + "</p><p>" + t(
+            "In all three checks, the app and system tracks were silent. Core Audio logged only the input feeder. A 300 ms test tone registered on both tracks and in Core Audio. These checks used build 1002633. The 400 scored clips used build 1002610.",
+            "三次复测中，应用音轨和系统混音都没有声音，Core Audio 只记录到测试程序送入的语音。作为对照，300 毫秒的测试音在三处均可检测到。复测使用 1002633 版，原评测使用 1002610 版，复测不计入原来的 400 条。",
+        ) + "</p>"
     caption = t("Clips with audible output above the threshold", "检测到超过阈值的输出声音")
 
     def stats(group):
@@ -245,7 +271,7 @@ def sections(items, t, digest):
             "图中统计有声音输出的录音占比。评估打断效果还需要确认插话时正在播放，并测量停声时间。",
         )
         + "</p>",
-        findings=results,
+        findings=results + followup,
     )
 
     def link(r):
