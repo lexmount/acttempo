@@ -49,14 +49,18 @@ def device_lock():
 
 
 def invoke(python, kind, **kwargs):
+    native = kind in ("skydive", "glide", "games")
     env = {
         "PATH": os.defpath,
         "HOME": str(Path.home()),
     }
-    if kind in ("skydive", "glide") and os.getenv("LIVESTAGE_FOREGROUND") == "1":
+    if native and os.getenv("LIVESTAGE_FOREGROUND") == "1":
         env["LIVESTAGE_FOREGROUND"] = "1"
-    if kind not in ("skydive", "glide"):
+    if not native:
         env["OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY"]
+    timeout = 230
+    if kind == "games":
+        timeout = 14400 if kwargs.get("mode") == "test" else 300
     with tempfile.TemporaryDirectory() as tmp:
         try:
             result = subprocess.run(
@@ -67,10 +71,10 @@ def invoke(python, kind, **kwargs):
                 text=True,
                 stdout=subprocess.PIPE,
                 check=True,
-                timeout=230,
+                timeout=timeout,
             )
         finally:
-            if kind == "skydive" and (Path(tmp) / "skydive.active").exists():
+            if kind in ("skydive", "games") and (Path(tmp) / "skydive.active").exists():
                 subprocess.run([kwargs["launcher"], "stop"], env=env, check=True, timeout=10)
             if kind == "glide" and (Path(tmp) / "glide.active").exists():
                 from .browser_live import glide_halt
@@ -83,6 +87,10 @@ async def main():
     expected, kind, kw = json.load(sys.stdin)
     if expected != code_id():
         raise ValueError("Reinstall both LiveStage environments")
+    if kind == "games":
+        from .game_live import run
+
+        return await run(**kw)
     if kind == "cekura":
         from .cekura import run
 

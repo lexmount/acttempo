@@ -1,4 +1,15 @@
 {
+  "game-bench-live-1": {
+    "kind": "games",
+    "suite": "Game Bench",
+    "benchmark": "game-bench",
+    "key": "game-bench-live",
+    "summary": "LiveStage run on the English page, seed 1.",
+    "titles": {
+      "en": "Skydive on Game Bench",
+      "zh": "Skydive 游戏实测"
+    }
+  },
   "game-bench-1": {
     "kind": "games",
     "suite": "Game Bench",
