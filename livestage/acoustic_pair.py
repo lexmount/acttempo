@@ -146,8 +146,8 @@ if __name__ == "__main__":
     args.output.write_text(json.dumps(data, allow_nan=False, sort_keys=True))
 
 
-def label(r, t):
-    return t("Human", "真人") if r["arm"] == SUITES[0] else t("Synthetic", "合成")
+def label(r):
+    return "v1.5" if r["arm"] == SUITES[0] else "v1.0"
 
 
 def status(r, t):
@@ -162,7 +162,7 @@ def status(r, t):
 def detail(r, t):
     yes = lambda value: t("Yes", "是") if value else t("No", "否")
     return dict(
-        lead=f'<a href="tasks.html">{t("All clips", "全部录音")}</a><h1>{label(r, t)} · {r["id"]}</h1><p>{t("Cut-in", "用户插话")} {r["onset"]:.3f} s</p>',
+        lead=f'<a href="tasks.html">{t("All clips", "全部录音")}</a><h1>{label(r)} · {r["id"]}</h1><p>{t("Cut-in", "用户插话")} {r["onset"]:.3f} s</p>',
         comparison=table(
             [t("Measurement", "观测项"), "Skydive", "Freefall"],
             [
@@ -184,7 +184,7 @@ def detail(r, t):
                 ],
             ],
         ),
-        notes=f"<p>Freefall · {status(r, t)}</p><p>{t('Skydive exposes no matching signal in this capture. A dash means no latency estimate.', '采集记录中没有可供匹配的 Skydive 打断信号。横线表示无法估算延迟。')}</p>"
+        notes=f"<p>Freefall · {status(r, t)}</p><p>{t('A dash indicates no measurable stop. Timing requires a spoken reply in progress.', '横线表示没有可计时的停声事件。没有正在播放的语音回答，就无法测量停声耗时。')}</p>"
         + "".join(
             f"<p>{name} · SHA-256</p><code>{r[key]}</code>"
             for name, key in [("WAV", "sha"), ("Skydive", "sky_trace"), ("Freefall", "free_trace")]
@@ -195,46 +195,37 @@ def detail(r, t):
 def sections(items, t, digest):
     from collections import Counter
 
+    total = len(items)
     groups = [[r for r in items if r["arm"] == s] for s in SUITES]
     sky, free = [sum(r[k] for r in items) for k in ("sky_active", "free_active")]
     matched = sum(r["status"] == "matched" for r in items)
-    headline = t("How quickly did the agent stop speaking?", "用户插话后，代理多久停止说话？")
+    headline = t("How quickly did the agent stop speaking?", "用户插话后，智能体多久停止说话？")
     explanation = t(
         "The action test checks whether the agent changes what it clicks. Here we listen for a spoken reply already in progress when the user cuts in.",
-        "操作打断看代理听到插话后会不会改点红色。这里测的是语音停声，用户插话时，代理得正在说话，才能算出它多久停下来。",
+        "听到用户改口后，能不能换个按钮点？这是动作测试。本项单独测语音，只有用户插话时智能体正在说话，才能计时。",
     )
     if not sky:
         explanation += t(
-            " We detected no Skydive speech in 400 clips, so there was no stop to time.",
-            "Skydive 的 400 条录音均未检出语音，因此没有可测的停声时间。",
+            f" Skydive gave no spoken reply in the mode tested. All {total} app tracks were silent. Stop latency and stop rate do not apply. This is not a score of zero.",
+            f"Skydive 在测试模式下没有播放语音回答。{total} 次测试的应用音轨均为静音，无法计算停声时间和成功率，不能记作零分。",
         )
     stops = [r["stop_ms"] for r in items if r["status"] == "matched"]
     overlap = sum(r["status"] != "no verified overlap" for r in items)
     explanation += t(
-        f" Freefall produced audio in {free} clips and was speaking at the cut-in in {overlap}. We verified {matched} stops across all 400 clips ({matched/400:.1%}).",
-        f"Freefall 有 {free} 条检出声音，其中 {overlap} 条在插话时仍在播放。全部 400 条中有 {matched} 条确认停声（{matched/400:.1%}）。",
+        f" Freefall produced audio in {free} clips and was speaking at the cut-in in {overlap}. We verified {matched} stops across all {total} clips ({matched/total:.1%}).",
+        f"Freefall 有 {free} 次发声，其中 {overlap} 次在用户插话时仍在说话。按全部 {total} 次测试计算，有 {matched} 次停声符合判定条件（{matched/total:.1%}）。",
     )
     if stops:
         explanation += t(
-            f" The median time to silence was {median(stops):g} ms across those {matched} stops.",
-            f"只统计这 {matched} 次有效停声，延迟中位数为 {median(stops):g} 毫秒。",
+            f" The median time to silence was {median(stops):g} ms across those {matched} stops. This diagnostic is separate from the action ranking.",
+            f"这 {matched} 次从用户开口到 Freefall 停声的中位用时为 {median(stops):g} 毫秒。该结果只描述这组录音中的停声情况，不计入两款产品的动作排名。",
         )
-    followup = ""
-    if digest == "403d659cd223095f9f5a625fae4557c6f75553537d04e375b9eba31215038eed":
-        followup = "<h2>" + t("Did Skydive hear the prompt?", "Skydive 听到了吗？") + "</h2>"
-        followup += "<p>" + t(
-            "We asked Skydive to say a random word and type it into a blank field. It typed “lighthouse” correctly without saying it. We also replayed two prompts, one about phones and one about fruit. Neither produced speech.",
-            "我们请 Skydive 先读出一个随机词，再填进空白输入框。它正确填入了只在录音里出现的 lighthouse，却没有读出声。另两次复测分别询问手机趋势和吃水果的好处，两次都没有语音回答。",
-        ) + "</p><p>" + t(
-            "In all three checks, the app and system tracks were silent. Core Audio logged only the input feeder. A 300 ms test tone registered on both tracks and in Core Audio. These checks used build 1002633. The 400 scored clips used build 1002610.",
-            "三次复测中，应用音轨和系统混音都没有声音，Core Audio 只记录到测试程序送入的语音。作为对照，300 毫秒的测试音在三处均可检测到。复测使用 1002633 版，原评测使用 1002610 版，复测不计入原来的 400 条。",
-        ) + "</p>"
     caption = t("Clips with audible output above the threshold", "检测到超过阈值的输出声音")
 
     def stats(group):
         times = sorted(r["stop_ms"] for r in group if r["stop_ms"] is not None)
         return [
-            label(group[0], t),
+            label(group[0]),
             len(group),
             len(times),
             median(times) if times else "—",
@@ -243,7 +234,7 @@ def sections(items, t, digest):
 
     results = table(
         [
-            t("Freefall caller", "Freefall 输入来源"),
+            t("Input version (Freefall)", "输入版本（Freefall）"),
             t("Clips", "录音数"),
             t("Matched", "有效停声"),
             t("Median (ms)", "中位数（毫秒）"),
@@ -257,11 +248,11 @@ def sections(items, t, digest):
             "core-comparison": charts.charts(
                 charts.ranked_bars(
                     [
-                        charts.Bar.rate(n, v, 400, "tasks.html")
+                        charts.Bar.rate(n, v, total, "tasks.html")
                         for n, v in [("Skydive", sky), ("Freefall", free)]
                     ],
                     title=caption,
-                    caption=t("400 clips per product", "每款产品各 400 条"),
+                    caption=t(f"{total} clips per product", f"每款产品各 {total} 条"),
                 )
             )
         },
@@ -271,14 +262,14 @@ def sections(items, t, digest):
             "图中统计有声音输出的录音占比。评估打断效果还需要确认插话时正在播放，并测量停声时间。",
         )
         + "</p>",
-        findings=results + followup,
+        findings=results,
     )
 
     def link(r):
-        return f'<a href="{case_link(r)}">{label(r, t)} {r["id"]}</a>'
+        return f'<a href="{case_link(r)}">{label(r)} {r["id"]}</a>'
 
     yield dict(
-        lead=f"<h1>{t('Explore the 400 recordings', '逐条查看 400 段录音')}</h1>",
+        lead=f"<h1>{t('Explore the recordings', '逐条查看录音')}</h1>",
         inventory=table(
             [
                 t("Clip", "录音"),
@@ -303,13 +294,13 @@ def sections(items, t, digest):
         findings="<p>"
         + t(
             "A user can cut in before playback begins. Those clips tell us nothing about how long it takes to stop ongoing speech.",
-            "用户可能在代理发声前就插话了。这种情况下，无法测量停下正在播放的语音需要多久。",
+            "用户可能在智能体发声前就插话了。这种情况下，无法测量停下正在播放的语音需要多久。",
         )
         + "</p>",
         notes="<p>"
         + t(
-            "The two medians describe different sets of matched stops. Their difference does not isolate the effect of a synthetic voice.",
-            "两组中位数分别来自各自符合条件的录音，差异还受到入选样本的影响。",
+            "Each version contributes 200 complete inputs. The same 200 cut-in snippets occur at different times. Only verified stops enter each median, so the gap cannot be attributed to the type of voice.",
+            "两组各有 200 条完整输入。同一段插话在两个版本里出现的时点不同，只有符合停声条件的样本才计入中位数。不能把差异归因于真人或合成语音。",
         )
         + "</p>",
     )
@@ -317,8 +308,8 @@ def sections(items, t, digest):
         lead="<h1>Full-Duplex-Bench</h1>",
         definition="<p>"
         + t(
-            "The same English WAV files were played to both products. The cut-in time is measured from the start of the clip.",
-            "两款产品接收相同的英文录音。插话时间从录音开始播放时算起。",
+            "Each product heard 400 distinct input.wav files, 200 per version. Matching IDs share the same context and interruption clips. The cut-in occurs about three seconds later in v1.0 than in v1.5, measured from the start of the full input. Labels identify dataset versions, not speakers.",
+            "两款产品都听了 400 条完整输入（input.wav），v1.5 和 v1.0 各 200 条。两个版本中，同编号的开场白和插话片段分别相同，但 v1.0 的插话约晚 3 秒。表中时间从完整录音开头算起。下表按数据集版本分组，版本名不代表说话人身份。",
         )
         + "</p>",
         inventory=table(
@@ -347,7 +338,7 @@ def sections(items, t, digest):
             [t("Outcome", "观测结果"), t("Clips", "录音数")],
             Counter(status(r, t) for r in items).items(),
         ),
-        notes=f"<p>Skydive · {t('Verified overlaps', '确认重叠')} {sum(r['sky_overlap'] for r in items)}/400</p>",
+        notes=f"<p>Skydive · {t('Verified overlaps', '确认重叠')} {sum(r['sky_overlap'] for r in items)}/{total}</p>",
     )
     yield dict(
         commands=f"<h1>{t('Reproduce', '复算')}</h1><pre>python -m livestage.acoustic_pair captures skydive paired.json\npython -m livestage.paired paired.json report</pre>",

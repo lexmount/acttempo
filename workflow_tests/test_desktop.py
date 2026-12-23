@@ -278,16 +278,16 @@ class GuestTests(unittest.TestCase):
 
 class NavigationPublicationTests(unittest.TestCase):
     def test_navigation_drilldown_requires_complete_paired_traces(self):
-        self.check_release("navigation", 12, "PROFILES")
+        self.check_release("navigation", 12)
 
     def test_settings_drilldown_uses_preferences_not_window_names(self):
-        self.check_release("settings", 17, "SETTINGS_PROFILES")
+        self.check_release("settings", 17)
 
     def test_chess_drilldown_uses_the_apple_chess_checks(self):
-        self.check_release("chess", 3, "CHESS_PROFILES")
+        self.check_release("chess", 3)
 
     def test_reminders_drilldown_checks_completion(self):
-        self.check_release("reminders", 5, "REMINDER_PROFILES")
+        self.check_release("reminders", 5)
 
     def test_disconnected_controller_recovers_only_a_matching_trial(self):
         import hashlib
@@ -349,7 +349,7 @@ class NavigationPublicationTests(unittest.TestCase):
                 self.assertEqual(set(ssh.call_args.kwargs["env"]), {"HOME", "PATH"})
 
     def test_web_drilldown(self):
-        self.check_release("web", 6, "WEB_PROFILES")
+        self.check_release("web", 6)
 
     def test_web_access_rejects_local_targets_other_ports_and_unlisted_sites(self):
         from unittest.mock import patch
@@ -409,63 +409,63 @@ class NavigationPublicationTests(unittest.TestCase):
                 metar_score(bad, first)
 
     def test_signin_drilldown(self):
-        self.check_release("signin", 1, "SIGNIN_PROFILES")
+        self.check_release("signin", 1)
 
     def test_metar_drilldown(self):
-        self.check_release("handoff", 2, "HANDOFF_PROFILES")
+        self.check_release("handoff", 2)
 
     def test_feeds_drilldown(self):
-        self.check_release("feeds", 6, "FEEDS_PROFILES")
+        self.check_release("feeds", 6)
 
     def test_sharing_drilldown(self):
-        self.check_release("sharing", 5, "SHARING_PROFILES")
+        self.check_release("sharing", 5)
 
     def test_authoring_drilldown(self):
-        self.check_release("authoring", 7, "AUTHORING_PROFILES")
+        self.check_release("authoring", 7)
 
     def test_cold_start_drilldown(self):
-        self.check_release("cold", 7, "COLD_PROFILES")
+        self.check_release("cold", 7)
 
     def test_content_drilldown(self):
-        self.check_release("assets", 3, "ASSET_PROFILES")
+        self.check_release("assets", 3)
 
     def test_search_drilldown(self):
-        self.check_release("lookup", 5, "LOOKUP_PROFILES")
+        self.check_release("lookup", 5)
 
     def test_dialog_drilldown(self):
-        self.check_release("dialogs", 18, "DIALOG_PROFILES")
+        self.check_release("dialogs", 18)
 
     def test_transfer_drilldown(self):
-        self.check_release("transfers", 5, "TRANSFER_PROFILES")
+        self.check_release("transfers", 5)
 
     def test_quicktime_drilldown(self):
-        self.check_release("quicktime", 5, "QUICKTIME_PROFILES")
+        self.check_release("quicktime", 5)
 
     def test_finder_drilldown(self):
-        self.check_release("finder", 25, "FINDER_PROFILES")
+        self.check_release("finder", 25)
 
     def test_notebook_drilldown(self):
-        self.check_release("notebooks", 11, "NOTEBOOK_PROFILES")
+        self.check_release("notebooks", 11)
 
     def test_calculator_drilldown(self):
-        self.check_release("calculator", 6, "CALCULATOR_PROFILES")
+        self.check_release("calculator", 6)
 
     def test_dock_drilldown(self):
-        self.check_release("dock", 4, "DOCK_PROFILES")
+        self.check_release("dock", 4)
 
     def test_editor_drilldown(self):
-        self.check_release("editor", 2, "EDITOR_PROFILES")
+        self.check_release("editor", 2)
 
     def test_music_drilldown(self):
-        self.check_release("music", 4, "MUSIC_PROFILES")
+        self.check_release("music", 4)
 
     def test_notes_drilldown(self):
-        self.check_release("notes", 5, "NOTE_PROFILES")
+        self.check_release("notes", 5)
 
     def test_contacts_drilldown_checks_membership(self):
-        self.check_release("contacts", 4, "CONTACT_PROFILES")
+        self.check_release("contacts", 4)
 
-    def check_release(self, suite, count, registry):
+    def check_release(self, suite, count):
         import json
         from unittest.mock import patch
 
@@ -525,7 +525,7 @@ class NavigationPublicationTests(unittest.TestCase):
                 row["digest"] = report.sign(row)
                 runs[product][key] = row
         data = dict(edition=suite + "-1", inventory=inventory, runs=runs)
-        with TemporaryDirectory() as tmp, patch.object(report, registry, profiles):
+        with TemporaryDirectory() as tmp, patch.dict(report.DESKTOP_SUITES[data["edition"]], profiles=profiles):
             target = Path(tmp) / "report"
             source = Path(tmp) / "results.json"
             source.write_text(json.dumps(data))

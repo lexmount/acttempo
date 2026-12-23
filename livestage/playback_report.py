@@ -19,8 +19,8 @@ def render(root, output):
     rows = []
     blocks = []
     for label, suite in [
-        ("Synthetic", "synthetic_user_interruption"),
-        ("Human", "user_interruption"),
+        ("v1.0", "synthetic_user_interruption"),
+        ("v1.5", "user_interruption"),
     ]:
         group = []
         for i in range(1, 201):
@@ -72,7 +72,7 @@ def render(root, output):
         w.writeheader()
         w.writerows(rows)
     page = (
-        """<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Freefall Live · Interruption timing</title><style>body{font:16px/1.55 system-ui;color:#192d28;max-width:940px;margin:5vh auto;padding:0 20px}small,a{color:#116545}h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.035em}section{border-top:1px solid #ddd;margin:28px 0}table{width:100%;text-align:left;font-size:14px;font-variant-numeric:tabular-nums;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #ddd}input{font:inherit;padding:9px;width:90%}tr:hover{background:#f0f6f4}div{overflow:auto}</style><small>LiveStage　 /　 FULL-DUPLEX-BENCH　 /　 ENGLISH</small><h1>When does Freefall Live stop speaking?</h1><p>Latency runs from the annotated start of a user interruption to the end of the last audible block before silence. The figures cover only stops that can be linked to an interrupt event. Read the counts alongside the times. Unmatched trials remain in the table.</p>"""
+        """<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Freefall Live · Interruption timing</title><style>body{font:16px/1.55 system-ui;color:#192d28;max-width:940px;margin:5vh auto;padding:0 20px}small,a{color:#116545}h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.035em}section{border-top:1px solid #ddd;margin:28px 0}table{width:100%;text-align:left;font-size:14px;font-variant-numeric:tabular-nums;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #ddd}input{font:inherit;padding:9px;width:90%}tr:hover{background:#f0f6f4}div{overflow:auto}</style><small>LiveStage　 /　 FULL-DUPLEX-BENCH　 /　 ENGLISH</small><h1>When does Freefall Live stop speaking?</h1><p>Latency runs from the annotated start of a user interruption to the end of the last audible block before silence. The figures cover only stops that can be linked to an interrupt event. Each version contains 200 complete recordings. Matching IDs share the same opening and cut-in clips, with the cut-in about three seconds later in v1.0. Unmatched trials remain in the table.</p>"""
         + "".join(blocks)
         + """
 <h2>Measurement</h2><p>Input audio streamed directly to the realtime backend. Freefall’s Swift VoicePlayer played the reply into BlackHole. The player received the interrupt event directly from the test adapter. This isolates playback from room acoustics and excludes the full app’s message transport. The input clock uses the recording annotation and includes scheduling uncertainty.</p>

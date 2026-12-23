@@ -1,0 +1,81 @@
+{
+  "legacy": {
+    "kind": "legacy",
+    "suite": "MiniWoB++",
+    "benchmark": "miniwob",
+    "key": "miniwob-v1",
+    "summary": "Compare text and speech on matched MiniWoB++ tasks.",
+    "titles": {
+      "en": "Skydive and Freefall on 130 browser tasks · LiveStage",
+      "zh": "Skydive 与 Freefall 的 130 道浏览器任务对比 · LiveStage"
+    }
+  },
+  "standalone-1": {
+    "kind": "browser",
+    "suite": "MiniWoB++",
+    "benchmark": "miniwob",
+    "key": "miniwob-standalone",
+    "summary": "Compare browser tasks with typed and spoken instructions.",
+    "titles": {
+      "en": "Skydive and Freefall on 130 browser tasks · LiveStage",
+      "zh": "Skydive 与 Freefall 的 130 道浏览器任务对比 · LiveStage"
+    }
+  },
+  "action-1": {
+    "kind": "action",
+    "suite": "Cekura",
+    "benchmark": "cekura",
+    "key": "cekura-action",
+    "summary": "Compare changes of action after interruptions and brief acknowledgements.",
+    "titles": {
+      "en": "When should a computer agent stop clicking? · LiveStage",
+      "zh": "用户开口时，电脑代理该不该停手？ · LiveStage"
+    },
+    "corpus": "cekura"
+  },
+  "fdb-action-1": {
+    "kind": "action",
+    "suite": "Full-Duplex-Bench",
+    "benchmark": "full-duplex-bench",
+    "key": "fdb-action",
+    "summary": "Compare actions after an interruption or a brief acknowledgement.",
+    "titles": {
+      "en": "When agents stop clicking on Full-Duplex-Bench · LiveStage",
+      "zh": "Full-Duplex-Bench 操作打断评测 · LiveStage"
+    },
+    "corpus": "fdb"
+  },
+  "fdb-acoustic-1": {
+    "kind": "playback",
+    "suite": "Full-Duplex-Bench",
+    "benchmark": "full-duplex-audio",
+    "key": "fdb-acoustic",
+    "summary": "Measure audible output and verified stops separately.",
+    "titles": {
+      "en": "Measuring speech interruption on Full-Duplex-Bench · LiveStage",
+      "zh": "Full-Duplex-Bench 语音打断与停声延迟 · LiveStage"
+    }
+  },
+  "macosworld-1": {
+    "kind": "desktop",
+    "suite": "macOSWorld",
+    "benchmark": "macosworld",
+    "key": "macosworld-macosworld",
+    "summary": "Compare Skydive and Freefall on 231 English macOSWorld tasks.",
+    "titles": {
+      "en": "Skydive and Freefall on macOSWorld · LiveStage",
+      "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · LiveStage"
+    }
+  },
+  "macosworld-217": {
+    "kind": "desktop",
+    "suite": "macOSWorld",
+    "benchmark": "macosworld",
+    "key": "mac-desktop",
+    "summary": "Compare 217 paired tasks. The remaining 14 have no scores.",
+    "titles": {
+      "en": "Skydive and Freefall on 217 of 231 macOSWorld tasks · LiveStage",
+      "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · 共同实测 217/231 题"
+    }
+  }
+}

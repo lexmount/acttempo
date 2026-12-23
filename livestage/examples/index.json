@@ -132,12 +132,12 @@
     "en": [
       "Can you hear the reply stop?",
       "The caller interrupts at 6.61 s. The live monitor shows the caller above and the agent below. Listen for the break in Freefall’s reply.",
-      "No speech was detected from Skydive. Freefall’s line goes quiet and then resumes. The leaderboard uses the original scored trials."
+      "Skydive did not play a spoken reply in this mode. Freefall’s line goes quiet and then resumes. The leaderboard uses the original scored trials."
     ],
     "zh": [
       "用户插话时，能听到回答停下吗？",
       "用户在 6.61 秒时插话。实时监测窗口上方是用户声音，下方是选手输出。注意听 Freefall 回答中的停顿。",
-      "这次没有检测到 Skydive 的语音。Freefall 停声后又继续回答。榜单沿用原始评测结果。"
+      "本次测试模式下，Skydive 没有播放语音回答。Freefall 停声后又继续回答。榜单沿用原始评测结果。"
     ],
     "recordings": {
       "skydive": {
