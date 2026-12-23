@@ -59,8 +59,8 @@ def glide_overview(groups, labels, t):
         + links
         + "<p>"
         + t(
-            "Glide had practised these 130 tasks with other seeds. Earlier failures on seed 1 were also reviewed, so the tasks were familiar.",
-            "Glide 在其他种子下练习过这 130 道题，开发时也复盘过种子 1 上的失败记录。这组成绩反映的是熟悉题型后的表现。",
+            "Lexmount develops Glide and maintains LiveStage. Glide had practised these 130 tasks with other seeds. Earlier failures on seed 1 were also reviewed, so the tasks were familiar.",
+            "Lexmount 开发 Glide，也维护 LiveStage。Glide 在其他种子下练习过这 130 道题，开发时也复盘过种子 1 上的失败记录。这组成绩反映的是熟悉题型后的表现。",
         )
         + "</p>"
     )
