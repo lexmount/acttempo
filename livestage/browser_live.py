@@ -114,6 +114,14 @@ def glide_call(route, body=None):
         return json.loads(r.read())
 
 
+def glide_halt():
+    """Close the microphone and stop the task. A failure of the first never skips the second."""
+    try:
+        glide_call("/listen", {"on": False})
+    finally:
+        glide_call("/stop")
+
+
 def glide_build():
     """Glide's git revision, from the checkout the app runs its brain from."""
     info = json.loads((Path.home() / "Library/Application Support/Glide/brain.json").read_text())
@@ -138,6 +146,9 @@ async def glide_trial(page, path, reference, arm, wav):
     if not same_page(path.as_uri(), page.url) or not await page.evaluate("document.hasFocus()"):
         raise RuntimeError("Test page not focused")
     start = time.monotonic()
+    # Glide outlives this worker. The marker lets the parent stop it if the worker is killed.
+    marker = Path.cwd() / "glide.active"
+    marker.touch()
     try:
         if arm == "audio":  # the same recordings, played the same way as for Skydive
             if not glide_call("/listen", {"on": True}).get("listening"):
@@ -162,9 +173,8 @@ async def glide_trial(page, path, reference, arm, wav):
                     )
                 await asyncio.sleep(0.15)
     finally:
-        if arm == "audio":
-            glide_call("/listen", {"on": False})
-        glide_call("/stop")
+        glide_halt()
+        marker.unlink()
 
 
 async def trial(path, arm, wav, model, launcher=None, *, capture=None, glide=False):

@@ -72,6 +72,10 @@ def invoke(python, kind, **kwargs):
         finally:
             if kind == "skydive" and (Path(tmp) / "skydive.active").exists():
                 subprocess.run([kwargs["launcher"], "stop"], env=env, check=True, timeout=10)
+            if kind == "glide" and (Path(tmp) / "glide.active").exists():
+                from .browser_live import glide_halt
+
+                glide_halt()
     return json.loads(result.stdout)
 
 
