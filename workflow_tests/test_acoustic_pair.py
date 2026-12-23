@@ -1,6 +1,6 @@
 import unittest
 
-from livestage.acoustic_pair import app_levels, inventory, rows
+from livestage.acoustic_pair import app_levels, inventory, rows, sections
 
 
 class AcousticPairTests(unittest.TestCase):
@@ -50,6 +50,13 @@ class AcousticPairTests(unittest.TestCase):
                     )
                 )
         self.assertEqual(len(rows(dict(rows=items))), 400)
+        for item in items[:2]:
+            item.update(status="matched", stop_ms=725, signal_ms=725)
+        for language, expected in enumerate(["2 stops", "2 条确认停声"]):
+            overview = next(sections(items, lambda *words: words[language], "new cohort"))
+            self.assertIn(expected, overview["lead"])
+            self.assertIn("725", overview["lead"])
+            self.assertNotIn("lighthouse", overview["findings"])
         for bad in (
             items[:-1],
             items + [items[0]],
