@@ -717,6 +717,9 @@ def edition(output, language, other, study, sample):
     stamp = esc(study.stamp(t))
     names = NAMES + (("Glide",) if rows and "glide" in rows[0] else ())
 
+    if study.kind == "games":
+        names = ("Skydive",)
+
     links = [
         (page.route, t(page.title, label))
         for page, label in zip(

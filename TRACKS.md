@@ -10,6 +10,14 @@ A spoken request can fail before the planner sees it. It can also produce the ri
 | Can it use the desktop? | [macOSWorld](https://github.com/showlab/macosworld) for Mac apps and [OSWorld v2](https://github.com/xlang-ai/OSWorld-V2) for long workflows | Binary state checks, partial credit, elapsed time and safety violations | [MiniWoB++](https://github.com/Farama-Foundation/miniwob-plusplus) for browser controls |
 | Can it keep working through a spoken correction? | [DuplexWorld-Omni computer use](https://github.com/duplexworld/duplexworld-benchmark/tree/main/omni) | All three stages passed on a single call, by task | Paired typed and spoken runs on the same initial state |
 
+## Play Games
+
+[Game Bench](https://yours.lexmount.com/artifact-site/s/ALJn_HAWlm4P) measures real-time
+control with a mouse and keyboard. Each game has one vote. Keep all 50 games in
+the denominator, including games the agent gave up on. The native score awards
+two points for a clear and up to one point for incomplete progress. The official
+seed-1 run used the Chinese page. Its public results support offline scoring only.
+
 ## Comparability
 
 Run each product with the same starting snapshot, task, account permissions, budget and confirmation policy. Rotate the input order. Reset the environment before each repetition. Capture the first screen, an independent event log and the final application state. Keep native product runs separate from integrations that replace the product's planner, tools or audio path.

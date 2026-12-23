@@ -1,4 +1,4 @@
-"""Rebuild the bilingual reports and totals from the five published cohorts."""
+"""Rebuild the bilingual reports and totals from the published studies."""
 
 import argparse
 import hashlib
@@ -21,6 +21,9 @@ EVIDENCE = {
 
 def totals(study):
     rows = list(study.samples())
+    if study.kind == "games":
+        return dict(trials=len(rows), metric="passes", skydive=sum(r["skydive"] for r in rows),
+                    points=study.snapshot()["points"])
     if study.kind == "playback":
         return dict(
             trials=len(rows),
@@ -38,6 +41,13 @@ def reproduce(site, output, *, baseline=False):
         raise FileExistsError(f"Choose a new output directory: {output}")
     output.parent.mkdir(parents=True, exist_ok=True)
     inputs = EVIDENCE.copy()
+    # Earlier site revisions predate the Game Bench publication.
+    metadata = site / "reports/metadata.json"
+    if not baseline and (
+        (site / "results/game-bench.json").exists()
+        or (metadata.exists() and "game-bench" in json.loads(metadata.read_bytes())["reports"])
+    ):
+        inputs["game-bench"] = "075eacea652b77806d89a0c884672a7437e7dd2dbb16073d88101f3e2e5ba7b2"
     if baseline:
         inputs["mac-desktop"] = budget.BASELINES["macosworld-1"]
         inputs["standalone"] = budget.BASELINES["standalone-1"]
