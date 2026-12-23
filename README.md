@@ -55,9 +55,9 @@ site independently and give evidence revisions their own identifiers.
 In the release PR, explain the change at the top of `CHANGELOG.md` under
 `## X.Y.Z (minor)` (or `major` or `patch`). Update `pyproject.toml`, run
 `uv lock` and commit. Fetch tags and run `python scripts/check_release.py --plan`
-on the candidate. It checks the next version and compares the package and
-runtime settings with the latest software tag. Review the change and bump
-together. After merge and green checks, tag the reviewed main commit
+on the committed candidate. It compares package files, build settings,
+distribution manifests and installation requirements with the latest
+software tag. Review the change and bump together. After merge and green checks, tag the reviewed main commit
 `vX.Y.Z`. Never move a published tag. The designated PyPI reviewer approves
 the upload after the build passes.
 
@@ -65,7 +65,14 @@ The tag workflow reruns Linux and macOS checks, verifies the tag against main,
 the project version and the lock, builds both distributions and checks them
 with Twine. PyPI Trusted Publishing uses the GitHub repository
 `lexmount/livestage`, workflow `publish-pypi.yml` and environment `pypi`.
-Only the upload job can request an OIDC token.
+Only the upload job can request an OIDC token. After PyPI accepts the upload,
+a separate job creates the GitHub Release from the existing tag and changelog.
+If that step fails, retry the failed job without uploading the package again.
+
+[Website releases](https://github.com/lexmount/livestage-site#releases)
+use independent tags in `livestage-site`. A site tag triggers verification
+and deployment to Cloudflare Pages. Merging to main alone publishes neither
+the website nor the Python package.
 
 ## Reproduce the published comparison
 

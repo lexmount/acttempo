@@ -50,3 +50,71 @@ class ReleaseTests(unittest.TestCase):
         self.assertNotEqual(
             runtime_settings(project), runtime_settings(dict(project, dependencies=["example==2"]))
         )
+
+    def test_release_plan_checks_committed_build_inputs(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        script = Path(__file__).resolve().parents[1] / "scripts/check_release.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                subprocess.run(
+                    [
+                        "git",
+                        "-c",
+                        "user.name=Test",
+                        "-c",
+                        "user.email=test@example.org",
+                        "-c",
+                        "commit.gpgsign=false",
+                        *args,
+                    ],
+                    cwd=root,
+                    check=True,
+                    stdout=subprocess.DEVNULL,
+                )
+
+            def commit():
+                git("add", ".")
+                git("commit", "-m", "candidate")
+
+            def plan():
+                return subprocess.run(
+                    [sys.executable, script, "--plan"], cwd=root, capture_output=True, text=True
+                )
+
+            git("init", "-q")
+            config = root / "pyproject.toml"
+            config.write_text('[project]\nname="livestage"\nversion="0.3.0"\n')
+            commit()
+            git("tag", "v0.3.0")
+            candidate = config.read_text().replace("0.3.0", "0.3.1")
+            (root / "uv.lock").write_text('[[package]]\nname="livestage"\nversion="0.3.1"\n')
+            (root / "CHANGELOG.md").write_text("## 0.3.1 (patch)\nInclude missing resources.")
+            config.write_text(candidate + 'description="Copy edit"\n[tool.ruff]\nline-length=90\n')
+            commit()
+            config.write_text(candidate + '[build-system]\nrequires=["setuptools"]\n')
+            rejected = plan()
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn("No package", rejected.stderr)
+            for change in [
+                '[tool.setuptools.package-data]\nlivestage=["*.tsv"]',
+                '[tool.setuptools.packages.find]\ninclude=["livestage*"]',
+                '[build-system]\nrequires=["setuptools>=77"]',
+                '[project.gui-scripts]\napp="livestage.cli:main"',
+                'license-files=["LICENSE"]',
+            ]:
+                with self.subTest(change=change):
+                    config.write_text(candidate + change + "\n")
+                    commit()
+                    result = plan()
+                    self.assertEqual(result.returncode, 0, result.stderr)
+            config.write_text(candidate)
+            (root / "MANIFEST.in").write_text("include LICENSE\n")
+            commit()
+            result = plan()
+            self.assertEqual(result.returncode, 0, result.stderr)

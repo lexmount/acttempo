@@ -47,3 +47,24 @@ jobs:
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
           attestations: true
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create the GitHub release for the published package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GH_REPO/contents/CHANGELOG.md?ref=$GITHUB_SHA" > changelog.md
+          awk '/^## / { if (seen) exit; seen=1; next } seen' changelog.md > notes.md
+          grep -q '[^[:space:]]' notes.md
+          printf '\n[Install from PyPI](https://pypi.org/project/livestage/%s/)\n' "${tag#v}" >> notes.md
+          gh release create "$tag" --verify-tag --title "LiveStage ${tag#v}" --notes-file notes.md
