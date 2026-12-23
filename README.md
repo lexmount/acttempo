@@ -42,10 +42,24 @@ Changing the evidence detaches those notes and the matching example video.
 
 ## Software releases
 
-Use `vMAJOR.MINOR.PATCH` tags for software on main. Bump the project version
-and run `uv lock` in the release PR. Use a major bump for breaking interfaces,
-a minor bump for compatible features and a patch for fixes. Evidence revisions
-have their own identifiers. Never move a published software tag.
+Batch changes until an operator needs a new install. Website edits, docs,
+tests, CI and new scores alone do not warrant a PyPI release. Deploy the
+site independently and give evidence revisions their own identifiers.
+
+| Change for an existing user | Bump |
+| --- | --- |
+| Existing commands or formats stop working | Major |
+| New compatible command, adapter or scoring capability | Minor |
+| Fix to existing behavior or installation | Patch |
+
+In the release PR, explain the change at the top of `CHANGELOG.md` under
+`## X.Y.Z (minor)` (or `major` or `patch`). Update `pyproject.toml`, run
+`uv lock` and commit. Fetch tags and run `python scripts/check_release.py --plan`
+on the candidate. It checks the next version and compares the package and
+runtime settings with the latest software tag. Review the change and bump
+together. After merge and green checks, tag the reviewed main commit
+`vX.Y.Z`. Never move a published tag. The designated PyPI reviewer approves
+the upload after the build passes.
 
 The tag workflow reruns Linux and macOS checks, verifies the tag against main,
 the project version and the lock, builds both distributions and checks them
