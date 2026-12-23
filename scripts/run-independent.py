@@ -18,7 +18,7 @@ def recordings():
 
 
 def queue(args, product):
-    native = product == "skydive"
+    native = product in ("skydive", "glide")
     env = {"HOME": str(Path.home()), "PATH": os.defpath}
     if native and os.getenv("LIVESTAGE_FOREGROUND") == "1":
         env["LIVESTAGE_FOREGROUND"] = "1"
@@ -34,13 +34,15 @@ def queue(args, product):
         "--worker",
         str(args.worker),
     ]
-    cmd += ["--skydive"] if native else ["--model", args.model]
-    prior = args.prior_skydive if native else args.prior_freefall
+    cmd += [f"--{product}"] if native else ["--model", args.model]
+    prior = []
+    if product != "glide":
+        prior = args.prior_skydive if native else args.prior_freefall
     for version in prior or []:
         cmd += ["--prior-revision", version]
     failed = []
     for arm in ("typed", "audio"):
-        folder = (args.output / "skydive" if native else args.output) / arm
+        folder = (args.output / product if native else args.output) / arm
         base = cmd + ([] if arm == "typed" else ["--audio", str(args.audio)])
         keys = [args.task] if args.task else sorted(recordings())
 
@@ -83,7 +85,7 @@ def queue(args, product):
             if not result.returncode:
                 print(json.dumps(json.loads(result.stdout)), flush=True)
                 break
-            busy = "Composer busy" in result.stderr
+            busy = "Composer busy" in result.stderr and product == "skydive"
             if not native or not (busy or "Execution context was destroyed" in result.stderr):
                 raise RuntimeError(result.stderr)
             current = len(missing())
@@ -114,7 +116,7 @@ if __name__ == "__main__":
     p.add_argument("model")
     p.add_argument("--task")
     p.add_argument("--worker", type=Path, required=True)
-    p.add_argument("--product", choices=["skydive", "freefall"])
+    p.add_argument("--product", choices=["skydive", "freefall", "glide"])
     p.add_argument("--prior-skydive", action="append")
     p.add_argument("--prior-freefall", action="append")
     args = p.parse_args()

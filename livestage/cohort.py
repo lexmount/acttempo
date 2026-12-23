@@ -8,7 +8,10 @@ from pathlib import Path
 
 from harness.record_io import canonical_json_sha256, file_sha256
 
-from .browser_live import PIN
+from .browser_live import GLIDE_PROMPT, PIN
+
+SCOPE = "37243b44acf1f0c4bccdebe04b98a3613d4804baaa93503bdb0c2d32214b21d2"
+PROVIDERS = {"sky": "skydive", "free": "freefall-responses", "glide": "glide"}
 
 
 def recordings():
@@ -38,20 +41,26 @@ def pair(study):
     prompts = recordings()
     profiles = study["profiles"]
     revisions = study["revisions"]
-    if study["edition"] != "standalone-1" or set(study["runs"]) != {"sky", "free"}:
+    # Glide joined after the first two products. Evidence without it stays valid.
+    products = ("sky", "free", "glide") if "glide" in study["runs"] else ("sky", "free")
+    if study["edition"] != "standalone-1" or any(
+        set(study[part]) != set(products) for part in ("runs", "profiles", "revisions")
+    ):
         raise ValueError("Invalid study")
     if study["html"] != dict(
         line.split("\t")
         for line in Path(__file__).with_name("miniwob.tsv").read_text().splitlines()
     ):
         raise ValueError("Unrecognized local benchmark")
-    if (
-        profiles["sky"]["audio"].get("scope")
-        != "37243b44acf1f0c4bccdebe04b98a3613d4804baaa93503bdb0c2d32214b21d2"
-    ):
+    if any(profiles[p]["audio"].get("scope") != SCOPE for p in products if p != "free"):
         raise ValueError("Unexpected scope prompt")
+    if "glide" in products and (
+        profiles["glide"]["typed"].get("prompt") != GLIDE_PROMPT
+        or not re.fullmatch("[a-f0-9]{40}", profiles["glide"]["typed"].get("build", ""))
+    ):
+        raise ValueError("Unexpected Glide prompt or unreleased build")
     rows = []
-    for provider in ("sky", "free"):
+    for provider in products:
         if not revisions[provider] or not all(
             re.fullmatch("[a-f0-9]{64}", v) for v in revisions[provider]
         ):
@@ -59,12 +68,12 @@ def pair(study):
         if set(study["runs"][provider]) != {"typed", "audio"}:
             raise ValueError("Missing condition")
     for arm in ("typed", "audio"):
-        for provider in ("sky", "free"):
+        for provider in products:
             if set(study["runs"][provider][arm]) != set(prompts):
                 raise ValueError("Incomplete inventory")
         for key in sorted(prompts):
             trial = {}
-            for provider in ("sky", "free"):
+            for provider in products:
                 row = dict(study["runs"][provider][arm][key])
                 digest = row.pop("digest")
                 if digest != canonical_json_sha256(row, allow_nan=False):
@@ -82,8 +91,7 @@ def pair(study):
                     or profile["suite"] != PIN
                     or profile["seed"] != 1
                     or profile["zoom"] != 2
-                    or profile["provider"]
-                    != ("skydive" if provider == "sky" else "freefall-responses")
+                    or profile["provider"] != PROVIDERS[provider]
                 ):
                     raise ValueError("Mismatched trial")
                 check_grade(r)
@@ -97,8 +105,23 @@ def pair(study):
                 or b["model"] != profiles["free"][arm]["model"]
             ):
                 raise ValueError(f"Different task or model for {key}")
+            glide = {}
+            if "glide" in trial:
+                g = trial["glide"]
+                shown = g["reference"]
+                if key == "enter-time":  # the page prints the time in the Mac's own locale
+                    shown = shown.replace("20:04", "8:04 PM")
+                if shown != a["reference"]:
+                    raise ValueError(f"Different task for {key}")
+                glide = dict(
+                    glide=g["raw"],
+                    glide_done=g["done"],
+                    glide_ms=g["elapsed_ms"],
+                    glide_prompt=g["reference"],
+                )
             rows.append(
                 dict(
+                    glide,
                     id=key,
                     arm=arm,
                     prompt=a["reference"],
@@ -116,11 +139,13 @@ def pair(study):
             )
     if any(a["prompt"] != b["prompt"] for a, b in zip(rows[:130], rows[130:], strict=True)):
         raise ValueError("Task differs across modalities")
-    for provider in ("sky", "free"):
+    for provider in products:
         left, right = [dict(profiles[provider][k]) for k in ("typed", "audio")]
         left.pop("arm")
         right.pop("arm")
         right.pop("scope", None)
+        if provider == "glide":
+            left.pop("prompt")
         if left != right:
             raise ValueError("Configuration changed between arms")
     return rows
@@ -141,9 +166,7 @@ def collect(root, checkout, model, build):
                 profile.update(model=None, provider="skydive", build=build)
                 folder = root / "skydive" / arm
                 if arm == "audio":
-                    profile["scope"] = (
-                        "37243b44acf1f0c4bccdebe04b98a3613d4804baaa93503bdb0c2d32214b21d2"
-                    )
+                    profile["scope"] = SCOPE
             else:
                 profile.update(
                     model=model,
@@ -163,6 +186,26 @@ def collect(root, checkout, model, build):
     )
     pair(study)
     return study
+
+
+def add_glide(study, root, build):
+    """Add one finished Glide run to a published study. The other records stay byte for byte."""
+    profiles, runs = {}, {}
+    for arm in ("typed", "audio"):
+        profiles[arm] = dict(
+            suite=PIN, model=None, seed=1, zoom=2, arm=arm, provider="glide", build=build
+        )
+        profiles[arm].update(dict(prompt=GLIDE_PROMPT) if arm == "typed" else dict(scope=SCOPE))
+        runs[arm] = {p.stem: json.loads(p.read_bytes()) for p in (root / arm).glob("*.json")}
+    revisions = sorted({row["revision"] for arm in runs.values() for row in arm.values()})
+    result = {
+        **study,
+        "profiles": {**study["profiles"], "glide": profiles},
+        "revisions": {**study["revisions"], "glide": revisions},
+        "runs": {**study["runs"], "glide": runs},
+    }
+    pair(result)
+    return result
 
 
 if __name__ == "__main__":

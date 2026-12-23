@@ -53,9 +53,9 @@ def invoke(python, kind, **kwargs):
         "PATH": os.defpath,
         "HOME": str(Path.home()),
     }
-    if kind == "skydive" and os.getenv("LIVESTAGE_FOREGROUND") == "1":
+    if kind in ("skydive", "glide") and os.getenv("LIVESTAGE_FOREGROUND") == "1":
         env["LIVESTAGE_FOREGROUND"] = "1"
-    if kind != "skydive":
+    if kind not in ("skydive", "glide"):
         env["OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY"]
     with tempfile.TemporaryDirectory() as tmp:
         try:
@@ -72,6 +72,10 @@ def invoke(python, kind, **kwargs):
         finally:
             if kind == "skydive" and (Path(tmp) / "skydive.active").exists():
                 subprocess.run([kwargs["launcher"], "stop"], env=env, check=True, timeout=10)
+            if kind == "glide" and (Path(tmp) / "glide.active").exists():
+                from .browser_live import glide_halt
+
+                glide_halt()
     return json.loads(result.stdout)
 
 
@@ -91,6 +95,10 @@ async def main():
         from .browser_live import trial
 
         return await trial(Path(kw["path"]), kw["arm"], Path(kw["wav"]), None, Path(kw["launcher"]))
+    if kind == "glide":
+        from .browser_live import trial
+
+        return await trial(Path(kw["path"]), kw["arm"], Path(kw["wav"]), None, glide=True)
     if kind == "browser":
         from .browser_live import trial
 

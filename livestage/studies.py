@@ -94,7 +94,10 @@ class Study:
                 group = {"barge_in": "stop", "backchannel": "continue"}[group]
             if self.kind in ("browser", "legacy"):
                 group = "spoken" if group == "audio" else group
-            yield dict(group=group, skydive=row["sky"] == 1, freefall=row["free"] == 1)
+            sample = dict(group=group, skydive=row["sky"] == 1, freefall=row["free"] == 1)
+            if "glide" in row:
+                sample["glide"] = row["glide"] == 1
+            yield sample
 
     def snapshot(self):
         return dict(

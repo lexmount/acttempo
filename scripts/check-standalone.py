@@ -53,6 +53,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for tool in (
         "desktop/remote.py",
         "retry-limits.py",
+        "add-glide.py",
         "desktop/coverage.py",
         "check-voice.py",
         "record-example.py",
@@ -101,17 +102,18 @@ _,kind,settings=json.load(sys.stdin)
 assert os.environ.get("LIVESTAGE_FOREGROUND")==settings.get("expected")
 assert os.environ["PATH"]==os.defpath
 assert "HOST_SECRET" not in os.environ
-assert ("OPENAI_API_KEY" in os.environ)==(kind!="skydive")
+assert ("OPENAI_API_KEY" in os.environ)==(kind not in ("skydive","glide"))
 print('{"ok":true}')
 """
         )
         probe.chmod(0o700)
-        for kind in ("skydive", "browser", "playback", "cekura"):
+        for kind in ("skydive", "glide", "browser", "playback", "cekura"):
             if not invoke(probe, kind)["ok"]:
                 raise RuntimeError("Bad worker environment")
 
         with patch.dict(os.environ, LIVESTAGE_FOREGROUND="1"):
             invoke(probe, "skydive", expected="1")
+            invoke(probe, "glide", expected="1")
             invoke(probe, "browser")
 
     import livestage

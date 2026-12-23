@@ -9,6 +9,63 @@ from harness.reporting import charts
 from .paired import ARMS, NAMES, breakdown, case_link, counts, family, table, task_view, timing
 
 
+def glide_overview(groups, labels, t):
+    """How Glide did beside the two paired products, with what a reader needs to judge it."""
+    scores, links = [], ""
+    for label, group in zip(labels, groups, strict=True):
+        n = len(group)
+        passed = [r for r in group if r["glide"] == 1]
+        alone = [r for r in passed if r["sky"] != 1 and r["free"] != 1]
+        missed = [r for r in group if r["glide"] != 1 and (r["sky"] == 1 or r["free"] == 1)]
+        scores.append(
+            [
+                label,
+                f"{len(passed)}/{n} ({len(passed) / n:.1%})",
+                sum(r["sky"] == 1 for r in passed),
+                sum(r["free"] == 1 for r in passed),
+                len(alone),
+                len(missed),
+            ]
+        )
+        for title, rows in [
+            (t("Only Glide earned full credit", "仅 Glide 满分"), alone),
+            (t("Glide missed, another agent passed", "Glide 未满分，另有产品满分"), missed),
+        ]:
+            links += (
+                f"<details><summary>{label} · {title} ({len(rows)})</summary>"
+                + " · ".join(f'<a href="{case_link(r)}">{r["id"]}</a>' for r in rows)
+                + "</details>"
+            )
+    return (
+        "<h2>"
+        + t("How Glide compares", "Glide 的表现")
+        + "</h2><p>"
+        + t(
+            "Glide joined after the first two products and ran the same tasks, seed and recordings on a different Mac.",
+            "Glide 在前两款产品之后加入，使用同一套题目、种子和录音，在另一台 Mac 上运行。",
+        )
+        + "</p>"
+        + table(
+            [
+                t("Input", "输入"),
+                "Glide",
+                t("Skydive also passed", "Skydive 也满分"),
+                t("Freefall also passed", "Freefall 也满分"),
+                t("Only Glide", "仅 Glide"),
+                t("Glide missed", "Glide 未满分而他方满分"),
+            ],
+            scores,
+        )
+        + links
+        + "<p>"
+        + t(
+            "Lexmount develops Glide and also maintains LiveStage. Its developers practised on these 130 tasks at other seeds and studied its earlier misses at seed 1. Read the score as performance on familiar tasks.",
+            "Glide 由 Lexmount 开发，LiveStage 也由 Lexmount 维护。开发期间用其他种子练习过这 130 道题，也分析过它在种子 1 上的失败题。这个成绩反映的是熟悉题型上的表现。",
+        )
+        + "</p>"
+    )
+
+
 def sensitivity(group):
     def gap(g):
         _, a, b, _ = counts(g)
@@ -38,6 +95,16 @@ def speech_changes(groups, t):
 
 
 def detail(r, t):
+    glide = []
+    if "glide" in r:
+        glide = [
+            [
+                "Glide",
+                r["glide"] if r["glide_done"] else "—",
+                f"{r['glide_ms'] / 1000:.2f} s",
+                t("Graded", "已评分") if r["glide_done"] else t("Unfinished", "未完成"),
+            ]
+        ]
     grades = table(
         [t("Product", "产品"), t("Raw reward", "原始分"), t("Time", "用时"), t("Result", "结果")],
         [
@@ -48,6 +115,7 @@ def detail(r, t):
                 f"{r['free_ms'] / 1000:.2f} s",
                 esc(r["status"]),
             ],
+            *glide,
         ],
     )
     notes = (
@@ -78,6 +146,17 @@ def detail(r, t):
         )
         + "</p>"
     )
+    if glide:
+        notes += "<p>" + t(
+            "Glide was driven the same way. Only the grade and the elapsed time were kept.",
+            "Glide 以同样方式运行，只保留判分和用时。",
+        )
+        if r["glide_prompt"] != r["prompt"]:
+            notes += " " + t(
+                f"Its Mac displayed this task as “{esc(r['glide_prompt'])}”",
+                f"它所在的 Mac 把这道题显示为“{esc(r['glide_prompt'])}”",
+            )
+        notes += "</p>"
     return {
         "lead": '<a href="tasks.html">← '
         + t("All tasks", "全部任务")
@@ -90,6 +169,7 @@ def detail(r, t):
 def sections(rows, t, digest, profiles):
     labels = t(["Text", "Speech"], ["文字", "语音"])
     groups = [[r for r in rows if r["arm"] == arm] for arm in ARMS]
+    glide = "glide" in rows[0]
     summary = []
     figures = []
     changes = []
@@ -102,6 +182,10 @@ def sections(rows, t, digest, profiles):
         bars = [
             charts.Bar.rate(name, k, n, "tasks.html") for name, k in zip(NAMES, totals, strict=True)
         ]
+        if glide:
+            bars.append(
+                charts.Bar.rate("Glide", sum(r["glide"] == 1 for r in group), n, "tasks.html")
+            )
         figures.append(
             charts.ranked_bars(
                 bars, title=label, caption=t("Full credit · 130 tasks", "满分题数 · 共 130 题")
@@ -186,8 +270,12 @@ def sections(rows, t, digest, profiles):
     yield {
         "lead": "<small>LiveStage　/　MINIWOB++　/　CHROME</small><h1>"
         + t(
-            "Skydive and Freefall on 130 browser tasks",
-            "Skydive 与 Freefall 的 130 道浏览器任务对比",
+            "Skydive, Freefall and Glide on 130 browser tasks"
+            if glide
+            else "Skydive and Freefall on 130 browser tasks",
+            "Skydive、Freefall 与 Glide 的 130 道浏览器任务对比"
+            if glide
+            else "Skydive 与 Freefall 的 130 道浏览器任务对比",
         )
         + "</h1><p>"
         + headline
@@ -197,7 +285,9 @@ def sections(rows, t, digest, profiles):
             "每款产品分别以文字和语音完成同一套英文任务。页面始终显示题目，只有网页给出满分才算通过。",
         )
         + "</p>",
-        "core-comparison": charts.charts(*figures) + matrix,
+        "core-comparison": charts.charts(*figures)
+        + matrix
+        + (glide_overview(groups, labels, t) if glide else ""),
         "summary": "<h2>"
         + t("Which tasks changed with speech?", "换成语音后，哪些题的结果变了？")
         + "</h2>"
@@ -260,6 +350,21 @@ def sections(rows, t, digest, profiles):
                     t("Page instruction via Responses", "通过 Responses 输入题目"),
                     "Whisper small → Responses",
                 ],
+                *(
+                    [
+                        [
+                            "Glide",
+                            esc(profiles["glide"]["typed"]["build"][:7]),
+                            t("Follow the visible task", "按屏幕指令操作"),
+                            t(
+                                "Scope prompt and WAV through BlackHole",
+                                "通过 BlackHole 播放范围提示和录音",
+                            ),
+                        ]
+                    ]
+                    if glide
+                    else []
+                ),
             ],
         ),
         "notes": "<p>"
@@ -267,7 +372,17 @@ def sections(rows, t, digest, profiles):
             "Chrome opened a fresh local simulation at 200% zoom with a 65-second episode. Skydive controlled the desktop. Freefall sent actions to a headless page through its safety gate. Confirmation applied only to the simulated page. Both products could see the instruction. Speech results therefore reflect a combination of listening and screen use. Freefall could make up to 16 planning turns. Timers cover individual attempts.",
             "Chrome 每次打开新的本地模拟页，缩放 200%，单题限时 65 秒。Skydive 控制桌面，Freefall 经安全检查向无头浏览器发送操作，确认仅适用于模拟页。双方都能看到题目，因此语音成绩同时受听取指令和屏幕操作影响。Freefall 最多规划 16 轮，计时只覆盖本次作答。",
         )
-        + "</p>",
+        + "</p>"
+        + (
+            "<p>"
+            + t(
+                "Glide controlled the desktop of a separate Mac (Apple M5, macOS 27.2) on 2026-12-23. The lid was closed and a virtual display supplied the screen. Glide received the same fixed instruction and recordings as Skydive. For icons without text it also reads their names in the page code, such as trash, which a person looking at the screen would not see.",
+                "Glide 于 2026-12-23 在另一台 Mac（Apple M5，macOS 27.2）上控制桌面，合盖运行，画面来自虚拟显示器。它收到的固定指令和录音与 Skydive 相同。遇到没有文字的图标，它还会读取网页代码里的名称，例如 trash，这是只看屏幕得不到的线索。",
+            )
+            + "</p>"
+            if glide
+            else ""
+        ),
     }
     yield {
         "summary": "<h1>"

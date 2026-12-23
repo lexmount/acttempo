@@ -7,6 +7,7 @@ from pathlib import Path
 from statistics import median
 
 PRODUCTS = ("skydive", "freefall")
+CODES = {"skydive": "sky", "freefall": "free", "glide": "glide"}
 
 
 def distribution(values):
@@ -25,13 +26,14 @@ def timings(data):
     edition = data.get("edition")
     runs = data.get("runs", {})
     result = {}
-    for product in PRODUCTS:
+    products = PRODUCTS + (("glide",) if "glide" in runs else ())
+    for product in products:
         rows = runs.get(product, {})
         record = dict(costUsd=None, usage={}, times={})
         times = record["times"]
         if edition == "standalone-1":
             for arm in ("typed", "audio"):
-                trials = runs["sky" if product == "skydive" else "free"][arm]
+                trials = runs[CODES[product]][arm]
                 times[arm] = distribution(v["result"]["elapsed_ms"] for v in trials.values())
         elif edition in ("action-1", "fdb-action-1"):
             times["switch"] = distribution(
@@ -100,9 +102,13 @@ NOTES = {
         "Freefall 须连续静音 250 毫秒，停声与打断事件相差不超过 100 毫秒。没有正在播放的语音回答，就无法测量停声时间。",
     ),
 }
+GLIDE_CLOCK = (
+    "Glide starts at the same point as Skydive, just before the instruction is sent or the microphone opens. It ran on a different Mac, so the times are not a controlled comparison.",
+    "Glide 与 Skydive 的计时起点相同，都在发送指令或打开麦克风之前。Glide 在另一台 Mac 上运行，用时不构成严格对照。",
+)
 COST = (
-    "No per-trial invoice or billable token breakdown was recorded. Cost is unknown for both products.",
-    "两款产品都没有逐题账单或完整计费明细，无法核算实际费用。",
+    "No per-trial invoice or billable token breakdown was recorded. Cost is unknown for every product.",
+    "各产品都没有逐题账单或完整计费明细，无法核算实际费用。",
 )
 
 
@@ -115,7 +121,7 @@ def render(data, t):
         for label, d in record["times"].items():
             rows.append(
                 [
-                    "Skydive" if key == "skydive" else "Freefall",
+                    key.capitalize(),
                     t(*LABELS[label]),
                     d["n"],
                     d["medianMs"] if d["n"] else "—",
@@ -140,6 +146,8 @@ def render(data, t):
         fast = free["within1s"]
         overlap = free["overlap"]
         body += f"<p>Freefall · {t('Matched stops', '有效停声')} {matched}/{total} ({matched / total:.1%}) · {t('Within 1 second', '一秒内停声')} {fast}/{total} ({fast / total:.1%}) · {t('Verified overlap', '确认重叠')} {overlap}/{total}</p>"
+    if "glide" in measurements:
+        body += "<p>" + t(*GLIDE_CLOCK) + "</p>"
     body += f"<p>{t(*NOTES[kind])}</p><p>{t(*COST)}</p>"
     usage = free["usage"]
     if set(usage) == {"audio_s", "frames", "tools"}:
