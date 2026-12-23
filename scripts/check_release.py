@@ -5,7 +5,6 @@ import os
 import re
 import subprocess
 import tomllib
-from pathlib import Path
 
 
 def check_version(tag, project, packages):
@@ -58,17 +57,32 @@ def runtime_settings(project):
             "dependencies",
             "optional-dependencies",
             "scripts",
+            "gui-scripts",
+            "license-files",
             "entry-points",
         )
     }
+
+
+def committed(ref, path):
+    return subprocess.check_output(["git", "show", f"{ref}:{path}"]).decode("utf-8")
+
+
+def package_settings(config):
+    return (
+        runtime_settings(config["project"]),
+        config.get("build-system"),
+        config.get("tool", {}).get("setuptools"),
+    )
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--plan", action="store_true", help="Check before tagging")
     args = parser.parse_args()
-    project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
-    packages = tomllib.loads(Path("uv.lock").read_text())["package"]
+    config = tomllib.loads(committed("HEAD", "pyproject.toml"))
+    project = config["project"]
+    packages = tomllib.loads(committed("HEAD", "uv.lock"))["package"]
     version = project["version"]
     tag = f"v{version}" if args.plan else os.environ["RELEASE_TAG"]
     check_version(tag, project, packages)
@@ -76,12 +90,11 @@ def main():
     previous = previous_version(t for t in tags if args.plan or t != tag)
     base = "v" + ".".join(map(str, previous))
     subprocess.run(["git", "merge-base", "--is-ancestor", base, "HEAD"], check=True)
-    old = tomllib.loads(
-        subprocess.check_output(["git", "show", f"{base}:pyproject.toml"], text=True)
-    )["project"]
-    files = subprocess.check_output(["git", "diff", "--name-only", base, "HEAD", "--", "livestage"])
-    changed = bool(files) or runtime_settings(old) != runtime_settings(project)
-    check_plan(previous, version, Path("CHANGELOG.md").read_text(), changed)
+    old = tomllib.loads(committed(base, "pyproject.toml"))
+    inputs = ["livestage", "MANIFEST.in", "setup.cfg", "setup.py", "LICENSE", "NOTICE"]
+    files = subprocess.check_output(["git", "diff", "--name-only", base, "HEAD", "--", *inputs])
+    changed = bool(files) or package_settings(old) != package_settings(config)
+    check_plan(previous, version, committed("HEAD", "CHANGELOG.md"), changed)
     print(f"{base} -> {tag}")
     if args.plan:
         return
