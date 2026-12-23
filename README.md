@@ -113,6 +113,48 @@ resume missing trials. Use `--collect` in place of the checkout and device
 options to assemble saved results offline. The runner keeps failures and
 verifies the original cohort before producing a comparison.
 
+## Run Game Bench
+
+Use Python 3.13 and Google Chrome. Install the same LiveStage version in both
+environments. From this checkout:
+
+```sh
+uv sync --locked --python 3.13
+uv venv --python 3.13 .venv/worker
+uv pip install --python .venv/worker/bin/python playwright==1.66.0 .
+.venv/worker/bin/playwright install ffmpeg
+.venv/bin/livestage games --check ../game-check
+```
+
+The check opens [Game Bench](https://yours.lexmount.com/artifact-site/s/ALJn_HAWlm4P),
+checks the revision and rules, and gives up in the first practice game.
+It needs no product login and never produces a score.
+
+For Skydive, reserve an isolated Mac with Swift command line tools. Build
+1002633 requires macOS 26 or later. Sign in, allow Accessibility and Screen
+Recording, and leave the English composer empty with voice off. Close other
+apps and disable notifications. On a dedicated physical Mac, set
+`LIVESTAGE_FOREGROUND=1` for the native commands. The default requires a macOS VM.
+
+```sh
+.venv/bin/livestage games --practice ../game-practice
+.venv/bin/livestage games --skydive ../game-session
+.venv/bin/livestage snapshot ../game-session/games.json
+.venv/bin/livestage report ../game-session/games.json ../game-report
+```
+
+Practice stops after one unscored game. The full run uses a fresh Chrome
+profile, English instructions, seed 1 and a single continuous session. Keep
+the desktop free for up to four hours. Chrome goes offline after loading the
+games. Skydive uses the screen, keyboard and mouse. LiveStage records each
+final banner, including timeouts and give-ups, then stops the agent without
+submitting. Keep the video and session folder private.
+
+Repeat the command with the same folder to verify and score a completed run
+without launching the product. Game Bench resets on reload. Keep interrupted
+sessions for diagnosis and start a new folder for a fresh attempt. Never
+combine sessions or mix this edition with the published Chinese run.
+
 ### Prepare a new live run
 
 On the test Mac, install Samantha, Git, curl and the tools listed in the

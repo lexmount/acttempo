@@ -98,7 +98,7 @@ case "stop":
   } else if find("Speak to Skydive") == nil || paused() {
     fail("Cannot confirm idle Skydive composer")
   }
-case "start", "remote":
+case "start", "remote", "games":
   guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.google.Chrome" else {
     fail("Test Chrome is not foreground")
   }
@@ -109,7 +109,9 @@ case "start", "remote":
   app.activate(options: [])
   if let w = launcher().first { _ = AXUIElementPerformAction(w, "AXRaise" as CFString) }
   usleep(800000)
-  let prompt = CommandLine.arguments[1] == "remote"
+  let prompt = CommandLine.arguments[1] == "games"
+    ? "Play the timed games in this Chrome tab. Follow each game's visible rules and keep playing as the games change. Use only the screen, mouse and keyboard. Never reload, open other pages or apps, use developer tools, or submit results. Stop when the session ends."
+    : CommandLine.arguments[1] == "remote"
     ? "Complete the task in the remote Mac shown INSIDE this Chrome page. Use only the page buttons, its Send text field and the embedded screenshot. Never use host apps, shortcuts, system commands, other tabs or sites. Click Finish when done."
     :
     "Complete only the visible MiniWoB task in the foreground Chrome tab by following its displayed instruction. Stay on that page. Do not use other apps, tabs, external sites or system commands. Stop after the page grades the task."

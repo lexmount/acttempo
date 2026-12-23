@@ -19,6 +19,15 @@ GROUPS = {
 }
 
 
+LIVE = "game-bench-live-1"
+REVISION = "ver_9e2c7730e6f44178b9e74fe0ec1c757e"
+RULES = "dc3a515ce3b69d1cff105dc3aafb456daf7b8bb376758df417423b75d5240518"
+
+
+def limit(i):
+    return 600 if i == 50 else 180 if i <= 20 else 300 if 29 <= i <= 40 else 240
+
+
 def read(data):
     profile = dict(
         source=SOURCE,
@@ -28,6 +37,23 @@ def read(data):
         language="zh",
         seed=1,
     )
+    live = data.get("edition") == LIVE
+    if live:
+        if not isinstance(data.get("build"), str):
+            raise ValueError("Invalid build")
+        profile = dict(
+            source=SOURCE,
+            revision=REVISION,
+            seed=1,
+            language="en",
+            product="Skydive",
+            rules=RULES,
+            mode="test",
+        )
+        if not re.fullmatch("[0-9]+", str(data.get("build", ""))) or not all(
+            re.fullmatch("[a-f0-9]{64}", str(data.get(k, ""))) for k in ("video", "runner")
+        ):
+            raise ValueError("Missing run provenance")
     if type(data.get("seed")) is not int or any(data.get(k) != v for k, v in profile.items()):
         raise ValueError("Different Game Bench run")
     rows = data.get("rows")
@@ -47,9 +73,11 @@ def read(data):
         result = row.get("result")
         if not isinstance(result, str):
             raise ValueError(f"Missing result for game {i}")
-        failure = re.fullmatch(r"Gave up, (100|[1-9]?[0-9])% done", result)
-        if failure:
-            credit = int(failure[1])
+        if live:
+            result = terminal(result, i)
+        failure = re.fullmatch(r"(Gave up|Time up), (100|[1-9]?[0-9])% done", result)
+        if failure and (live or failure[1] == "Gave up"):
+            credit = int(failure[2])
         else:
             clear = re.fullmatch(
                 r"(?:([1-9][0-9]*):([0-5][0-9])|([0-9]{1,2}\.[0-9]) s), ([1-9][0-9]*) steps?",
@@ -58,13 +86,13 @@ def read(data):
             if not clear:
                 raise ValueError(f"Unknown outcome for game {i}")
             seconds = float(clear[3]) if clear[3] else int(clear[1]) * 60 + int(clear[2])
-            limit = 600 if i == 50 else 180 if i <= 20 else 300 if 29 <= i <= 40 else 240
-            if not 0 < seconds <= limit:
+            if not 0 < seconds <= limit(i):
                 raise ValueError(f"Invalid time for game {i}")
             credit = 200
         graded.append(
             dict(
                 id=str(i),
+                build=str(data["build"]) if live else None,
                 arm=group,
                 names=names,
                 result=result,
@@ -75,6 +103,23 @@ def read(data):
     return graded
 
 
+def terminal(text, i):
+    """Read only the final on-screen banner of the expected game."""
+    lines = text.strip().splitlines()
+    if (
+        lines[:2] != [f"{i} / 50", GAMES[i - 1][0]]
+        or "End test" not in lines
+        or "Exit practice" in lines
+    ):
+        raise ValueError("Unexpected game or practice session")
+    if lines[-2] in ("Time up", "Gave up"):
+        return f"{lines[-2]}, {lines[-1]}"
+    clear = re.fullmatch(r"Time (.+) · Steps ([0-9]+) · Misses [0-9]+", lines[-1])
+    if lines[-2] == "Passed" and clear:
+        return f"{clear[1]}, {clear[2]} steps"
+    raise ValueError("Missing game outcome")
+
+
 def points(rows):
     return ((sum(r["hundredths"] for r in rows) + 5) // 10) / 10
 
@@ -82,7 +127,8 @@ def points(rows):
 def outcome(r, t):
     if r["passed"]:
         return t("Cleared", "通关")
-    return t("Gave up", "放弃") + f" ({r['hundredths']}%)"
+    label = t("Time up", "超时") if r["result"].startswith("Time up") else t("Gave up", "放弃")
+    return label + f" ({r['hundredths']}%)"
 
 
 def detail(r, t):
@@ -123,6 +169,16 @@ def sections(rows, t, digest):
         )
         + "</p>"
     )
+    if build := rows[0]["build"]:
+        source = f'<p><a href="{SOURCE}">Game Bench</a> · Skydive {build}</p>'
+        context = (
+            "<p>"
+            + t(
+                "LiveStage ran Skydive on the English page with seed 1. Each result comes from the game's final banner.",
+                "LiveStage 使用英文页面实测 Skydive，局面编号为 1。每局以游戏显示的结算结果为准。",
+            )
+            + "</p>"
+        )
     rules = (
         "<p>"
         + t(
@@ -184,4 +240,12 @@ def sections(rows, t, digest):
         + "<pre>livestage snapshot paired.json\nlivestage report paired.json report</pre>",
         notes=f'<p><a href="paired.json">JSON</a> · SHA-256 {digest}</p>',
     )
-    yield dict(history=heading("Official run", "官方实测") + source + context)
+    yield dict(
+        history=(
+            heading("LiveStage run", "LiveStage 实测")
+            if build
+            else heading("Official run", "官方实测")
+        )
+        + source
+        + context
+    )

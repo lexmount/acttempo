@@ -70,6 +70,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for cli in (
         "interruption",
         "browser_live",
+        "game_live",
         "cohort",
         "playback",
         "cekura",
@@ -84,6 +85,12 @@ with tempfile.TemporaryDirectory() as tmp:
             stdout=subprocess.DEVNULL,
             timeout=30,
         )
+    invalid = subprocess.run(
+        [sys.executable, "-I", "-m", "livestage.cli", "games", tmp, "--check"],
+        cwd=tmp, env={"PATH": tmp, "HOME": tmp}, capture_output=True, timeout=20,
+    )
+    if invalid.returncode == 0 or b"Interrupted" not in invalid.stderr:
+        raise RuntimeError("Game Bench accepted an incomplete directory")
     with patch.dict(os.environ, HOME=tmp, HOST_SECRET="must-not-leak", OPENAI_API_KEY="fake"):
         with patch("subprocess.check_output", return_value="VirtualMac2,1"), device_lock():
             try:
@@ -102,12 +109,12 @@ _,kind,settings=json.load(sys.stdin)
 assert os.environ.get("LIVESTAGE_FOREGROUND")==settings.get("expected")
 assert os.environ["PATH"]==os.defpath
 assert "HOST_SECRET" not in os.environ
-assert ("OPENAI_API_KEY" in os.environ)==(kind not in ("skydive","glide"))
+assert ("OPENAI_API_KEY" in os.environ)==(kind not in ("skydive","glide","games"))
 print('{"ok":true}')
 """
         )
         probe.chmod(0o700)
-        for kind in ("skydive", "glide", "browser", "playback", "cekura"):
+        for kind in ("skydive", "glide", "games", "browser", "playback", "cekura"):
             if not invoke(probe, kind)["ok"]:
                 raise RuntimeError("Bad worker environment")
 
@@ -123,6 +130,7 @@ print('{"ok":true}')
         "interruptions.tsv",
         "Voice.swift",
         "Launcher.swift",
+        "games.json",
         "wob.tsv",
         "miniwob.tsv",
         "fdb.tsv",

@@ -33,8 +33,10 @@ class GameBenchTests(unittest.TestCase):
         self.assertEqual(snapshot["points"], {"skydive": 4.9})
         samples = snapshot["samples"]
         self.assertEqual(sum(r["skydive"] for r in samples), 2)
-        self.assertEqual(Counter(r["group"] for r in samples),
-                         dict(reflexes=10, control=10, multitasking=8, planning=12, aim=10))
+        self.assertEqual(
+            Counter(r["group"] for r in samples),
+            dict(reflexes=10, control=10, multitasking=8, planning=12, aim=10),
+        )
         self.assertEqual(samples[27], dict(group="multitasking", skydive=True))
         self.assertEqual(samples[28], dict(group="planning", skydive=False))
         home = next(study.pages(lambda en, zh: en))
@@ -55,3 +57,84 @@ class GameBenchTests(unittest.TestCase):
             change(data)
             with self.assertRaises(ValueError):
                 Study(json.dumps(data).encode())
+
+
+class LiveSessionTests(unittest.TestCase):
+    def setUp(self):
+        from livestage import games
+        from livestage.game_live import runner_id
+
+        self.data = dict(
+            edition=games.LIVE,
+            mode="test",
+            product="Skydive",
+            build="1002633",
+            source=SOURCE,
+            language="en",
+            revision=games.REVISION,
+            rules=games.RULES,
+            runner=runner_id(),
+            seed=1,
+            video="a" * 64,
+            rows=[
+                dict(id=i, name=name, result=f"{i} / 50\n{name}\nEnd test\nTime up\n0% done")
+                for i, (name, _) in enumerate(GAMES, 1)
+            ],
+        )
+        self.data["rows"][0]["result"] = (
+            "1 / 50\nMole Patrol\nEnd test\nPassed\nTime 31.4 s · Steps 15 · Misses 15"
+        )
+        self.data["rows"][1]["result"] = "2 / 50\nFruit Slicer\nEnd test\nGave up\n60% done"
+
+    def test_live_outputs_distinguish_clears_progress_and_timeout(self):
+        study = Study(json.dumps(self.data).encode())
+        self.assertEqual(study.snapshot()["points"], {"skydive": 2.6})
+        self.assertEqual(sum(r["skydive"] for r in study.samples()), 1)
+        home, tasks, *_ = study.pages(lambda a, b: a)
+        self.assertIn("1/50 (2.0%)", home["lead"])
+        self.assertIn("English page", home["summary"])
+        self.assertIn("Time up", tasks["inventory"])
+        self.assertIn("Gave up", tasks["inventory"])
+
+    def test_practice_wrong_game_missing_and_late_banners_cannot_score(self):
+        for field, replacement in [
+            ("End test", "Exit practice"),
+            ("1 / 50", "2 / 50"),
+            ("31.4 s", "3:01"),
+            ("Passed", ""),
+            ("Mole Patrol", "Snake"),
+        ]:
+            run = deepcopy(self.data)
+            run["rows"][0]["result"] = run["rows"][0]["result"].replace(field, replacement)
+            with self.assertRaises(ValueError):
+                Study(json.dumps(run).encode())
+
+    def test_completed_failures_replay_offline_and_corruption_stops_resume(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        from livestage.game_live import digest, main
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            video = root / "session.webm"
+            video.write_bytes(b"recording")
+            self.data["video"] = digest(video)
+            for row in self.data["rows"]:
+                (root / f"{row['id']:02}.txt").write_text(row["result"])
+            (root / "games.json").write_text(json.dumps(self.data))
+            (root / "session.sha256").write_text(digest(root/"games.json"))
+            with (
+                patch("sys.argv", ["games", tmp, "--skydive", "--worker", "missing"]),
+                patch("builtins.print") as log,
+            ):
+                main()
+                self.assertEqual(json.loads(log.call_args.args[0])["passed"], 1)
+                video.write_bytes(b"wrong")
+                with self.assertRaisesRegex(ValueError, "recording"):
+                    main()
+                video.write_bytes(b"recording")
+                (root / "02.txt").write_text("Passed")
+                with self.assertRaisesRegex(ValueError, "evidence"):
+                    main()

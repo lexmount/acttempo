@@ -17,6 +17,8 @@ control with a mouse and keyboard. Each game has one vote. Keep all 50 games in
 the denominator, including games the agent gave up on. The native score awards
 two points for a clear and up to one point for incomplete progress. The official
 seed-1 run used the Chinese page. Its public results support offline scoring only.
+[Run Game Bench](README.md#run-game-bench) for a new English session with
+Skydive. Practice runs, interrupted sessions and partial inventories are excluded.
 
 ## Comparability
 

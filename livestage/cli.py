@@ -11,6 +11,7 @@ from .catalog import EDITIONS
 
 # Only load a product adapter when its command is requested.
 COMMANDS = {
+    "games": ("game_live", "Run Game Bench in Chrome with Skydive"),
     "browser": ("browser_live", "Run a MiniWoB++ browser trial"),
     "interruption": ("interruption", "Run Cekura or Full-Duplex action trials"),
     "playback": ("playback", "Capture or score speech playback"),
