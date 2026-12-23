@@ -38,11 +38,11 @@ def glide_overview(groups, labels, t):
             )
     return (
         "<h2>"
-        + t("How Glide compares", "Glide 的表现")
+        + t("Which tasks did the agents pass?", "各产品通过了哪些任务？")
         + "</h2><p>"
         + t(
-            "Glide joined after the first two products and ran the same tasks, seed and recordings on a different Mac.",
-            "Glide 在前两款产品之后加入，使用同一套题目、种子和录音，在另一台 Mac 上运行。",
+            "All three used the same tasks, seed and recordings. Glide ran on a different Mac.",
+            "三款产品使用相同的题目、种子和录音。Glide 在另一台 Mac 上运行。",
         )
         + "</p>"
         + table(
@@ -59,8 +59,8 @@ def glide_overview(groups, labels, t):
         + links
         + "<p>"
         + t(
-            "Lexmount develops Glide and also maintains LiveStage. Its developers practised on these 130 tasks at other seeds and studied its earlier misses at seed 1. Read the score as performance on familiar tasks.",
-            "Glide 由 Lexmount 开发，LiveStage 也由 Lexmount 维护。开发期间用其他种子练习过这 130 道题，也分析过它在种子 1 上的失败题。这个成绩反映的是熟悉题型上的表现。",
+            "Lexmount develops Glide and maintains LiveStage. Glide had practised these 130 tasks with other seeds. Earlier failures on seed 1 were also reviewed, so the tasks were familiar.",
+            "Lexmount 开发 Glide，也维护 LiveStage。Glide 在其他种子下练习过这 130 道题，开发时也复盘过种子 1 上的失败记录。这组成绩反映的是熟悉题型后的表现。",
         )
         + "</p>"
     )

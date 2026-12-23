@@ -13,14 +13,14 @@
   },
   "2e59dd14880e330f53747449f84be24f1ef3afdc5f823e8549702dedc6abb874": {
     "en": [
-      "What should you know about Glide’s score?",
-      "Lexmount develops Glide and maintains LiveStage. Its developers practised on these 130 tasks at other seeds and studied its earlier misses at seed 1. The score shows performance on familiar tasks.",
+      "Which MiniWoB runs count?",
+      "Lexmount develops Glide and maintains LiveStage. Glide had practised these 130 tasks with other seeds. Earlier failures on seed 1 were also reviewed, so the tasks were familiar.",
       "Glide changed between full runs. Typed runs earned full credit on 74, 108, 112, 109 and 109 tasks, and spoken runs on 95, 103 and 101. The last of each is scored. Its build was chosen before the run, whether the result went up or down. The 108 counts one attempt per task. One more task passed on its third attempt after two crashes. Another spoken run was abandoned after 72 tasks when a permission prompt from other software covered the screen.",
       "After the first full spoken run, Glide began to mark spoken requests as transcripts that may contain mishearings. In the scored spoken run, one trial stopped on an audio buffer error before the page graded it and was run again. This build has two known faults. It clicked before scrolling had settled in scroll-text-2, and a reconnection cut into draw-line. Both keep their grades."
     ],
     "zh": [
-      "Glide 的成绩该怎么看？",
-      "Glide 由 Lexmount 开发，LiveStage 也由 Lexmount 维护。开发期间用其他种子练习过这 130 道题，也分析过它在种子 1 上的失败题。成绩反映的是熟悉题型上的表现。",
+      "MiniWoB 采用哪轮成绩？",
+      "Lexmount 开发 Glide，也维护 LiveStage。Glide 在其他种子下练习过这 130 道题，开发时也复盘过种子 1 上的失败记录。这组成绩反映的是熟悉题型后的表现。",
       "历次完整运行之间 Glide 有改动。文字组先后有 74、108、112、109、109 题满分，语音组为 95、103、101 题。两组都采用最后一次。这一版在开跑前就已选定，成绩不论高低都采用。其中 108 按每题一次计算，另有一题崩溃两次后第三次才通过。还有一轮语音运行做到 72 题时，屏幕被其他软件的授权框挡住，整轮作废。",
       "第一次完整语音运行之后，Glide 开始把语音请求标明为可能听写有误的转写文字。计入成绩的语音运行中，有一道题在网页判分前因音频缓冲出错而中断，之后重跑。这一版有两处已知问题：scroll-text-2 在滚动停稳前就点击，draw-line 被一次重连打断。两题都保留原判分。"
     ]
