@@ -85,7 +85,12 @@ class PairedTests(unittest.TestCase):
                 self.assertTrue(tasks.select_one("link[rel=stylesheet]"))
                 self.assertEqual(len(tasks.select("[data-explorer-row]")), 260)
                 self.assertIn("0.99999", tasks.get_text())
+                home = tasks.select_one('footer a[href="https://livestage.lexmount.io/"]')
+                self.assertIsNotNone(home)
+                self.assertIn("LiveStage", home.text)
                 for tag in tasks.select("a[href]"):
+                    if tag is home:
+                        continue
                     self.assertTrue((d / tag["href"]).is_file(), tag)
                 self.assertIn("&lt;untrusted&gt;", (d / "typed-task-0.html").read_text())
                 self.assertEqual((d / "paired.json").read_bytes(), source.read_bytes())

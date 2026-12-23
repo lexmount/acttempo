@@ -446,7 +446,7 @@ def sections(rows, t, digest):
         c = Counter((r[key] == 1, by_key[r["id"], "audio"][key] == 1) for r in groups[0])
         transition.append([name, c[True, True], c[True, False], c[False, True], c[False, False]])
     yield {
-        "lead": "<small>LiveStage by Lexmount　/　MINIWOB++　/　2026-12-17</small><h1>"
+        "lead": "<small>LiveStage　/　MINIWOB++　/　2026-12-17</small><h1>"
         + t(
             "Skydive and Freefall on 130 browser tasks",
             "Skydive 与 Freefall 的 130 道浏览器任务对比",
@@ -816,7 +816,7 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
     def emit(page, content):
         header = shell.header(
             language=language,
-            brand="LiveStage by Lexmount",
+            brand="LiveStage",
             home="index.html",
             links=links,
             current=page.route,
@@ -827,7 +827,7 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
 <title>{esc(page.title)} · Skydive × Freefall · {suite}</title>
 <link rel="stylesheet" href="../report.css">{shell.HEAD_SCRIPT}</head>
 <body>{header}<main data-page-role="{page.role}">{compose(page.role, content)}</main>
-<footer>LiveStage　/　{suite}　·　{"" if action or desktop else "Seed 1　·　"}{stamp}　<a href="paired.json">JSON</a></footer>
+<footer><a href="https://livestage.lexmount.io/">LiveStage</a>　/　{suite}　·　{"" if action or desktop else "Seed 1　·　"}{stamp}　<a href="paired.json">JSON</a></footer>
 <script src="../explorer.js"></script></body></html>'''
         document = BeautifulSoup(html, "html.parser")
         check_page(document, page)

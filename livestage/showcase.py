@@ -48,8 +48,7 @@ def panel(item, language):
     <fieldset><legend>{"画面" if zh else "View"}</legend>{views}</fieldset>
     <video controls playsinline preload="none" width="1600" height="896" aria-label="{title}" src="../{item["file"]}"></video>
     <a href="../{item["file"]}">{"打开视频" if zh else "Open video"}</a></details>
-    <p>{check}</p>
-    <small>LiveStage by Lexmount · {"边看，边听，边做。" if zh else "See, hear, act. All at once."}</small></section>"""
+    <p>{check}</p></section>"""
 
 
 PLAYER_CSS = """

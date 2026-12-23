@@ -184,7 +184,7 @@ def sections(rows, t, digest, profiles):
         for label, g in zip(labels, groups, strict=True)
     )
     yield {
-        "lead": "<small>LiveStage by Lexmount　/　MINIWOB++　/　CHROME</small><h1>"
+        "lead": "<small>LiveStage　/　MINIWOB++　/　CHROME</small><h1>"
         + t(
             "Skydive and Freefall on 130 browser tasks",
             "Skydive 与 Freefall 的 130 道浏览器任务对比",
