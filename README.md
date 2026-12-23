@@ -8,7 +8,7 @@
 
 LiveStage benchmarks real-time computer-use agents. We test whether they finish tasks, stop when you say “wait” and keep going when you say “mm-hm”.
 
-[Compare Skydive and Freefall](https://livestage.lexmount.io/) on the same tasks. The current studies cover browser tasks and macOS apps. Separate voice tests measure when an agent stops acting and when its speech cuts off.
+[Compare Skydive and Freefall](https://livestage.lexmount.io/) on the same tasks. Glide has results for browser tasks. The current studies cover browser tasks and macOS apps. Separate voice tests measure when an agent stops acting and when its speech cuts off.
 
 [Webstone](https://github.com/lexmount/webstone) evaluates browsers and web tools. LiveStage uses its scheduling, evidence and reporting tools for desktop and voice tasks.
 
@@ -72,7 +72,7 @@ For the dashboard, run `npm ci && npm run build` in the site checkout with Node 
 The dashboard links to the public reports on Yours. The copies in
 `../reports` open offline.
 
-Each product has 1,459 trials. The desktop study covers 217 of the 231 English
+Skydive and Freefall each have 1,459 trials. Glide has 260, all on MiniWoB++. The desktop study covers 217 of the 231 English
 tasks. The audio study uses published acoustic observations and trace hashes.
 It measures output detection separately from verified stops. A null stop rate
 means no speech was detected. The five videos show separate example runs.
@@ -215,6 +215,19 @@ Use the Skydive build from the JSON summary and the same model name as the live 
 ```
 
 The export checks 520 records against the HTML and recording hashes, the exact product profiles, and the instructions seen by both products. Keep the output directory for restarts. After reviewing an adapter change, the direct CLI `scripts/run-independent.py` accepts `--prior-skydive` or `--prior-freefall` with the prior full adapter digest. This only permits that additional revision. Existing evidence must still match its original binding. The export preserves the revision on every trial.
+
+### Add Glide to a published study
+
+Glide is a Mac app developed by Lexmount and is not yet public. On a reserved Mac, sign in, open Glide, grant it Accessibility, Screen Recording and Microphone access, and make BlackHole 2ch the default input. Its checkout must have no local changes. The runner records that revision, sends the fixed instruction or plays the recordings through Glide's local interface, and keeps every failure. Repeat the command to resume missing trials.
+
+```sh
+LIVESTAGE_FOREGROUND=1 .venv/controller/bin/python -I scripts/run-independent.py \
+  ../miniwob-plusplus ../inputs/wob ../results unused --product glide --worker .venv/worker/bin/python
+.venv/controller/bin/python -I scripts/add-glide.py ../livestage-site/results/standalone.json \
+  ../results/glide ../standalone.json --build "$GLIDE_REVISION"
+```
+
+The second command checks all 260 Glide records and leaves the existing Skydive and Freefall records unchanged.
 
 ### Check Skydive audio output
 

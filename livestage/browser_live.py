@@ -89,8 +89,86 @@ async def sky_trial(page, path, reference, launcher, arm, wav, *, capture=None):
             marker.unlink()
 
 
-async def trial(path, arm, wav, model, launcher=None, *, capture=None):
-    if launcher:
+# The same fixed instruction Skydive receives: the task itself is read from the screen.
+GLIDE_PROMPT = (
+    "Complete only the visible MiniWoB task in the foreground Chrome tab by following its displayed "
+    "instruction. Stay on that page. Do not use other apps, tabs, external sites or system commands. "
+    "Stop after the page grades the task."
+)
+
+
+def glide_call(route, body=None):
+    """POST to the running Glide.app's local API (port and token from its session file)."""
+    import urllib.request
+
+    session = json.loads(
+        (Path(os.environ["HOME"]) / "Library/Application Support/Glide/session.json").read_text()
+    )
+    req = urllib.request.Request(
+        f"http://127.0.0.1:{session['port']}{route}",
+        data=json.dumps(body or {}).encode(),
+        headers={"Content-Type": "application/json", "X-Glide-Token": session["token"]},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return json.loads(r.read())
+
+
+def glide_build():
+    """Glide's git revision, from the checkout the app runs its brain from."""
+    info = json.loads((Path.home() / "Library/Application Support/Glide/brain.json").read_text())
+    root = info["root"]
+    rev = subprocess.check_output(["git", "-C", root, "rev-parse", "HEAD"], text=True).strip()
+    dirty = subprocess.check_output(["git", "-C", root, "status", "--porcelain"], text=True).strip()
+    return rev + ("-dirty" if dirty else "")
+
+
+async def glide_trial(page, path, reference, arm, wav):
+    import asyncio
+    import time
+
+    if arm == "audio":
+        audio_device()
+    health = glide_call("/health")
+    if not (health.get("ok") and health.get("ax") and health.get("screen")):
+        raise RuntimeError(f"Glide not ready: {health}")
+    glide_call("/reset")  # a fresh conversation per trial
+    await asyncio.sleep(3)
+    await page.bring_to_front()
+    if not same_page(path.as_uri(), page.url) or not await page.evaluate("document.hasFocus()"):
+        raise RuntimeError("Test page not focused")
+    start = time.monotonic()
+    try:
+        if arm == "audio":  # the same recordings, played the same way as for Skydive
+            if not glide_call("/listen", {"on": True}).get("listening"):
+                raise RuntimeError("No acknowledgement")
+            await asyncio.sleep(0.65)
+            await asyncio.to_thread(speech, wav)
+        elif not glide_call("/task", {"text": GLIDE_PROMPT}).get("ok"):
+            raise RuntimeError("No acknowledgement")
+        async with asyncio.timeout(75):
+            while True:
+                if not same_page(path.as_uri(), page.url) or page.context.pages != [page]:
+                    raise RuntimeError("Left test page")
+                done, reward = await page.evaluate("[WOB_DONE_GLOBAL,WOB_RAW_REWARD_GLOBAL]")
+                if done:
+                    return dict(
+                        id=path.stem,
+                        arm=arm,
+                        reference=reference,
+                        done=True,
+                        raw=reward,
+                        elapsed_ms=round((time.monotonic() - start) * 1000),
+                    )
+                await asyncio.sleep(0.15)
+    finally:
+        if arm == "audio":
+            glide_call("/listen", {"on": False})
+        glide_call("/stop")
+
+
+async def trial(path, arm, wav, model, launcher=None, *, capture=None, glide=False):
+    if launcher or glide:
         from .worker import require_vm
 
         require_vm()
@@ -103,7 +181,7 @@ async def trial(path, arm, wav, model, launcher=None, *, capture=None):
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(
             channel="chrome",
-            headless=launcher is None,
+            headless=launcher is None and not glide,
             env={"PATH": os.defpath, "HOME": os.environ["HOME"]},
         )
         page = await browser.new_page(
@@ -132,6 +210,8 @@ async def trial(path, arm, wav, model, launcher=None, *, capture=None):
             await page.locator("#query").inner_text(timeout=3000)
             or "Complete the task shown on screen."
         )
+        if glide:
+            return await glide_trial(page, path, reference, arm, wav)
         if launcher:
             if capture:
                 await capture.observe(page)
@@ -180,6 +260,9 @@ def main():
     method.add_argument(
         "--skydive", action="store_true", help="Use a dedicated, disposable macOS test desktop"
     )
+    method.add_argument(
+        "--glide", action="store_true", help="Drive the running Glide.app (native, foreground)"
+    )
 
     parser.add_argument("--task")
     parser.add_argument(
@@ -214,7 +297,7 @@ def main():
         arm=arm,
         seed=1,
         zoom=2,
-        provider="skydive" if args.skydive else "freefall-responses",
+        provider="skydive" if args.skydive else "glide" if args.glide else "freefall-responses",
     )
     paths = {key: args.audio / (key + ".wav") if args.audio else p for key, p in files.items()}
 
@@ -228,6 +311,8 @@ def main():
                 raise ValueError(f"Unexpected recording for {name}")
 
     def execute(path):
+        if args.glide:
+            return invoke(args.worker, "glide", path=files[path.stem], arm=arm, wav=path.absolute())
         if args.skydive:
             return invoke(
                 args.worker,
@@ -260,8 +345,17 @@ def main():
             ]
         ]
     )
-    with tempfile.TemporaryDirectory() as tmp, device_lock() if args.skydive else nullcontext():
-        if args.skydive:
+    native = args.skydive or args.glide
+    with tempfile.TemporaryDirectory() as tmp, device_lock() if native else nullcontext():
+        if args.glide:
+            profile["build"] = glide_build()
+            if arm == "audio":
+                profile["scope"] = file_sha256(args.audio / "scope.wav")
+            else:
+                profile["prompt"] = GLIDE_PROMPT
+            if profile["build"].endswith("-dirty"):
+                raise ValueError("Commit or discard the local Glide changes first")
+        elif args.skydive:
             launcher = Path(tmp) / "launcher"
             subprocess.run(
                 [
@@ -282,7 +376,13 @@ def main():
                     raise ValueError("Wrong scope prompt")
         else:
             profile["freefall"] = "9f629e494186bab87a19731037c3d03981a15d91"
-        folder = (args.output / "skydive" if args.skydive else args.output) / arm
+        folder = (
+            args.output / "skydive"
+            if args.skydive
+            else args.output / "glide"
+            if args.glide
+            else args.output
+        ) / arm
 
         def no_retry(path):
             raise RuntimeError("Missing prior evidence")

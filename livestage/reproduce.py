@@ -11,7 +11,7 @@ from .studies import Study
 
 # The same cohort can be rebuilt across site commits that only change the UI.
 EVIDENCE = {
-    "standalone": "481638fd336f2f302b9eced21476a40c6bc6e6bef1c2c967e90f4e95db1959e6",
+    "standalone": "2e59dd14880e330f53747449f84be24f1ef3afdc5f823e8549702dedc6abb874",
     "mac-desktop": "0c6ed53177b46d28f85edc0906c4ff05eb1af69dd6e884572e5897be856a1d6a",
     "actions": "fae07405dff5a330765bf34671718489b925b617c7f92f1649d4f50b137fe4c0",
     "fdb-action": "61bba536fdd34ea34c4bf7f8976bf9c59dcfc005abad42097c816f0593488212",
@@ -29,12 +29,8 @@ def totals(study):
             freefall=sum(r["status"] == "matched" for r in study.rows),
             detected={p: sum(r[p] for r in rows) for p in ("skydive", "freefall")},
         )
-    return dict(
-        trials=len(rows),
-        metric="passes",
-        skydive=sum(r["skydive"] for r in rows),
-        freefall=sum(r["freefall"] for r in rows),
-    )
+    products = ("skydive", "freefall") + (("glide",) if "glide" in rows[0] else ())
+    return dict(trials=len(rows), metric="passes", **{p: sum(r[p] for r in rows) for p in products})
 
 
 def reproduce(site, output, *, baseline=False):

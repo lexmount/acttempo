@@ -30,6 +30,9 @@ def selected(data):
 
 def baseline(data):
     original = deepcopy(data)
+    # The frozen cohorts predate Glide, which has no output limit to recheck.
+    for part in ("runs", "profiles", "revisions"):
+        original.get(part, {}).pop("glide", None)
     if "prior_600" in original:
         prior = original.pop("prior_600")
         browser = data["edition"] == "standalone-1"

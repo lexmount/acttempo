@@ -120,6 +120,11 @@ def task_view(rows, t, *, modes=None):
             value = r[k]
             label = str(value) if k == "sky" or r["done"] else t("Unfinished", "未完成")
             outcomes[k] = explorer.Outcome("pass" if value == 1 else "fail", label, case_link(r))
+        if "glide" in r:
+            label = str(r["glide"]) if r["glide_done"] else t("Unfinished", "未完成")
+            outcomes["glide"] = explorer.Outcome(
+                "pass" if r["glide"] == 1 else "fail", label, case_link(r)
+            )
         tasks.append(
             explorer.Task(
                 f'<a href="{case_link(r)}">{esc(r.get("label", r["id"]))}</a> · {r["arm"]}',
@@ -130,7 +135,11 @@ def task_view(rows, t, *, modes=None):
         )
     return explorer.same_task_explorer(
         "pairs",
-        [explorer.Participant("sky", NAMES[0]), explorer.Participant("free", NAMES[1])],
+        [
+            explorer.Participant("sky", NAMES[0]),
+            explorer.Participant("free", NAMES[1]),
+            *([explorer.Participant("glide", "Glide")] if rows and "glide" in rows[0] else []),
+        ],
         tasks,
         baseline="sky",
         labels=labels,
@@ -706,6 +715,7 @@ def edition(output, language, other, study, sample):
     rows = study.rows
     render_detail = study.adapter.renderer.detail
     stamp = esc(study.stamp(t))
+    names = NAMES + (("Glide",) if rows and "glide" in rows[0] else ())
 
     links = [
         (page.route, t(page.title, label))
@@ -727,7 +737,7 @@ def edition(output, language, other, study, sample):
         )
         html = f'''<!doctype html><html lang="{language}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(page.title)} · Skydive × Freefall · {suite}</title>
+<title>{esc(page.title)} · {" × ".join(names)} · {suite}</title>
 <link rel="stylesheet" href="../report.css">{shell.HEAD_SCRIPT}</head>
 <body>{header}<main data-page-role="{page.role}">{compose(page.role, content)}</main>
 <footer><a href="https://livestage.lexmount.io/">LiveStage</a>　/　{suite}　·　{"Seed 1　·　" if study.adapter.track == "computer-use" else ""}{stamp}　<a href="paired.json">JSON</a></footer>
