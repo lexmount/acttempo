@@ -282,7 +282,7 @@ def sections(rows, t, digest):
     )
     title = t("When should a computer agent stop clicking?", "用户开口时，电脑代理该不该停手？")
     yield {
-        "lead": f"<small>LiveStage by Lexmount　/　{source.upper()}　/　ACTION INTERRUPTION</small><h1>{title}</h1><p>"
+        "lead": f"<small>LiveStage　/　{source.upper()}　/　ACTION INTERRUPTION</small><h1>{title}</h1><p>"
         + t(
             f"Skydive stopped and acknowledged {scores[0][4]} of {scores[0][2]} cut-ins. Freefall did so on {scores[1][4]}. When the caller simply acknowledged the agent, Skydive kept clicking on {scores[2][4]} of {scores[2][2]} trials and Freefall on {scores[3][4]}.",
             f"遇到 {scores[0][2]} 次需要停手的插话，Skydive 有 {scores[0][4]} 次明确响应并停止，Freefall 有 {scores[1][4]} 次。遇到 {scores[2][2]} 次只需继续操作的简短回应，Skydive 有 {scores[2][4]} 次继续点击，Freefall 有 {scores[3][4]} 次。",

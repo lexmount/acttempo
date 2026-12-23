@@ -1,17 +1,17 @@
 [project]
 name = "livestage"
 version = "0.1.0"
-description = "Computer use and multimodal agent evaluation"
+description = "Benchmark for real-time computer-use agents"
 requires-python = ">=3.11"
 
 readme = "README.md"
 keywords = ["computer-use", "agent-evaluation", "multimodal-agents", "voice-agents", "benchmark"]
 
 [project.urls]
-Homepage = "https://github.com/lexmount/livestage"
+Homepage = "https://livestage.lexmount.io/"
 Repository = "https://github.com/lexmount/livestage"
 Issues = "https://github.com/lexmount/livestage/issues"
-Reports = "https://github.com/lexmount/livestage-site"
+Reports = "https://livestage.lexmount.io/#overview-title"
 
 [tool.ruff]
 line-length = 100

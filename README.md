@@ -1,19 +1,18 @@
-# LiveStage by Lexmount
+# LiveStage
 
-**See, hear, act. All at once.**
+**Can an agent work and listen at the same time?**
 
 [![CI](https://github.com/lexmount/livestage/actions/workflows/check.yml/badge.svg)](https://github.com/lexmount/livestage/actions/workflows/check.yml)
 [![License](https://img.shields.io/badge/code-Apache--2.0-51735b)](LICENSE)
-[![Reports](https://img.shields.io/badge/Reports-LiveStage-51735b)](https://github.com/lexmount/livestage-site/tree/main/reports)
+[![Reports](https://img.shields.io/badge/Reports-LiveStage-51735b)](https://livestage.lexmount.io/#overview-title)
 
-LiveStage is an open benchmark for real-time computer-use and voice agents. You can speak while an agent works. On this shared stage, Skydive and Freefall face the same tasks and scoring rules.
+LiveStage benchmarks real-time computer-use agents. We test whether they finish tasks, stop when you say “wait” and keep going when you say “mm-hm”.
 
-- **Computer use** — Can the agent complete tasks on macOS and follow typed or spoken instructions in the browser?
-- **Live interaction** — Does it stop when you cut in and keep going when you just say “mm-hm”? We score actions and speech separately.
+[Compare Skydive and Freefall](https://livestage.lexmount.io/) on the same tasks. The current studies cover browser tasks and macOS apps. Separate voice tests measure when an agent stops acting and when its speech cuts off.
 
 [Webstone](https://github.com/lexmount/webstone) evaluates browsers and web tools. LiveStage uses its scheduling, evidence and reporting tools for desktop and voice tasks.
 
-[Reproduce results](#reproduce-the-published-comparison) · [Evaluation tracks](TRACKS.md) · [Website](https://github.com/lexmount/livestage-site) · [Report generator](livestage/paired.py)
+[Reproduce results](#reproduce-the-published-comparison) · [Evaluation tracks](TRACKS.md) · [Website](https://livestage.lexmount.io/) · [Website source](https://github.com/lexmount/livestage-site) · [Report generator](livestage/paired.py)
 
 Live desktop and device commands check the Mac model before opening a window or playing audio. By default, run them inside a macOS VM with its own login and audio devices. For Tart, start the provisioned VM with `tart run livestage-tahoe --no-graphics --no-clipboard` and run the commands over SSH. Headless Freefall browser trials and offline scoring can run on the host.
 
@@ -432,3 +431,20 @@ The CSV pairs each input by SHA-256. Skydive reports app audio above −50 dBFS.
 Freefall reports audio packet delivery. Use the 400 paired playback traces for
 stop times. The offline package uses `--archive` to verify the original Freefall
 stream logs against their combined digest.
+
+## Contribute
+
+[Contributing guide](CONTRIBUTING.md) · [Security](SECURITY.md) · [Third-party notices](NOTICE) · [License](LICENSE)
+
+## Cite LiveStage
+
+Cite the [software repository](https://github.com/lexmount/livestage) using [CITATION.cff](CITATION.cff) or the BibTeX entry below. For a published score, include the report link and result version. Cite the original tasks and datasets you used.
+
+```bibtex
+@software{livestage_2026,
+  author = {{LiveStage contributors}},
+  title = {{LiveStage}: A Benchmark for Real-Time Computer-Use Agents},
+  year = {2026},
+  url = {https://github.com/lexmount/livestage}
+}
+```
