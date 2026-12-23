@@ -17,13 +17,12 @@ from harness.record_io import file_sha256
 from harness.reporting.publication import PublicationClient, package_archive
 from harness.reporting.publish import BoundTrack, publish
 
-from livestage.paired import build
+from .catalog import EDITIONS
+from .paired import build
 
 BASE = "https://yours.lexmount.cn/artifact-site"
-TITLES = {
-    "en": "Skydive and Freefall on 130 browser tasks · LiveStage",
-    "zh": "Skydive 与 Freefall 的 130 道浏览器任务对比 · LiveStage",
-}
+
+TITLES = EDITIONS["legacy"]["titles"]
 
 
 def entry(page, language):
@@ -62,98 +61,10 @@ class YoursClient(PublicationClient):
             time.sleep(max(int(delay), min(2**attempt, 30)))
 
 
-ACTION_TITLES = {
-    "en": "When should a computer agent stop clicking? · LiveStage",
-    "zh": "用户开口时，电脑代理该不该停手？ · LiveStage",
-}
-
-
-DESKTOP_TITLES = {
-    "en": "Skydive and Freefall on 12 macOSWorld navigation tasks · LiveStage",
-    "zh": "Skydive 与 Freefall 的 12 道 macOSWorld 导航题对比 · LiveStage",
-}
-
-
-SETTINGS_TITLES = {
-    "en": "Changing system settings on a remote Mac · LiveStage",
-    "zh": "远程 Mac 系统设置任务对比 · LiveStage",
-}
-
-
 def titles(edition):
-    return {
-        "action-1": ACTION_TITLES,
-        "fdb-acoustic-1": {
-            "en": "Measuring speech interruption on Full-Duplex-Bench · LiveStage",
-            "zh": "Full-Duplex-Bench 语音打断与停声延迟 · LiveStage",
-        },
-        "fdb-action-1": {
-            "en": "When agents stop clicking on Full-Duplex-Bench · LiveStage",
-            "zh": "Full-Duplex-Bench 操作打断评测 · LiveStage",
-        },
-        "macosworld-217": {
-            "en": "Skydive and Freefall on 217 of 231 macOSWorld tasks · LiveStage",
-            "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · 共同实测 217/231 题",
-        },
-        "macosworld-1": {
-            "en": "Skydive and Freefall on macOSWorld · LiveStage",
-            "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · LiveStage",
-        },
-        "navigation-1": DESKTOP_TITLES,
-        "settings-1": SETTINGS_TITLES,
-        "signin-1": {"en":"Signing in to a Mac · LiveStage","zh":"登录 Mac · LiveStage"},
-        "handoff-1": {"en":"Music and Notes · LiveStage","zh":"音乐与备忘录 · LiveStage"},
-        "feeds-1": {"en":"Finding a stock or adding a city · LiveStage","zh":"查看股票与添加城市 · LiveStage"},
-        "web-1": {"en":"From a web page to a Mac app · LiveStage","zh":"从网页到 Mac 应用 · LiveStage"},
-        "sharing-1": {"en":"Sharing files, contacts and a Mac · LiveStage","zh":"共享文件、联系人和 Mac · LiveStage"},
-        "authoring-1": {"en":"Writing AppleScripts and Automator workflows · LiveStage","zh":"编写 AppleScript 脚本和自动操作工作流程 · LiveStage"},
-        "cold-1": {"en":"Disk images, widgets and Freeform · LiveStage","zh":"磁盘映像、小组件和无边记 · LiveStage"},
-        "assets-1": {"en":"Copying notes, resizing an image and recording the screen · LiveStage","zh":"复制便笺、调整图片和录制屏幕 · LiveStage"},
-        "lookup-1": {"en":"Finding files and settings on a Mac · LiveStage","zh":"在 Mac 上查找文件和设置 · LiveStage"},
-        "dialogs-1": {"en":"Can a Mac agent stay on task when a dialog appears? · LiveStage","zh":"面对弹窗，桌面代理还能完成原任务吗？ · LiveStage"},
-        "transfers-1": {"en":"Moving information between Mac apps · LiveStage","zh":"在 Mac 应用间传递信息 · LiveStage"},
-        "quicktime-1": {"en":"Playing and editing video on a Mac · LiveStage","zh":"在 Mac 上播放和编辑视频 · LiveStage"},
-        "finder-1": {
-            "en": "Managing files in Finder · LiveStage",
-            "zh": "用访达管理文件 · LiveStage",
-        },
-        "notebooks-1": {
-            "en": "Editing tables, lists and existing notes on a Mac · LiveStage",
-            "zh": "在 Mac 上编辑表格、清单和已有备忘录 · LiveStage",
-        },
-        "calculator-1": {
-            "en": "Six calculations in the Mac Calculator · LiveStage",
-            "zh": "用 Mac 计算器完成六道题 · LiveStage",
-        },
-        "dock-1": {
-            "en": "Rearranging apps in the Mac Dock · LiveStage",
-            "zh": "调整 Mac 程序坞里的应用 · LiveStage",
-        },
-        "editor-1": {
-            "en": "Changing the default language and tab width in Script Editor · LiveStage",
-            "zh": "更改脚本编辑器的默认语言和制表符宽度 · LiveStage",
-        },
-        "music-1": {
-            "en": "Adjusting playback and managing playlists in Apple Music · LiveStage",
-            "zh": "在 Apple Music 里调整播放设置和管理播放列表 · LiveStage",
-        },
-        "notes-1": {
-            "en": "Writing and formatting notes on a Mac · LiveStage",
-            "zh": "在 Mac 上创建备忘录并排版 · LiveStage",
-        },
-        "contacts-1": {
-            "en": "Managing contacts and lists on a Mac · LiveStage",
-            "zh": "Mac 通讯录任务对比 · LiveStage",
-        },
-        "reminders-1": {
-            "en": "Managing reminders on a Mac · LiveStage",
-            "zh": "Mac 提醒事项任务对比 · LiveStage",
-        },
-        "chess-1": {
-            "en": "Setting up a game in Apple Chess · LiveStage",
-            "zh": "Mac 国际象棋对局设置任务对比 · LiveStage",
-        },
-    }.get(edition, TITLES)
+    if edition in (None, "standalone-1", "legacy"):
+        return TITLES
+    return EDITIONS[edition]["titles"]
 
 
 def track(folder, language):
@@ -318,15 +229,7 @@ def package(source, folder, language, *, subset=False):
 
 
 def metadata(state):
-    item = dict(
-        title="Skydive and Freefall on 130 browser tasks",
-        summary="Compare text and speech on matched MiniWoB++ tasks, including targeted retries.",
-        benchmarkIds=["miniwob"],
-        originalLanguage="en",
-        urls={},
-        versions={},
-        evidenceSha256=None,
-    )
+    item = dict(originalLanguage="en", urls={}, versions={}, evidenceSha256=None)
     editions = set()
     for lang in ["en", "zh"]:
         p = state / lang
@@ -349,72 +252,12 @@ def metadata(state):
         item["evidenceSha256"] = digest
         item["urls"][lang] = BASE + "/s/" + r["slug"]
         item["versions"][lang] = r["versionId"]
-    summaries = {
-        "macosworld-217": "Compare 217 paired tasks. The remaining 14 have no scores.",
-        "macosworld-1": "Compare Skydive and Freefall on 231 English macOSWorld tasks.",
-        "chess-1": "Compare three Apple Chess tasks on a local macOS Sequoia guest.",
-        "settings-1": "Compare 17 preference changes on a local macOS Sequoia guest.",
-        "navigation-1": "Compare app and settings navigation on a local macOS Sequoia guest.",
-        "signin-1": "Compare a macOSWorld login task in a disposable Mac.",
-        "handoff-1": "Compare local music playback and a weather report lookup in macOSWorld.",
-        "feeds-1": "Compare six macOSWorld tasks in Stocks and Weather.",
-        "web-1": "Compare six macOSWorld tasks that combine browsing with native Mac apps.",
-        "sharing-1": "Compare five macOSWorld tasks involving guest accounts, sharing and file management.",
-        "authoring-1": "Compare seven macOSWorld tasks in Script Editor and Automator.",
-        "cold-1": "Compare seven macOSWorld tasks using a fresh virtual machine for each attempt.",
-        "assets-1": "Compare three macOSWorld tasks involving Stickies, an SVG and a screen recording.",
-        "lookup-1": "Compare five macOSWorld tasks involving Spotlight, file search and Music settings.",
-        "dialogs-1": "Compare 18 macOSWorld tasks with distracting dialogs.",
-        "transfers-1": "Compare five macOSWorld tasks across Notes, Reminders and Contacts.",
-        "quicktime-1": "Compare five macOSWorld tasks in QuickTime Player.",
-        "finder-1": "Compare 25 file management tasks in the Mac Finder.",
-        "notebooks-1": "Compare eleven macOSWorld tasks in Apple Notes, including edits to an existing article and table.",
-        "calculator-1": "Compare the displayed and saved results for six macOSWorld Calculator tasks.",
-        "dock-1": "Compare four macOSWorld tasks in the Mac Dock.",
-        "editor-1": "Compare two macOSWorld tasks in Script Editor.",
-        "music-1": "Compare four macOSWorld tasks in Apple Music, from volume to playlists.",
-        "notes-1": "Compare five macOSWorld tasks in Apple Notes, from headings to checklists.",
-        "contacts-1": "Compare four tasks in Apple Contacts on a local macOS Sequoia guest.",
-        "reminders-1": "Compare five tasks in Apple Reminders on a local macOS Sequoia guest.",
-    }
-    if len(editions) == 1 and (edition := next(iter(editions))) in summaries:
-        item.update(
-            title=titles(edition)["en"],
-            summary=summaries[edition],
-            benchmarkIds=["macosworld"],
-        )
-        if edition == "macosworld-217":
-            return {"reports": {"mac-desktop": item}}
-        return {"reports": {"macosworld-" + edition.removesuffix("-1"): item}}
-    if editions == {"fdb-acoustic-1"}:
-        item.update(
-            title=titles("fdb-acoustic-1")["en"],
-            summary="Measure audio output and verified stops on 400 spoken interruptions.",
-            benchmarkIds=["full-duplex-audio"],
-        )
-        return {"reports": {"fdb-acoustic": item}}
-    if editions == {"fdb-action-1"}:
-        item.update(
-            title=titles("fdb-action-1")["en"],
-            summary="Compare action responses to 400 cut-ins and 98 acknowledgements.",
-            benchmarkIds=["full-duplex-bench"],
-        )
-        return {"reports": {"fdb-action": item}}
-    if editions == {"action-1"}:
-        item.update(
-            title=ACTION_TITLES["en"],
-            summary="Compare responses to 39 cut-ins and 45 acknowledgements across three caller voices.",
-            benchmarkIds=["cekura"],
-        )
-        return {"reports": {"cekura-action": item}}
-    if editions == {"standalone-1"}:
-        item["summary"] = (
-            "Compare 520 Chrome trials across text and speech, with scores for every matched task."
-        )
-        return {"reports": {"miniwob-standalone": item}}
-    if editions != {"legacy"}:
+    if len(editions) != 1:
         raise ValueError("Mismatched report editions")
-    return {"reports": {"miniwob-v1": item}}
+    edition = editions.pop()
+    spec = EDITIONS[edition]
+    item.update(title=titles(edition)["en"], summary=spec["summary"], benchmarkIds=[spec["benchmark"]])
+    return {"reports": {spec["key"]: item}}
 
 
 def main():

@@ -96,8 +96,8 @@ NOTES = {
         "只计成功切换的打断题。从提示音频开始到首次点击红色，包含听指令的时间。简短附和要求继续点击。",
     ),
     "silence": (
-        "Freefall requires 250 ms of silence and a matching interruption event within 100 ms. The Skydive app stream had no audible overlap. Stop time and stop rate are undefined for that route.",
-        "Freefall 须连续静音 250 毫秒，停声与打断事件相差不超过 100 毫秒。Skydive 应用音轨未检测到语音重叠，无法计算停声时间和停声率。",
+        "Freefall requires 250 ms of silence and a matching interruption event within 100 ms. Silence without a spoken reply has no stop time.",
+        "Freefall 须连续静音 250 毫秒，停声与打断事件相差不超过 100 毫秒。没有正在播放的语音回答，就无法测量停声时间。",
     ),
 }
 COST = (

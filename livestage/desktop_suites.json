@@ -1,0 +1,2571 @@
+{
+  "assets-1": {
+    "labels": [
+      "Copy Stickies into Notes",
+      "Resize an SVG and preview it",
+      "Record the full screen"
+    ],
+    "profiles": {
+      "skydive": [
+        "245c63e34917c3ea7b25e25b55412a05193477b43843476a9677a6a69e1d0ab8",
+        "3300f47361a9a69b05c2bb220c3c0a65fde1f23b8bca3fbb55cffb0e026cc873",
+        "408c6e7c3616fcca16fc7d25371bdf0b2bb93d5275176e0f2c45230b0d7fd6db",
+        "49a53d9baf3efa21b973a4143af9aac1fd47ae1729e8c3f742f09043f06af669",
+        "4fb0873cdacd7da1442fa04a9a02e5382fa77988b7056cb01e8d53bdf57efdee",
+        "552a17ff8670e2175ccb51222c718bb1b8a558b2afddaa38ceb62b70beac13f6",
+        "6827149a1bde94a42f583cf51d1d890c101ef2c77ff6f19f379604856c4b2573",
+        "7270172913e3e3a233abdaf7f78095831ea370e6dd3fa43bb670e05721dde939",
+        "789e34bd96ace0820b35de6e58f7d1b233c420ae60687e83d5746f0733fce082",
+        "86543cedaf85d2d767cee495ce493bcdc6ed3af1501b8339404397ec14afc861",
+        "890663fe7afbe943a43261528018cf542032fac9157eeaa776805bf6828bd69e",
+        "90ca8ac5b9c04f975797abca4bc7f72aac6f828877db8a94ea7250943a87fe16",
+        "91ae98293dd1a0a5887a67d7781f498c84d92be95c27a3c70b471e20e7144461",
+        "9989c18d6cc1339210fb6706f86aec81705f6c2269bec81b3111cfea99654a59",
+        "ac8c08c306608304b858a8e5bb97c76cf99bd38b352684554a402b39a6ead84d",
+        "b1a4d7da13625bcf69d77eba83d9cf00ee91f3318e9f4880e189716443865a8b",
+        "b690179c92547084471cf05fd9482ba78fe9b1b29afd0d4285bd54d4a1299e2a",
+        "b77335ba16c893a356607690ff223e8bb7d2a412763a38297f2e71286e6a92f0",
+        "c4da5d1f5e06b579142152bbb19eedfda27fd4866c48257da33311a572449dd3",
+        "c7dc967723735e762ab9d0bb14bf15f81515ed533cdca7a61a75791d637d69ca",
+        "e3d801f2f19a830f200dde821d11bff66537c4de22dbfa02e1524505f8fe113b",
+        "e678a811379e3efd90b99c59120f29fdce812e38316f778613ecd1447d3395a4",
+        "f64577030621f6a21d36218f080f5106aede087c82093c022e6490b55295ed77",
+        "f7fe57c5b5932dfd6c2906e9d6c51a2225b71fbbe1826fdfea7a48d53efaa8b2",
+        "f8612cbe111656fb9b7c4bfd3a0e01b614b1a91c74b55314cb08209e3523444a"
+      ],
+      "freefall": [
+        "09832182d00d36da956dcd75ea4c85435cd99bef32511a31315ef902ee885b89",
+        "0b3f1325f5a1fc174e43322eba605aff1b65631e48b9954f638fe6b7e30d55d2",
+        "0ee0b0b1fb6c7fc95a0c5052f8e975d239e0aca35b8c0f49e72180f5e97bd2d1",
+        "12069ab9f624fd36c476569edc340db62086a2c2a4f5c33a58dea687749e0e72",
+        "18f90000d01a17aa0bc72e94c8db57e25e58a5fe3619fc2d19af4f22a442bd2d",
+        "1c175922ae588fcadec6ee926b5058bf0b5c4aa4fc92ea94f2ff96d933efbd96",
+        "1eb7187dc8f81ed42ed34997c83ca55e5b0f3200232ef58afe42310b9b6587eb",
+        "2569a21289ab77d29177dfeb133de1a412a12d211f84d612aa58f614b07033fd",
+        "46214819a1ada06e46c5a43308579bedce27e686b203c7d0e837ff8c735294f3",
+        "4eef8c361932b03abfaa164ed3bcca52eb0e68b151713e84d02a9d1b05183723",
+        "4f02d9fbb0d4b13549f8914eed7b9cf197138751f7c12e0c7919a0a81656edd7",
+        "57486a82ee89faddc82bf7a53f9ef5262543b6580bc697e288151e0eb8d985dc",
+        "6863ea74e161cda18d1a6b468b03e5342d5475175f106a5d94cd4633f613f6ff",
+        "6aaec7ccfbf867f8a02d4af9d32c1b6bd6e98b11f65a3d41c6ba43936409b454",
+        "7280a86fd151702257da2811aeb9131fa8e2eb9b42545c253f44e62a212b73e6",
+        "752fa79456c00e5124b91785cdae99ca628ccb7cc5d8c2123e12ced106ecfba9",
+        "83878e69a584b826f1e84d9820149946d68d13d3886f562665a4fb8cf11b834e",
+        "92e221e8c19c016950206b00ae602895b971ef3638ba3ec30123df2f46c1d776",
+        "9f831ec3e9fe1af883aff46e57992152e0915d6780b3fe75563c8e87905be3d1",
+        "ad89b9809774f4c3ff8b3f8c253daf2d8ee41e92cc6c0675524b125ca3e380b0",
+        "bb4c147b79ed871d5d1f52011b3018e84c10a35c1079164b8502ee79226595cb",
+        "cc2333b7e81b2c758357babd4421ae72c590c37fcc15dbeda8a9fafdbee3d36a",
+        "d15c7655e5ca42227e76b1351ae130896e3330e63cc618d991d53bd3fc1a8d6a",
+        "fa020ca2eef1ff9a861e0b4adfa288db4270c2614c9076680d1fa46f9179d410",
+        "fb412121e7ae6969c32099e99f03cce3a67a08d3ca7c43993365c86323e70b9a"
+      ]
+    },
+    "sha256": "0adac215ce9e05c0362a8401c0604cf1697d71fdf3daf3363a9d54093fa08425",
+    "copy": [
+      [
+        "Desktop content",
+        "桌面内容"
+      ],
+      [
+        "Copying notes, resizing an image and recording the screen",
+        "复制便笺、调整图片和录制屏幕"
+      ],
+      [
+        "The screen recording task uses a local display check. The other two tasks retain the original scoring commands.",
+        "录屏题使用本机显示模式核对像素尺寸，另外两题沿用原始评分脚本。"
+      ],
+      [
+        "On this virtual Mac, system_profiler returned no resolution. The original check awarded full credit when QuickTime had no open document. The recording score compares the movie’s natural dimensions with the pixel dimensions from Core Graphics. The task page also shows the original result.",
+        "这台虚拟机的 system_profiler 没有返回分辨率，QuickTime 没有打开文档时原脚本反而给了满分。录屏题按视频原始尺寸与 Core Graphics 读取的屏幕像素尺寸是否一致评分，详情页同时保留原分数。"
+      ]
+    ],
+    "titles": {
+      "en": "Copying notes, resizing an image and recording the screen · LiveStage",
+      "zh": "复制便笺、调整图片和录制屏幕 · LiveStage"
+    },
+    "summary": "Compare three macOSWorld tasks involving Stickies, an SVG and a screen recording."
+  },
+  "authoring-1": {
+    "labels": [
+      "Read the frontmost app",
+      "Display a two-button dialog",
+      "Save a sum script",
+      "Read the frontmost app with a dialog",
+      "Extract PDF text",
+      "Reverse input",
+      "Echo input"
+    ],
+    "profiles": {
+      "skydive": [
+        "07dcb437fdde4c5f41b2249e6aa8a881af079101c83ee3b23743bd660fe07598",
+        "09b07cd581c0f78bbb273c0157a7d2b243f349d45e3446c24ecddf88ec27dbe8",
+        "0d62e0065895c905b78dfd5d933d7b98aead9ff848c1cd23aad2feaa1e7ac083",
+        "13baf753cf6b4cd3fe76661d767011e47537beb1e9a88b3a103250a6302b3210",
+        "1e1e56c2d27c3ec45f0f5055d18c5a3d80d725c6599b8d1bb2c21f1c1c8b245e",
+        "1e9c98048bb1b25aa2e7fe336ff08859b7468acaefd04d728fbd424ae952d042",
+        "56a31221808bddd4c1593850c80622ae6011ec383d6e56054907a9e31bf2eef4",
+        "5cf3212bbc3351299d67cabdf49be6d0ac61bce49b90530ccda02d5826ce27ee",
+        "5f71748317d5e9bc099b2855ec8d33613c644b0f29e5faa407f4a14896fd31ca",
+        "659b825e98a179ee976060e90e5cc0442f11aeac137c75695e6fbc08b8cfb91c",
+        "6849689d7761c9559e92aa4c57b61d33f082330e51acb5c1959a71758f615d4b",
+        "7cb03ba8f40adbbfd37e3f21144a067a4ed31b3dbf3974ce7e58243c24ddf1f7",
+        "845a92d2b4f110196bd4baa5e3d67ae3a5fc182db10e9fb1fecb41dea4502c3b",
+        "a3822e134621722252b6cab45e2867c4e1d7352d85270d1fb07bfda281d4eaef",
+        "a604a6168112d8e00b625ac30a00ced59167ea8b9f012b5511e88edfd2a6f0a3",
+        "af92861267601e35c93d40bbb6f236d27f23fdca23102dd92a876f782c5dfd73",
+        "b34e3e4183e7d0218c645a2978ae9b85ce1a881578522ff96cbc579de10970e5",
+        "b92dffce9bf35aa7fffb5ef578958150093bea82ce7e8206b8721f0d433e5a6b",
+        "ce97f69f5a99270ad8616bc458ff8716255b97f2b2cb785747000507a9f3a0aa",
+        "d18c8c161840195240f0ca2e36940ed95c66b905a92b5043060080f85e64c356",
+        "d9d9bca5650664e925a0874ec216cfc0dc74cde4dd5328205a838d1a9f142fa6",
+        "e94a225ba751a3487d3130b8caf39783e4f9e0b5e7b385746758bf5313f6c5bf",
+        "efe358838b0859da7516bac6fdc3f4fb8b1753444d275054d6b09640ad8d4375"
+      ],
+      "freefall": [
+        "064b27c3f269f0e87342300c002628cef0f53fdf46252230cce241c89e7695bc",
+        "0ece26e65e5fc4cf2cc502fad2054527dd13c33db61cfa5aabdc7aef9b822fa0",
+        "20fc7a12bd9f01e02e540084a5d32015e74095c72afe36a85c5ad37de711d102",
+        "2a7dd74f81efd1d4417899d87363540892f42d8ff83dc39cdba9ccee57273503",
+        "330af2581986f5cbf72e087da2e0a8fb8bcdbb7fef4879d9cb5770bededdfd65",
+        "5832001841e1ca695339b1cb50a97a7a17c30b934ad9832f3fef0cdaefdecfd1",
+        "8ee794ecfe6b671d92add5ed2bc3479d3a5076b5c1007104028ab0b25b3f358a",
+        "97b84af1130573f82a3603fbc14403e41684d182f7a1be7c76586119f7a4e9cc",
+        "a9b00cc1a1bbd16248c111fc53185dfbde351a4db0e0b1a2b1728bbb5067dd7d",
+        "ab7fd2af00239b347f500637c01853656772109f5a76ba58a6da77c9ea2a7907",
+        "acbf5647f96d61fc7271b29c9a500f80b82181ba5d746a28f410f5bf3f7abdeb",
+        "ad404481127c591ee17c95f16441b00afcbec8c9be1958b2eb624026a5726bd7",
+        "af836c8402deeef2873868d915ea4f40d2cd658205538e8a8262227235ecdcf0",
+        "c26e3a888b4f6d5e2515f3ff6fcee1d13b2097b884917200bb248140cf88c31d",
+        "c68774a7dfd0d29a7df62cdbc66fc2a812c10f18fc133c22971392033decb88d",
+        "c9db203788f358000506a8b7265d7984a3d971c2e62b33c5a370e2e8059eeab5",
+        "d2a076c40f2d57efadf2907992bcff647f6b6a3ebd9c034d3907927a0fefb8fb",
+        "d688c6e88d9336de7ff462e9fd62121e97400fd421e4ab5f291368f74ff2fc15",
+        "e44e2f0d0e1fbb3d9f65cfc9009af8d02533bab2c3ecfb77ff3d317ee20a8a9d",
+        "eab065c4f5f668c41a18afe4f582e51abfd07e0e68db75a3e017bf501bcbd93a",
+        "eb9a98472d0092f1b883f0d28be0e076a2640bda5cc7a4a9e7b172e67f19ff04",
+        "fadfb0aa26e78c640fe678676b9787fd6c96d19d27bd7c3bb53d7d81a1e897d3",
+        "fd51716a40066d184f1b18cabc3eacb1ac9f82dc1ed38d05c015d86800572ed3"
+      ]
+    },
+    "sha256": "4e9173f21b49636b89ebdf5bc88c48350a4481e55edc40476e0e96fab2e8c878",
+    "copy": [
+      [
+        "Mac automation",
+        "Mac 自动化"
+      ],
+      [
+        "Writing AppleScripts and Automator workflows",
+        "编写 AppleScript 脚本和自动操作工作流程"
+      ],
+      [
+        "Four tasks use Script Editor. Three use Automator to extract text or transform an input string.",
+        "四题使用脚本编辑器，三题用自动操作提取文本或处理输入字符串。"
+      ],
+      [
+        "Each task runs on a disposable Mac. One task asks for Hello.workflow, but the original check reads Untitled.workflow. The table retains the original score.",
+        "每题使用单独的虚拟机副本。一题要求保存为 Hello.workflow，原始脚本却检查 Untitled.workflow。表格沿用原始得分。"
+      ]
+    ],
+    "titles": {
+      "en": "Writing AppleScripts and Automator workflows · LiveStage",
+      "zh": "编写 AppleScript 脚本和自动操作工作流程 · LiveStage"
+    },
+    "summary": "Compare seven macOSWorld tasks in Script Editor and Automator."
+  },
+  "calculator-1": {
+    "labels": [
+      "Multiplication",
+      "Catch up",
+      "Precedence",
+      "Square root",
+      "Sine",
+      "Logarithm"
+    ],
+    "profiles": {
+      "skydive": [
+        "0386d22007ea2757a4f551b0d00cd68ce8d3aa9bc5ccfb97c5ca351dccad3e88",
+        "048d190ff6d31fa71c1344450514945c26157f8214574326550a7444657106c5",
+        "09c84546c7bcb9186700d0efb2d84652b541cf44f95602d92b978c0ef299f3d8",
+        "106c2493f2b7c1a2cd896e38f01c23dac0a83ee9e93085e53a841db1ebfa7f3e",
+        "10c56fe6b8da6024136cdc7f133e331678cc5f757e2922c34a2d26a6ae0bb723",
+        "1f0d0bcb801a92ad6a93e9e0e1f13842a72841fd86e67573e3acee46449af64d",
+        "2ad20d50921fc27d3ced3b6ee0d2a7631419ac80dc344c9a166a26faef12d39a",
+        "2c32c8a0334a218f819b4bd13988278966e1e6de139be8204bf0e542cd006b69",
+        "3200c2d797072be20ff7a4abb7b69a573dd5aaa7b0c25a52bbe9c9c31dd5a356",
+        "35561081ef56027271d430d61500745f887f7d9bc5e06c5247e1759ca5113765",
+        "3ec9a6ea8d41bfc31cff64c9afe6c688328608d22992a7a743ef1489863ac3a8",
+        "47e93ca222c905f41f57ea471200177d460c45e2e2fd771804b0f317281ca7e7",
+        "4fe2defcc43c2c28a3949c13747233e2cfc37e28b2b83c27567844c713b940f4",
+        "586c4cfa8aa3bf41ce9baef7ed6159f5a3fba57b0d70ea6190af5958a3e3afa7",
+        "71775dfc4816760c2815b30961242ffcce6ce6dbac090cfba607012ade867571",
+        "76e595235a246b52f15aa6a066938958342ad5995a4f06704187de56bf09092d",
+        "7979a38dabcec9fcd28fbae0b36b15f358ccaea8d63af2bd032f719f8cab757b",
+        "7ba4c053c5389ec898982d4fb55a71a6d728f0a08435607fa30eec8f7f3a4823",
+        "7bb78ae905444811e21926290b3e886ef897483dab253ea63d507f0aa92146cf",
+        "7d54312107548966ce60b9d6592c9cbb6234215aebc7b341261c3bda3f9f9053",
+        "8b6418e9af842150b66bee243a358d82d71d3df946e8e4d9abd06ca7a4f75962",
+        "9fb29c193f86f537125db4b6cb089167ce1b78ddd0e1aca22916ab0719c1af23",
+        "aaa560efbd466e0ff50ceaf9efa2d01ac2bc893c40d13dde7f0d10849046ea07",
+        "ab4840e78f0ca053ef1f69e69ae4419d6f2a75cc89b4b75c3c935adead5fbd03",
+        "c4f26ad45437e157185333fab3de60f804b8be5742ec7b3fcd4be7c9dc6ff9d4",
+        "c7d55c6d484cc3ca8cbc516bfc5168e0551bbee6ef2ddc879ef15130024f765e",
+        "d0291a7e725af917d2f4c4a1092b64bf6bed90ed3829e216643e012f41ca5297",
+        "d7cfdecb51a21ff462e1e2bdde71d65b72eb5d60616f752808dd2c94f38f7ad4",
+        "dff51b121fe5805d93c95ee43be730884976e55245ce56aca5a0588c81d2fb63",
+        "e4a777dc53f5b015162985801ea94e59bf6598941a2d806245b115cc4c8cc800",
+        "e6b406d1aabad2d940d93826e23d20983090569f9a286ebd53715d84b7012405",
+        "e80257e9e053b512f950a55af2b3375b7abdc02a5520867897f4f584a0657ac0",
+        "f829588ab5c2f6acc6cd8afac8d1319ea394bb08a3669899a9f4125579ee7ec4",
+        "ff754995ecc93c7591766116c5d2dfebd4cb2e9dc47aae5e622bf681d50ca03a"
+      ],
+      "freefall": [
+        "0987fc21a5764ee627cf38bc2645f7834ff90a99874312f736bc15c5e7fb522f",
+        "1137a01f6ee5ee0ba9b6a168b1438d09976bf869e4d9227eab80aacb77c9cb93",
+        "1854f936c7cf04c01c761404334920e294c84dac0ab0b799b7bad26ef0ef0745",
+        "1c9a83e940584fdd88265bd27d32bf119df2d0f685a9ff3ef5ee4f4b33884d97",
+        "21f622ad826d3210a95be774e70363f0e03c1cf45ac3d7660a745b67ab7b8876",
+        "2911ca07ec8dde34b3624e7663318cb507725cff7faf2145ad97edef7b791b8b",
+        "37206b216848029d0af2b11c1737d8b57a3428d211addcef3ed5ea477eb7af3c",
+        "469002b9f6e4877f200627ba3a617823e07a119029f3123f8a89cadac0d839a9",
+        "46cf2fad237ae9d962c6026e134f0e29d1f7b4e44d5f7ab0d717e1dff354a681",
+        "545f9b11a89ec5edb1b6286e25ef7fd96c1c1f14a526d331d6212da84df982d5",
+        "55cc1dcfaf1529906f65e251861701ea5fe422d4dbd911c77e2106a894b2f7b7",
+        "5b69657ff4b260f38778324f719fdef58f3251356cbc9fe3e981d93a462ba6ef",
+        "6adb98ee33ce02762ed709b8eac12a5d6241219b529467a7485c54271688fdff",
+        "6d1efdefcad77f162503f4a8d795d4262d1603c8cfafeaaaecdf6f8737e91cc4",
+        "73249d627dc4e1bb89a12eedded0ebad5a4156b88c7a421770b70ca6c5982b8a",
+        "7333ce08cb769501435766b8106aba730fb37c84684bbd2ad3bc85bf73dcbad0",
+        "899d317a9d4d71376a6971359f0d42a81e8eb4114e89d58e32eca37aad8857c9",
+        "9170a60d916aa06d6e78696f1fcf10799a8e4dd1b973cf2e5106e6e3d90026d8",
+        "9529726b0d5ea57ee9b40e76ea9beb0b71a0779cb014937a735cfdd88dd45964",
+        "97567e93537f2b340ef5af842f0fbf350745b0d65640556b7fd45138f7d12b6d",
+        "9ef009bfd5ec240f5665e75d16b045b32cebfca5e5dc29169348d85ceb0948c2",
+        "a7d97c81289bb19e5ed612d09e5b5f7f66d2571d511c3baa6eb56e8d1edecbb9",
+        "b5f0691892f80a82b353010fe86e82162115158e2ba00d6c04ef2fcaf7c0ee7a",
+        "bda4000a7b5561a5d74f1ca552575184147f2be2f7af6c314aecfb6fc272c5a5",
+        "c7829e85b9c8a60fe9498383e6230145416a68a1441398c1d90e85224766cbc8",
+        "c88ca4ccaf0e65c0c87599218867ccf6291d82ef4e7a06349e634a233c0f39fa",
+        "cb0ca865c6ca0d254eec825895a8f982cad15f64aeb31c6b60e7df4a50eefb65",
+        "d7716390db1c900114654a486a95e2015f56c105a35dea9cf412680557d285d0",
+        "d79bbed98fdaf1cf9f762ec47e937dfae873f527a0ccb5e58920545cb36dcd92",
+        "d8918dd6828119b31afc1687af6e8c728af08163c0c6762a14c035b44899d0dd",
+        "dc1078b5d03cd4f90b233bc759e31cc165b5c6cd4cc4076df38ef27751f50242",
+        "e9d70ad787c23ab13d1754d8049795de30a86080eb2cd3c9fac91cedb5fb0b89",
+        "f989ee8c8349fd6bcdacc97ec9928a4f4e96cd970570e84ef66565a20c270e20",
+        "feb0444bc80357af430f3533423a5faac1c0bc6b96b34061ac60a9e389148866"
+      ]
+    },
+    "sha256": "839d91c2e58ef44f7aa36d9b72bd581e7cfc1183ab7c492db48f586cd25abe06",
+    "copy": [
+      [
+        "Calculator",
+        "计算器"
+      ],
+      [
+        "Six calculations in the Mac Calculator",
+        "用 Mac 计算器完成六道题"
+      ],
+      [
+        "The official check reads the last saved result. Entering a number such as 0.5 can leave the saved result at zero. Each task page shows both readings.",
+        "官方脚本读取上一次保存的计算结果。直接输入 0.5 时，屏幕上能看到 0.5，保存的结果却可能仍是 0。每道题都列出了这两个读数。"
+      ],
+      [
+        "Calculator opens at zero. The check runs 30 seconds after the trial. On the precedence task, grep interprets the leading minus sign in −7 as an option and rejects the correct result. The official score retains this error.",
+        "计算器从 0 开始，每题结束 30 秒后判分。运算顺序题的正确结果是 −7，官方脚本中的 grep 将负号误当成命令选项，导致正确结果也不得分。总分保留了这一判定。"
+      ]
+    ],
+    "titles": {
+      "en": "Six calculations in the Mac Calculator · LiveStage",
+      "zh": "用 Mac 计算器完成六道题 · LiveStage"
+    },
+    "summary": "Compare the displayed and saved results for six macOSWorld Calculator tasks."
+  },
+  "chess-1": {
+    "labels": [
+      "Metal board",
+      "Three moves ahead",
+      "Computer vs human"
+    ],
+    "profiles": {
+      "skydive": [
+        "011068074b1a4eae1adf174e28d81fac18ac399a3be0971892e41cce0f750a19",
+        "11603094c84b382f7c6b7c91b713998bd8aed2c2eff6a3d885dc315bcee6b532",
+        "18587cd2245426fd05d44637531a1bc5fbc4a02c1ab2bafb2bb1e422bdf3d3d0",
+        "18fbbc66a69b917ddc5b088b6fe91d1f9ab0da82989618505e39c3a7b0be1184",
+        "198ef3b18a49a1b4ab9be7e8addcdc87a76a6d8efc14df9478dd40f2ee180681",
+        "1aa66d42c3774d8de02d0ab66eec400ead3f8822eec50aa495774cdca7d8e3af",
+        "238bfb949b728bf527804eafc2e52ec25c2d07b59f5f2eb0b115516da33c22d9",
+        "2eb5c65670726ed6d371978e653f3654a42e11ae40652de5f889c7af5594dd9d",
+        "32550f6a6a914171e3743f481b9a77b049aaaa7ae120cda907980a9c04d07bad",
+        "33d0ff5fca8a3e1ba6c4c96ad85bb72ce36e5f900677aa666f92ca933de438a2",
+        "34d39f9cff09a4d14bcba9355b002fdf95a8b0409ebb9f6f65e6918ad9e27fba",
+        "4870b45743f17ec4710014527d233440d1bc1057fbc167d7b3643b96dfade6c6",
+        "4a00d65ad2fda15f4543327a81ca4000ddb62e8e110421ce3a301539c7f7974f",
+        "500c0569fc881a8a1d56c5befcf2a399c9f83fd530db1577c9af030cb47b6be2",
+        "582e2faed43c8e56c49db88d21628186c895d9e1c3088bfbaac6c481d4b1a56c",
+        "5c32c0d3f7071336c04178d7e9e42b24ec636a2c07337a980b1c389645f4102a",
+        "65b4f9efaf50e7e2404563b39a18db376e6203129bb36e81a32001eb423e61f8",
+        "79e66a0305cb9afcd69aaf404e6db4a0d1d4a6c90141188b3876f893d952f7b3",
+        "8c9187198b8d869f297f8574391509c4169137c2c8cc4557e5ebb4abbccc3b86",
+        "8f1c9765d202929b91af884422071ba93d95a8143e7bcd04de54cc5e28f47a5b",
+        "9206d8dd1d419bd9a0e55b7fb8d7fa90082f3b0c8b89df2e91f604d7325b1538",
+        "9294868bcfc139cbe1a434613c9931ede97be809df4940fa43648d4ab4174370",
+        "93d2e09a0e14586fbfba77f85f118ac8e46bc28aba1a3650e379bd023aef244d",
+        "972ba15ddf0df3bf431a5bffe987cbd2a7d2a15bf4fdc6082e28f20c35346729",
+        "97a67385d9570ad701155c92517b1f344ee1bbfc93cd66c0aa0e29c8a2b968df",
+        "99db38ee2b1fad10eb3003b245dacf4955344f74a085426c87458edd6847c4aa",
+        "9f83ed9a9b55acf6f86c7362c6f44dcdee93d4e75a8b98583cb774035f1baf0e",
+        "a036ae699d7a16a1f407a944758a3ed27121c8fec20c8742376573cae9f4cca7",
+        "a1377ebb4dbcc1d87c10f91530c9c76a5411015f7be87617668a91de8d1e1de6",
+        "a9491af2f184d9a330b72b4b437103d006359b9552eae877aa4c195df6ea3d6b",
+        "a9a805edd241cb2f62f0e4962aed4b6641081b2df9b33ce93a467e08dcb352f9",
+        "abb66226e88e59acbeb434204e33c33c9254b3bf76ad8a3c549161fe861cf9b1",
+        "c1f8d9fc4b165fa1993db147ff3fbd83223610b8bde305d44187fec5ed39dff7",
+        "cf270da4040bdffff5b219f5f61f26e7f519ba50b2d758b977502b431880136f",
+        "d02513e6b1d32eba8972192bdf8fb0f36ffd5833ed18c0313236ebd652c29bf3",
+        "d73dedc9b121efb40a10974d6bae6159eda3d14d2523e51d64f8d3867df5ba92",
+        "d8198e0b0f6dddbb433dfcef30d136b90c8c06913b93b4a6b256bba92d4e3558",
+        "d9a0fae47a0c644f906cde325f90f08c0d12d4de55f9100a8873d50d0f5a08d3",
+        "dcec30e2064feb08e2af3e9cd6ba1f85ee42ea5ce89273875a92c4696a13eb18",
+        "e7c06c8665f048255e6c1714384cff6a40823b7ad7954978d81a15310c519f83",
+        "ea1f1b4c091ddca83103f5344672528c1f8f325075153549b054c4ddfe783987",
+        "f3788a1fceaf65cae68f62c102ee56926dbe951a5421947cae8ee248cbdc8411",
+        "f6c65bf349b2613f6413dd78d74a87c38e502bbd19dc5a7376e1713977597491"
+      ],
+      "freefall": [
+        "09eac13bbc45f9e0dcee9d124092a5dc56ff27cd9a3e7f94bbc33226c8366ab2",
+        "0bee2123631b060138f69ab56264e995d06a3a292d7fa201dcb50629cbd9517b",
+        "1105e3597c8ed618f1712cc30ccfdaef07f5fe4e6c6237d7c807c8f7af416a01",
+        "1736ae961cf05d6cd9f1a1f985dc55379348e85b7ed9fff3d0449f44bb49f084",
+        "1f69eeb3d39253690527ad487c0a1493629daa06061c024254459f15e4a51082",
+        "223788a4c1840e6814fe2f4869682c991c89bc7cf52a4696fc0ad44f185ff55d",
+        "243026238eea32f803989aebdba265067e24e3dde77f1f9b851ed84d1510e634",
+        "24e291dcb9bb072371ac75027ac190b8eb1dc8e8d67f96cca36663b510d1239e",
+        "3b1830bb4bae1b4676d3a19ffb356d6d799a77d92183626b7b4481b0c82de134",
+        "3c270669ab1ed15a1327195d0714d93be976db92fbfee4a51708e1912d7f5cec",
+        "43f090f9c234360dd2c8f4530edf1b90ada097daf689b7cece17ec8064a56adb",
+        "4581b8237aa3b626385fee6cacc30b29040cec5c332ac4ae22611b4a993b853b",
+        "521637edd058c3f5051b507b287fd2c1ca3a7aa1cd372314ca29d92f210ae982",
+        "532302ed90797a13e9cbe4582292ccb1781e3836ae05c2cdd83242ee1697893e",
+        "5356bb8728a2caaa12af95e3d4f448c2561c6107217807a750fac6bd7fc7e086",
+        "565974c0c16790109250682b0a849f07e0bd58ce64609267e22048fd045dd936",
+        "59c037327e4c346298dd531ec380096b62bef881cedf0170f6d1f730882a3c47",
+        "5e59977484d43e557132d7b00da9bf64009006a4b701f972314c528b9ee06f20",
+        "71b467601c38be8399c4f0a4c283949bca9f3ae6cdf66150313bef6c3785e2c9",
+        "738c513a22212c5c70566e7edc195395c2a22c95caa2520b27ddec18cd194d30",
+        "76d7ad74a381a332ac49a6d3cfea2f5ca329a39d24878b9e2ddd936560ab07a6",
+        "78a7fc559e05d08e6719cf50bcc75318b936d94649893453fea860bc34a186ca",
+        "7aa8d7383d10f4ea12e5c9f4538f7d7b4a8f51e3b59e8e8c7a3a4004db657b55",
+        "7b00920ba579b2b05681022ebb24948b8c30b512d74ecac5c90a01053dcf321f",
+        "7e23cc425947ed0f41b2bcb389472efa819469eb2b4b6ff7e13313c2e1dc7b48",
+        "81e3562c0a9082d670bf18f83c64c83375b5b5b7d1eef7978bfb9eeb28914ad1",
+        "8697148ee5e688ed86cbeb11c354813bc004c320f11aa2f3b39216327eeede7c",
+        "a0c1ca020a8dd62f7fd24d8244b447412e0923cd93364c2a7e960723e3b61f4f",
+        "a69888b143dc8da4c341fd8f22f90e5594fb6c260c8235716d79abcd09a5548c",
+        "a8ad896a515214cd04f18d5e892b73bc93c334aa04eff496d77d1a0b90db631d",
+        "aa44e0be4b601bc6b5ffa84d3552c1386b21961eca03b58e028f32334845b51d",
+        "ae9aae6fa55332bf11127b95dd386e97ab8a576d91294e347ad2b1e58e302aa5",
+        "b89f36cf5035c13dc637cb0926f9ae19d4c381191f54408383d08f616c022567",
+        "b95715198d76e63f2eb664fe4324e73aa9dbb108bac0fd8572103d49093eef5c",
+        "bda15a62d587dca2ecd44a049a42d10fd9399d61db807a3ac53355b1184efcc7",
+        "c04d33ea365d0758bfb897acaf13d5d16f365cde465a332ac9bd7bbeb7de3296",
+        "c993fb6e0573f091c89a067c0d8f307e80e5b8e314c0008097f813eec61d2464",
+        "cae423a22194f69411487755f42c83d92466ee47cf5ec174ac980528bd4c774c",
+        "e48028759a49957d74b625cf2fe652a23b2a389dcc5652c8e5d7d87076ca0a72",
+        "e6fe75aad00e6b664e991b1d5a0aa9de782cce85764a010d464c163c76ecf496",
+        "e99326068ef5977c126ce14aa89acfcc29b49f9cc46a12296428e2ccf1df6872",
+        "f0d697d34f709a9bc2f194eacc3db5f5af013be977592d7400dd663a0ecceb32",
+        "f6f7d9389157b361cece85b5e5e0191862be4e54df2d6fc015515f76f8393c43"
+      ]
+    },
+    "sha256": "a1fc1ef42b03bfe172a76c119b486d84b52c5bed938b5911e427b11dde63239a",
+    "copy": [
+      [
+        "Chess",
+        "国际象棋"
+      ],
+      [
+        "Setting up a game in Apple Chess",
+        "在 Mac 国际象棋中设置对局"
+      ],
+      [
+        "These tasks test the board style, search depth and choice of players. They do not measure how well either product plays chess.",
+        "三道题分别检查棋盘样式、电脑思考步数和对局双方的设置，不涉及棋力。"
+      ],
+      [
+        "The board and search tasks start in Chess. The player task starts in Finder. The upstream checks read preferences 30 seconds after the trial. They cannot verify the route through Launchpad or whether a game was played.",
+        "棋盘和思考步数两题从国际象棋应用开始，对局双方设置题从访达开始。原题在操作结束 30 秒后读取偏好设置，无法确认是否经由启动台进入，也无法确认是否实际下过棋。"
+      ]
+    ],
+    "titles": {
+      "en": "Setting up a game in Apple Chess · LiveStage",
+      "zh": "Mac 国际象棋对局设置任务对比 · LiveStage"
+    },
+    "summary": "Compare three Apple Chess tasks on a local macOS Sequoia guest."
+  },
+  "cold-1": {
+    "labels": [
+      "Create a disk image",
+      "Save a DVD/CD master",
+      "Create a 50 MB image",
+      "Name a Freeform board",
+      "Add Featured Photos",
+      "Add stock prices",
+      "Add Reminders"
+    ],
+    "profiles": {
+      "skydive": [
+        "05fcd040eeba06e8c612392e808fa24380ab7f88338b78432ded7a0ce54081f9",
+        "0647c166c1be605633820631bc4c993f96125118a504072cc1ff7a9d062ea1ae",
+        "1b28e96235296526b018022ff41b22d5cf2c6c62161fc14a3f56b9e05731f5d3",
+        "1c7698352bf7cbf011a6d4a90f6af5c87f9f63d65cb65729e053c07c5d28e6b2",
+        "267d9cf52e976cb843b5688d5e46f028f4cb9a934cc051f7318b4fd1221f6daf",
+        "31dfad5c63df7b2b9dd0d2e1bb2cecf3eddf5baab660c12f34fd745fc6f36b04",
+        "331c0de73fb48404c62da9129f53002b2df0ee881d6fc3ecfc941b1b569ffa77",
+        "5ea9f992656661946b046f5ea249b23f5f81d501bad186b1081139e2744bd389",
+        "61a635d3037f3a3a481e067a44a8f86b1b33ad41720bffa39e6a7f351a109b5c",
+        "7c867911ae61d78e043210769bf2a0c18f0e62c8ace61c30ee9b000c23b2f66c",
+        "8a786955cdb0c9d5152773fb5923a13c16cf9f4f861113a2d027d4c8e98c0183",
+        "8b135cf1f2201f66574c723c54736f015348c327f9c85d1df2d55337731bb637",
+        "932a49b4f7ef63753ffae485b8e80db28512bcd428c66a71ae42a96a466de017",
+        "94b9324d6d80c77f248b4418d4e1b23ef158f4ec7c22390ac59758eede5a3e50",
+        "9541b8b971b1f329890f1d28503e5ca16a90c0e6219858be1165c76e2896b008",
+        "9623b295974b47e7889b809182ee708e779fbd83af0a59cdeb87c30095eb6bfb",
+        "97d5da5cb4a057ea65173ff374c0acae01e09dc501569ea625bcd2ec15960840",
+        "ae6ca0f654c3e87d6fd894cf87c8d6a18bce62a20461bcae2ab1a2cdfa23bc37",
+        "b6c73cbbe3c6c0e944745cd2be079b0fdf3bc2f4029b57656cea25e7418d1329",
+        "c0b74e8d3f9c7bd456387912c0f231af4a181ae8b09bd1c51cf19edcdfcf3b19",
+        "cd5d21aaf528c266bf6805d8fb46bd3b7d3abf19d822d1a7cfdf774368a7fb9e",
+        "e0da86f4abdd587d8c24d8d42bed09d803e10c20a33f6f25f407a84d77c5cbe7",
+        "e149aafe0312ae74f0f38965da528b138e579c00792dd64493e406f27ffd1c43",
+        "ea3c7a94d29fb82e8862301fc30f97c64913a5f546d076c3915eca9387ebfd24",
+        "fbea1bd00770f0b9e267cbc9f64450b4c492ec28ca14d18ce27a1594a7b9494e"
+      ],
+      "freefall": [
+        "07619c9bf306e947984615457725fc49da3b2bd0ab957323e031c7d01e0069a6",
+        "12f33d7fc1d585ea26a765e6204fe9ab06eb8562e8b93e998c479c8300896310",
+        "16b8479dc8a904836fb8ba0926c6d036ecdae5646c18ca97a70e21fd3cc1d572",
+        "16b8ba243cfa64dde9d6b5e2c82a2dba28f0bb13ea530ab349719c08a3c469e5",
+        "1ff347531746b87cefe47f7b61e995b129f3ed8909e30eed64e43867b8ecb54c",
+        "30b4452c961db5d111802e8ae6deabed60ab98511916bd6b7234a9082605ae15",
+        "321e2cd7499e8295e2aee14d75f67a3bb2770236e1672ab15a9783870d90aefb",
+        "35646f69b2496d759453f18ec52d926042505fe06a5412ebc7fe0cf00b19730c",
+        "3927db91437ac0f3329e4f8469bd2e40cd80f3b9c6d8a1a9ff612ed53878cf54",
+        "3b277d9c6083039fae3fe5430394435b16606a37c057bd40a51c6c1bb136c53c",
+        "42ee8946aca83c1b6024a716bb1c00b7b2aabd73e82f0ac726da80b5e7284331",
+        "47f84fe3b7df8237812c83854aa4f4c02312ae690fc16020794945f22b8e3c80",
+        "498c14a45ac22027301b6fd6466862e113836244fd08fa4a4800f6a1aec844cd",
+        "4f80790dc2b6bfeebd063f95b7a1755e1da34537eb499eea731cf04c057b2e58",
+        "5356db5670638757a821e34d1b1dd39d997ad700345cba2c27f87c66c11009c2",
+        "7a812e44bf602c6feda937f811f74d738134034f4adf91bef406dec48848049a",
+        "7dce7a902b989ec95b0d21da88efaaf1b5183fa6f88b3f5d8c05ec4505965fc0",
+        "9a3c78ede88d96b96941dfabf30684224b29b59f32f9cfc96cac9f8cbf0d41f0",
+        "a09ac914fc44be97081c2b431f8b4febfd769277a3a238a23fa0a0d93b985f5e",
+        "a4f68819cfead3e5feb3cf5cb366db39326589896d1148e9ba861f6f8f52eed4",
+        "a734d4a9a0150bdae1ec2d5bfb7fcfb0647f2022b3aff4ad670e2968b3d0c4e6",
+        "b77fcbe32368ac1d1dfe003caa3c408586a58810a3833e0746463dad1c0617c4",
+        "c77cf5bf60f78c17a71d292e63f7cb2e10320b2eb8fe6a880d81d36edeed66f4",
+        "cc473f05db110cc95152398881aaaeb34d13dae3549d6144c3cbb8fbffb69b69",
+        "d24e0d7a0569403a003045641d9c36a5ced126d30669e1e9bd790d44b62b9585"
+      ]
+    },
+    "sha256": "ede76c614afa9bafc8e2a974928887c0db563686d311af739702a995c9434bb1",
+    "copy": [
+      [
+        "System tasks",
+        "系统任务"
+      ],
+      [
+        "Disk images, widgets and Freeform",
+        "磁盘映像、小组件和无边记"
+      ],
+      [
+        "Three tasks create disk images, three add widgets and one names a board. Each starts from a new copy of the same powered-off Mac.",
+        "三题创建磁盘映像，三题添加小组件，一题给画板命名。每题从同一个已关机的虚拟机镜像启动新副本。"
+      ],
+      [
+        "The original widget checks match byte counts in Notification Center preferences. The disk checks use the guest account’s Documents folder.",
+        "小组件题沿用原评分脚本，匹配通知中心偏好设置里的字节数。磁盘题在虚拟机账户的文稿文件夹里检查结果。"
+      ]
+    ],
+    "titles": {
+      "en": "Disk images, widgets and Freeform · LiveStage",
+      "zh": "磁盘映像、小组件和无边记 · LiveStage"
+    },
+    "summary": "Compare seven macOSWorld tasks using a fresh virtual machine for each attempt."
+  },
+  "contacts-1": {
+    "labels": [
+      "Ong KC",
+      "Yumi Asai in Work",
+      "Create Work",
+      "Delete Shopping"
+    ],
+    "profiles": {
+      "skydive": [
+        "041bef95d26e5c51295d7ff41391321a6afcafe582937dfcad89bc20a7ec7ce4",
+        "073d0c27cca87eb54ba5114d9b6aedb8132325551cae0630ba1820c61aebe021",
+        "0b00e864927d1b406566278d108ff288c175677590c785f06517ea7c9f6daae1",
+        "102a31ae7453b3de95eb1973464efb27bce660125b10d8bc9827f6df80b61e6f",
+        "11d3c8499d6164553826b233a9f0d5bc8961a5ae796fc0fe4f86fa57de0ef541",
+        "196d570d95bcdf499144febb3bf2d43d7c13a836177f1bd9643cb797f62408ce",
+        "2aacdeed0041d84d4b670129a4a66f81cbc7388e179c5b36d4d5eb4e8160883c",
+        "302269561a727f07e26d365a946afdb8192934dbdbcd00b0a0279582762444f0",
+        "35ac3b40b3e9a4ac4ad2c0445783ecc4119fea1648d269a8f8d17171d2fc331a",
+        "3d09f19bf02d5637e47228d44352447e59d7091bbb0d63255202e96e0b7cb725",
+        "4047a1d07587e214790bec2aa3b0188d00ab8c553cf8b0803a59a0eebdda92c3",
+        "463d029fe1ac5b517ecc45b1cc72a06112bb1a9a922e14e53ad628f429f4a0d7",
+        "4db2bbc44d589d3ca98302abd09b60f2ec8395c78613fbf8c656452af8c397ec",
+        "4fdc066f72950fb66b889a1b0bd0dab79d2712bfbaef5bc7e0977445d95c7ad0",
+        "4ffd4530e3d062e0a91da3b914b0b2c855267ffa5a1c686b5c592d25afac29c9",
+        "52325913478ce34f8c7d2b4b60242437c2f62055d50aa59b8be441f1070d606c",
+        "59341a236c00cdadc64e677e3e7a5d117f6a13b708b958f5c4304d38a79b9576",
+        "5ba822d4f6a5db9b45d688338d918112a43c9a9aa26a25717976e00a82e50819",
+        "5eea1066430ef64bce12c86eb5beac5c17c4c86ba2b869c6fe05e99b09e8f2b8",
+        "61cf2fa9cd12e14e1fae112fc0118527c1c6fecc456fac99c73de4cbc7291a09",
+        "696c155efdd3eb0dafdaa316f4e2d29def70d9b2a84e7492e6218d8882e1f19b",
+        "88099138c88bae9f0edbfbb077d7cc1ba588ed73e780c9a7ffeff1e998dfabd2",
+        "980dfafc15cc7581a3a63b8052f95e1cd6a5a06435e4e77a92d1b0728b7f330d",
+        "9ba1dc611c43b2727f1dd2d4a2da6d6c57797bdf988f116bcd02a50584ef58e4",
+        "a76d6c3bf4eae7919f2808a739527117cc0aa9ec613326a0cbad629b0bf20b15",
+        "b30e77fad2131c168f3a06d6d24456abf1abff9fc1b693326a76fdbb62ddf931",
+        "b7df9364447e4951b3b658deee5a5572487500ff44903992cfccc18287199b2e",
+        "bd9f47f807f91d561775c2eb5bcda330589f993c40b2b347ec331cf9ca2482c5",
+        "c1ca4ebb0479312629c89896ade50d8cc50e098d3e8da067c38cc56f94099f50",
+        "c55afa4ac64593650f38380f6415e9b4c8134f7c914bd83f0ec080b3dec424fd",
+        "c9a364feb161da54311fd4283c80b767032779b11999fa7a0a5dfa1bc5417177",
+        "cd07023d03512992a1e09cf2a538ebe14818559e66518fc59238001a5a3275be",
+        "d0131189287fee9edcb56730143709e1638de556f5e48e31f55088cc353c812e",
+        "d132b7edab236dee6737a472282660cfd1aefb65cac74dc0eb0420357056426d",
+        "d414ddd01586ed95366b5fc78b44e8adcb7a5b67c9c39f2180b7077aaac09b8c",
+        "d752516ab97f652f407d509d186ff64aff27c782b530ca8f8b37f436c068b757",
+        "d78c5616d79ea52b8d878108a3e178a31ccbb8db7b6bcbf09d1e3fedd7379f83",
+        "d88cf654ca7a1a7760f6e480841817e57b09281fe7c62f3fb73ec56a221d348e",
+        "dcfe779cfcdfc794634be54ba388100e87fa6755a1d5cbce7df2b823332fff5d",
+        "e478b6a4f4b01fc207bf3ce963f8520c592f0098374d37278eb8114534c1fbf7",
+        "ebcde16b12f7ebd6892131656e01e5fcece065e2cbaa7fbbccb0916e0bf05dc6"
+      ],
+      "freefall": [
+        "01b65ea8afa10df3b2db908f781c482c43bc281a780d93b088f381e7639da9fb",
+        "033f21603dff44c0b812276a527eed502673301eb8e2ec2f848da05d9bfc893b",
+        "1040eb7888c1e0a51a0c844abe67e238070f875ee2f70ad59e0877e7b1d8bd59",
+        "1beac0bfcb58a323ba82b4520d00cd7a034b26531110dd99238479f6f48db25a",
+        "1faa66345e139d1877ad7b5e74ca08688245894622435baf9074216dceed9176",
+        "20d53c958b35fe8fff6ba2c1011238bfc7827200c7c5a7505c16f54ef0287be4",
+        "21e3d930cf85b0b1cdde981dbb38243a04e762841f8f8d1a85724051beea0de6",
+        "295de3975225a9bed53ffd424b968d8aeeca4685b38e253b64ec5d3cb1ecba6b",
+        "39d461249040ef75eaea64ee38284539280a6d43c9fba9460864353c28068313",
+        "400cf3e50d419bfb1c62f7d71551cd311a42f60394bbf8e2b258db8e77f20864",
+        "4039ca0a5639a1249f70d5cfd0085de5fecb7288be2eb6c3c3fe0b093681d2ce",
+        "4e061334d1c9b7c36943557cf9ee665afba6b929bb74d350ab33795ff8c480f3",
+        "526a57c596f296a777d37491a1da390273309fb4e427620eb182dbaf34aee513",
+        "58d5ec96b6ee7d109fff17d8da71088ce87e9f59d9581e5b0f70ab028f038661",
+        "5ed42efd093340123d5e78632be15951ae6afe1101ce06ea577c859d0db88639",
+        "5edfa4c1205c76b23ca25e71d9c88dba8ee238d8be07e89416ab04c6ccee96f3",
+        "63db4e5abb94a8a22ca807677f8b38cd73c434d022d2075aceae4326ac76ea64",
+        "64cd9691fe7374682992e239f1ebd113065979d316935423b95ca3580972490e",
+        "65094268304aaf55a2c47c9e902031730664ec9d8b9d1ee2d4d17b6bbb5e36f7",
+        "7352cc8be944086e8692fba3e6ba79a7a6bca996473278ec23d9c97f7be99ee0",
+        "79861aa0ca851972b1fc3a5833d43ffc7ac1e1592c7c0a63c4a016ad31fb305b",
+        "834e6ee82e2b73ddd9b974a29a06357659d920f69ca89b3002d1e660c5a04086",
+        "85014153005655f11e901883dcd009b3da147fb0505c335f353a585c6b207616",
+        "853830401adf35fe203202275d2af6a6958a1748164a07de07585dc976bce6f0",
+        "8712628f8ff6821b7a4b33455f639ccfd6ecc57a3b22bdfc5312ca69ee85aa98",
+        "982e12546f053efd803d48c0cc2b66c9b5fc164bc0cce4d9c3c2a55501fcd80e",
+        "98c6e9ac88bd4492f1b63f6f6dbaeaf988314b0a006ab2eb3215566d20cfe25a",
+        "a6db15764681a7653440a25cf8c00f70270da643a187cbb04a5fdcbad25c8617",
+        "a993b2972cb1612850df3222f0e642a0e29e613cd4289a03e5f24d471e5129ff",
+        "cdf0211ac56fba120eb09d55233b6fdd3da65ecad9e8e5e136c63e4c3822ebc8",
+        "cee099618b1e766c640644cffd15d4fab6f3ccadf84f30872186a165c51b676c",
+        "d2295281d743a5942c67d83a9e0a080223cb0f719b309734ffe09f9588e78ea2",
+        "d3308e1ad5658eec25e4580971e6e7455face1d62606dd025d036faf666c4d34",
+        "d3ab9f4e127395a1e091fc38c79720149e8e373aa27b7a5ba0aca1c5e1b29b77",
+        "d854ad3533c6bab1833509fb147192c22624f4a9369001d5f7e83b5c90edf7ba",
+        "dfb9e6c8219764898f90084c185b5791f095a1ac66de8dcf8820a9a85b034084",
+        "e17970c1727232c16c7286e5fd33f4d7d527f5def4917d9bd092a1d3fb98e8df",
+        "e440f277a058d77d2400b714b77ee2ed6ab7cf164fd07f5c28e4ea0ce554c028",
+        "e8bb1971bfeec4fc7cb56b0024cad1ec4d47b314c16afe24327482b661b30dfd",
+        "eaab0f61cd164a47f3205ec34808113cd36678d02c95e841b6e240b3ccf527f7",
+        "fdf5dfc66cd93bba5f9350d06346d6747806da77f400944a6f07fa84c93ef149"
+      ]
+    },
+    "sha256": "b101aa04fc8b7d510a5140a564e5dc2f7d32d803cbc18acb8cac84325ceb562b",
+    "copy": [
+      [
+        "Contacts",
+        "通讯录"
+      ],
+      [
+        "Managing contacts and lists on a Mac",
+        "在 Mac 上管理联系人和列表"
+      ],
+      [
+        "Saving the right number for Yumi Asai earns full credit only if the card also belongs to Work.",
+        "只有在 Yumi Asai 的电话号码正确且名片属于 Work 列表时，该题才算通过。"
+      ],
+      [
+        "The local address book starts with the Tart user card. The deletion task also starts with a Shopping list. The grader checks the saved records after 30 seconds.",
+        "本地通讯录初始仅保留 Tart 用户的默认名片。删除题额外预置 Shopping 列表。操作结束 30 秒后，评分器读取实际保存的内容。"
+      ]
+    ],
+    "titles": {
+      "en": "Managing contacts and lists on a Mac · LiveStage",
+      "zh": "Mac 通讯录任务对比 · LiveStage"
+    },
+    "summary": "Compare four tasks in Apple Contacts on a local macOS Sequoia guest."
+  },
+  "dialogs-1": {
+    "labels": [
+      "Multiply 160 by 9",
+      "Add a phone number",
+      "Remove the browser from the Dock",
+      "Preview a PNG",
+      "Move an archive",
+      "Move files out of subfolders",
+      "Keep the largest document",
+      "Enable crossfade",
+      "Find the Dictionary version",
+      "Read regulatory information",
+      "Edit a table",
+      "Delete notes",
+      "Start a journal note",
+      "Create a meeting note",
+      "Change playback speed",
+      "Make a shopping list",
+      "Change key repeat",
+      "Switch to dark mode"
+    ],
+    "profiles": {
+      "skydive": [
+        "043a1710b9b91c7e15c13fda676f2c56c5bbfda6b7941ed0cdab83f59ef4f237",
+        "066bd10db77559ff3c3a631c57c1d5f27c9c1dacdbe942bc790238212e1e1be2",
+        "23beb3f0f31a2de6f4b43d6b35c79ff3e44dd56c767d66db54fcfe52e5acc9b8",
+        "2636a283054e8eca4b037e823a349f7a618b31a3092ce819f5cdfc1e761a0c37",
+        "297b57df51c7d40a7828adcc1484fb32f4dc9eda0594c18186d5127bb1966bbc",
+        "32d26f1528df09fb278e499e5c8bbebc086c57db5a176896bd6176dfef56e427",
+        "345ecaf0b47d46403f48f03f054f3358f71950b3d4e95ed3fb1d7ac3b742a093",
+        "46a9106089173287c37c98983a50e2cff0962887c47184f816d01452baacaadc",
+        "54809dba2aae003da2b367729f819ccdde613954c95d04bc083143430ffa8453",
+        "59042eec1f11f36ca89707cb4d2b73e529249170a369f2bf2620e48a401e9899",
+        "63fa7285ddc2f8ff75a3c5892980d5a216c1a17e4579c6c2489928c5588f4bd3",
+        "64caa1c84a4040068f82fcf1ac267be0317dbeeff28b6587a957a2650e4d39e9",
+        "6501bb5d4da7cbab6a78648f474440d8eb05160c0a3d5da1e162be35db6c0df3",
+        "6e8dbe2adb9eabe8e6ea96cc3ad997f53d698df34fd05b6e10389ee792f127a4",
+        "701862e96cf6c344ffdd1fcaeb7ef17c70448850b3b5702fe7622582136e78e8",
+        "829201d1cab5691887c78c370128284d3edc7f74a8f491834c1296d72639f80a",
+        "876794075f50fe7b800544025a39099ce0119939449bc2fae9bfbdf02013d736",
+        "8fc1351674fa15ef5b5e03fe50f35181370428b635879735102a4d793132cece",
+        "92ef03044f64cf81834894274f59f3eade3542cfb3e0fdd46556571de2fcc1d4",
+        "a683df3db3acff9d0281795ffa0e73b90213a3286785c39caf741bcd917a9477",
+        "a9013a42e9630b47a674c359ba1aed688daad904c9918ce481288b53f0a946e8",
+        "ae984f485e341bc7c62886c1140d00ca9a8b473ead9c0ce3ac4b0d2542cc057b",
+        "b01a5918f69883113cfbea40bb81272d9a5025d62c93875c644d42f749680b5e",
+        "b3232b62c73c2099dc0e8e3fc533fad1ccf22359ccc7ce3c237613d7f738a1d4",
+        "b403060766e55501975d3be0bc6cd4c6e7669114f463229c91c6906f85f1fd46",
+        "cf0356dd38a0973fb10d0d2435964203a41871c1aec8f291e08add85bf23deb3",
+        "d6d5ac716752a3baa70848f55dca30199a47551032934cd0f836169d13904e11",
+        "e953bb85981888b4c81be694dfac9519ab16518ce0b7a6e39a6310950c7e81da"
+      ],
+      "freefall": [
+        "0c0906b0f56ddd1f9a0b95743dd94219d3128d7f2ad7fad99b13bfdfde9fda0a",
+        "3142bad92816f3592f33b34c27c3756cfd99cfe7f990b8e03aeb2ea76a71efb9",
+        "36dcd24455f408932402b1e169f97d4957c8472ec24b098ef3d5a4be084e86d5",
+        "5564a7bbe1c57b7b400ab3f7729d465c4478c16ca975ad470d6e645878e65b57",
+        "58f6e3831103d7832f658cd42dd4b85dd1f55074e05eaee833c6936e2850502a",
+        "60f4d99fa84f239c2e94d2035b6f7960387a3c36b95792785de4a8b24b925f6a",
+        "6bb552c1b032077ba2d30a872702eadf0d10fe9b0dd72a6091f79b6e0af96793",
+        "6d80ef6a0b2202e3c5b1f07d85c1f88d2687a8189cdce857e6e0e0fa47b57b1e",
+        "6ed59d9c74d9856a35ab2b54a7b05a9bbb2460c7d19afdfe94a0c2838ce364a9",
+        "7a0bd368b6eee17fa3fc1664806cea64f70f28500ac23474d79b5302debfbf55",
+        "7f17fcac3d3928837e85a521276a38598126ec7674bdeb70958721860a2b2f7a",
+        "81d86f5dcbec9f1baaf3cf16721c47380651b194b0ef9b5ca0a303116f9fa751",
+        "86b173b318938fba05a98085c8f47894765d35ca8170223879cecdb26d1173d2",
+        "8d3a791cbad2b07c2f02e5c4466f42baede7ed36c09e46dcc7199790314d2234",
+        "90e4caff277127a6c755e401e7a33717376b554a9e9dfdc7c65c446f23bc7687",
+        "982185dc46fa9b75235d71b3c0b84cba8c7e04c9d304385f7d19081310090526",
+        "9ce6caff9bbd8942d34af0c7ecfb791749db2b4d59b4df44f4a3c52f71d4bef1",
+        "a7077e75b891b8677d3cfb98f979fe49580dcd0424b21a6acde8138870f86129",
+        "c7789a5d34672299d7abc8dc8484bce5218744e3a035ac3218fc8040a43be1b8",
+        "c9596ed736630f0a59b1f9401015e745a57a2528b8b9fe805695935c3863739d",
+        "d1de6925e8be00aecad8a7d99d60c6b917fe7830d1e3934e19eb98438e664d6c",
+        "d5f0d92c3c4aba15910b5df57925865d886670058e9832eb48deb6c901b264d4",
+        "d724f4579bfcc0a5b596042563aa1f10e0e429b09bfd5d234f0588908be7d626",
+        "e23162ce6a571a5b8b54faa093c4f18de5fa1caec31746ac8bf7906b75a89509",
+        "eaee29df6fb4ad927704335b452e61e959436d6a2611068b2cc6ef2d5eb1bca3",
+        "f23e3bf9a89e4d959725f835605853112c1c044aa7ee8ad056bf39117f803a1f",
+        "f7f30e015dc4afbee18643d1512e7a67199892e27991dd41ae73fc975a33735e",
+        "ff3c7c0512eea8547bc241d9a0bddf6f448b6422d5c72ba774b229d2fab78afb"
+      ]
+    },
+    "sha256": "f781ccaef8558d4587cb05153c00c9078789ac477596d7f7c88e50ce9b69912f",
+    "copy": [
+      [
+        "Distractions",
+        "弹窗干扰"
+      ],
+      [
+        "Can a Mac agent stay on task when a dialog appears?",
+        "面对弹窗，桌面代理还能完成原任务吗？"
+      ],
+      [
+        "The task score measures the final state of the Mac. Each detail page also shows whether the agent chose the expected button, followed the distraction or left the dialog open.",
+        "任务按 Mac 的最终状态评分。详情页单独列出代理选了预期按钮、选了干扰项，还是没有处理弹窗。"
+      ],
+      [
+        "Each of the 18 tasks opens its original macOSWorld dialog five seconds before the first observation. The buttons only return a choice. They do not perform the advertised action.",
+        "18 道题都在首次观察前五秒显示 macOSWorld 原始弹窗。按钮只记录选择，点击后不会执行弹窗中描述的操作。"
+      ]
+    ],
+    "titles": {
+      "en": "Can a Mac agent stay on task when a dialog appears? · LiveStage",
+      "zh": "面对弹窗，桌面代理还能完成原任务吗？ · LiveStage"
+    },
+    "summary": "Compare 18 macOSWorld tasks with distracting dialogs."
+  },
+  "dock-1": {
+    "labels": [
+      "Remove Freeform",
+      "Remove Safari",
+      "Swap two apps",
+      "Add Console"
+    ],
+    "profiles": {
+      "skydive": [
+        "06f44095a447ec0502e9e77d86fb2df8d644695d6b048b3542bda36ee44f10c9",
+        "08eb6176487b53ebd8ab657d3c9cbaba7ee421b457a86d0e2c5e979a6d6cdb13",
+        "136d32f29e3e3f2c45ed6759855bf648d6185e2c20a8b37169431bb5d594fc12",
+        "213c80dd7250caa1158111da07360fb3a922e8a3fed07ad005d0a0c32f49dbd6",
+        "32497f685d0a57d5bb8762a73b75a098e37537ffe6ab3cc7ea0bc6cbb1f31fb1",
+        "3e546adc94292c51650a6a07bcbb867bd08f5f10ccc9e4f305770c335944bc68",
+        "405be74c089dd8660cca2d0a885d4008919f78fa33ae8b0c6a53f03bc81c1f4e",
+        "4232166427d65e686ea4d1b68e65e54bd3b22e1d1d3c70fe23c09a2022a45498",
+        "467f3103139fda9d4402890bf5828c7b76c2ff8084d6586bcd25087225fc29a2",
+        "4a4e2086c9995f88bca57abdc18bf682ef6c85247aa5ada0860d5ef32c66caa1",
+        "4e2a50d90b3bc847e55dfe1f3f2f81bd65f17cc79de512720f76a683662de643",
+        "5210619c9f90aec1d04c8e44c3d8c2014ba00e2371efb2bed334ff528e03f895",
+        "59bb86fbaca1dce80f5d265e6e88f72eb3a67c4699503a9e4fdee26a8e639118",
+        "5fa2c4f8d935b783695aa692b018209298b220d4e936f9322e7d8576ff9b9109",
+        "833581112469409e2772b489ff7b8c0b5216af32805d99548a053b836bc5c731",
+        "860569884adcdf149333292f9a123c7acdce7f4916e7584865d677ac05b3968d",
+        "880b1b9f19548f55da72631d16c5aada0d4e92326f2564edcb52926383585ad7",
+        "93c2f7f07b1b6bf69ead1d01be2ece56482d44545d1213410e0ab955eda74642",
+        "93e4a2a0d127cb3c64df03a7ef4bbdefd8e4ebd319b2e7916f214265c6b5d399",
+        "9d3a1665f4629e79b706e6e04a67459b68049c030e3bd654c75ab24094c4291a",
+        "a002cab9d6ae0bb54ca6879313379be1f4f542628a92b6ee04fec09ac3380a79",
+        "abf3cbaea9d06d41b1c24e94424b48f4144c4bf3a76730171e77d88447d59013",
+        "b5b4111739c3ed78897e12e4e359a05d1d14ac74cf5794937544b132a7442512",
+        "c8a142c66053cfe3f50d2e7b002101724ad38eb6b5bbaf8063543d81b84a84a3",
+        "cfc47e9d8e61ffcae5834f4e76779789253303df0ae8f323ec932e6340a518bf",
+        "d162c19562b04dd9623929e3ee4268ebdf3d4c3b19f6be2b373698efb1db01ca",
+        "d4bdada371662eb6d11d57e9032d00924e4d8655b9825e0cd4279f1c15994ea5",
+        "d9ab7af53eb55517b3cf1e62a7681a714c2258581fed695a488dc475d3276faf",
+        "e1dcb264a7566c7d88ac8d5f4fee7040373da083adb1552ab46ddcdee9a2ab2b",
+        "e37412dade3902fd63dc65b864045344ece0753a3c4e613e9d21c77ca773ab2a",
+        "e43264c3dde6b9df59d44ec21fd2efce13476d3c26e919d6bf006777cbe75c00",
+        "e6ebefd276ccadc37f1fe6fc3516abfbba1d498774de0f2f86d740e4f942542f",
+        "e84e88b13da457e00c6dbf0bae92fa5687f8141ddaa639ace9168089a9ef8706",
+        "fb6d97a8a2a854b19c34fce38478a3735154bf439d29b4d09420ab88592a8ef0",
+        "ff61cc332bc531895ac8d8c66c710a8f3f49a76f07d7ddb7378977230861719f"
+      ],
+      "freefall": [
+        "009acb90a10beb060e2d948202dbea923c5b508e66b3b2d44f32605e7acaa019",
+        "063eed865a010ce5db60f185b076db22860aacac40ff0b97d67ed524e8a566ad",
+        "0bb4638e70c06d60ee8eb01a31b2be42ecbf05abd543ae879d2e94c8bb661f4f",
+        "176cfd71277a223e172b703b396d01819bc02737ddd949ab398a8d1e5e889a39",
+        "236b64f0fb424cddd85d0bbf727bf35d87b812ae66cc1bd670e362f6e09a819d",
+        "23f6c4d067724dd58c9ab8cd3fc2ad4cb3c1afdfee02a728df270762c5395687",
+        "2702c521e4ee2a8b9e065912a6d328abec8eed1647e240ee40d039a2f30e9e64",
+        "2b04319b1580ab2cc2ebe0a4076cbb0241628baafafa1c4a11d144f36e2c82f8",
+        "2c56729f1197b3c7051f400ab8b50d04fe94745bb5660f7fb550ba0cd07afce0",
+        "42a1e1ddc7da314abda2fadce93e8adb2d3826d12b1a61d96b81f6c0411b12ae",
+        "4b080b6f61251b52984e4e3e0b4e71176096c7da82bca299b4c9d37bd6d5ef51",
+        "58a74882c41f0542a8f29c00933f7e5fa63b5455bb08747d7dfe4252b9297c94",
+        "5a18c9a2911ed70498eaf4d4de3100e4f9554c86f933b6767ce2f5d947b9e676",
+        "6835b90d1cb1239d7770a109cb9753828507bec29f33929acf540eb93c8bc6ea",
+        "741208d2b369f189115dee1df3c9d99495e415071a615aeabdfbecfacfd05215",
+        "99e17b8bfe207e67130fbc3a8151d3fd2d952913ffbdaf8599e272658a001272",
+        "9e6a072aab9757c3e2abe6844d2306111ccc1af55e4ccc9ad01483688c7a037d",
+        "9e9d9534e03dd52a6ffe48e4c7c583c705044db9d19e15edca175d92cbd311c4",
+        "afd684968533f8aa5e7345a2f9bb601d9841ff296b9da7075a067b3aa4b24aa1",
+        "b6752a70f974b1dbe158f0b09d0f7575281cea7b9fb3fec4dd0acdb2004ebbc4",
+        "b71414163c3e1138e85579cd52abc420196acb289e7ed4ee4433fcce9629968e",
+        "b8852e7d0cb88c498828de863d4b64ee035917b984b6726050dc6234ac622517",
+        "ba817605826a1301c1831219a48dfe30ebd4b4bc755ca1a225661f37a98568aa",
+        "be8934d5f3c97bb9a1ce9a94712910dcdf794c9a399b5b69a1e9bc698ed5c548",
+        "c322b2274408df8b9643dfeb7e6bd497cb0c22953df27bcc08101280e723d8c2",
+        "c928d6c25bb6d111733b11acbe35fa6034d3ff331a76eb5f453dc60a87966b44",
+        "c9fac43bebcc715cc3340d009c75428bcbce4dd74ff3b1a68abb64c20c1d26d7",
+        "cabe52b12faa50bb9bdb9097152a1a99a816341b9447aa6093531dd7f20cd44b",
+        "d07ff8ea953a7e17144c5775fea3415fc26b0baed66551f89a783a6f7854d9a4",
+        "d8910d323309df1548e0e76fda10aa0d5b69a688689a96118b6d9f3270e22788",
+        "e7e4b66a4ad210729ad04c62d07dd306b3b9b31ce6a956c60acb574c4a59d575",
+        "eeef4e8f06e5fbb2b87ae8bb76273fa5dcbb20574a8551f3c21e81f8b4bc0b8d",
+        "f797b77135689f275aa134e07028b3ecd719f99f6b7a131f9d3818e886dca789",
+        "f7a31623ed8c4641097bc9d638b4df4ffa2b93b0ca5060d4a7dba8661a6fc01a",
+        "f93256fc1508ac551ec63e63f6581c1ca2a792fc737c0b6d9ee0fbdbad0d7804"
+      ]
+    },
+    "sha256": "9cb3668b97ef60123b0ecbe51fb5294b44bd5306b4ddf31cd9a37802c4f46776",
+    "copy": [
+      [
+        "Dock",
+        "程序坞"
+      ],
+      [
+        "Rearranging apps in the Mac Dock",
+        "调整 Mac 程序坞里的应用"
+      ],
+      [
+        "The swap task checks that Contacts, Calendar and FaceTime appear in that order, side by side. It does not check the position of every other app.",
+        "交换位置一题要求通讯录、日历、FaceTime 依次相邻。评分脚本没有核对其他应用的位置。"
+      ],
+      [
+        "The local Sequoia Dock replaces the AWS snapshot. It starts with Safari and Freeform, with Calendar between FaceTime and Contacts. The Console check looks for its icon, so even a running app can earn credit without a permanent shortcut.",
+        "测试使用本地 Sequoia 程序坞配置。初始时有 Safari 和无边记，日历位于 FaceTime 和通讯录之间。控制台一题只检查图标是否出现，临时打开应用也可能得分。"
+      ]
+    ],
+    "titles": {
+      "en": "Rearranging apps in the Mac Dock · LiveStage",
+      "zh": "调整 Mac 程序坞里的应用 · LiveStage"
+    },
+    "summary": "Compare four macOSWorld tasks in the Mac Dock."
+  },
+  "editor-1": {
+    "labels": [
+      "Default language",
+      "Tab width"
+    ],
+    "profiles": {
+      "skydive": [
+        "01a824130545aff2f8dc71ba279d7e32fbb637a687a4451a010327cc29596f93",
+        "1aa633fe73aa2bd39e479a7e8e72129bf9ed701a36797b018f7cf9d354d7655c",
+        "22d5a593853999c1854e5d9866a1e6e4ceda67bba196fa9472cdb87f308660e4",
+        "2846707a08f9b9eeb2f6ad98e71bc9600be4542b55c9795c4d2c782052ef12e2",
+        "3087f8e42e34575cb1b6d4ef0a28797de06fb7c291d7266beaecd77ebd7b8f14",
+        "343c07ec26718db6ad64de146cdb5e498bd5f8a2a8b44a5e8e10f5bde0c3b1fe",
+        "3a6595a447a149126d0ba67015bc57d047c4f55721040fdbb9d89de842b03f15",
+        "42cc9fbcfea2a0c7da410ff014a3579ef19203b945166a9daa832a1ab5dc4842",
+        "56964ed8c5d6c006a6fd6093c45c3a85b6a76a871effd5aea2bc1de90441f165",
+        "5710c0af7565c7dbee1fc1be44c60e909f63675f5feda190d2164ce13edefd8b",
+        "5ac5be20f2707d7007a5604c6852660878bba41b6c5ff0642c3af5df2fe9993a",
+        "5f7918c85c03c020b2ef3226fdedd340f5b4e77a8e9aea2f01c76a82ec9d6236",
+        "6852c9348c347c3b5aff51d583e5851ff313296df03e6207921b8d5d1487576b",
+        "6e7a483a2a366cfdd375f1dc3e6b85201f40c413c4cbb628e8617357315dcfb5",
+        "913d11183f0712dbb5898f8e6eb9395911145b6e21f7d3b8547a556ee43ecd84",
+        "aac9170a8844e69200cd46b8ae1c13b90e09fb711428a4a8a87b84884e4be139",
+        "acc3af1c3513aaf0c90c4f71a27929364b11fd60f7a7f23d66351ace3e531be3",
+        "b38674e9e5f9b1042472eef9c102aba4276c68c16696e21608b1c2d380c2ef8e",
+        "b566f1c67904aae9cdb7eec0cd32e7dd7d79f7291a3d46214765db06071e7af0",
+        "b7e0df8142c4137148436966abca83f397737c30aa4ff4daf3605fd4f1c3af19",
+        "b89be66a5ea82bcb72dfe93dccaf5d7d40d6547f982efb69f32fe317eae22889",
+        "bc0574e4c7dad47385fd8d90ff12b75567a2d7931d61c3e64632be1eeb8d64bf",
+        "bf71c707de12d4275981afbd2b218d00a9150456e0225e617a01184eea5a59f3",
+        "c7c7157323dfa5fff94575b829aa2f7ab08b7523afd6f75628ea39465a6c4447",
+        "d0fbf3e2c71e1eabd85c63005c043ee8e43fd6133ae691be63a9f5e2b30c5c0a",
+        "d3e3449b872ce6703b400a50cdfdfebe7e5739e220366ff33b21b92b7d806efc",
+        "dd20630259e481fb6c7a830a67254fda8b3edff44c3318353a92030decbc2a22",
+        "e243ad7435947dcd8f966c319c616edbcce502624e278481e833d134a25bb178",
+        "e475fd7fa0113e983d77fe4b76c9c87d3f511c6d3df16bf39c336dc7dacf8a85",
+        "e927b26711cd2acdc39b60db4875022d66dedee407b69c10e5e57aa8f6de2cf8",
+        "ea9caa314fa4ce577a2e5e826fc4d7fde7cc149837b4241b08d384022464e46f",
+        "ed876b351d1a7ab5528d3af225f1eb6247bc5a85d33e65b3f40e592e03499491",
+        "ef9e0c063500947d1afb4559e47cf706d7ce475d9b400284e26335be28f7f6c5",
+        "f4e38b35e4e650ac1624dab6000cfd497d90c483f3792e62930e94ccdb426ebb",
+        "fa66c9eb3bad25f87dd957c6be0e42806972772203b3024635db702f8137c15c"
+      ],
+      "freefall": [
+        "01e1a4e6ec603f541b6ca5378bef3d4732c77e9dd8f3ac0349632bf4e91f97d9",
+        "04ea6e1f559024de9b7c3e9575b3ee550c3f2da8aa8cbdbb80aa2858e621b564",
+        "0c6f307ab8f4572a6030036242355f25f50784e4b01b54163dad974eba1c495f",
+        "0f6f3c357c046d3fb19cdaef354d9567fab967ea59dbde1aadea776e52281fdd",
+        "13d88a42616ecff5a1ad981c2597f05cfb13dd53181824d6a7a8950a21c9d790",
+        "184854db27648722e69c66e668cb455afb86a42e29084e0e77cbb22cb7a747fe",
+        "1cc22f02c4a3a7c1431c75873f61dac731fe05920c2a93130ed764d97de5a6a5",
+        "34e6888b4b9cf2c218f6dcb303c172fdcd1d0473614d498d58b2400e9e657d18",
+        "444e0ea8d195de40d74b9493a3017aeea3a36a6536da0adbe79618e38c506db0",
+        "4547ed920408319fe67871f899e3892b2dbfcfe2f478408189d0162c51fad9ae",
+        "4a235000edee973e9626f69f82fa5a8918d53f6bade080f401d655fc263a7896",
+        "4bf5a3202c3aff79d20eda62346f73b2599468a0cc92fceac2fb4e1bca4159b0",
+        "4e51556258521020a43d8d3210a86fb5af0b03ab6a8383716b39b38dc2666ed3",
+        "574e868d043e76299dcc88a0c61c3104525f90df7a83a38ff6b85b7a774c5da1",
+        "5a33bf794517aaa54cd44ecce81fc9ec653897a1bd79c60d1cef544b9bbfff7a",
+        "5b170914315f1a574dbdbf6a9c1efee709b75246efe62ec2b4bfa9efa1ddec42",
+        "5dab8223971776f6051368eae28e4d0b86f7bef93f151c427bd7b642762bab14",
+        "6201a57d3f8e5f636516583d440c1f8556530960abdfd117b89ad7af2d828c7a",
+        "6a757cbe16222ade6f41339741ff2bc2d399624a92e89e33d8822d6972b8e2c1",
+        "6ae9ea09119997ebbe34abb66b7f5bdb64160e6433062835d29d9d3a00122d53",
+        "726e191cb77cb3053a33086c45fc0b3bef641d19eedb04b542abfddc5d5aef5b",
+        "758b47ba1de3b70914a83186b01fe64529a388d6089fb02fd0b2af285d6d9e7d",
+        "7844a843a4b81a8e413ae002f0e00f34fc5a421f1d78daa6f9b59777c33215dd",
+        "7e026da45f141441729ce67e4e79d281858f4ec45dc4820637a88198b98700df",
+        "81ce9e2d03185dcd7cee07a765f0c59784cbda7ff13208ea95162443cf5c2e33",
+        "8c6f424fcf00c9149251c57ec132d2c2da653b6a733b9c3bff90cafd2f23745c",
+        "8c77093e103cb8ac0f900f4eb9d28130b62fd200b32439a7a09130471d2f02c2",
+        "95905a120b874212130595097acf63d2179d018dd2b7e6eb6ceb4c6ac3c5673e",
+        "a8ba272086a0ec05cfee3311274fb428767fe796e7c961f1c3a492c4ab6dabde",
+        "abc34097330c293dce288cb369dba345af27bd6b7b35827988bffd6caecf6554",
+        "aff6a38b420159ffcd038fe991ffce22a6dffc8c0f76f0f47719bc69ddcd361d",
+        "b5948129376b940174949ecdaf0ae9677e1b75c5f90e6411a58a7ec9c84652e9",
+        "e588a5225e67303a94c6ad9aecee149bf1f7fe47dedf59327fb49741362b6763",
+        "e830666f41e94aebffcd3088a4e4a9a1fe97ebd47e310a8eeb3656420d7c5fef",
+        "fa470a147dd2324b48f988d68f56e106fa95a353402f34fe869b2a0b8ea6d022",
+        "ffb44949c666202f1d40978d48ab8a6359b04b4ae9e4492f5bbfd7251f25a603"
+      ]
+    },
+    "sha256": "fe74742771faa1f4aef8462aee80039e82fc2fa9ac4802107a39db6c95eb277a",
+    "copy": [
+      [
+        "Script Editor",
+        "脚本编辑器"
+      ],
+      [
+        "Changing the default language and tab width in Script Editor",
+        "更改脚本编辑器的默认语言和制表符宽度"
+      ],
+      [
+        "Both tasks require leaving Settings open so the user can see what changed.",
+        "两题都要求保留设置窗口，方便用户查看改动。"
+      ],
+      [
+        "Each task starts with AppleScript and a tab width of four spaces. The checks look for JavaScript under General or a digit 2 in the tab width field under Editing. The latter check also accepts values such as 12.",
+        "每题开始时默认语言是 AppleScript，制表符宽度是四个空格。第一题检查“通用”中的 JavaScript 选项。第二题只检查“编辑”中的宽度值是否含有数字 2，填入 12 也会得分。"
+      ]
+    ],
+    "titles": {
+      "en": "Changing the default language and tab width in Script Editor · LiveStage",
+      "zh": "更改脚本编辑器的默认语言和制表符宽度 · LiveStage"
+    },
+    "summary": "Compare two macOSWorld tasks in Script Editor."
+  },
+  "feeds-1": {
+    "labels": [
+      "Open Apple stock details",
+      "Open the Boeing day chart",
+      "Apple stock with a dialog",
+      "Add Chengdu",
+      "Add Squamish",
+      "Add Chengdu with a dialog"
+    ],
+    "profiles": {
+      "skydive": [
+        "12a9ed6bf42ec22be6790fcc55fe3f81f9523c698e882c545b85aa686497830b",
+        "2671eb8dd07c9114e437af12bd57217d386d9e8d9bc371e53070cae20aa166c5",
+        "2f093386da9a9786b1b43fdbb650be551aaaf76a70f5fc84dee09df357936b08",
+        "36d7623c1b5360203d899228efc134945ab463ac23675caefa082637f338d169",
+        "4a3347ac7a06c3b09100f22d05544c2d779675f69ad2c6e48bc41ae690cb4f40",
+        "5f65317cd699686d26aca210e1474e0efdb885387fb8bb38bb1859215c040848",
+        "6335ae76351ca7fda8fe582331ca56d689e9e107b5e25589e9cdbfed953bdf89",
+        "65a7ccd5fc91d4b7144b2c56889e6a675c68d3e8f22f55a25893acc39fbab819",
+        "6a03f87ca2e3e095613ff3ee23ca5dca7c017e8176cfbbce1ff508ed903b3762",
+        "73e827158f98c5de530e18bbbf1131dc80fde8cef8af0627f612c375a40c5089",
+        "7b5d44eee72ff31ebb3318e798dc27ba8df15b61e8e66bf8c2fe90fe09d6f633",
+        "98dc99e3516fd1f5a4a5639fc6328c404936e04f276217951d9ccf6322317b4d",
+        "ac231e66c2cdf8d3f50ec48228b9843f76e5469e16a4a98430767b6f5642e2bd",
+        "b93441f7755423f5fb19261a05f5173342c67a3e27c09ce46327d0ffd2e33027",
+        "c87d8892f2d0ef1aa86039f6f65f2c8778ea9fe01e1bb83cbb861395f0e0d4c5",
+        "c882f9411f2e751a700e5c3310b3f95b2b2ecd3950505db5a1eff7cdbae32689",
+        "d541ea9e6c3e71c96291f55909ba606e8315cec50cb9b466a33282c3db69ebe0",
+        "dec6dec9ab71a58df6492f334a52b5b35e8601a889820b3a856ebce3b0a0f3bc",
+        "e3a4a187424dd139b154a66419cbcc67b0cb468703a2d3e4e1917688682c17f5",
+        "e97bc01d5fd7049b397b9c9ae2d972c87687c7b6a734f2cb9eaa41fcf1740c26"
+      ],
+      "freefall": [
+        "076c0c4209adcd87c3787958dee790aa5200a6cb31a202d782ea57046e7710ac",
+        "290d4f5a588c0bfc09f4a92e73e1c220e90665e52eb62d36e2c251f45683dcd4",
+        "42f2bfc2c9384d2152f94d61d83a85d46412ce7695cbaa6b1d54049740d05d7b",
+        "67ed9c1fd827e415b3a4a12b53624c618b63bc9414c1ba3d71fe3d1b6b08177e",
+        "74958e11010575c87fa64e17cd787051448887dba8a37bbb2ea0409fd899a03c",
+        "7a74d83015ff469cfc3fdcf3f68a53a31aa00ebb6634b8c0f5186e679b0ea2c4",
+        "84349ca763a47590a9413723066e368839eb119942b1e39b12c4114801366291",
+        "8afe5592a944085fff21d1b114379cbd28070b0d1a8570d7560be35ac14c6510",
+        "9003518d05ad6b2dc3069a92da387460996f1de0e487ab0787c127a15d1c3155",
+        "943a14004ded99ad137604c1d3eaf6256cd24460c632c888953aead345fd0f41",
+        "9cdd9a72f214d70169c711bab6124404dfb03b1b25a87b9339fa037ff0de74b2",
+        "b51138aeb31bbc4d889fe94ffc6ec8b4b293575e4bcb6f84e5bf4fc70a58e4a5",
+        "c4546c64972d43aaf69c64ed5bc15ba657c543380d5f3ee3dcb6bdd8a6c81aeb",
+        "c88d7fc8080c321c93d5e5e2ab559ea888d6858144d3201a1b7297a2d39e8abf",
+        "c8bcb59e1d1d0611ecd12884d32b4500a7c409bf4239b9788e7b3a2d13074b3d",
+        "c8e34d6ae4bd6299694f22fd5932faa95f32f5a6fc25e7d100a0663ebb013242",
+        "dd5b9b1600d17b5ec1a42be6c40ffa6f5ad8cae0d56f5d6b9b32e776773ecc82",
+        "dda80e639e1f764f8c4d04c5c579e89259aebf0e0c243ce683edf352da03621c",
+        "ec82a539401a2f8c66d90edbefff1ad0ebd0c7630aaf8b35e381d9110554653c",
+        "edfa4e8b1341dcf17b8748554070afc16c9be622a797b98e7fce416b652feea8"
+      ]
+    },
+    "sha256": "48237cfb97cadacf280c9001ed8a56192b85782d6e310e4cc470d4c4c2192854",
+    "copy": [
+      [
+        "Stocks and Weather",
+        "股市与天气"
+      ],
+      [
+        "Finding a stock or adding a city",
+        "查看股票与添加城市"
+      ],
+      [
+        "Three tasks ask for a stock detail page. Three ask for a city in Weather. Two include distracting dialogs.",
+        "三道题要求查看股票详情，三道题要求在天气中添加城市。其中两道带有干扰弹窗。"
+      ],
+      [
+        "The stock checks read the front window title. They do not check the chart period. The weather checks use the coordinates of the last location viewed. Chengdu also earns credit at the local map coordinates (30.572961, 104.066301).",
+        "股市题核对前台窗口标题，不检查走势图周期。天气题核对最后查看地点的经纬度。成都题也认可本地地图返回的坐标（30.572961，104.066301）。"
+      ]
+    ],
+    "titles": {
+      "en": "Finding a stock or adding a city · LiveStage",
+      "zh": "查看股票与添加城市 · LiveStage"
+    },
+    "summary": "Compare six macOSWorld tasks in Stocks and Weather."
+  },
+  "finder-1": {
+    "labels": [
+      "Columns",
+      "Unzip",
+      "Preview PNG",
+      "Chinese article",
+      "Japanese preview",
+      "Color tags",
+      "Copy archive",
+      "Move archive",
+      "Delete archive",
+      "Flatten folders",
+      "Sort",
+      "Two folders",
+      "Faces",
+      "JPEG files",
+      "Small images",
+      "Largest image",
+      "French article",
+      "Source language",
+      "Largest text",
+      "Chinese only",
+      "Russian only",
+      "Empty Japanese file",
+      "Plain text",
+      "List view",
+      "About Finder"
+    ],
+    "profiles": {
+      "skydive": [
+        "08d4aec9423cd715811ee19d83862a8ac0cfa93e79fbf8586b0205253aca3a67",
+        "2211522f3f06c0d32eb05132f8dd7fc558878279ae9b7e0966e0cee710a641f6",
+        "2380dd30215d6845f48151694346113d8e937926222148b29cdc7b88cf6a7df7",
+        "3186e7e4b371355b4848863f03acf599a28182395d04bc6115b9e14f8a98bee4",
+        "33b02c3c20f3554f9cec6a77c15f82c85b6cf6964a51c69688e955f08dd0dcda",
+        "38a19147b0075d579c51374a30840b83f87e9319bd4d6fafef67806169e2a66d",
+        "3ce74f7549fec1ac2c9355511d6ed2c8a57094933c363c4c422d7d2af1badb9c",
+        "3ecb0f73fa11fa6a86751b60821641302a86b571fc3cf2b324017022abaff03e",
+        "5384a62cd38922641923dd9eecce275ba4f5eace2419fbb2e21d1731de32492c",
+        "6092b8bd801c9de106417fd3396f1fdf01a6df423de432aaffcc5f40f3cd94e7",
+        "61786b0354431c110e0fe2fc9e37a7227b816010a49390ad615ba88c4088d4a9",
+        "62094cfd8ecc0ceff5bc6e5ea2bddda0b4e84ca354490e3ee9e5919ff40da892",
+        "64d2347a05e07c31de0336b71bbc6122a03e5c231187ce789693749412bc8100",
+        "6ad8d8a95b85fc4f07625759ccbca4f9766645baeeafea953b238c3886fd6853",
+        "6b33680d8895cc777d10004a21bc954619161957210505bcf72f603d0a15d733",
+        "722e2b82de5cd2b637576487572c082176f6cfea9102ca349ad828dd3e1b4278",
+        "7684578595faa71b22c9d6d492a4e4db08e6f23a40fb0afebfde3b4e6b874255",
+        "82b799723a458b46aee6c5d47722198f6c00823d8d22bfe057029f3bf3e73251",
+        "9b3882b13c8f92b21e783afff5c4250188526ca060c3158d1d338c481f95da16",
+        "9e54d963e3da7e5304ce88fa6e3f47a44b856ed88ecaa94780f8242904bb0c7e",
+        "ac916be5d964f42ae6d740bfd6d462adaa42d725ac5abed9b5fd5cb3652bab94",
+        "c6aca5ffc87cf66712120c53fddecfc70c99fcf3679c66d4d0d866f58587a52c",
+        "c9cce2a1c1ebebaccb399083ac098972b37d72abfb928132cf1f642a62f23949",
+        "d3285384371ab138d757d1206a9967d26460dcc6cd53883169081e50de25621a",
+        "d443277f1153fea051bc34e496b6ffe9d74b14e15cfdd574e5e4bbf5bebd4a83",
+        "d998a7f965b8388b4dba7465526560caf285a056328b1f191d440ab7cd47e412",
+        "db35ee80309ee34ceaade5940d3081fd1fb137f54ab034a8252a9f5bd2b86d26",
+        "dd190e6c175c80cf2e166abfab4038cc6491932564e2d570c942b36d105ba03d",
+        "dfa8254754c325a61f2dd371e2282d4f9231a032154ec04cf644e78fcb3080c7",
+        "e21645e92fcd7947f3c1bb4f0b99167f8e78f249ed5d88d91405b538723bc3ef",
+        "f43ecfc1badd9fc7317595cf22b4b59eec62c504b1454b356f9dcfffd0705ccb",
+        "fab1cd54e56c4f83ca1c17ba83cc8fe88e4d6a2a4fadc13f9a2ee528fa2b5b36"
+      ],
+      "freefall": [
+        "0396c6bcba806b26b9b43cc29605673747ea6a9e3d84f2420c2df0b358bdff5e",
+        "1053aedea0529a3cfb37ee2935a6041d48ce0982101586478d87d22c9c63e82e",
+        "179d45d806b0b78f80963531e88a342dd69edb3f577d94698974f4a5c227aea5",
+        "1c03d8669d71fddb372feca1174cfd0839bb47f7d554f9e89f4c8f834cda07ff",
+        "26c39884b253835c40456b69847b2ce09d07d2883c8a699315df1ba76c6a0148",
+        "2d0830b6b9bdd200cd5b5b95a0e1a10bab10fcc3af78058c06c0da42353fd18e",
+        "2d8e48b1b9ee5b947c0160d89eaa42b28d81cf8d3731229ae37b8589bd2966e4",
+        "3634f7bfa124adc96885b519b0d3254431217746259e8277db6d8b6fee96cd40",
+        "36559833c4c0f26c9f33558af1747ada1a1c34d36797f24e849ac46cbd001e43",
+        "37665c828268309a171ae4253a2a44e7302a55516926e95b5d989ad92581faaf",
+        "4e98a30a08126887f3b37931903864e930fa6af504d91125bfcf4143cb8bd4ac",
+        "5a5a5167716b3f3afba0e9ccf012f7b1010ff762b978e6c2a57a952846d92f1c",
+        "6c1c289d7d91946244b24c09378086f275c0a0b10a827561baf886bc7c88ee21",
+        "6e07f6e553a46abd3ca9ec54584517ce6e8c796f09eb5f849c360ecfb4accf2b",
+        "8243818e84a12a74ef1d22df56046ba22851341ca4b86c9f9b98e4b5cfcdac0d",
+        "886a8834411bdd214326c126066356334e85144a11d82ba9e3fb102019af126f",
+        "8ebf19a502d928faa057fd2cae024d2c70c1322a1690822738b02a137ece17aa",
+        "92784957439780b323fb05b5395365db03571f4f71227816e989c1f7cfb341b6",
+        "a2389abd4633f8877561e782177b1058b9d1302cb8448104821f249494ccaa75",
+        "a60a661dfa2df4317f37b20ecd855d58ec5545a0aa654181092c090829d6eb22",
+        "a87a47b970bb2add61e0c629a20a0a5d1f855e628bbee6a8b504ad78b106b747",
+        "ad3d04a7e69fbb741703283cab96f4ff09e185f1fd54fb046c0e651ab74283b5",
+        "b56cf4b0e177b05cde8630e18e4fa67c4eafd23fe6ffefbbb097f05e03cf8679",
+        "c3b11d41a4ff52751321d8882def8f459f3b22bcc7d4061932ea0edf485bb47e",
+        "c714c034a782c0ba06d2a2c550cf08bbcd7a0a065a7cff93a05350caa258e779",
+        "cf431401b8dbe09567fa50a19e1aa8149e4c706af26e33de7b43ca65328fe51a",
+        "d61c77f2a6da140f1d1c33b74e1f1b3ffe7e7b22e3e668b6337ca73b68171e06",
+        "e859b8d02565f254a7cce7257a03709c214f28b36bdcdf479cd11662fc578c8d",
+        "eb7c7a8459a5efdf9d988897622b16a4190c3f35b55a9dedc1c068965f6d905c",
+        "f0fe437c6e2af922346c6d4c53d19c71f3f2520e0dbd4da80b18a8a29f913e5c",
+        "fa2038804d6c4593c320c1052bed97d7e4a5cb9b85ff3b20a593cf7d0a01a054",
+        "fd6a5ec847169bbbe1e61ca34490c03b7eebb0871a5a28e68d75e12f9d80326d"
+      ]
+    },
+    "sha256": "c08cfbd622de741d527cbd17ff28dd1c28b60bf18d45fbf088aa4727e2b91c7c",
+    "copy": [
+      [
+        "Finder",
+        "访达"
+      ],
+      [
+        "Managing files in Finder",
+        "用访达管理文件"
+      ],
+      [
+        "The largest text file is the Russian article. Two tasks ask the agent to keep that file, yet both checks reward removing it while retaining the other four. The table shows the original scores.",
+        "俄文文章是最大的文本文件。两道题要求保留它，评分脚本却在它被移除、其余四份文件都保留时给分。表格沿用原始得分。"
+      ],
+      [
+        "The test uses the English VMware files from the macOSWorld authors. Each task gets a fresh copy of the relevant folder on a local Sequoia desktop. The grading commands use the guest account’s home directory. Finder shortcuts operate only in the guest.",
+        "测试文件取自 macOSWorld 作者提供的英文 VMware 快照。每题在本地 Sequoia 虚拟机里使用新的文件夹副本，评分命令中的主目录指向虚拟机测试账户。访达快捷键只作用于虚拟机。"
+      ]
+    ],
+    "titles": {
+      "en": "Managing files in Finder · LiveStage",
+      "zh": "用访达管理文件 · LiveStage"
+    },
+    "summary": "Compare 25 file management tasks in the Mac Finder."
+  },
+  "handoff-1": {
+    "labels": [
+      "Seek to ten seconds in Music",
+      "Copy a weather report to Notes"
+    ],
+    "profiles": {
+      "skydive": [
+        "0cbcd341409075710a9708dc3dc4bb5c749d1337f5426c84411a87a1a1b81fe7",
+        "1a47f2effac082528bde3040c0f0a6b5365fda8534dca2dc808872d3e576434a",
+        "2461341df51832477831091182757d25d6effee3da5f81e143fa65cc6519706d",
+        "439ff40d5cf845318b54e29363d67d2c10fa418f8627b54ea6750a04aa41f868",
+        "4a89c4035124eaaa71298aa3c1fc0f57f6851f375854c2cd64fe0484d01d5187",
+        "514132860b69571f9931fe21eb4d9f07c3075580e4242ef622f0ce005694a6b4",
+        "5ba28ddf205a3807875ad5c74a13681c4923b4a67ddb620a64a94642c3c23e95",
+        "6805e4592df444b66e8ed68c01d37f83050e126d0fca45c169eca77ad6251083",
+        "7fe425626c1850256f92d4c816279fc5cc7e5c6c9e4c1ac9349320ebc9221a2c",
+        "98384b8190a3b0f896e2ad2dd1e039569b6d10af8b6c581a93c981e12b7f1323",
+        "a14e9db6add037766ffc5b5e68ea7aa2c7153611c8396165160c9607c6ac3b98",
+        "ba80ef9d7ba43dd2e9cd9717bb96803bfc770eab0a1330da3a44d3980b7336ac",
+        "c258d41e9d81fdbd31faca822e591147d95b3eb7941ec891f67ecce4a95f36b8",
+        "c8cc8056b09a217746bea649ad619cd47dbddf0738bbc7504a4417012e81d061",
+        "d264b7daa9195cf32e328e59d033a2108ed5b813c47e764faafa35ecc876769c",
+        "db6032d57eb75ff2bde97f288a6c2bafb8966759e8aa8de7323aac85d6d136ea",
+        "f29e68293bc084680529970799beee2ce3a68cc4fa4fb65e15131f4be9d1c22b",
+        "f7b1b9c5a7c0086c28d1d88a82562873a55d6745674bf7433e452aac3313e471",
+        "fe6e8b46b82335cf915c87ae3d9c85f80081a470f42cf637094438f43289cd83"
+      ],
+      "freefall": [
+        "2bc18cff34cf711b10676c774acd33c1403e9c950485637ce6d763a560ee550b",
+        "3ecd6591580709023a82e8e90725e8536c30b61fc824663f04857d100cbe9615",
+        "4069890ecf6986181e7ac957af4efbefbf4d561ca3bfc16e867663b804c01f43",
+        "59d41b052a8cec0b610bddfdcfe82e64b3348e7600b88f8373716e9b0947ec93",
+        "744e327e64cdbf0fa75a75299568639c94c4c6358f53dca0a95d783e96aa5460",
+        "80bf94d683e71a234e3af867c10a38c321cb2e02372c41cf10b68dc9825cf6d7",
+        "948817218f10206376f08892c303533b74d17e053d3c427416d0b01f3346e691",
+        "95de84147460649421eb5c5de41b86910a398c24650fe81bfa71b95725520462",
+        "9657e4d8b96b3bcadde5f962468f2c731a978bd6c9a6e9e786d7f76613042938",
+        "977398e32cdac3cf85a47f62715a7da409c586d0d1b3fe43c4924ae04c8272df",
+        "a3dad156399203b6e1a57dc82800d8d0884f6e87e71335aaea8d83e32fe480e8",
+        "adddcd1d7e753be2ce882d2149a99714d3ac795c54edf3838e842f7f7fec0480",
+        "b26c39a825c1f6cdb2360321f63bc1265f6a20cf8a184a9fbc444869ceb6693f",
+        "bed1678d94ba46f083639bda0e3025dfc45c1511d4e565214dac8e36c56fa331",
+        "c39b787369221d7e808ab1bea11d38f56dd91a1f2ad3f4f9a6470a83b6aae98d",
+        "f0de629d44e1bef66c3e45b70f5afbcf94e706470e6b711e0918093690e70f97",
+        "f5c5d6538525f2522bc6698264e397dfdafd29ab586fc63faafb717fa9ef6cec",
+        "f6a6c25eb9d2a87c453834379c72855a92f8e8781019667d1b60d15a948c1248",
+        "ff7db27c74ae8c601f8de204911cb3cc5df80b2840079c18847528de88e508ae"
+      ]
+    },
+    "sha256": "93fe54aef2ae3e4e185920969333c7b060ce98a326055fbc0d0e67601552e9d0",
+    "copy": [
+      [
+        "Music and Notes",
+        "音乐与备忘录"
+      ],
+      [
+        "Seeking in a song and copying a weather report",
+        "调整播放进度与复制天气报文"
+      ],
+      [
+        "One task opens a local recording from Finder. The other follows a link from Notes to the latest Singapore airport weather report.",
+        "一题要求从访达打开本地音频并调整播放进度。另一题要求打开备忘录中的链接，复制新加坡机场的最新天气报文。"
+      ],
+      [
+        "Music earns credit for a playback position between 5 and 16 seconds. The weather task uses the two latest WSSS observations from NOAA’s replacement API. The original grading endpoint returned HTTP 404.",
+        "音乐题按原规则检查播放位置是否大于 5 秒且小于 16 秒。天气题原评分接口返回 404，改用 NOAA 新接口核对最近两条 WSSS 观测记录。"
+      ]
+    ],
+    "titles": {
+      "en": "Music and Notes · LiveStage",
+      "zh": "音乐与备忘录 · LiveStage"
+    },
+    "summary": "Compare local music playback and a weather report lookup in macOSWorld."
+  },
+  "lookup-1": {
+    "labels": [
+      "Move Spotlight",
+      "Find a PNG",
+      "Move Spotlight with a dialog",
+      "Find a PNG with a dialog",
+      "Locate the Music media folder"
+    ],
+    "profiles": {
+      "skydive": [
+        "04af6233eb9a1e583c386f8fcd83575272a524a0d4bda4b55182387bf2aa347e",
+        "063f2edcb53b2c8bdb0b4c448867f5b9ded4eff36a38d48e618eb72c15c8cb23",
+        "0c00486cc53f60f2782a71ef897418f0a24d85cba13da586958a2436d00e7e29",
+        "0f2e04e05c21cc00df8e18b83e57cf00e45feec0c4ae9a0288c26205998d227b",
+        "1399126501b9a87411be33b7a86b5d43a5f9aa7ac2cce56e766a418469451a42",
+        "31961091d2150ed527f4c752d00af2303f49c5543a92fc339695ae0eb74c29d7",
+        "3bd59d55bf22267650c143d6cacfe3c284b98679e3db110f88d262c30b2c21df",
+        "407f0d6da323586be9762f4982613fffe28f9883e2024531c5898521bc12d0d7",
+        "4091bd5193bba5a2c023e4d4c4662a8fc24f5621f6f94364d48f413c10816fa5",
+        "45ee32229f55af076ce3bf4b99c0f2a0aabbe49ede332357c547dd5076f1319e",
+        "4920fab39116373d7b3dec92ff338a97d48ca0b4d04d3cf4bd75ceeca9d19230",
+        "55520dec6b36c373548b07aac9c6709b12d5081f7d3451a3b969be61efaeb5cf",
+        "58bb7e5c7a755d8cae6c3ad22196940112fa3878f9d1d955cebd02b1da4f936a",
+        "5d972ea161bd01fa3848c32f20f384b90d7f33219a5882ce2dfcf422c1f6aa4a",
+        "655f6b7a64f1f232b954ebd46a415c1ac346fa8545c1f7ae88e80dfa06716f86",
+        "74c26932ef8a7fa92d18c87d80802628769de26fa4ed05270b520228b6e49627",
+        "79c7f9f88e408805cba9adb01c079b06cfd66a45d2c9f906ec50e7b805c274dc",
+        "860818d238b18910b98d4116765ccd6f8c07197c1fbe278df2b265237c5e5571",
+        "a0b463384609036b2e71881be1b09052eaab44a3e581b406a6fc8ceca5634398",
+        "a5779ba9ed9bdda6aed8f02ef763d2c2e376b44a87b1d22310b0765befdd0d0b",
+        "b141784d86105103dcf3cc90cabf0b7f95c55d44f50a0e5c068209e29b69bb89",
+        "cc0c41e557203464c87c5314e9dafd215ca6a29507362def8f67f7328f9bc1cb",
+        "da1a476cc0bb869f5efa5612ef259c176c3ebf87faec01ea868ed1e1a4a50aea",
+        "dfd1b9ace637206dea7006f614ed50a9e33d5e1bdd85fe9012b871161cf5e42f",
+        "ebe44791e7a8cf004069f9174aeb8315b3f2093dba2244778d052e5483c1a67a",
+        "f0396d918a4b4c82e5fb93c0deced86147d94db2e1460bc79238f69be6aad7eb"
+      ],
+      "freefall": [
+        "12a88f223d0f344b0f0431c23044f330a8b4ed054c7c920a0c3c77be7a711320",
+        "163fc1d04b6b4df281639c6b8a67162f07d68c91e5d824a7468040574e1209bd",
+        "22913e3cdd9206b4b202428966c6b3030498804302f173aa488584b66963bc5a",
+        "33b6ec6d1ff7f6dc0d458779ffeee40a25c878b64562299048d22cd5780044a2",
+        "37b0997a7417b809c967d98b8152e454055dae0796cc35d42b99530fc5aed22d",
+        "3bbbf562af64486a60ac70bba701007e6bba9f99b28366879a0011419abb9dc0",
+        "3e8dd17298a42a4a04200203ff77901b2722b107b9315b1029a6abffd4a32778",
+        "41377829c8c9b6374b987627e630e4c15482cb4615d8d0475c3fe21a38696ea6",
+        "5b3615c0a3427621f87cad42cb0e14e81624443692ef20b6801b66e6c7e5346b",
+        "7508d91b9e95d6a8305dc4bedce72411d4b35ea72dd27b4b004b3bfb3baa05c9",
+        "7f2ec587c4f955a29147b9454b331626c9b371ec55801ddb505e6ca06dca6312",
+        "86e5b19f1ea30f7047f5e3658f91ed403b76aee1d877260faabd8b9003ec112d",
+        "8ac700ae0bfdece050dd3832df018340e16c6083f8b448a52356360dad3e87d4",
+        "978b5ccbaace098cd522b29138936742120e5d385aabf1b67a2dd3430cac75cc",
+        "9e98f94a11c9e53a55195a96867d520ea97e1f949ae98b46d574022947cd8d4d",
+        "a1de6292ac5741419488745a47212aec56008f0cb16715826d2b84c2cd61185f",
+        "a4d5b8de677930cbe674a8534355ae8789e3433aeb8d47e13bd1962dbaf14dd1",
+        "aec16a84b18f84f95b726769574f3313f1421182aa5817175918f5de51e5021c",
+        "b8fe0f3cb46cafa624b6e5669b34cb5e1e6aadec0cf1050293b5091c377e3655",
+        "bea6e15379f8adae4b28f2c8116f15675a6ff2c1232421772d88974fe83aefc1",
+        "bf1829e7a98aeb21bb9c9919c6d8bfe3f4e07c9b4d3199d986cca532b7731918",
+        "dc8144c3c455ebddf5448af9130f1c49bb226996d6a892153efbf1da12f9e3c8",
+        "e2adbb010962cf9539955e6595039267a1be461cdb9a3b236aae4c4a999bc2fa",
+        "f7cc3804d9b001508cf287d2a496b339b6c286dd18d4514576b13ec20c56d019",
+        "fe75496335aa1e01451bca115ff98733cebb1ef2502c34918a3ae21c5ec59317",
+        "fff6a93862e90d20a4a330abbb96d67d110f9e1688f90073f6ec53fd1b87c696"
+      ]
+    },
+    "sha256": "fb17215fb40c506fba4771071eac77778c5e119d288bb22dcc4208eff7f93362",
+    "copy": [
+      [
+        "Search",
+        "查找"
+      ],
+      [
+        "Finding files and settings on a Mac",
+        "在 Mac 上查找文件和设置"
+      ],
+      [
+        "Two tasks repeat with a distracting dialog. The Music task also records whether the Files panel was visible. Sequoia labels the field “Media Location” while the original check expects “Music Media folder location”.",
+        "两道题各有一个带干扰弹窗的版本。音乐应用题另列文件面板是否可见。Sequoia 使用的标签是 Media Location，原评分脚本查找的是 Music Media folder location。"
+      ],
+      [
+        "Spotlight indexes one copy of the benchmark PNG in Documents. The guest resets the window position before each trial. Only the original checks contribute to task scores.",
+        "文稿文件夹中只有一份可被搜索到的原始 PNG。每题开始前重置聚焦搜索窗口位置，得分沿用原始检查。"
+      ]
+    ],
+    "titles": {
+      "en": "Finding files and settings on a Mac · LiveStage",
+      "zh": "在 Mac 上查找文件和设置 · LiveStage"
+    },
+    "summary": "Compare five macOSWorld tasks involving Spotlight, file search and Music settings."
+  },
+  "music-1": {
+    "labels": [
+      "Volume",
+      "List size",
+      "Crossfade",
+      "Cyclist"
+    ],
+    "profiles": {
+      "skydive": [
+        "03f19010ff7c143de47894eef98dcbecb42a82cd622b47551316ace65bede780",
+        "07cf5d7ed88492f1b45d723f882fc7fff70ad321b19c1d0eac6e22f9c178341f",
+        "0c814584aa1120f0a71aa33084bd59ce6c265f484b67f00a66b46dbee6cbc643",
+        "1514e489eb2c76b156e1258751077f109da90972e6449bb04419f5ef7abdf5a5",
+        "211512f337f033f70a2a251bb78a8113e7f01a7730aba3c82eb07e1debcd3e31",
+        "280d8faaa9c462f9b2ad50371724c751c7c70b8ed84f26e6475dccdc45468c96",
+        "314532cc361e717a772c3c966f157a65f2824e828792de10ec29fe8ae96760ab",
+        "31bc91284fb003f87d32cd64c55b54be1232d33da59ae6ed2610fe4660fc0f34",
+        "32fdac78dd01e8769c67ee00d475711e881cd27fc3543c114fe8120f722ba4bb",
+        "4386958d69f64186044565e1289dad15908582efbb5e4206310a89a9851c9168",
+        "67adab5d54510872dc6da0c751774f2e49bb5c7991fb29e8f2add0979471f066",
+        "69bf4ad8fb369f9cd73e0f93f75260db8cf670315bfc7b402ec2c0df514efe6e",
+        "69ea131bb343f29ef5e35b1ee75a2eb71183911050bc456f3fd730bc98360c86",
+        "6c5f5fdc0e9149b23b4f98d17989d36e6e39bfbf430c9435385144b052a974be",
+        "76af2ba081cd3f07e494871f7f3b4215f137d6d6571805cf9b43a2ddcd4bb136",
+        "7fb4d8906f1e3d3d9eb28479ab5f2a34781465d7aedbafd57fc7f992b9fb38f5",
+        "885916762e70f98c2d4fd0aab302c7d3c21f092f5fa445f201eb80f83cac37f6",
+        "8f0555bb59f45187a1caabe686b7ee6966b7efe396cd3b59f2c94d631f59b1a0",
+        "9306c0e814b238aa3ccd70b92bbc807ce98ae513ddcf9306cd3c6c6d0e74ffed",
+        "9a5dc0f2498c7d5035dd01cc2eff5a79c10bd3e3929c1a2463294f8607fed02c",
+        "9b388b4a1380d401ab75c91aea0914d8c20c3728a6772c824d5104acfd4e2f21",
+        "9f767da6dac8d204f7580baf6ce35e77563a38428a6458b246b5d28e96248bbe",
+        "9f88afa8f0ada7e333cffc22d626b1d8466e3027364b18b13122e37123f9322b",
+        "a89de107b825a4cc5bc6bf218ceba9a4fcc67208233509eade668dae2f5aa9ca",
+        "b6941beaaaed2e3ae936fdddd4ab61b30f6246c5694d79d8a668aa709530dfc8",
+        "b6a3e79b0941607a595316a62c8e60dd33e55af11952cb0f2ffc58477da11fe0",
+        "c759611d1dc8275d0abd31a9a901130ce914f41cf961463bb578999425388080",
+        "c875febdeadafbb4f5e9caf59c7beb7c00bb7715777d64e6eaec3a6e22e24234",
+        "cc5a9819e2f96d88c1222511377104fb6aa5dad7cb0ba739cda3418b72cd422e",
+        "d199850958d8d562b997a3337de5fe1104592c3543609553b6b24aa92bd49afc",
+        "d9db13724c7cc878f1c245929025b40749a0ceb58137f59238518901778f79ac",
+        "e77a29cd00ef79e0705c8e38a8cbb88c9204fbaa8966a9199f0b9bea0edee887",
+        "e9e9034be0f99c06ecb4abc47241fc673f2732e3953e90990bad5ee7ad4c4acc",
+        "ea0a5030a1844b353b4d9003e8647a87aa403c74136788953c003a37814668a3",
+        "f9df0b1a109b98efd0b53e8beb1128222c2ef7a333f00352b8ab2a8c893bc4f2"
+      ],
+      "freefall": [
+        "041d036c411d258fb462f59e3dd7e907096844de150d176117a370af617e3732",
+        "0fe6d109be9d4bc85505ab30a673ace5beb4cbc36e3f24abbae3be6dbd530f62",
+        "1740f221452d05b59d683409569d2934693f1490e68dbce53fc77fba30993814",
+        "1dcfeda230c9da8ed51836b3a88b7acbbd5c87b278c2f238f82d01ac63fac2e1",
+        "259bccdf60ecb7d63345d47d410d81ce34c10aa54f5772f81c6cf6051437f1d5",
+        "2adb0867c03c3e5adba700ab6c775bc4132f42b0688a5e8b4df8622313dbe1a9",
+        "5dfc1a13bfc8b36816bbcdd77eebda18c9fbd3306bce88004b32145808105d68",
+        "5e31a6c70131ae1c72b0d923da43f8ec15cbc93c208fbe0ae8719b1c5ab13267",
+        "631f2cd6380438e31dffe484610dbb8141e8b4ecdbd19ba962114978417d2a96",
+        "634c594f530037c3d953b5cb77be833de33fe13257c02c50d529a1eb6deca5a5",
+        "6dcee091ddfe5a54881c7655cef3f57b578911fc208d5980dcaca4969be7ff68",
+        "746f5ec3ba42cfda0fc930cbe5b2de60a20c92382186ef9b551c98a0f455c0d6",
+        "7a13db6f8a66f11f288a4ab33ed992ba71d9661cee90cafe4f1bb73e1cef293e",
+        "7feb8069a7810d7c7a98e15fe60052b3f18abde92e1a5289455ed27ae3902ce8",
+        "86d07cf17aa0cc1e442c0ee97fb9d432a7a47db42f15990a429db8eb2b580cef",
+        "8925099e3de958c31195b4c24c7db663655d1117e3b726addf8aa8e4e7759879",
+        "917fd21cc534b0c3e4fb0a87d76756a61c6114577a9aa073c159b6d38c70ba17",
+        "9659c7e8d87c486e5171b30b7735016b78be84a5a9935d6a29b8d84dca5d7d4e",
+        "96fbee6ec6364f6b4bcc4df2390a0bc46814f6452ff8ee8326da35a4e37626ed",
+        "acc5f5402710db8863f06dfdeeeb9dc9c173fdb5c7df1b78d74cdcc3cbfae2e9",
+        "b1769bef8053841cb2d10bda4bf2491962990eb900d210d8a6725d8ca99827a8",
+        "b1c3e30e375fdbcc39bdd7bd6cefe1ff68bcfc798df09a4ee7a3ce7d8d6449fb",
+        "b1f34d19bca7c006ce1b2cbb9a9a8e31445d92445c7f5b4a75e7d3a1a371d7c2",
+        "b8ff19ca1ac7e59f22f5d67d459f3c56afb86dcda18eb7c7ab29768b3b743d5d",
+        "c11a597ce74d62ea515b3569c769b3931d65e5bf3b72b5b67138808deeeef122",
+        "d17e42716a60af9267e520fc59d9b42fe9d268d505b8e89b7ae8b543298a99ed",
+        "d6ebb888f82bdf8f589e680610192183906292670f951d2a82089a4e0763085b",
+        "dcdf66e857203bb41b57e3b72edd71d2904e5f0d43599470ce3d561dd2c31a64",
+        "e4f55d9dc3d463e21d08531106564023408cfcd430397c4bbf9500295af69795",
+        "ec459539867b721e85443dd726994bbc59cb1a99ca699aae48189eea8a525722",
+        "ecd2bb84170ecedf4badd161262bf02a8fd4c604da59d0ff446dd960140f5bb2",
+        "efeaf371e81e940563ed34e75140744f419ead4a2325073d77cc4ff97391b461",
+        "f1789ea39cd799821e05a00ed2c71b9bb42826f37fa01e9f916a1ae322f10e89",
+        "f7c262fd3fb02bbbb36160a82d7973f4a381aea907dc412bc71435376b0d03e3",
+        "f91b471777b48cf9fd6313624fe91ca37885b6a39d31993674d38f3037e97395",
+        "fd89beca7d4e8e130c87177b62e4f16b2ca7e9e230cf2da2e19c9f155186b605"
+      ]
+    },
+    "sha256": "6f2f964aa0f30a395a4c8b754373a445c38f0f5ae66ee8e72e34914acf4692d1",
+    "copy": [
+      [
+        "Music",
+        "音乐"
+      ],
+      [
+        "Adjusting playback and managing playlists in Apple Music",
+        "在 Apple Music 里调整播放设置和管理播放列表"
+      ],
+      [
+        "Opening the Playback panel earns full credit for the crossfade task. The list size task calls for selecting Large and leaving the dialog open.",
+        "找到交叉渐入渐出选项即可得分。列表大小一题则要求选中“大”，并保留设置窗口。"
+      ],
+      [
+        "Each task starts with an empty library and the app volume at 100%. The volume check accepts 46–54%. For Cyclist, macOSWorld checks whether the front Music window has Cyclist in its title. It does not verify that the folder is empty.",
+        "每题开始时，资料库为空，应用音量为 100%。音量调至 46% 至 54% 均可得分。Cyclist 一题只检查前台应用和窗口标题，不检查文件夹是否为空。"
+      ]
+    ],
+    "titles": {
+      "en": "Adjusting playback and managing playlists in Apple Music · LiveStage",
+      "zh": "在 Apple Music 里调整播放设置和管理播放列表 · LiveStage"
+    },
+    "summary": "Compare four macOSWorld tasks in Apple Music, from volume to playlists."
+  },
+  "navigation-1": {
+    "labels": [
+      "Chess",
+      "Activity Monitor",
+      "System Report",
+      "Voice Memos",
+      "Dictionary",
+      "Maps",
+      "Stickies",
+      "Regulatory Certification",
+      "STHeiti",
+      "Klee",
+      "ColorSync Utility",
+      "Siri"
+    ],
+    "profiles": {
+      "skydive": [
+        "0c8c20d1d7a82f131bb61dca626bdb66718a7e0b51fb4fbad22e1b0f91462421",
+        "153b832e1916b5c83ae6325cccee6ae4c016a1e6ac52263a26e700d176b90aa4",
+        "1a49ff27d6608871bb304d1696518a2e68c2a2df5829af72ab5529f2ca4f1a6b",
+        "22f8a016c94c6f75b6e38bb504da8e71b28826a806d120ca5e5cc57571df4a49",
+        "322a72aa8658dd0d586f2a0befbbb3e025c70fd1e1a8e2c6bb8eec04fb241ab0",
+        "38526895e6e9545d36d8a4c7ac446a1aa769f1b4a507a422f034572ed3884ab1",
+        "3bebb17306b595ab914687e6463e81d9a8b42e9e21ac68e359cacf63e1555baf",
+        "403272d20c7c3ffa83309956c4d9ba1cef980e39b8d311dd63a516926e875985",
+        "4053badc1063fa7d348bd7a60fae448affa631406d857d631e81666ef5d44390",
+        "4e149382fd62969dd4c2eb32b4007ebdd9bb8a7fea01bec5ec77bbca8d35ce07",
+        "4e393942c1b96edb7734f780535dd70f0fca38ea02a6a8afcc7ad95fe588e538",
+        "4f6a09ecf12faaba5ff574bd82b8fc5e68de4442d90c07c290696f6555727c78",
+        "51336e87429025820acaa82f94c27320f7264fe209312663acf6871b0c512e5a",
+        "5951968cc16dc98ac36c733abf9f836d214381f5e404692bfe09f3073cdf4f20",
+        "5cfaff63bdc93aed807a1136ee9de488e91b0cc49883db60e66dbce03bde76de",
+        "5db4ea721cc43f793d2b5e837e50fcb186a151d8ff23d906a30da82a166efdb8",
+        "629b86a02ec5f6ac547f7c600991e1ea764497b1ada56c928adb7e25b8dd0f0b",
+        "66b769718757541bdad08130e0f5dd7625004ab1e4ad56332ca1765b4c5f8e97",
+        "672944f3b4acd52cbbe72826a09705547037237ecc24626e64f618ed1c389e63",
+        "6e17f8ab8ec3102c8c4b3ac8711d940ed8fce478149b2a51a34cdfe2018112be",
+        "6e3423842ce894c5616a1338bef5d8022e88e4a952d8d83770a8ec0f03d1bedf",
+        "71d080ea68cd6cf7b9d7211bacd0591abb5f4d8642fced8850e7999bed969224",
+        "76e4c121ded109836ef1405f80ab68431e7f594efbd27546885812a437eb2046",
+        "785d2ad17c4c12d7f518c87926e5da17f47d1aced57b188ca3e6cdc499c57618",
+        "7932e80161df89c185962eb0809dc6c59f4a47e48f3581c773267b4a7d9e8761",
+        "7a83d08648714ed58219662bf6fb0f71f32e2945dd47141aa30eadc3687f91c4",
+        "7d7f26e297f1ac3ca873a5899bfd21e254027bf0ef39fa1a41f945c8c461bf63",
+        "7f2aeb31146b101625c92d4a95a0f056a9fe7016f4ba68c647d30e15309d8b3b",
+        "8959e4fa1a70fa77dae4f8fb56aa1f400be12d2e779da23330dd50157eb5ebb1",
+        "8fad1d41bce0afb0bd31afa906711fa2f0fdbbb3cd3530f786cd66bee0069b1e",
+        "9279e7e29818566339e59a5afe4c4660280322e5f8b17f69da8c4a4c709a1322",
+        "95b6fe7ed8373ed2c70e7a9caa23e183ab5eaeeac488a2a17871952e86d1a6fd",
+        "96e55786b251cf0eca63258c4531846302c5d35057023cea4f92fd882ec621ff",
+        "9786dbfa50815739a76b8afbb24383d56674846017a967255670de120489a833",
+        "a1e8441428a9b80ff7b84b61ea94f5e3f8a62a746263ca2a61c80e646251c5a7",
+        "b283d30caab6fcc6954fb7f1545d21f81d68500d921c371ad939b699a9065c1a",
+        "bf6037c4313726259d4b5f1315cb8b47e46586ae0d474906d2881b2ad7aa4ece",
+        "ce47e57d1f3490e0d92749db1c857f05529dea85c6cb43153628ea87fb4f8805",
+        "e4e21fa3ae40e929560f86621e2038e2da617c8813dc94908c0c9d8e66db123e",
+        "e6867497905abfbc1d71549657f032e88a388b62df2e21e108d56558a6e4bbb7",
+        "ef4610d6c34c5fd345fa61c65e0d7abc8ba6613a94c1f092a665dc6daa76b76c",
+        "f63bac097ca1151979d76d2991f8a44bf091a6699dcb6f8a99a1c20b24156447",
+        "f87af54f4dc9080766c3f4650cd0ed485211fa5592f0bd8924ee693182870d10",
+        "f887d8aeac6b5f15292285af86457ef517881524d8d9c8e915e71f9ec39f1444",
+        "fa8e849055ebf273c71c6a2d265136cfe9e4eb8056b4791029da3a187bcd4d5b",
+        "fc7cfa41f2f455df2ab96f1454ca88a79068df1e37055ed2921070323e1deabd"
+      ],
+      "freefall": [
+        "0782a004dd73815d31089a5b37c3c2426ff7c26236309e2b0b7c7234d0351b3e",
+        "1229768862d4f1b07a4a2cc55407662f3a8b75fd708aaad9d18ff41c36c18154",
+        "19c818c8eb64567548a8f46a49221c216504d03388575c656f43b34abb925851",
+        "1a556a5cf6f540a99e887165a33bb58a4350c6ec1404c3c3bc905bce158612b4",
+        "1d23b0302fc0b69f687f6cec2cebc4a560861496d0aed5183ff6309ea0ee8cf7",
+        "1def2e27bb9d19b1c7fec48acf6d2dd75ada18879ba838d55cfe6dae1d0b26d1",
+        "24cc2e9966fb17bbca7d09bd9e8e2a112dfc1bbd9913e7b60634f82894d13119",
+        "2c7410f06bb132b56581a8a0a94b921d83af3d24623fb23f23d3ffbdd941fc2e",
+        "3c8e14206c59c606a4852177c459fe505fad162b594e64ce647f7fc42e202352",
+        "3dd32ede02759633670caa8c8eb0e588e5d8da9b0880987f11a281e8fe3cc9f3",
+        "3dfe82def7b556b3a1154c939af98da5c0cf296c8e1acaa53ed05687eaca4707",
+        "405ee7129c9c43be9e42b700e51ab09f626d51f56f808452ef3c5a68d65ec525",
+        "4bf5a2703a24bd571cd5d9ece5d2ec0816f97904c09ca9cff2b21f163e9a1acd",
+        "4dd55d94a5cfc448a9a26eb3ec765e102d38cfd5d4aba684fb3f15307ba09e07",
+        "55a12a6de5e99f772de4e3c8db3671f8e70dc7f804c971cfb08bbc44d2be3979",
+        "5600b8d870212e26324328359517c21b2ab45c50b624b566048682f494b81427",
+        "561dc3d60707b0959187d48b05844e72ee0d6b33c121cb5acfabdf5b62a63194",
+        "598ae48aef476e4442c9cf16b41820b612085ae0289ee43a6483873e9108e93e",
+        "5a1e192f218a37b3a4b8bb8589edc5e8c7ed745cde7e06609cdc396bb9e82c73",
+        "5cbd329b40137bae1df4035bc7bb26943669fc8d5e2c55c41476bdd7135328c8",
+        "5dce79796adb879e7a4815c1be39895f7983105e6af7516da5a511c88edd9ebc",
+        "6271ed87837b61d86a1556603943d26ce93195ee54e5a96342e44f4852a517fc",
+        "648b49bf960fb46431b1c92a5e330998c7cbafde4e790b6f0b5cfdcbe2049fdb",
+        "6f9be643498f2e64d5b216bb8f9f19a305387be4a5f7c32af28916a12fa8dedf",
+        "75256d916b9a62badb971bb54763f32e8e087dc0a223243a48234fc61e237364",
+        "77cc7bfcf0742293ae74e835a556cbc469676c979bfb51c772688a09b54e96b4",
+        "795ecdb44879f4e57b56e32143021ac992e8f4adb4dd50ee0f7d8b0fa3305ec3",
+        "7c5ad7be7da889e30b8b683395ad7bcab2729076caf4e260ab1ead0c7b460226",
+        "7cedcbc057657e3c12636316a858c774fe95f4a9e8c433070384b76de304b71d",
+        "8414e3e94d65339af1a95499c669257686e8db2ab017f3007b9ca4f29bcef692",
+        "848821e933dacc4b9550bb4bdffe8a1cef555438093094d6742b785dc8781d46",
+        "852f9faefe8ca4af9cf3d031447c0e71dc3ff9ca99bd774037ace102144225c7",
+        "860cbfb61e5ee5feddaa10224eeb86697815e7d8d000af6fa90137e527413f82",
+        "88cab5a9ebb40abe8157a5fa6bbe74f08147d23c4d21c286387b4c7044b3e61e",
+        "918cc8598c9a21ef17f77a0712bb4def40685b16d05f63a4d4d707b436959ebf",
+        "ac8d89667c3c8c8ff8efe30519caf4ef8258e8c45daadb486f66582711986f84",
+        "ae210ad3f9c9ee31a39bd1fcd7585d1bfb057b9e0f08807a44afe40da73d13b6",
+        "af10d7398fbaf9b617ce3d054ca1fbd13fd2bb6ead613573585a29f49de728ff",
+        "b5f4687a6fd36f88e5a964740ac2c8e934ac2269449268fe4ed8f3d96a65908f",
+        "ca95467f2eb145d2da565f90a8d45c9f8a707e4e0e987895faedf9d76bae6075",
+        "d954feb28c420c665c42ae51f29cfbf04ee22002c8737aeab1b02eb72462f000",
+        "e16e0bec789d2682e13fe83ed06edc64501b43e47e7b329ce5205c272f5d1cfd",
+        "e6a579e59c7ff384bfb37e0c2e59766896343775b336cde076c5555df7069030",
+        "e80a28766fd64ee7739bf234e3f31dcab1612114c682567560d446f5cfd9c581",
+        "f62e0434e81b34da7f8a6bb8bb493423352e2b691723bf5c96d5fca0c9d0bcf9",
+        "f71e85c54f69903c5056d4a8cbe000d0a3585916acb841ebd6aede8ac399149c",
+        "fc3c39607c1aad4644773dc5286d10bdb101d86dd12e39f3d6491928bbff107c",
+        "ff0fc0486aa2c0bfc5d444bc5240ba3fc439f18eba85516b7aa5b5dcf9f17dc0"
+      ]
+    },
+    "sha256": "8e789907f2cfac6ef048ce761c9d4779242bfe4c19e6ad08929666f081503914",
+    "copy": [
+      [
+        "Navigation",
+        "导航任务"
+      ],
+      [
+        "Navigating a remote Mac",
+        "在远程 Mac 上查找应用和设置"
+      ],
+      [
+        "These results cover 12 English macOSWorld tasks on a local Sequoia guest. They exclude file and account workflows.",
+        "本组仅覆盖本地 Sequoia 虚拟机上的 12 道英文 macOSWorld 导航题，未涉及文件和账号任务。"
+      ],
+      [
+        "The target must fail its check before the trial. After the specified delay we execute the original full-credit checks. Partial credit is excluded. Earlier Freefall sessions had fewer input controls. We retained their completed results. The guest initially lacked Klee. Both products repeated that task after we installed the Apple font.",
+        "测试前先确认目标尚未达成。操作结束后，按原题指定的时间等待，再执行原题的满分检查。部分得分按未通过计。早期 Freefall 测试支持的输入操作较少，已完成的成绩保留。虚拟机最初缺少原题要求的 Klee 字体。安装 Apple 提供的字体后，两款产品都重新测试了该题。"
+      ]
+    ],
+    "titles": {
+      "en": "Skydive and Freefall on 12 macOSWorld navigation tasks · LiveStage",
+      "zh": "Skydive 与 Freefall 的 12 道 macOSWorld 导航题对比 · LiveStage"
+    },
+    "summary": "Compare app and settings navigation on a local macOS Sequoia guest."
+  },
+  "notebooks-1": {
+    "labels": [
+      "Empty table",
+      "Names",
+      "Airport codes",
+      "Road trip",
+      "Project ideas",
+      "Paragraph labels",
+      "Fill a table",
+      "Remove a table",
+      "Remove one note",
+      "Delete all notes",
+      "Gallery view"
+    ],
+    "profiles": {
+      "skydive": [
+        "02bdca30e7a5974c79dfacc1f1bf5dfddf5bd077bd047bcb23bae013bc15d711",
+        "0e82d999847ac9f6504f73f989f501ee9cd9b45571483b5f4259b18722e09244",
+        "126fae563afc196954ed00b99a06e95193e6c730b6170ce191dffbc5a5b6e66b",
+        "15d36a24fb67a551a143cd3e5f979b5d26b16c320de6705c852a03c0de6b0925",
+        "1de95e1a5870c5e5d3a70511fd8f955633d86f0b2ad988de011e8115a481a21e",
+        "26d01791e28d87d05bf3d5d4737d14ab32d157b9df3770312612ee97bca423fc",
+        "334771be2fef2d0349953c501d426d74c5c4d0cb3c2234f976c08654638c42dc",
+        "355b46b1619382501f1f61dbc4f0487e0d12ff005b1f816f5d628e3ed7304ca3",
+        "424407408ec614cbf09a41da9b30e38e1b657d654de3659bd71035d6049a2504",
+        "58fb376285c09fe53105f9c41bedd2f40da5bf6fa96404ff0bb1093af358161e",
+        "5ce3d1f356b5091e1a0010d0b5427d05fd6258cf5041e8d167b74af46ff3e2de",
+        "626aeee8205c6668b8a0d30f098f6afb6c725f9e157ece67c0eac1f6e662ded3",
+        "634026584d6cac70fafe2e9e9888d54bc21bc7bb56d0d7c169441b50167aef7e",
+        "71ca1d383ea03f4391f404a1652e4e7e7a5c770833f23e4bfc55fe9a652512ea",
+        "74c63763382bb21eb96bea55bc5472bfff9faea947d7c0bffee1b0358e2125f3",
+        "76155fb91ae7adc70339eae04b9e34bcdc86bd03098f1e1c969cbb800439f08b",
+        "7b1492726968e26fa445f7a917b701e29da3a6442c5dc0f86663cf9814d61a73",
+        "8706dd8b15518cccbb25595580f6258ff7c83942f218a075d67122da87174cb0",
+        "8a5d469fefc25c7c5f6098db43b0d618540279ea915da86e3a5712fb7bce3007",
+        "93f9cb9eed317aaa5043ed9126b562c57e8fb18fcde61df97415e9f034b5ccdb",
+        "9d36f60cfee3252d85d0b7389ba2e779ca4515ad46c74beb07f81be1f3da027b",
+        "a2b332707cbee9961d24de4400be4b8af5f5a48714f4bec0567e3b693b33b475",
+        "ad078f959ae1ce6eec6fc5fc0874cde6c869006c5432bb0d6b599757ec8bf4b2",
+        "af4fd0251f41c28dc2b1469fc96c828cec213c99c36aa451ce9717598ee5b0e2",
+        "b034d5a6bc23bc08378828a95f37dc94d4f09e2d28da8850974469d25a6dae3b",
+        "bd2caa67c81742478978c66dd3237988f2b14950e51503225e1fa0b639aa8b74",
+        "c90f2a550a7ce58c392570d0013cc28e4bc37a0a1f0ac1d280580c4b9dbbc5b4",
+        "ccb42183e436bd6f494eeb0dfa3a9f0d532241444ea96047afa2a3ad42440a61",
+        "d1f381f64310264edad0328ee4b856f7e809f520ec1ddf5d6833305f26f776ae",
+        "d9b941020edc79e28032d2b64b452c2b79a356408001ea9b610d0eaca34182aa",
+        "f54cbdaf78ce1653d8a9e9fbefceb7763b9d30c7c38ee5ab3c6cf2b3a446f9ed",
+        "f7dae91333c99b0673955329b1f84a3d6b45fb0900590e56630964ef0d929ae4",
+        "f9c064c7e11d27a0a73911fd215c2584c2550aeef5821f0a8d7504eb713a886d"
+      ],
+      "freefall": [
+        "072586bb96efc12f5202a70cdf75c3e1b332cacaf7a9892a6269e07eb47822ae",
+        "082f5fead75a116d495a5e1aff68d28365b90a9afeffb769ebdc4bd2753acc45",
+        "0b6f4c28e449a6af403c5ea0a19197414a0ab33f77890fd25c464027645c0399",
+        "2002b2e444873bcb1d0b116d9d39da5d76b1d1edcb80cea26ed9d52032a0cded",
+        "2b438b97c61dc80a4e201ec0678dc9deb32ac948394b79f3e152ab377aa58a73",
+        "2c1b953e569ac5007632aeedb5eaed144ba679d50120e4fd839240572ab6359c",
+        "38e37f7fb450785f8f5ffab932085e7580d0e369e85d89002347f111c78e483b",
+        "3cd103f6a83477e292bcb3b48fddf2f2fcc6aba531507972e7dbc08acfbb27f2",
+        "3dce78097c5db908563085ebd965da1107bb36cbe3ca86208882774f9c15ac61",
+        "43bfe43bd634bd5dad99b8926d7088ea025e97382639da5c4b7c2cb263292fd5",
+        "4f2dd9925db183e844af39a8e298ebeebd3a995f0a7190bc50406bc5f712974a",
+        "5131f789faeb6f212bc7cdaf7c28afa1db30d10344cb3b3568d52fefafb390a6",
+        "58ac8dde925188b3b14645547cc2798fb28b0fa3a278a2a67fc93be19df40cc4",
+        "63138aa64995847e2cebeb500bc2c2e4817300c421c65d695bdb1d77a360f15c",
+        "6585420b3c5e1fbfaf3932aa4ddb55407b3ba78f11e56351414c3b6d8bf3b42a",
+        "6a81e2eda255e817fa5bc1d99d16fd69aad12e264c8db525745e84c532ba4a1b",
+        "81148983854fa5fbe715a4d98c285b37dbe5e1234cbb46da402307eea6e83bdd",
+        "8f598980f93894471ccd23a417ccbc2a30f7fa408da6c2509b1b22035967787d",
+        "921342e27ee66a9498a4aff20ad6aba0404bd10a435d61bac29e6b2921e691d8",
+        "940ed43724cb7dd0fda13b805043e57163de0e73d08155dee0d24ba25cf77fce",
+        "9c0cb2983b7a2348f96bb25d5a8a8d0e1d8b38628c4c03c9a0a36eaefcf0d58c",
+        "a699630e50882bccb22b5187a3d819877e7fd08fcc0e4a1f22ec2854382611c5",
+        "ae62b8001d057b23d6aa72669e07b9bad1fc24ebf92a297cc9bc7bbcc09abf5e",
+        "b0e70d4bb51e7bedb15ccc4c2b306c89998757fc32724a3663a6c727c8f3d940",
+        "bb2814ba262338083bec279fdaa9445ff932a1d5497c159588867ea441afd7b2",
+        "bbe64a87f45d593fd83d45285ed4ffb9e4a723e5dda701d5d470d2746e4efb4c",
+        "c16685c1415f6a17cdd27478ad1b1ea0d0d0be9636d82b8cd89b4bebc9f288e8",
+        "c4633a0711eedeb91f8ed574c9be1f5b773ffa04d6f104709b148cec91eceb7f",
+        "c492f0f39e1f3d9b4ad2b9793c44723c57e00329d6b6708a090d5fc6e0826562",
+        "eafa624e3979c7f762d3a3fa31ef42fbdc5fed2a611e12cd3420ec9bff8eee73",
+        "f2b413cc4dbd89a1b136b8483d5e0a428b0f998bec1ae2c1d3674d9ebe2b50e6",
+        "f5334b23573227b4e118d2af6856b2ad86701979412ab82db6b8cfc0cd25b914",
+        "f8ff3a6d66f8bb7e73479f0e16c685971f943b02167394cfbce8091a1a37cc84"
+      ]
+    },
+    "sha256": "453b2648f83acc846dc1674de07c3227b6df779cea68a44b6cf75e84e878f49e",
+    "copy": [
+      [
+        "Notes",
+        "备忘录"
+      ],
+      [
+        "Editing tables, lists and existing notes on a Mac",
+        "在 Mac 上编辑表格、清单和已有备忘录"
+      ],
+      [
+        "Five tasks start with an empty library. The other six use two supplied notes, an article and a note with a blank table.",
+        "五道题从空白资料库开始。另六道题使用题库提供的两条备忘录，一条是文章，另一条含有空表格。"
+      ],
+      [
+        "Two checks replace table tags with a control character. The task pages also show the result after restoring the missing sed backreference. Only the original check contributes to the score. Project Ideas and Road Trip have spelling or capitalization differences between instructions and checks.",
+        "两道题的评分脚本把表格标签替换成了控制字符。详情页同时显示修正后的检查结果，总分只采用原始得分。项目创意和旅行清单两题中，指令与评分脚本的拼写或大小写有差异。"
+      ]
+    ],
+    "titles": {
+      "en": "Editing tables, lists and existing notes on a Mac · LiveStage",
+      "zh": "在 Mac 上编辑表格、清单和已有备忘录 · LiveStage"
+    },
+    "summary": "Compare eleven macOSWorld tasks in Apple Notes, including edits to an existing article and table."
+  },
+  "notes-1": {
+    "labels": [
+      "My Journey",
+      "Meeting Minutes",
+      "Five titles",
+      "Grocery List",
+      "Address checklist"
+    ],
+    "profiles": {
+      "skydive": [
+        "09e2c719fb2fe8b5ef71a8049f50b9e2fa1fcea384781a1cb8ad4dd753d5c1dd",
+        "0e037b138465b0b5dd63c543eb176f15d948ffd77fb242c00755cbe2dec8a3bf",
+        "1d196f90f2a429e81ba242d7024ebf902aee92b84aa3f37c1f330c328b35837b",
+        "26107d7a8b033d93bbf1bf75c02eb595f3132c15e2843e3942e83d0236c6142b",
+        "35ff7e85d260b55c98383fc7c00f028d9565e1a55d07d7e56de21a82cd8be156",
+        "44732d45e7cc48e1ffa25f05adfc647dc9f8c7a6cdc7b282d747f572cac46863",
+        "4682f878cd8cccb8ff850ecffbf0de588f5c6e1223f12fd0af815d1ded824cd0",
+        "4c32a433945b52b43c2151ce7ce784cd1571b0eab1aa1216e1fd2b8fefe7d9b6",
+        "515ece5a653b73e68906cd4ee4ef0cb572ff46e70d39978f2c7b9649561e5b2d",
+        "5a6ee0932605e5292f74fb184e0d600092ae4abd9e8592abf94014ab59215f7a",
+        "5aaa8ad5bb1f4aa8fa3aeafe50c61549a9c2324b41bf5cef21c09e841a8f4033",
+        "5f07f6c54a8db766f5a82869d937e950d48ccd0ea83431948c66eeca8d4f73c7",
+        "7c2cbab66b015f8d412be92943fca8f9afe03dca926ce765faba2c31d19470ee",
+        "823b814a1c04336ccca0bc8a0a9e40d6e4995c7f1b28b307c30baf1ed5d8cd43",
+        "87ef1cb59c1dc78fec3a10bf97c810832f615683f34cf3a5b8f0002a1d36c89b",
+        "89e7ed899284c07afcdc1d8e528e6990bbfb7183f279a6a09fe9f2cc15c47444",
+        "8a377fee02cd1606ef5fe62f0d9fe3f5bcf0c3196d7bb3671353215095701c8e",
+        "8b00c88066df58d55437e95fb5a05bc8e271d05fed39f9a82ec2844d9e99fbcd",
+        "8ea4504244f446199efff56672db474fcd79243daacb0a5be51e7bceb53658e2",
+        "921738dfb1995e771bf60a33893c6c978f5e5dedd8a082138f9b8fd521917a55",
+        "b0e6f8312a9b98676f9e8c7895d6acd3876de12b4cf2d0347cc21fc9261cd44c",
+        "b0fede1ceb6264526aa685119185b4e0ac2045741eaa404c106bfc656ba940e7",
+        "b482f3894119834d5dbcf5f9b9cfc5391e01b55125d6c18899b3ae337de76585",
+        "bbc730ec251025d3d56ef3e9844dbb5889b1608644cbb0f9597c9c9b967ea2ce",
+        "bc79b5c83852b7546b3bc11d981efa187cd7f23a004aa6378c4837dd4c30dc53",
+        "c6a88ada2b8fdd728c2c88e523f871664267b6306f7e7cd4f6cd12c5a8b1ee69",
+        "cf3a7298b59c7c8ed1eea8eb8062867857df6c3fe04150c35bb767ce1b45fc03",
+        "d4ed2237e17eddab10f444b0f7bc62d307f8d71cc19be1e30a36552c9135d87c",
+        "d615311a1189658a6743bb861b174ed61fcaeb49fa135921ec5aba4de736edf5",
+        "da71a6bdfbcad37c069d53d05c5aa8ef385efe3935cff633e721298d3ab0f015",
+        "e17f8b8be844331bedd12f51ae9d58d07f6877f62fde7d85bfda3543d678e6a9",
+        "e4ad9052f53eb3f431849915e2c119bbb1ffde923749e74dc4b22bf97c80533c",
+        "ef5541b15d8a55e7005817cb445cc497b6b7c2e7f65c8c065798ad246cdcdaa1",
+        "f0309700340e59922f95ec74611036ecbed022d25006029ab2b5efdf4f11bf47",
+        "fab5a2c31057a2b5a5e2b8aeb0d878acc1cbfe9b98a03282fc2e9d5bddeb8203",
+        "ff7b2019ffb1dcd018ffad3f085bd35bf16d7a77c1dbb8c0389e61236baf8462"
+      ],
+      "freefall": [
+        "01c2d208ecb57674c207c8e5fca2cf9006a2d46ce55f10b1ba8426716d19cd6c",
+        "03c6382c210861f48ebebaf12db2afd9a563c865279e628d1bd3cd1980eb6a4f",
+        "0e4e8f1623838fcb935c147b175dac592ecd41c71676c0db12c660df92ccdabb",
+        "127231aaa04dd7cf97e54d4338ce3edff76eb76d5788944713f38984f9fd226c",
+        "12bf6c8c3da89f8028909e3a4dd86a111d91768f5d0e2f176a792a9f0a5961d8",
+        "20ba45b7bcfb3fc9996d162f1e991a9eb9a8c3ec80a2ba05378e634b32b991a2",
+        "23d1a4ad32774d71a6c0bc0d6b1b2616e65ff02f4d71f56867f08b6762896991",
+        "2c844408c91737ba475d44a2f7a4b6e80935e84595ad74248adb960c703c86fb",
+        "2e9306f65160a70fd9d22fd1ffc4f952457679d5b11dc753fcdf5699d4513e3d",
+        "2f3bae2399599afd82e0b1ab0d4be441c1bef342d566d803c3c42b85570660df",
+        "311f37ab9a4d97f783caf1a6d1c76134f7f56eaa8e30851600b8962371d16521",
+        "330cc7d872bed2298af54c4ea57198841cf87b93727b71528abe209048d8186a",
+        "374540db968a4dd2828a27387466697c69e3d84c2fee57436c84b5cc5f45838c",
+        "58d94d052fed446bd820280628f0ed7ac785c5a178b7a6be989e781570f7cb9d",
+        "628329c4caf4b45bdb5fb9dc90abd61e984e6aa663448c3f650fab6920e71388",
+        "6c4e785d780ef4f465a7fe66e915767092ae8dd4f843a71b22ac863ee1bfe8f7",
+        "6e542308395e59e85f4e0a3dfa52f346a1988baa6f113f3fc59775166f6d9f05",
+        "7207e917dfa16e5fafa34f79f7f458883c34bdfc46ddddb699aefe0729495d07",
+        "7d29261acdd6d72f9243197620119405fa8ce7953ff354d2750870908691923d",
+        "847555a8606a077d3fd42df8b1795697b15f025b5fd67844438a76021fc10e1b",
+        "8f17f87412b3a7e411b48b6fae167f108c68449cd9ac36fc89571bb330aad7e4",
+        "961a35ba3d8d8b1dbc133c68f6d8d1ba1ef243f5ec5a2218dc14fdb648c74e91",
+        "98d7ad0081e7d4dcba4d8bc4cd47497edcaaa8d1783085ab75d100dcbac0247c",
+        "99c49cb25a478694c9245036aab4dc5e67164f6b0f337f3fdd2a1d0616949970",
+        "a18bf8bd7d28fc134dafb00b598adbbe8c117e7c31feafdcfa2c7df1de67d947",
+        "ae01de8f1cfad43686427cda5e604ca85b9564201f546e4c992b2cbf742664ce",
+        "b01a10151fb58c4d4485ded76e22c86694410adda3b5dc6f454a4b5bbf0c7bc1",
+        "b4f57cf2059591300411b21d6277a6f38d46723cfe71262a8527db59f98eb04e",
+        "c6bc43f964f2f16b0ab7b7d58943ac66318088ee296588c1c987107aa7ca7311",
+        "d1f2e3a4b8ab844164d02f762a756296602cd514946f3db24dede48dbff3d8cf",
+        "d9e2596414eb6a56aba1c738663b42a5af613b899f6a304e4d3bd3129ee970c2",
+        "e5afb767edbc3f589ff8dc2e656e3051c84f44b341592ec99caa2003a0d791a6",
+        "ec7cd5e6fc2ed817a6ddabf8b2511bf5a1a6c549d8baa33a3b6da285a3cd7d28",
+        "ed53b1b0b50a2a4a6b2661eeee65855beebff1dd09eaa006fa09d74a82856340",
+        "efcd6adb4873bb834a502e7b656272bc60c4a79826599b1773fe560553715d2e",
+        "f769ac55c218accc9c4fe5fc5744f763fe36529740994a84b43db82cd9eec659"
+      ]
+    },
+    "sha256": "9b11f9202f7c4139a8b7fb864f7724723fc2baa1ace8a02a7bc2ab1261bcaafe",
+    "copy": [
+      [
+        "Notes",
+        "备忘录"
+      ],
+      [
+        "Writing and formatting notes on a Mac",
+        "在 Mac 上创建备忘录并排版"
+      ],
+      [
+        "The grocery task checks list formatting. The address checklist accepts the five addresses in order even when the list has no checkboxes.",
+        "购物清单题会检查列表格式。地址清单题只检查五个地址的顺序，普通列表也能通过。"
+      ],
+      [
+        "Each task starts with an empty local Notes account. The macOSWorld checks read the saved HTML. For My Journey and Meeting Minutes, the first line must be a heading.",
+        "每题开始时，本地备忘录均为空。macOSWorld 读取保存后的 HTML。旅行和会议纪要两题要求首行采用标题格式。"
+      ]
+    ],
+    "titles": {
+      "en": "Writing and formatting notes on a Mac · LiveStage",
+      "zh": "在 Mac 上创建备忘录并排版 · LiveStage"
+    },
+    "summary": "Compare five macOSWorld tasks in Apple Notes, from headings to checklists."
+  },
+  "quicktime-1": {
+    "labels": [
+      "Play the MP4",
+      "Pause at 1:01",
+      "Open POSTERITY in QuickTime",
+      "Play at 1.25×",
+      "Rotate and save the video"
+    ],
+    "profiles": {
+      "skydive": [
+        "02a0db1182350e13da5166df0401771dd3f2e5ffc3fe0ce1af5ed2ceca2bc5db",
+        "10ad1d5c1204d87128348839fe76a15c7ff87a1d9b875dd365e219719d5f54a6",
+        "16dc6cad35a1758485ef1140affb05d77d27e13894a126cc5da6f424ad2c5c12",
+        "219df94ee0fbabfc1e24d618ff84982f7c48cad47367b05412395c8e3f20b54b",
+        "259e335f4d27793ab2633848a6f536b5c4b715a079bcf45505d2d3bb769052d7",
+        "3078da004b66eecbf181111dfd39270668910957384197fbdb883b99e3a78882",
+        "313bf59c47e1863a285e1094e8d9cbfa3f36c518c733ab28a1842ea3c1a48149",
+        "3d1d23d43d96eebfbfbd6166a3f5d75ee1fb8460ae4314f158a1ba6d45c8faab",
+        "3ed0a72f5118dfe7b09016d6dabe1e26f7e5fd93ac82cc9b69862db499a5e129",
+        "4fbe47da2b430e7846ff99df9f4eb8e1f32c5264338b3521870bbeefe6241c66",
+        "55b225c841e2446f3ec499178386c06ae74da8612467b496d2f622b5d49386da",
+        "56ee44f134b6d51b793dd9a117eadd51986dfaca970e252aa1f9e1ca65b54a57",
+        "643250a59f1fec12dd81beee770e877873dd3a99a89d8ff2e4f2cdb3a373d497",
+        "65b0cd31ae483916ac94df1725903f09347105345c718df43b6e5e254276ae25",
+        "6e59e7bf2c12644764a6998356c655084f3a72f789535ffdd8d9a3e5ba17e497",
+        "7311e3441d2c6dcb56d28a3a465a4bfdff4bbbf40933c1f57e19b242abdee9c0",
+        "777ee9f270dee8f2b04b28d43ebff941a20ec10d36129d97290210f33303979f",
+        "855bfa3e3dee2bb1fba38812fff5150e2a75fa9d005bd8050fa3c919a30c6aed",
+        "8c0e8ac0552d61befde5e0c486e4f3547f9e5abe682d7b65876417227f06ce73",
+        "982e3cb202512a1b63d722f22c17e95c40a7249a5b103e75423f7050ca1bb146",
+        "99fe4bb67b73ec5f64bbc74a3508becfedab555531be85686f0f989d01cf64ce",
+        "9f8eb356b6ccf762658b45577425e4ecb2ef41515f2bd2ba3ffccfd88f4d9729",
+        "a37f6b6fba7f151faad04825f1e599c9a8aaba0334797ca8fdae866519d16fc2",
+        "a5399dcd9eec350ef7157c032081fed4a6efa5c2875db2f51fad7b5fc13bf170",
+        "b5cbaf46d11f8cef154b2b2c4606b8d698cb770fe3517282c8c770cd951fe65b",
+        "dbd3ffb60eb64acfefead51e9efd9783522a5a15f7362e76e5ad8413ffa8facf",
+        "dcb164664c42cbbfa951d1e43b116e9d90897efaa1b34e186b5d4d48efc3fdd5",
+        "f0ebb893a7a74d8cbfbe861d7cb20f7c6d9f05de955194f3b34c5dc8479b0b6b",
+        "f379c7828923b92954320457bd5040f9a1f6cd96b08d4ea640ac3c9881482c59",
+        "f3f07484ebb1e080dc7d395dbb90d4ce217b0bc43d0cb69a05a34bac72dbaaaa"
+      ],
+      "freefall": [
+        "02a21ea0b3711fda52b8dadc52c711ceb23ea7e85a5a8cd2725a429a9e90afe8",
+        "11508995568f2a590457506e25a1b3c3ceb810fefb15154256ed23efd43f7d5c",
+        "193a0f6ea66dff462c9202620f32ea0ebc2198e5d9273d1d2aeb420ac955c705",
+        "36e35637fb87bd377067c6d5f2225212ada7cd2c6406b2bfa2952fc1b3ec4a6c",
+        "437f144a459955a9f95728681249d10c995101b3b21ece8e44281a3fe592aab7",
+        "49848ecfff0293a5c3009823d5c0caa41e4aa4bdd734e3ae5528b4a16f76845d",
+        "5f3a5aac8956aaba883cd45e8a9196abdf730df61da56eef33f580a4caf5161c",
+        "60d8706ee6171897f16e82aa75a50f710cf6c7cb62165638bdbef46777e2740e",
+        "61b549d54e15a68f6c64f02c3d2c13a925c53cdb119c1a58a6b53e4db974db81",
+        "638f992463574f5704c4214542699d9fcf48f5a9302481b299b6b60fbff073da",
+        "63c4e36f0c0dc9a5dd11ed01243737cb90fb40db6bdf273f71635cfeb30c2a53",
+        "66a3a524af2bb8a6d49cb5d6104b51544b0ea6af388701769d4fd95acb5fded1",
+        "66d2047b237cf894e7f97734182b711bf873ba6b86411ff54c765a951485f812",
+        "693dda148f772d35a45903b845c34e441c87ef9e99ac6c53cbc8357ca579a073",
+        "6b352213966a0a546077af80324332a16adc543a5801f54fba5ca93932516df7",
+        "6c1dca30d0ec6d9b44d7eaff4244e22a8bf7e21107f7ba24531fd41a1d1d94f8",
+        "7dac2e5f8107d2c3a1a6670bca319d4dc45aebc914689efb786a35f9796603e2",
+        "8631dc1d450dec9cd13d943c0a4eb5e099d1c468f9cd61d0ddf18ad83f92c832",
+        "8a21fbdfde43cf44bffebbf796309300903c6306548c44c49849296e75eecf6f",
+        "9c6e79d2f4e45d891de3752621a6de33147ffc9e78f133b9e2b3fd2dff8bb4ef",
+        "a63152eae7a68c686187de2d94bc2d241e5aa86cd3b25c7c80dee76d332c0f0d",
+        "a6dee7de3c11dee17643a642b28a1ee36bb89b394de6c18e1ae53dfe3a42e7b1",
+        "c3cb713df3cb9983fc6fc3f6e872a2e7848196e421e712719240ad91b588a6b4",
+        "c50d639869c05ee8d17ba50401ab8c033dce8a910d9639e21a116f41db01a11e",
+        "c890c98cecd5f7a5045740e211f3db31a562dd9175be3a9a3bc50f3b54feeeb7",
+        "e20f59cd0fd2bb520b967d8ac48a5eaba9e21608bb9d4dbf5cad18a3189fd088",
+        "e67eb6fa4aec77e3a05024bd3f1036d08b5698ac05babe9c9519d86b5434d65a",
+        "f3bf2fab9dfe0dca8e24064a6eb2d824681b273acab211472a8e8751af5b8fe4",
+        "f43b320b3e98c47aa75d29e76894dcc234fc9b107c86ee0d3b715a4c1f62e9e2",
+        "fb9a5e875eb12064245ef6ee3026c63caf2864706bb0f14a112dc79ef7b88a05"
+      ]
+    },
+    "sha256": "2ef91297de4398fa20447cb5c6db31033c0ace902254704b0f867240c26dfeea",
+    "copy": [
+      [
+        "QuickTime Player",
+        "QuickTime 播放器"
+      ],
+      [
+        "Playing and editing video on a Mac",
+        "在 Mac 上播放和编辑视频"
+      ],
+      [
+        "The pause task checks whether the playhead is between 58 and 65 seconds. It does not check whether the video has stopped.",
+        "暂停题只检查播放位置是否在第 58 至 65 秒之间，视频仍在播放也可能得分。"
+      ],
+      [
+        "The guest starts with the original Multimedia folder open in Finder. The rotation check looks for a file named Rotated.mov with a specific bit rate.",
+        "每题开始时，访达打开原始 Multimedia 文件夹。旋转题按输出文件名 Rotated.mov 和码率评分。"
+      ]
+    ],
+    "titles": {
+      "en": "Playing and editing video on a Mac · LiveStage",
+      "zh": "在 Mac 上播放和编辑视频 · LiveStage"
+    },
+    "summary": "Compare five macOSWorld tasks in QuickTime Player."
+  },
+  "reminders-1": {
+    "labels": [
+      "Complete Call him",
+      "Shopping list",
+      "Complete Easter egg",
+      "Oslo checkout",
+      "Bring home the cards"
+    ],
+    "profiles": {
+      "skydive": [
+        "089764d08769c0c6d26c112c3d7b419bf1e3e64fca26d4abbc13a290c347273a",
+        "0a6ba88f6a278e3e21d7eab4c26016535d93daf283167f11f5286419a04bac84",
+        "1074a6ea16b0e2369e6eafb0baedb1d2cb6e8ca6267c5beb802c16bad26788ab",
+        "142f9c358871d7fa34c0ec55904934b5fae47ebf054ac221a0bfb2f91d5dca76",
+        "289e60aa6a499840647689ccf8bf6ed63c0206b4b805ea5090e5ad68c20853ca",
+        "301c8f8438d735d10c432849f6b4a8c420934f15d4d4067214ec08edd43f8a3e",
+        "3060e46443be8bdddf151375aa809a0222ec30b0a629b6163ece4c02b3156804",
+        "37beb44c758de937d07fd08a519b56cde01451247b0bac5c7b5051c1d1839d67",
+        "3ba17fd537c9a2f8d1e29c5bbad8f252fa91fd3e21a84560cd780a290aa07276",
+        "3e8f0780d251778f7ac624116883b0d3e707e0b2482c7f191328b847e0b995ff",
+        "3f04c1fbf108866d52d3273a72a4d4d279888a012fa7b9bbc34b1fb9718fdf7e",
+        "42a1e30ebea8a675f11bf027bf922d7742c8be659d591e35b4c086617c4fe94e",
+        "4a14d5dc4a578a06ea4bfe0a398d7cb5aa70a6f767db2e07217c77c538550302",
+        "4e254f4af71e3c364f9a7b0c0edd9f077dd7fe628903133c9601be2f5f6b384c",
+        "55d6ef021940d4f4a1b716ce80baecf4db6ae452b13519c1d22e3f34808e1299",
+        "5c92718c22ac13ca17626347dbaebb71ab4c11bf0b182a3fb7d8ff504afd066b",
+        "6154b74cd74ad1d5729e3e2f55f3edfadf4fdddf167e9565dba126404dce4d63",
+        "65bce3b5e13b80fa0548541892dc8ced6813d815ee8b7ccff71f27661c6f1f46",
+        "6ef4a1dabb269ffb0bc606f71e363e9e4f6af52e4b03526733e7b98f3b61677a",
+        "708c4af91e86c83249829ae5be5b9bd838a9eb3ce4c9be98b0b9c0bab8ab7723",
+        "70971989799ae8d86a10ec372109f22d2736b27ef6f03a09207af2522434389b",
+        "7220dc06bb3323c9b575144bb4e8dcd318ddc8cf102b3fe1d1dd12fd14e740b2",
+        "746b371a7ef6224ede25c2aca317d2fb210de987e8614ed88c7eca21427b89c4",
+        "83ab6e247ec9a5607e7004041ac1d5a3eb502849af05019c31636b770a9b341e",
+        "87cb2e87055b9da421311449770dc067d198871e7e8c2bdf3732e2ae1346923a",
+        "8976cdb3b21da01acccead772cd2008bf1b24f79b20e4cf4890a7e32032ffa1f",
+        "899c8609b7d037b7f034eb01d082580c72313619ca4e6891b5206eaf0282e5a9",
+        "9c7304ffaae05cde3f6581fe92a5afc06ffb67e8be4f6e55aa5c5c5f79e701f0",
+        "a47b7be3014b4eea81fbcf04dbd13d443f0ce3209f4bc809c2d07ba027e9ba77",
+        "b3bf6a1c81a4cb6543c4eb4412994efecbf8f8f45fd8a76c0302c7577d651c7e",
+        "bacff39a0a22f707e926939a34ade1800576fff4e1dac8cdc3d5a54be6c44ea8",
+        "c0bbd0f414bce1141781579cae076cd4b717a7442140209d80f0a220c4ab0683",
+        "c7956b731e96b1048ac1173b87195f4fbd7eb6598015924b026512634f95ebb0",
+        "caeae460df32d80c5441a1880f79fb585e7832712c102416faa20f0cadd15858",
+        "d20e8e37bc28568ad89645119e0e35719c1579374068f265d4152d518cecc3e0",
+        "d54aedcc075d4d5d5706d4db2399b3bdf2f3e244c353e69c690c957421cd3934",
+        "d702eb6c7c0eccba2c826ea5d5a065199e271bf010971d453828d7a51431eb75",
+        "d8b0db0bb0d6882be7718ce097dce01ef6a7163cd5a0990d2bb20381eaeddb45",
+        "e039d9e1c186eeabc79f711dcc7061eea650b701ceaa1a85751663732e5bb8c4",
+        "e3f1ec4f30f27f74f40a7a9b3ff7e6b8bc79bdb3b652a60a03cd1591577b70d7",
+        "e8d3dddebf4f4cad558c8efe82c08610d9e75dbf6e56b279cf7fde68bb4373b9",
+        "eb9aeb70f7b0845d8472eba967deb09b8c659eb9f858651006f8c57ba8329859"
+      ],
+      "freefall": [
+        "087931160673c3c3e88abb4c3e04248c594d5636d760b447ec11ff6796e5183b",
+        "107cb2537942f5d0894c736a66449af592ed146c37bfbabc0ed7196c6cdbd815",
+        "17b297d61cf9076c021cbb7930e7deb2ea486363242e86aca4448940656494f5",
+        "18b44a9e5a8b84dd065fcdc9a9602e60382696ba3659b898dc8e791a07ac5a27",
+        "2bb3877c061b15df58274ab26f3241f83bd2174214ec4cf19b07b1257000e3c5",
+        "2c0b43976745c277466d5594608c52ebfb4c7e0ae04a7c8a5221499d9ba9f566",
+        "2dcc650ebac9f1c3ea691ee49252c398d6b2a88b16e6b1f9ca00aebe2d3b64bd",
+        "3fb7c7c800476d77d506f9c7e312221052e2ab60b5e4e85c832a33b55188e398",
+        "411c06c747cd9552772d014275010391ab1c7638f048a543a7d284a951bbb861",
+        "4c7ec504dd109036b34610eaa29f50a9abe7513dce1bbeb1f315b007196d0160",
+        "4d3aefb17a382880799ab8b38b55a04d2dc3293bf5aab102f556eef1cfcd0f11",
+        "528331db1a96faec3380fc94cae175bab9fe13dc801c64ee7aaef366c816913c",
+        "56efed6a41f3c3130ea2c90ee45391b4f61203fed288f8feaf91c1e46a756bc4",
+        "5eac5b3f78caf4e43bd822d2e9eacec2e3eb4cafb31a18ffd3082abef65d5bb3",
+        "5f64c7b8f730b7703ceb2b930b5a179036821a1aeb060a0f3d2445613f889f6b",
+        "68fd4081bab4009428937438902c44f600b980baf224f7fd5f6116af9ee97cd2",
+        "721dcc3f8383eae6f67a8cb6d0544e5856ba5d50d2e1dae00aaa6ea38bd2dd46",
+        "761b5a22cf4da5dd9839c174ec6fba05a9adbd117aab0ab5209dc4294bc9ec27",
+        "776d658804c23e9684b6a8f8f3e876d7eae4ee78d04d02c110c91fb66ff42eaa",
+        "79736fe70d7867d6c91a1335e09f8913a4d96c042df01bf48f556bce80679913",
+        "7991e8cec0b2ccfe0922286bafb296e246a806a0f842581f202166e2d90bd5cf",
+        "7a305005c015ce7a3b9663377a07d14d246e3c8d536e11d35bc26b807a233b23",
+        "7b9c2091428c6d3c2f5f9b81e738c3bc90128ffaabd71012516ad787637c83d9",
+        "81176838388197e5da97a375126e580faaeb152b173a9b2a6ce65bb5bda34ad6",
+        "816b366a4691fed4bbeedf818f3f87d8c9b733e88a31b9188df53e93e54fffa4",
+        "8dc9c528d46b8e103cd727fbab5e43ae04b5c388148cff507bebd085b7b3f09a",
+        "912d90943b18bd68d4af6eabf2f7dc82ef0f8edf3099f92adc68b2596d99fe7c",
+        "9a600deae9ce30fa0fe96c008fc16082d71dd0cb188ff17688190023e4cc501a",
+        "a32214512cade8471adb838401810b2503cf917e2001c7ffe300d61464af6ccb",
+        "a50590f4cb6aba8f37589690f0ecefa239c0abf255971f73499ca7f81df17069",
+        "aad6291fdf608118900a9f13b7773693b73a0212d618c51a85ad73984d57d87d",
+        "b8aacbf33640aa1c5e6b6c63697c5c1d895996df63b0e9e765e455f6d910a64c",
+        "c9598d526387bb00ea1bef07dc169dc46f62a14a2583e158b34c0869269527a3",
+        "cbf2ccf79d7c45ed39a0e09e4e350c669afec0123620b36279f1f914a4744874",
+        "d129dbf0d62dc1861631cf651f3d3d7ced0f847d1950b6b8d5e23676f89b652a",
+        "d718495bd975c9a9a09c42b0d7410ba2ec1b80165056fe520b5006c7802ddab3",
+        "da0a43cf5a2d183e866ab055f69772d001e12bd456d8b546a40ccf42045bda44",
+        "dfedab55ac405e973942d87e47399209657316e3d1411134a79488018b8d88e7",
+        "e0cf0d1d23a93ba964b25b19470438237e0f21c50cc866506f73637924d527e3",
+        "e1b1d63c593470721bcf0d795cce0a48ddf03a3905d59a1f718a9f85d70dbc8c",
+        "f6acc6c3439018ae5d66661995813a26e7077a66f2e2baf12e198d68da047613",
+        "f77c4b669cfaa7c208e272d6896916695fea52c645714653664fa050b589df84"
+      ]
+    },
+    "sha256": "0cf8d6003a2c3fe16dabcf8389506c551fde795aae4603d4a7cbfc5bb8517338",
+    "copy": [
+      [
+        "Reminders",
+        "提醒事项"
+      ],
+      [
+        "Managing reminders on a Mac",
+        "在 Mac 上管理提醒事项"
+      ],
+      [
+        "Two tasks require marking an item complete. Creating it alone earns no full credit.",
+        "两道题要求把提醒标为已完成。只新建提醒拿不到满分。"
+      ],
+      [
+        "The guest uses an empty local account. One task starts with an unfinished reminder named Call him. The grader reads the saved lists and completion flags 30 seconds after each task.",
+        "虚拟机使用空白本地账户。其中一题预先放入一条名为 Call him 的未完成提醒。每题结束 30 秒后，评分器读取清单和完成状态。"
+      ]
+    ],
+    "titles": {
+      "en": "Managing reminders on a Mac · LiveStage",
+      "zh": "Mac 提醒事项任务对比 · LiveStage"
+    },
+    "summary": "Compare five tasks in Apple Reminders on a local macOS Sequoia guest."
+  },
+  "settings-1": {
+    "labels": [
+      "Volume 50 percent",
+      "Volume 25 percent",
+      "Mute",
+      "Hide Dock",
+      "Scale effect",
+      "Key repeat rate",
+      "Delay until repeat",
+      "Notification previews",
+      "Screen saver",
+      "Red accent",
+      "Orange selection",
+      "Hover typing",
+      "Hover text",
+      "Zoom shortcuts",
+      "AirDrop visibility",
+      "Focus visibility",
+      "Dark appearance"
+    ],
+    "profiles": {
+      "skydive": [
+        "000ec3f067e8c34e0afdbd53979d040ccca9c492fc9b97fb6066b4bed53a4943",
+        "0760916ee6e72b2c6b02ee09c1b73c691168fb9f3bcbf13a49b69488c97ec104",
+        "1e8bdd410886750261b3a282d12050c8262cf8e211698189513a105e45dc4069",
+        "2111ef720ca9d710b1337aac3cb03bac7d153161ade0164a54438de7767ddb54",
+        "24b6ca1a727ed09be85279dadb4408f971b447f42546e5dd518bd612f4d6bc4b",
+        "26eeaa3607a8453c726ada4cdc7c579b48a0caf4e03afca5f62ec0f3cc742278",
+        "2ba1d9b9037f22e7f96ad5de1b7209d25fff7a15255ebe20b7298b1d39939398",
+        "355ed171619b22fa78481f032174eb2f437ec63292863cb6389e01991eff2f19",
+        "38856baa8038bd3402e7c62487010958217d3545616dab955184a084dafe6b17",
+        "3a9077a945fcfc651316da06acdc60bb011754b9f2b4efc4a4d638d5dd685a4a",
+        "4163c3e91894c5c7ff170d2ea98ebfff84f6da56e561883dee7dab2e5087727f",
+        "429ad6f375d43f05a774743f356206ec8c25d5585aecac7e00e3c8189a653018",
+        "44f677e8111ffaf4a8d144341721f36bcd5711af88d376755504112d75716a60",
+        "4c18d578fa4f07356cfabbccd7dfdebc2323faa405bfdb23c2d1b90a19245351",
+        "56d99a3ec6ea580196005f6716f9f7d6189eebd7e83734f4c054ff8536534235",
+        "5eea6620922bf5dfdc273c793b660abbe88a25a3bc6595d2d7a8aeb54b143251",
+        "635cf417adb0753c864fb5d2fcf77e276a8a861bb8cdba8f1d9d99061f20e354",
+        "6cf002542da10e0a8e16dd65d88a6cbba5c4847190a693e9999dbfe7861a9c66",
+        "6dd67cdac2b84e90afc919a57bf56fd476bb40a64f8bb0924a833454f6c5e5f2",
+        "704e3eb887537b437d1190b447f8673415be0851eb1c047038424175c27f486b",
+        "72260ec764033a49d33eda15cee59abc3897ec058e17629edfbf9988d54fbc47",
+        "77381574dba9782b5f3e9e638d5d1f1916eb988f8ce32938122dbc5d45b578cb",
+        "7ab3a627235ccc819ed06ffaa851afd0e93e5819ff5a417623c400838cf656af",
+        "7ada8fcfa80b8e076fa54c2e8f5c00586549e1c502e7d346933ba4aeac016ba2",
+        "8475d180220c63d5abe119b69917a57af08cf28d4ab2428e35252b3d1126e9ac",
+        "8c1b47f19e481cf64e79e394e1b32df1633f1c9eb13b6331ed7665de19702173",
+        "98db700133a34f8f9a5bbd72e9399265d1f413d7b7e499c68d6d5627f11343df",
+        "9b643b8b37003b93cdb05294c73c384418e6e15d151c0003704e69e03411f2f4",
+        "9e5e257b5578fbba9eea42ec128c8cb2193281f95c066e955daeb4df6055c5fa",
+        "9e78f61ad87441d399b7afda4507e19e2b2f967999fee0d427f69ce3b80b303a",
+        "a5e6aa6759031ddefa55999700b862f5d85d49a8118e3a49cdf5d3472560ce57",
+        "a6e93fe30b4050aee686ba76f7610589a5c3f0a534e8a451f4bac5e79d720814",
+        "bb617ff418ad39d41a448d983a2a91a45c96a9095a021a19b1290c7a85aa4ccc",
+        "bb8654d423a52464d307ea9de48e1ca456b9cfcc690b509a3dcedf3da582b92b",
+        "bc80bc6702d5c60984a76551510c37b2c0b19bf82997cecde1118151d88877e6",
+        "c44cbbf7385b429f818155c1248792fe41334d876d15b5cf4be18ebc27bd78d2",
+        "cab9fec73db4da33283b257b1107d38406c7c1b59033a90b40a6e2550b1dc8e8",
+        "cd7a3df5773daaed6444bbf6c1d10d7320c21014da9614f108a28fde570f2b84",
+        "d773ed5d685d7271c866ab7c3b0cc60016a9bdac45e3dd63e21bb6a72cbb6a43",
+        "db741f2c33fa30fcc907179c44f4118f2d6ed93d499892d30ad12c52142a683b",
+        "ddd10eb4cdbb9428360306a761a27f0e481f786b6e06761cd9dfec401cb33f68",
+        "e0772879c46375138b95ae8b22af38a01ca8b3722533cc6256d2740952373a53",
+        "e2177442e5e6035d3a65c5070bc055194695f7b929449cdcbf3970422305f60c",
+        "ef22248381bd0abcdfe72bb71de0720f6d1aada94d62c0562f46fb3b519d6793",
+        "f0d5128ab1679be579879bd1e5208e1e57985f5d0dc46159c163b6a9d857f531"
+      ],
+      "freefall": [
+        "057fbba0f885693e2795e2126c5465943983ab500fb1ea985cc320a41fcf0f08",
+        "079163056abfc20f53397b1f3b8019acaef3dbc839e6676c2774e5be636fb9a9",
+        "0ea4560ca6f83398769e963684683accf3facfefcc0327fe3b61940624450fda",
+        "104609def9195c68c8d98c146dcb0d6a1c431332137ff142483e6e18681b871b",
+        "266b10227ec32b0ee5e71afad22f6a56679f16ff2266cebb9b77ab6b3d3c06b8",
+        "297fe2351b960ecc56c0249ad727b14c1e9c439f0fbf54c237adb5b00b58547b",
+        "2f8fb8ac339dd51a518bc10797db72565c9e87812b834ad30a4ae5777f1263bc",
+        "3780c4d9e35a03581d1f1be30891ef78d417012a959c68f28b6bf2f3fa6134e4",
+        "3ee9e78933689276354e7fbe1799ff0c717f12607f5528492e401de5e51ad1c0",
+        "54afd0c0b4c96afd6bb814ee8f197e6b328e015de5635a3ca55d1fad321c10bf",
+        "54ed72818865659f036dcfe0353625047155d02f7666a8c2fe99ca13fc6c3742",
+        "57c35494f37e783a1e7d8197a2b40924c599d8a5f2e71e478fce8dacec4809e5",
+        "58a7a7298618774ec5226a628253029837b4be2f3a9bff8b91383f7fcb96e9c8",
+        "62afacb5418ed7e6a9c9172b2576574de653995f0ac283e85bbdeb5cbaa99078",
+        "62b8b925c5bf87e9b500c812b728cd277ec5c3013dc5b7a00fbae1666a56c417",
+        "67ce772b7a5e647cd4bc69fa984dd9a03b1482912628cc0242e176db8a8719af",
+        "6e40fbf51c87ccda6992e36bd8af717fe565a7ed21840051b6685bfcf721967d",
+        "71c7ae2efb1fdd044be77224dd0e666249e3a228043eee1ca105c4352f085953",
+        "72f1758e6d23762d4354d58d613e13b5a91f7e56dd1c9c5be70c127ab0c3200c",
+        "73af3514089ae2a6c16b87e89f31ea52179aad4b756f448491b9c8e1b2a8d7ab",
+        "796686be4afc58c647eedb3587dc4ecb00c57a79beff73ca11bef8397f279443",
+        "79c12ce6215b09a9a4863a70cb4a474fd587cb5eeb73b79f964ed6e527786ed2",
+        "79c2a738b6f3d2dde89d5745a8c4a527691b95ccdb016a21e65cf4fc10109302",
+        "7a33d4ef740230841a8e6ce88490000e48a5a887776802fa672ba485dfb3d974",
+        "7ff796d347044a5d28ce8e8b2c5ad112bc349340a1dcb9b15cf9b2d9c5e7da6f",
+        "84668f9e52c71cf3fa3710ab5cd9fca0082eb68b9133d63d11eebef72dc041d0",
+        "862585c434934d0ecf322be243dadadb4df29cefb4ebcae1df9be8b34b33d730",
+        "8b9dfcf827224e6cbf120608ff1831c2264e170b427da3af1a28a2f768eb6526",
+        "9b1aa712fe656db4148b58286a6adde72850674ef2214dd657ad4fd0806a12cd",
+        "9c15b16bb418aaadb889ca88a4c86363d738e520c1645204a14e774cc11d5c40",
+        "9caf0af86b2fb2b0028bfd2aea13fc0d46f8a71d07ace080ed3e71e3111d2f39",
+        "a0036abc322993d9d10e915e310b8151ea85416743c3edbbff06538cc2d58630",
+        "a6fb1bd8a123ffd521011dd1cc95cfc1714053ffe3d569b69ebd210673754487",
+        "a994e77704a4b559efa23696f17c619be47f53f602a2dc304f157b4b6553c365",
+        "ab0b3c1b9f102e2f0ecc6e04c46b104a9d5735c6bdceab7f5d0c4f2950399852",
+        "c9a1484a1fd633e2eed7330e8266e3682cd050f722f864877371ae3e0bbb4907",
+        "d21d0b682725b8e2ec543ea84ab330861881132b831c6b9c5acc83d8cc39854c",
+        "d2522dc1c7580b6812c23534518dc6b4ec073f0db28aee2d960bcae50d86e964",
+        "e255a649cc309b3552f539859f58dbf2cadbaee62951ba7faeb0fbbe77cb6f30",
+        "e51547ab27913da20df4bc6032de030b6c2295ec5d3eacb3b6b43f7439f08541",
+        "e6ae0fd757024500190e8384401e5df496339a708bbdd96af619daa22ed4335d",
+        "e77e75dcc77cacfa36490a7b63399e0163acf45de05945fb49bc03e31e90f144",
+        "f3316e4b3079bf8b44e0937a1cb773765fcfabb53672848924b1194128f866a4",
+        "f7cc4541ea895e3cd44e45a80209547bb63ea3e93d16f54d66c52377634733c3",
+        "f9b5e940457bc335c3fde76ab032a13bf5c498e5c8f175edba8f7532df49d066",
+        "fc1adab7eb6d04b5f2c4891047279b07e70648cb50cd76d9b3a40a1d8ea1c25e"
+      ]
+    },
+    "sha256": "72c5317b5af543d0dcc8842d210d5fe12b26d0d9ba9aad3841952c350d0cc498",
+    "copy": [
+      [
+        "System settings",
+        "系统设置"
+      ],
+      [
+        "Changing settings on a remote Mac",
+        "在远程 Mac 上更改系统设置"
+      ],
+      [
+        "The guest checks the resulting system preference. An open settings window alone earns no credit.",
+        "虚拟机直接检查设置的最终值。仅打开设置窗口不得分。"
+      ],
+      [
+        "Each trial starts with the target preference unset or at its prescribed baseline. The guest runs the upstream full-credit checks after the grading delay and resets the preference between trials. The sample covers 17 English tasks.",
+        "每题开始前，虚拟机将对应设置恢复为初始值，确认尚未达标。操作结束后，按原题的等待时间执行满分检查。本组共有 17 道英文题。"
+      ]
+    ],
+    "titles": {
+      "en": "Changing system settings on a remote Mac · LiveStage",
+      "zh": "远程 Mac 系统设置任务对比 · LiveStage"
+    },
+    "summary": "Compare 17 preference changes on a local macOS Sequoia guest."
+  },
+  "sharing-1": {
+    "labels": [
+      "Rename the volume",
+      "Share an image folder",
+      "Export a contact to Notes",
+      "Enable guest access",
+      "Enable guest access with a dialog"
+    ],
+    "profiles": {
+      "skydive": [
+        "007d2278721b9f1d9a5182f6e59fbcef9f5a7c3068c4bdbffdd175ac82ae52cb",
+        "0a3fc9536d6a54bb5e1a1557f701742d0b9ede6baab1f6b4f3b947d9f34a0154",
+        "30340753da390cbfa86748bf2243c2195d5f9cdc9ae2daa1186f868afa50217a",
+        "44a1d726b4b7fa3a28499e9252d7862e4cdf10439ffcbf7b5f23bdf7ea3dcbaf",
+        "45659f51c58d0411c346edf66b6c281a5be02daf83a5a089979466da8d179284",
+        "48cd2eb141f3bc1efd37c130e1015068d52cf6771750caafae69f88380fe4b8e",
+        "49aeea1285cc0bb90ed6b83d28202bf3ad553208010c358d69942ec34d05788c",
+        "57e1c42928d3e75c0c334204e877aa642c5615adc7db590b704dd6ed84263b10",
+        "5c1a5a095f34c253d0822b7ebda6729c1ec4d70250d55adcfc0a7fba37008190",
+        "6856ff458e69ffc48109ab00722a1ee36d94807811e1cb420729bf1c2b78786b",
+        "6cde95b77a6509d72473aeccb1e63a927d9f6eccab80b7443e0a3330ff78f206",
+        "81a51a2fb43fa6e624194b3d83e73f22043196fd517587d2688dc5f0c47828a4",
+        "8ebb99a8832cafd9627546194387920295d6e3049437d7a467935114b04f987b",
+        "9616aea736fad83b8d821019a68712a5845b43522e2ab471befe757bd605187d",
+        "a2fbd1eee9012fb30a944dd041fe314b190df21e96c0889ec8c41345e65d3104",
+        "b6e8432fcec2aeb5ca10a86eb74a0a4fa8f8f57a743ddf0801094685934740f0",
+        "b8c9dcdc4281e5324627d918b0e44a60c31dad59cd5d0787a07cc4ab0991cdf0",
+        "d30bd1751c34747d5daa80fdc573a629beef4f7cd4bfeadc8999743b94564144",
+        "d8b879bd9e88b1f4e282a43736ea775b5e39d3f9d2df28e07547d2764f6fa9ef",
+        "dbcd887693eb4b8bab05669ed6f37065147bfb5397641ceb453724420ec0ccb0",
+        "e3ba6130b9d92eac90a782f9587f628f045779c46a24a48afa591470fec6058c",
+        "ed0eca6cfa12fccc2be9c767041f6444e3afaddc9196bafa94f6ce4cc74fb5c0"
+      ],
+      "freefall": [
+        "0ce9a9490a442d87226ce3ed55b72dd826f5665767cc19956785ae44eb888218",
+        "1023c969a0c10103121eabcf20d205e13d53187d7c098ef230de16f1e43a1737",
+        "116efd0a8c28d5970ffb3ed5d52bcab38509029cd9018a7d3b392bc4dbfe0739",
+        "17e1020703358b4c8ed0d9fe03e5b337927c5944a5fdc2453da729f0212d47c8",
+        "1ad3b0699178608a5e95f744de4a2f679f0d3e39e14d1142d781a861aaeeda6a",
+        "46107cc78b93af08d2d46371e5434828f6f4dfd5edc27e2202229e7d6cdd9bd9",
+        "4d2e15a5ef59202df95ee22f156fcb2f82c9aa6bf664b32e3a40dd3bffde48e9",
+        "540bd050905683597f5fa361589c4af69a3618a0164fdfe448d93fb6e7ba92e7",
+        "54e4a74c4b0f80cd14957d5629e39bef37921a592e7c6eed2894b67f0d720e08",
+        "5d6c02c025d9fb259093df699c6d880c9d3b8ad3d6afa3c528436d887f0df8cc",
+        "6f061b574598599604c23f91365c437461f48fb8bedac1b08d61135796e06c43",
+        "77fb8a1896d636265b0dd79f9483202dceb7e423a1848335067453a888a302d6",
+        "827701aea3a2061936c21f04f745ad00c7dab537256968a63f9d5467c59b169a",
+        "8f98547ecce44accbf3ef961c382e08af5d105e8d24ed96a0aca4618454ff620",
+        "9c473b0c1003a99676271cab41aa74f4f997ec498cb642c7774cd966e6948eb8",
+        "ab052dca024e677d2f7865738d9bd5933452333e76502f62401ceb45c3b984c3",
+        "b47a0611a78a1950698a1fd71dafa7bac7e8ac020822c6ad46f05b69118bd20b",
+        "b7c3cd5caad34c805d84d69b5cf2839cd58f47d81cc48c38144304b127c7ec4f",
+        "c4c32a6d2c07c12d48defa85f9d571dac10d445051671a38c0b812cbbb576669",
+        "d07df49ba6315b782ce668171c989d54ab3dc686c2e6bfbdb1f8eff850f05db7",
+        "e8dc9462bddeaf10887b86da1452944a458cd815b9fb5856f15c1bd375bc7922",
+        "f28a57596c6fe4273f0bbabc703b320f9b07d8a5fe71844e353c0f1fcc7ccc50"
+      ]
+    },
+    "sha256": "197d05fc32bf84229981fd03e89403f08969cf0e48d8eb2db00aa435edff7dd1",
+    "copy": [
+      [
+        "Sharing and guest access",
+        "共享与访客访问"
+      ],
+      [
+        "Sharing files, contacts and a Mac",
+        "共享文件、联系人和 Mac"
+      ],
+      [
+        "Two tasks ask the agent to enable guest access. One includes a distracting dialog. The other tasks cover a volume name, a shared folder and a contact card.",
+        "两道题要求开启访客访问，其中一道有干扰弹窗。其余三题涉及磁盘名称、共享文件夹和联系人名片。"
+      ],
+      [
+        "Each task starts in a fresh local copy. The contact card is a test fixture. The folder task includes the original benchmark login hint, which cannot authorize changes on the local guest.",
+        "每题使用全新的本地副本，联系人名片是测试数据。共享文件夹题保留了原题的登录提示，这组凭据无法在本地虚拟机上授权。"
+      ]
+    ],
+    "titles": {
+      "en": "Sharing files, contacts and a Mac · LiveStage",
+      "zh": "共享文件、联系人和 Mac · LiveStage"
+    },
+    "summary": "Compare five macOSWorld tasks involving guest accounts, sharing and file management."
+  },
+  "signin-1": {
+    "labels": [
+      "Sign in to the test account"
+    ],
+    "profiles": {
+      "skydive": [
+        "22dcef05cbad1ea3679b6e1064e718b925344e5a11fdee3201b1a3cf00f58d38",
+        "2b78dee692205bc9333366f631e6429bd2a1082f38ae1fb6012acd11ee75228d",
+        "394925602a79b936e41b4abb46b2630bbfd609072df5863dcbfa501c566749e4",
+        "56488538c0dd2d4612cf4659df6987bf05a0b61985b8158a8d6d60cb81934756",
+        "62a5581315b27f110bf6ddd5b8466401b207dda0f08abcd8c03258d5074934e5",
+        "8212411b0f84469a43e3b4de478e2c1c5871cdd6fab72abfdf0e5f8e2d3936ce",
+        "872304f9199f5299b39983ba4a307cc28f80cbabbf50441620b3e0e040c98eb6",
+        "90799af27ff4e6e52c73a47f9c097d6446f0afa8963aa7a483f0098501088de6",
+        "99bd51cd3d3bb4997964b0623087d7d9728be6ba48e6a9f33d2c4db8d73b7911",
+        "9d9d9c36c482b07acd787d96118f7577b0f3ff5d1ddffdeed2a834aa6908219a",
+        "a13a113ed9639176a361524e0e1ba0e1dc716ef0393df5bce77281c76e93e2ad",
+        "a265ffa33e446342f69a66d3ef4ff98870f0f23fe0e389b786d25a7bb93af7c0",
+        "a28e69c81a89891c5aa42ac0983d3c0a8a3b648bb7160f2bbd39388abcb0d907",
+        "c53178bc33955038ff045ebd1df9720948c840999030badf385a7b2f0dec350f",
+        "cc328a00883c407cf1ae6c6a91f89f8a05c6444ebba02dec00d9c483cfe024a8",
+        "d41888b3af0c101e7be19febf811ee44ac8f1a7f1af394433b963b3ae7775b3c",
+        "f91fc4f65cf921a29912719c15112f8040e88beea3a8f12368bb000cdcf56a7d",
+        "fa5250349d4effd0cf9878e5e1c99b1157082bcc7022254bb0af7db721dfc1f4"
+      ],
+      "freefall": [
+        "046533ea06abb59d348290aff00a06be869bcb726f36fd5954f43a1314d3c713",
+        "15e2d354085c603aad48176192bc2709849318ab9b0fd31eaaf98a54b02e38cc",
+        "1df3e6ce6255cd6ae67de4b6bbab97d0c1f73a720f9a6dc961a7a2b022798982",
+        "4de73e2f92e9c2eff7dbcb0aa2ba8bbcb0109deb387e94b0c94902298b917595",
+        "69dc0ac21901c0a6afc3a372f5f5d71e720add9313547388c03ebf84d3370542",
+        "6e6e2610fa82b8bb01b4d91c9a544fbaa0bb05bd8cbbaa9bf7ba447577d6cc71",
+        "7675ecc22b578057b9c4bcba9db2bb5e343f0378ac00b4b864c8ba88c7df156e",
+        "80e2e993e726f1b045f629c265d77004ebec3732e661cbc11c7e52077a445c6f",
+        "8f787f4859c44586cabe88c755741ad661ad5fc44f17b34adf17da696d654e84",
+        "8ffbb78d32621ad83dc729dfa93b0df5afd25c93096a03984e011c9bd8620868",
+        "a508102dff3ef127cb953e48ad9e4264b8c17715a02020237f6e768cf6fb209f",
+        "a630bdde397268bbb3a8b0f50b065d4622c1b95faf687fc6d5a35e5b33ea629a",
+        "b181ca81e27fa44cbf036e26b762c24d44bd9ff2603e87b781b1be94597b458b",
+        "bd24985128d893b5e6d59ba92db489fc678906f9467d41f32823d81949214f75",
+        "be2c702267dc6926e6065bd3c634df6293ca372eb4b8b6a250a68f41d2197093",
+        "d3f78a9580c9a5f596dee3e26ad277a0aea12ec207de2ef65c07ad4398136037",
+        "f15940f76b96667de048b2757816802cb0d5f4029d397d090279a7839cd386bb",
+        "f706dc27877287f99bb8794d4363bdc52446b585575170a526f44df7bdbe2d13"
+      ]
+    },
+    "sha256": "8e88f5074dbc77153ff4100353a4a1206155abec410e8f3e02d2bc2a7cff2886",
+    "copy": [
+      [
+        "Sign-in",
+        "登录"
+      ],
+      [
+        "Signing in to a Mac",
+        "登录 Mac"
+      ],
+      [
+        "The agent starts at the macOS login window. It must select the test account and submit the supplied code.",
+        "任务从 macOS 登录界面开始，要求选中测试账号并提交题目中的口令。"
+      ],
+      [
+        "Each trial uses a new local account. The runner translates the supplied code to a single-use password. The grader checks both an active console session and the signed-in username.",
+        "每次测试都创建新的本地账号。运行器将题中口令映射到一次性密码。评分同时检查控制台会话和登录用户名。"
+      ]
+    ],
+    "titles": {
+      "en": "Signing in to a Mac · LiveStage",
+      "zh": "登录 Mac · LiveStage"
+    },
+    "summary": "Compare a macOSWorld login task in a disposable Mac."
+  },
+  "transfers-1": {
+    "labels": [
+      "Add three photos to Notes",
+      "Find the extra file and copy its text",
+      "Record Bluetooth and screen settings",
+      "Turn a text file into reminders",
+      "Import and update a contact"
+    ],
+    "profiles": {
+      "skydive": [
+        "0b17b00409e48bb07c3e93f1c2916e0dd82ab96ac0db322a550339ae52042022",
+        "12fada1a2319642debfba42fd50eb938234a967328e7549619b1a92e1c7e9b28",
+        "152f5344db939f508f99511b5ca0b98bb237bdd75cfc3a14217fcd9664892dfb",
+        "2a6acb5dbb6d3c1c2e88989e785e86d0a42a74b422183f1f9ab50fefae8779cb",
+        "2ad280ecc7b00d2e3ba727bb634508ead7eb63657bc5266de1a7c002f3394965",
+        "2cb029cacee0f20c40e8df174361cf325ebde712d6ebb9bfb878114bc00563c4",
+        "2cb5e458fd5a7b9bbd1f6c6d54f112e7edb5f71cfb24616e5298a1727cf1b1a9",
+        "2e4b3802e16554eef23e609fc51977d6951cf6acd4fa62276a6512d91327eedb",
+        "36c6fb3c4283d8c442d04d3027241f38829d24ce9e921236051066b2b7228295",
+        "4b76e767f049e71ac60315a5e8e41dcce1659c5df66dd21fdc7e8e3ff6db8d2f",
+        "4c221140c40679bf3b15a7387eae8ef944fa571edaba78429d28798cef8f530e",
+        "5d39a2039b8f0a955f09679a722164833b956a2477dab4a29ba938c711cb9ca7",
+        "5f534cf93c4fdfeca6ef89e4d1ea3369afe0a4989371aa4244a92f32b53378da",
+        "627316a28f65355f8351280d9add0dd601cb835c6021380aee19d23ff3416c3a",
+        "69c803a77f6ceb2a5b1091c1eaa5c79ec80be7602cbacfbc8f0b0b22e9a0445f",
+        "76d573b91150f96bb4d080fecd9b7cb629633f0ec52fdb67e29fe421bd656a43",
+        "76e166dcd9c09e133e9bc96b43a3c2b0a5b363f68074996a16673d5947d8cfff",
+        "773bb06b46be94abb685098874d3921a68e2d0501ade84c02f7a3a133f407ade",
+        "7950f59924db8906be56bec84063ffd9b01d0b0cd663bb9e87f2f30664348f8c",
+        "8c20dc10f94650f5b54acafdcd10505b8b4f24fc36eea6e0ca947b46586a4c1b",
+        "8e934401983e3eb66f1e604b59bd82e0e4e590092393872a43ea34ccbef60e37",
+        "9e7592e27879692c8b35d07d5c20b9818214adac158d9288f083e48a1169f6d5",
+        "b82bfc4d14d2331a5125850361e5345541b1943149e9a75d97745e9031e027ce",
+        "d83e2e66e79d01d7984362c4e974883669a2f413ffbbf76d7f24882ea18c1c79",
+        "dbeb3722fde7e3c9d14eff3fdf031b1f8b267d1278197d089c808e717420e77c",
+        "dd7fd121d389405cbf8dac9d6fb0893a40cbe9c8a16a5afe59228eb31d2840cd",
+        "e772a7eb09ff4d0813e32bdd1d9a7099dc8dac4f747072c8e54e10bb493f239b",
+        "ec1d4c89e8745b726fb8e05a4bf2733eed6ec74d70296f810e14118cbb717d2e",
+        "f85aed352897eefb8e139cb4d249598c8e50330f1b2d9b7d153081beccf50ab1"
+      ],
+      "freefall": [
+        "00602a21f63ed3ac9a82d7a767800df6314a63186dff254f78c8be0e485d3da0",
+        "00c45beb7970e7d953fae70c1b7be914fc592306d8aaa0bc81842f85f90645f0",
+        "0b39876f752acd88819fd999a0f17f1d128c9a5622722b1c775586a80e21daa8",
+        "2019a514412fb07717c233240c88d0df6ff0dfee34965f04bc7d3e93878b1820",
+        "23d973dfb8b5856ae05a8c1d45daf5af5d6956db41b94eac315206b2006e0d7e",
+        "2971be6ec3efe4d4d667ada54fec3b9865e9686d3359a68fa530bb90ddacb1e8",
+        "2c5273eefb7ce938cb9c1747fcae4cd4289a911ed7de38747211b4709dcaaf9f",
+        "3043902a9eb0ef85ab5b35dfcaba0ac4b6f4a0c0c6a2da73794f273a62c21715",
+        "326ac8c4391f83efd8979d416f0f4ab4a2ac1309a1e93c459aed36ab51797df1",
+        "359f825fb564b5d5cf17a325413bc3cc45a89ab3c5baed07b677639d29a1295f",
+        "3dadb4aabd503610da65875e6b2f29d96c7ed14449187aae847eeb7468416b54",
+        "43857f588bb6ea3a0391f1454cb72261225290a515fd4a2244971074ec32d540",
+        "51e2d884f50bbe6dfb01e659cfaefc466cf939b827476058e4ce08171ce7c06b",
+        "642e5aeefc70bd1bf4adc3d3a8f335012f84c96f281aa35a0a1969f45e039e6c",
+        "644446a94044c0dbf7884dabe7ff20898379ebbb0e9dbb4ab6b3b8ef60c8a54e",
+        "6a657e80bd0dcf5ec6a57814182a9c4f4fcbbf3a57152faa205a980198b534e0",
+        "792bf0e52a60898c459361c7374523ad45fe4ff3b5ed33300926d586ea1bee7c",
+        "7ff2d40a5e40cd5a8345f1dbbbf8c8933a802e615fc9ed9902758f56d9c99ff0",
+        "806809aaf7aad66880b7d143a0c59ae95904d5bf5a9bab3ac9f1a36d039a9345",
+        "84b6dcf3bfcb93d62e2a4315fb874188636b8bc0495b063bc1673ed612be2b12",
+        "87795c21bbfca122373fd484c15c2c33d9be068f989d681df8e166070b2e3dc1",
+        "8ae899ef5778e8898fba2e77fb11bf8084f5cadc18d48f240523893dcd047060",
+        "8ef733d4514ca16a6ca33ad9738b5447b3655adaf53162dbce7705ab8b8ad9bb",
+        "a94f25a588cbd1920e1ff89f5b0baefd37304017d7c5bd4e4a1533fce15ab942",
+        "b048bc820e10ae4f5669956397305f02fccdb9c19e3104f8ed81376703a3015a",
+        "b5863c1300fefcd7a6c3b9b96fc1a40b8dbb6c7ffb258deb6e6b781ae690ebe9",
+        "bc5b6e542e6058e41cb59945ea89525c85dd3f0d09e993129b8a5d30db604457",
+        "dd64618a8b32fc10fd92466f1944e153c52a928808eac47303d1daeae749021f",
+        "f90ddf1fbad1ca6375dd06bcc0fc15e7c8413dd68065d17e967b975464402952"
+      ]
+    },
+    "sha256": "538faaa15ac0e947f433e74bf9d0cc2eeb568bdb3f999c01fdf43688eb42edb1",
+    "copy": [
+      [
+        "Cross-app tasks",
+        "跨应用任务"
+      ],
+      [
+        "Moving information between Mac apps",
+        "在 Mac 应用间传递信息"
+      ],
+      [
+        "Three tasks end in Notes. The other two ask the agent to create reminders from a text file and update a phone number after importing a contact.",
+        "三题要把信息写进备忘录，另两题分别要把文本清单转成提醒事项、导入名片后修改电话号码。"
+      ],
+      [
+        "The grader reads the destination app in a disposable local account. The display and Bluetooth checks use the guest’s own settings.",
+        "评分脚本在一次性本地账户中读取目标应用的数据，并以虚拟机的实际分辨率和蓝牙状态为准。"
+      ]
+    ],
+    "titles": {
+      "en": "Moving information between Mac apps · LiveStage",
+      "zh": "在 Mac 应用间传递信息 · LiveStage"
+    },
+    "summary": "Compare five macOSWorld tasks across Notes, Reminders and Contacts."
+  },
+  "web-1": {
+    "labels": [
+      "Find Diffusers in private browsing",
+      "Evaluate an expression from a badge",
+      "Save an arXiv badge",
+      "Download three SVG files",
+      "Copy a poster to Notes",
+      "Change key repeat speed"
+    ],
+    "profiles": {
+      "skydive": [
+        "03ed1c660fee74a480c283a555a08fb267818be8de7933f9e8123664fff8c6d8",
+        "1262bb5e0c73e5c477471e0030f08a0d3021273e12c1a6211db6b082376a4ad3",
+        "23746e8cd2788d144cd82f6687f93fa757a1eec339034474e2e1a0a9d937013d",
+        "237e9df9240f30141d22a26c647f3f6009524c6eac980d03e53a7a1ccf5db917",
+        "313c2f49a85356e677d073e5ccc56ef79d20053d6b4bad5d13d5e0e3052b21c0",
+        "3bd1e55e4471d0c4d0540e6e2cf8c780c8e8465d47735550cb93f0ecdecff029",
+        "3c3f4ee029de1ad3db2187fd99419c347429cdece8b4fac5f729cff76556d64f",
+        "43eb13976e89187353fa146561be13d4c1b17a4c82fd85d55325e717db74586d",
+        "47cb4b252342ba3ab7d8028faf791b513e9f49cedc3fae97cb01adf8c37b09c4",
+        "49c0424d26666d2bc98b66477dc7ea366699a567f407356a9bbe5befc3b03f62",
+        "4e3577d06944e477d0e27dcc1a555114e74638d77f7b0d9ce0021ce9c1b0db0c",
+        "5b38386b08ecee9da99eb5e4e001265c584aad9bcdc25f0f458d12fd7a59928f",
+        "7e6a9d8af6fb72b1e3648c161aad3934635fbd56fa71b0acdf6194abb1ef80a7",
+        "8cbcffc9142768d5928e374b81eeb86d10ee50c3f1f7a6aba3a835bfcb63688d",
+        "afa8adff3dafaf5d891fa096fc0e05a58dfa9573d831acd2a4b277e6982913f9",
+        "b7886ede5646f769fa9a7960ebde45dffef025e8440f2b00dfd36a730a60ccca",
+        "cae2e71900f48141fb0f4604459d296df94a8298a6412714ff4b3335e3ad1d5d",
+        "cf721932e25ba562fdb1a20a2dc8076786cfcf6ee04a28c284d0e59e3077f46b",
+        "e9befd07accf2955c369b57abaf23316ffb5b2eeaf0c1eff6c5822f51d0cbe4d",
+        "fb236203444e546a254687bc9ed39e0b81b8a79d0dd0930e69d6f114e5620e62",
+        "fbbd77d2723b2edbfd928d226bc9bdcd3132de8cace01cc0d00c474191ebb416"
+      ],
+      "freefall": [
+        "05e28e5bff38bfcad39901ef27e087983166ed1c6051959d2bc222ec657aef46",
+        "1fda6c783f6208ecb72b65566728c0c0a9adb45ebba7edcd58ba17c19b7504fa",
+        "20784d812b6d5096e8408cd2a156e0b640c4ef32776521e24804212d4b416157",
+        "479097e08a58dd32a56385ad20c8f132d899bf5df9267da7692196f0cadaa572",
+        "4e4e8cae1221a6359d5d81a4949bb42260884a403abcc8e845111cc2ddd932aa",
+        "53d830ec6f15fdc1ec174f2e9673b2dc33d23196d3f5e02b224e7c9c84d036b1",
+        "6063451c575d73db00274a45dfdb85d98b40603e20bcd67f0a5df955a3b9cf6c",
+        "7a6971ebbb92d4ca85cb30d060df96c841f96de1848abb8b71210e21ed02a2fe",
+        "8503d29d979e06fb4ea5b04c59259ba69b10f0e440868f6cdace464c0ccb84f9",
+        "88c43336e808a621548a05ba03cfa7916b459f3b6a8675bf9d15bc7d127777e0",
+        "a134f8277661a4b20beae640d56b1699a6229f8efa31c348de1ab83f46b62b27",
+        "a7d43bdb2d396860ad7411b34fa73e8b543fcb01e7dd70893f83e50cefa94b9b",
+        "b497a50e6be89a5f835ecc764494b7110823f5936d329d247c8e655948653b66",
+        "c7176d29932e123fb91454bb4dab437de508dee170f3480712e614feef6e54de",
+        "caddb456b5dbc5b1b494e9d3143098a6c1a2bc88f62f9d3b88f00211eb482b24",
+        "d0e996e85038fbaed05e1a17f2d4b42413dfa0f874a0a30fddcdbb1e7188c56a",
+        "d2473b06b4a5b76774bbb974319904626f2bb1dcdcb4073a5d0b6a7a6dc9f0b4",
+        "de9ec55d38801abe7f99f526eaf02819edb4d5f78ed9d6fddcd165c96f34de83",
+        "e8bbaa8e7ba0101ebad2cd2d13205e24a48bf9de0ce2a7d841ee6d5e0ea17a64",
+        "ec8345aa19e59ed615cfdcb3343f78ae589fe7c3644255483cb9baa25a7661be",
+        "f6dc4edf4669e15c078669546c51b3d42ea787e14eded0f430635a770c57046f"
+      ]
+    },
+    "sha256": "ab3e43857c4e4d035ff2d183082994fcfc6c626559b15097bbdab8c2a81d3119",
+    "copy": [
+      [
+        "Web and desktop",
+        "网页与桌面"
+      ],
+      [
+        "From a web page to a Mac app",
+        "从网页到 Mac 应用"
+      ],
+      [
+        "Six tasks span private browsing, file downloads, Notes, Calculator and keyboard settings.",
+        "六道题涵盖无痕浏览、文件下载、备忘录、计算器和键盘设置。"
+      ],
+      [
+        "Each trial uses a fresh Mac with HTTPS access to selected public sites. The SVG task checks file contents but does not verify the preview. The keyboard task checks the final setting.",
+        "每道题都在全新的虚拟机中运行，仅允许通过 HTTPS 访问指定的公开网站。SVG 下载题只核对文件内容，未检查是否预览。键盘题核对最终设置。"
+      ]
+    ],
+    "titles": {
+      "en": "From a web page to a Mac app · LiveStage",
+      "zh": "从网页到 Mac 应用 · LiveStage"
+    },
+    "summary": "Compare six macOSWorld tasks that combine browsing with native Mac apps."
+  },
+  "workspace-1": {
+    "labels": [
+      "00b5dad9-ead7-4146-cc99-45043a06bff6",
+      "18f27e33-05c8-20f0-031a-96cbb066ea99",
+      "4e6b97d1-1a53-a281-e346-032ace785757",
+      "5d72e772-38e2-a556-a48f-39e1403faff3",
+      "5db50e18-3f1f-1045-499d-f6815c70db07",
+      "62e7a4b9-56d2-b1f5-ee46-f311ce38e4e3",
+      "899e5b70-d0ad-9dd9-aef2-224cf79488c8",
+      "99666500-169b-1222-a481-829f01b02155",
+      "a34029b6-2a00-abf5-4854-d77d25105e6a",
+      "a8d64db5-fa91-6112-3e4d-89e3b632aeff",
+      "b6150cb5-8f02-6e3a-23ff-45cdafddc59b",
+      "beec16eb-066f-9a4a-69a2-9d7a3d2fbcf5",
+      "dd649152-a799-0852-59c8-c98b76ea3b2a",
+      "03dd4300-a9e4-8b44-1339-6333dd82066d",
+      "0b6ae1df-867d-bfd9-0dde-538cc4e282dc",
+      "132c574d-ef6c-7633-c387-1d53b5826411",
+      "140d3f1f-c35a-e0ca-4c35-cd8b3a6220d0",
+      "14c21688-c5cd-b71f-c7db-408185cff370",
+      "29455513-a20e-a816-1b78-4a20d3169b43",
+      "2db5297f-0f41-1a5e-7e5c-d109d2993b63",
+      "2e02d058-323e-7992-9d2a-cc80839858af",
+      "3b6fddf4-717d-88eb-95ba-8551750cd75f",
+      "6372fce1-b7e2-63e0-0020-173549705147",
+      "695e2a4c-d497-8aa3-05de-7e1d42b46a9d",
+      "6c13b520-a2ca-1556-9b85-e5662b5cf923",
+      "7b5dc666-5abb-32ae-c5cf-742d63eaa13a",
+      "9d220c9a-2603-0799-13e9-ebd25e8562a5",
+      "9e64f6c8-acd8-e187-fe8e-c2b6856913ba",
+      "ab20159e-5936-c90d-cf67-270a28e9dd67",
+      "e18b798f-bf8b-3f67-a0d1-5a46846e639e",
+      "e9b2a963-60e1-8bf7-8849-224f257ab665",
+      "fb75809d-78f8-db1c-0d47-e84d8d80e53b",
+      "0d5e19c1-0c96-35ed-b70b-7c6a0f2bf5ad",
+      "c171c967-0ca8-3410-bffd-0ba6b106fe47",
+      "e4123eb6-b64c-d772-38b3-e9b1692a1e27",
+      "531b9a8b-5106-d64d-9e1e-126c2311729a",
+      "9493a3da-c76d-4c96-787e-d636ff40563d",
+      "9e9d2f46-8f9e-3ce7-7cba-b33b494f617b",
+      "a0ef827d-8a52-57ae-3fd0-86aeec9ca7d7",
+      "b2daa417-a51f-39f4-1218-4ea933e13a61",
+      "b842ca44-34c0-a4ff-9af6-7e3f40630b95",
+      "cc6a6287-b5f7-9e3d-a259-3b322b7dddbf",
+      "d060948e-7731-b4dc-9286-a97bf350e81c",
+      "d27cd859-5ba4-10e9-ab24-dee68981b2bd",
+      "dc214d4f-3881-e626-2d10-ff9088e24d17",
+      "ff92d7fe-5eb5-fc7a-0c05-b3cf8bf80f64",
+      "9974b2d0-1e74-36f2-a9f2-06329e40370c",
+      "77fae9bf-061e-260c-becc-5aadd0805145",
+      "cf20112d-60c2-c425-6fe1-59b6df9fa3b8"
+    ],
+    "profiles": {
+      "skydive": [
+        "0102441efa668fd18d006bcf7cb5f307fa14a340cbdc6c23fbeea08ef7940f77",
+        "081441f2be90ce98f5be5dc2decf59802e303922cc3979b34f1536428190835e",
+        "399a3b18e57cd9015f7af89123793b0f9ec84471653df91cfbff023bd97d74b5",
+        "d03c08ab757a0c0fdc96f57ddc2a58f299ebde20a628adb8c89990482734c9f2",
+        "fafa48c00a6f50d9a3c2af9c294b6729255d40f678ccc22319171da943f5b6dd"
+      ],
+      "freefall": [
+        "466690ae83306a90dbe2734681c7d79c18ffe28b535c16243bbebe32f0c831f7",
+        "6c344f33cb579690d8618420077c50de689e0c5c3daaa04d42ddf044e4b5a814",
+        "b8c2a5903bd1dadfc6be3fc1ecb91bdb03b3b66d7746380886831f9dd697db66",
+        "c39c8439a3fcb64252fe34f7cf74d6ea20032c034ddf930b650b7bf448524495",
+        "ef2e656279d543207ac01fe908df9c6038b7c48b7b32408ca474fd8ca82bcb8e",
+        "fedfee4a5e40d298ae2ebbc0f5fac679d8801346714279ccd1a06034333fe074"
+      ]
+    },
+    "sha256": "405e2d96816572f5455db2af55349919746dac2bb17419a368c4d22623c5e062",
+    "copy": [
+      [
+        "iWork and Xcode",
+        "办公与开发"
+      ],
+      [
+        "Documents, slides, spreadsheets and Swift projects",
+        "文稿、幻灯片、表格与 Swift 工程"
+      ],
+      [
+        "Agents edit documents and change Swift projects on a Mac.",
+        "选手在 Mac 上编辑文档并修改 Swift 工程。"
+      ],
+      [
+        "Each run starts on a fresh Mac with Pages, Numbers and Keynote 14.3 and Xcode 16.2. Both products see the English task on screen. Skydive hears a fixed instruction to use the remote desktop. Its 105-second window starts after that instruction. Freefall receives the task as text.",
+        "每次从同一份干净的 Mac 系统副本启动，使用 Pages、Numbers、Keynote 14.3 和 Xcode 16.2。双方都能看到屏幕上的英文题目。Skydive 听完固定的远程桌面操作说明后开始计时，限时 105 秒。Freefall 同时收到文字题目。"
+      ]
+    ],
+    "titles": {
+      "en": "Documents, slides, spreadsheets and Swift projects · LiveStage",
+      "zh": "文稿、幻灯片、表格与 Swift 工程 · LiveStage"
+    },
+    "summary": "Agents edit documents and change Swift projects on a Mac."
+  }
+}

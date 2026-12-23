@@ -16,6 +16,43 @@ LiveStage benchmarks real-time computer-use agents. We test whether they finish 
 
 Live desktop and device commands check the Mac model before opening a window or playing audio. By default, run them inside a macOS VM with its own login and audio devices. For Tart, start the provisioned VM with `tart run livestage-tahoe --no-graphics --no-clipboard` and run the commands over SSH. Headless Freefall browser trials and offline scoring can run on the host.
 
+## CLI
+
+Install from a checkout with `python -m pip install .` (Python 3.11+).
+The installed command works outside the repository. Run `livestage --help` for
+live adapters, input pairing and publication commands. Native runs still need
+the worker and device setup documented below.
+
+```sh
+livestage tracks
+livestage snapshot ../livestage-site/results/fdb-acoustic.json
+livestage report ../livestage-site/results/fdb-acoustic.json ./playback
+livestage reproduce ../livestage-site ./reports
+```
+
+The [study adapters](livestage/studies.py) validate evidence before producing
+either a leaderboard snapshot or a bilingual report. Each protocol supplies a
+reader, page sections and case details. The shared renderer owns navigation,
+Webstone page slots, chart checks, language switches and evidence downloads.
+Register a dataset in [editions.json](livestage/editions.json). A desktop task
+group needs only [its inventory, profiles and copy](livestage/desktop_suites.json).
+Keep measurements in the evidence. Add study-specific observations to
+[observations.json](livestage/observations.json) under the exact evidence SHA-256.
+Changing the evidence detaches those notes and the matching example video.
+
+## Software releases
+
+Use `vMAJOR.MINOR.PATCH` tags for software on main. Bump the project version
+and run `uv lock` in the release PR. Use a major bump for breaking interfaces,
+a minor bump for compatible features and a patch for fixes. Evidence revisions
+have their own identifiers. Never move a published software tag.
+
+The tag workflow reruns Linux and macOS checks, verifies the tag against main,
+the project version and the lock, builds both distributions and checks them
+with Twine. PyPI Trusted Publishing uses the GitHub repository
+`lexmount/livestage`, workflow `publish-pypi.yml` and environment `pypi`.
+Only the upload job can request an OIDC token.
+
 ## Reproduce the published comparison
 
 With Python 3.13 and uv, run these commands from the LiveStage checkout.

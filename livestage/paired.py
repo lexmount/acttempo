@@ -1,7 +1,6 @@
 """Build a standalone, offline MiniWoB++ report from public paired evidence."""
 
 import argparse
-import hashlib
 import json
 import re
 from collections import Counter
@@ -27,7 +26,6 @@ PAGES = tuple(
         ("changes", "changes", "Editions"),
     ]
 )
-TEMPLATE = TrackTemplate("computer-use", 1, (Variant("paired", 1, PAGES),))
 FIELDS = set(
     "id arm prompt sky_prompt heard sky free done status confirmations clicks actions loads audio sky_ms free_ms previous retry".split()
 )
@@ -674,135 +672,40 @@ def sections(rows, t, digest):
 
 
 def build(source, output):
-    raw = source.read_bytes()
-    data = json.loads(raw)
-    profiles = None
-    action = isinstance(data, dict) and data.get("edition") in ("action-1", "fdb-action-1")
-    desktop = isinstance(data, dict) and data.get("edition") in (
-        "navigation-1",
-        "settings-1",
-        "chess-1",
-        "reminders-1",
-        "contacts-1",
-        "notes-1",
-        "music-1",
-        "editor-1",
-        "dock-1",
-        "calculator-1",
-        "notebooks-1",
-        "finder-1",
-        "quicktime-1",
-        "transfers-1",
-        "dialogs-1",
-        "lookup-1",
-        "assets-1",
-        "cold-1",
-        "authoring-1",
-        "signin-1",
-        "handoff-1",
-        "feeds-1",
-        "web-1",
-        "sharing-1",
-    )
-    if isinstance(data, dict) and data.get("edition") == "macosworld-1":
-        from . import desktop_overview
+    from .studies import Study
 
-        desktop = desktop_overview.EDITION
-        rows = desktop_overview.rows(data)
-    elif desktop:
-        from .desktop_report import pair
-
-        rows = pair(data)
-    elif isinstance(data, dict) and data.get("edition") == "fdb-acoustic-1":
-        from . import acoustic_pair
-
-        action = acoustic_pair.EDITION
-        rows = acoustic_pair.rows(data)
-    elif action:
-        from .action_report import pair
-
-        rows = pair(data, "fdb" if data["edition"] == "fdb-action-1" else "cekura")
-    elif isinstance(data, dict):
-        from .cohort import pair
-
-        rows = pair(data)
-        profiles = data["profiles"]
-    else:
-        rows = data
-        validate(rows)
-    digest = hashlib.sha256(raw).hexdigest()
+    study = Study(source.read_bytes())
     output.mkdir(parents=True, exist_ok=False)
     (output / "index.html").write_text(
         '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=en/index.html"><a href="en/index.html">English</a> · <a href="zh/index.html">中文</a>',
         encoding="utf-8",
     )
-    (output / "template.json").write_text(
-        json.dumps(
-            (
-                TrackTemplate(
-                    "desktop" if desktop else "interaction", 1, (Variant("paired", 1, PAGES),)
-                )
-                if action or desktop
-                else TEMPLATE
-            ).record("paired")
-        )
-    )
+    template = TrackTemplate(study.adapter.track, 1, (Variant("paired", 1, PAGES),))
+    (output / "template.json").write_text(json.dumps(template.record("paired")))
     from .showcase import PLAYER_CSS, export
 
-    sample = export(digest, output)
+    sample = export(study.digest, output)
     for language, other in (("en", "zh"), ("zh", "en")):
-        edition(output, language, other, rows, raw, digest, profiles, action, desktop, sample)
+        edition(output, language, other, study, sample)
     (output / "report.css").write_text(style.STYLE + CSS + PLAYER_CSS, encoding="utf-8")
     (output / "explorer.js").write_text(explorer.SCRIPT, encoding="utf-8")
 
 
-def edition(output, language, other, rows, raw, digest, profiles=None, action=False, desktop=False, sample=None):
+def edition(output, language, other, study, sample):
+    from .catalog import OBSERVATIONS
+
     folder = output / language
     folder.mkdir()
-    (folder / "paired.json").write_bytes(raw)
+    (folder / "paired.json").write_bytes(study.raw)
 
     def t(en, zh):
         return en if language == "en" else zh
 
-    suite = "MiniWoB++"
-    if desktop == "macosworld-1":
-        from . import desktop_overview
-
-        pages = desktop_overview.sections(rows, t, digest)
-        render_detail = desktop_overview.detail
-        stamp = "e2ca833"
-        suite = "macOSWorld"
-    elif desktop:
-        from . import desktop_report
-
-        pages = desktop_report.sections(rows, t, digest)
-        render_detail = desktop_report.detail
-        stamp = desktop_report.copy_for(rows[0]["edition"], t)[0]
-        suite = "macOSWorld"
-    elif action == "fdb-acoustic-1":
-        from . import acoustic_pair
-
-        pages = acoustic_pair.sections(rows, t, digest)
-        render_detail = acoustic_pair.detail
-        stamp = t("Playback interruption", "语音打断")
-        suite = "Full-Duplex-Bench"
-    elif action:
-        from . import action_report
-
-        pages = action_report.sections(rows, t, digest)
-        render_detail = action_report.detail
-        stamp = t("Action interruption", "操作打断")
-        suite = rows[0]["source"]
-    elif profiles:
-        from . import cohort_report
-
-        pages = cohort_report.sections(rows, t, digest, profiles)
-        render_detail = cohort_report.detail
-        stamp = "Standalone"
-    else:
-        pages = sections(rows, t, digest)
-        render_detail = detail
-        stamp = "2026-12-17"
+    suite = study.spec["suite"]
+    pages = study.pages(t)
+    rows = study.rows
+    render_detail = study.adapter.renderer.detail
+    stamp = esc(study.stamp(t))
 
     links = [
         (page.route, t(page.title, label))
@@ -827,7 +730,7 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
 <title>{esc(page.title)} · Skydive × Freefall · {suite}</title>
 <link rel="stylesheet" href="../report.css">{shell.HEAD_SCRIPT}</head>
 <body>{header}<main data-page-role="{page.role}">{compose(page.role, content)}</main>
-<footer><a href="https://livestage.lexmount.io/">LiveStage</a>　/　{suite}　·　{"" if action or desktop else "Seed 1　·　"}{stamp}　<a href="paired.json">JSON</a></footer>
+<footer><a href="https://livestage.lexmount.io/">LiveStage</a>　/　{suite}　·　{"Seed 1　·　" if study.adapter.track == "computer-use" else ""}{stamp}　<a href="paired.json">JSON</a></footer>
 <script src="../explorer.js"></script></body></html>'''
         document = BeautifulSoup(html, "html.parser")
         check_page(document, page)
@@ -836,28 +739,26 @@ def edition(output, language, other, rows, raw, digest, profiles=None, action=Fa
 
     from . import budget
 
-    retry_data = {}
+    retry_data = study.data if study.adapter.timing else {}
     for page, content in zip(PAGES, pages, strict=True):
-        if page.role == "home" and (action or desktop == "macosworld-1" or (profiles and not desktop)):
-            from .performance import render as timing_table
+        if page.role == "home":
+            if study.adapter.timing:
+                from .performance import render as timing_table
+                from .showcase import panel
 
-            study_data = json.loads(raw)
-            retry_data = study_data
-            if action is True:
-                from .action_report import outcomes
-
-                study_data["outcomes"] = outcomes(rows)
-            from .showcase import panel
-
-            intro = panel(sample, language) if sample else ""
-            if "prior_600" in study_data:
-                intro += budget.summary(study_data, rows, t)
-            content["findings"] = intro + timing_table(study_data, t) + content.get("findings", "")
-        if page.role == "review" and (desktop == "macosworld-1" or action is True or (profiles and not desktop and not action)):
+                intro = panel(sample, language) if sample else ""
+                if "prior_600" in retry_data:
+                    intro += budget.summary(retry_data, rows, t)
+                content["findings"] = intro + timing_table(study.data, t) + content.get("findings", "")
+            if study.digest in OBSERVATIONS:
+                title, *paragraphs = OBSERVATIONS[study.digest][language]
+                content["findings"] = content.get("findings", "") + f"<h2>{esc(title)}</h2>" + "".join(
+                    f"<p>{esc(line)}</p>" for line in paragraphs
+                )
+        if page.role == "review" and study.adapter.review:
             from .failure_review import render
 
-            study = "desktop" if desktop else "action" if action else "browser"
-            content["notes"] = content.get("notes","") + render(rows, study, t)
+            content["notes"] = content.get("notes","") + render(rows, study.adapter.review, t)
             if "prior_600" in retry_data:
                 content["notes"] += budget.review(retry_data, rows, t)
         emit(page, content)

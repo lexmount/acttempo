@@ -12,7 +12,7 @@ from livestage import interruption, playback
 
 HERE = Path(__file__).resolve().parent
 HF = "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench/resolve/800e9b2d5493880fdd9e3396e9586344ed707ea8"
-WOB = "https://github.com/lexmount/livestage/releases/download/miniwob-inputs-v1/LiveStage-inputs.zip"
+WOB = "https://api.github.com/repos/lexmount/livestage/releases/assets/900007955"
 
 
 def checkout(path, repo, commit):
@@ -72,6 +72,7 @@ def download(url, root, files):
                     "--proto-redir",
                     "=https",
                     "-fsSL",
+                    "-H", "Accept: application/octet-stream",
                     "--retry",
                     "4",
                     "--max-time",

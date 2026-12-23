@@ -296,7 +296,7 @@ def sections(rows, t, digest, profiles):
         + '</h1><a href="paired.json">paired.json</a> · SHA-256<br>'
         + digest
         + "<pre>sh scripts/setup-standalone.sh\n.venv/controller/bin/python -I -m livestage.paired paired.json report</pre>",
-        "notes": '<a href="https://github.com/lexmount/livestage">LiveStage</a> · <a href="https://github.com/lexmount/livestage/releases/tag/miniwob-inputs-v1">WAV</a>',
+        "notes": '<a href="https://github.com/lexmount/livestage">LiveStage</a> · <a href="https://github.com/lexmount/livestage/releases">WAV</a>',
     }
     yield {
         "history": "<h1>"

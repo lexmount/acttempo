@@ -1,5 +1,9 @@
 name: Offline scoring
-on: [pull_request, push]
+on:
+  pull_request:
+  push:
+    branches: ['**']
+  workflow_call:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -18,23 +22,25 @@ jobs:
           python-version: '3.13'
           cache: pip
           cache-dependency-path: |
-            workflow.txt
+            uv.lock
             pyproject.toml
       - run: python -m unittest discover -v
       - run: node --test scripts/desktop/remote.test.mjs
-      - run: python -m pip install -r workflow.txt
+      - run: python -m pip install uv==0.13.0
+      - run: uv lock --check && uv sync --locked --no-editable --python "$(which python)"
+      - run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - run: python -m unittest discover -s workflow_tests -v
-      - run: python -m pip install --no-deps .
       - run: python -I -m livestage --help
       - run: python -I scripts/check-standalone.py
+      - run: livestage tracks && livestage --version
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: lexmount/livestage-site
-          ref: 79cf1dd5868d246fcb43b555f9a94c7bacaeb73f
+          ref: 606e0f87acb6c6b01a2e89379ca9663c3d44d078
           path: .published
           persist-credentials: false
           sparse-checkout: results
-      - run: python -I scripts/reproduce.py --baseline .published "$RUNNER_TEMP/reports"
+      - run: livestage reproduce .published "$RUNNER_TEMP/reports"
   native:
     runs-on: macos-latest
     timeout-minutes: 10

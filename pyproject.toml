@@ -1,11 +1,17 @@
 [project]
 name = "livestage"
 version = "0.1.0"
+dependencies = ["webstone==0.12.0"]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 description = "Benchmark for real-time computer-use agents"
 requires-python = ">=3.11"
 
 readme = "README.md"
 keywords = ["computer-use", "agent-evaluation", "multimodal-agents", "voice-agents", "benchmark"]
+
+[project.scripts]
+livestage = "livestage.cli:main"
 
 [project.urls]
 Homepage = "https://livestage.lexmount.io/"
@@ -19,11 +25,14 @@ line-length = 100
 select = ["B", "F", "I", "UP"]
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["livestage"]
 
 [tool.setuptools.package-data]
-livestage = ["examples/*.json", "examples/*.mp4", "Voice.swift", "Launcher.swift", "fdb.tsv", "callers.tsv", "fdb_events.tsv", "wob.tsv", "miniwob.tsv", "interruptions.tsv"]
+livestage = ["*.json", "examples/*.json", "examples/*.mp4", "Voice.swift", "Launcher.swift", "fdb.tsv", "callers.tsv", "fdb_events.tsv", "wob.tsv", "miniwob.tsv", "interruptions.tsv"]
+
+[dependency-groups]
+dev = ["numpy==2.5.5; python_version >= '3.12'", "numpy==2.4.2; python_version < '3.12'", "soundfile==0.14.0"]

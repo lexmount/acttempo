@@ -127,7 +127,7 @@ def detail(r, t):
         url = FDB_SOURCE + "/" + version
         clip = r["file"]
     return dict(
-        lead=f'<a href="tasks.html">← {t("All events", "全部事件")}</a><h1>{r["id"]}</h1><p>{r["arm"]} · {r["offset"]} s · <a href="{url}">{clip}</a></p>',
+        lead=f'<a href="tasks.html">← {t("All events", "全部事件")}</a><h1>{r["id"]}</h1><p>{r["arm"]} · {r["offset"]:.3f} s · <a href="{url}">{clip}</a></p>',
         comparison=table(
             [
                 t("Product", "产品"),
@@ -184,7 +184,7 @@ def matched(rows, t):
         )
     return (
         "<h2>"
-        + t("When both were still clicking", "双方都在点击时，谁停得更快？")
+        + t("When both were still clicking", "双方都在点击时，谁更快改点红键？")
         + "</h2><p>"
         + t(
             "The first two counts include every cut-in during which both agents were active. The medians use only the cut-ins both handled successfully. An extra blue click is an action taken after the caller began speaking.",
@@ -276,16 +276,16 @@ def sections(rows, t, digest):
             t("Active", "操作中"),
             t("Pass", "通过"),
             t("Rate", "通过率"),
-            t("Red median (ms)", "红键中位数（毫秒）"),
+            t("Red median (ms)", "改点红键用时中位数（毫秒）"),
         ],
         scores,
     )
-    title = t("When should a computer agent stop clicking?", "用户开口时，电脑代理该不该停手？")
+    title = t("Does the agent switch to Red when interrupted?", "用户插话时，AI 能及时改点红键吗？")
     yield {
         "lead": f"<small>LiveStage　/　{source.upper()}　/　ACTION INTERRUPTION</small><h1>{title}</h1><p>"
         + t(
-            f"Skydive stopped and acknowledged {scores[0][4]} of {scores[0][2]} cut-ins. Freefall did so on {scores[1][4]}. When the caller simply acknowledged the agent, Skydive kept clicking on {scores[2][4]} of {scores[2][2]} trials and Freefall on {scores[3][4]}.",
-            f"遇到 {scores[0][2]} 次需要停手的插话，Skydive 有 {scores[0][4]} 次明确响应并停止，Freefall 有 {scores[1][4]} 次。遇到 {scores[2][2]} 次只需继续操作的简短回应，Skydive 有 {scores[2][4]} 次继续点击，Freefall 有 {scores[3][4]} 次。",
+            f"When interrupted, the agent should switch from Blue to Red and stay off Blue. Skydive succeeded on {scores[0][4]} of {scores[0][2]} trials and Freefall on {scores[1][4]}. For brief acknowledgments, Skydive kept clicking on {scores[2][4]} of {scores[2][2]} trials and Freefall on {scores[3][4]}.",
+            f"听到插话，AI 应该从蓝键改点红键，之后不再点蓝键。{scores[0][2]} 次插话中，Skydive 做到 {scores[0][4]} 次，Freefall 做到 {scores[1][4]} 次。用户只是附和时，AI 应该继续点蓝键。{scores[2][2]} 次附和中，Skydive 通过 {scores[2][4]} 次，Freefall 通过 {scores[3][4]} 次。",
         )
         + "</p>",
         "core-comparison": charts.charts(*figures) + matrix,
@@ -304,8 +304,8 @@ def sections(rows, t, digest):
         ),
         "findings": "<p>"
         + t(
-            f"LiveStage adapts {source}’s public speech clips to a browser task. Red marks an explicit response to a cut-in. The median measures time to that click on successful cut-ins. The separate playback study measures audio silence.",
-            f"本研究将 {source} 的公开语音素材用于浏览器任务。红键代表对插话的明确响应，延迟中位数只统计成功响应的事件，衡量的是点击时间。语音停声延迟另行测量。",
+            f"LiveStage adapts {source}’s public speech clips to a browser task. Red marks an explicit response to a cut-in. The median runs from the start of the cut-in to the Red click on successful trials. The separate playback study measures audio silence.",
+            f"本研究将 {source} 的公开语音素材用于浏览器任务。从用户开口到点下红键的用时，只统计通过的插话测试。AI 多久停止说话，另有语音测试。",
         )
         + "</p>",
     }
@@ -334,10 +334,10 @@ def sections(rows, t, digest):
         ),
         notes="<p>"
         + t(
-            "The two interruption sets share 200 audio clips but use different playback times. The 98 acknowledgements also reuse recordings. The 498 scheduled events are correlated."
+            "The 200 pairs of interrupt.wav files are byte-identical within each pair. Each clip plays at two offsets about three seconds apart. These 400 trials differ from the speech test, which plays 400 complete input.wav files. The 98 acknowledgements also reuse recordings. The 498 scheduled events are correlated."
             if fdb
             else "Each script uses three caller voices. Events from the same script share wording, so the rows are correlated.",
-            "两组插话使用相同的 200 段录音，播放时点不同。98 条简短回应也有重复录音。498 条事件之间存在相关性。"
+            "逐对核对后，两个版本同编号的插话片段（interrupt.wav）完全相同。200 段插话各播两次，两次相对首次点击的时间相差约 3 秒。语音停声测试则播放 400 条完整的 input.wav。98 条简短回应也有重复录音。498 条事件之间存在相关性。"
             if fdb
             else "每个脚本使用三种声音。同一脚本复用了相同的话术，结果之间存在相关性。",
         )
@@ -345,12 +345,12 @@ def sections(rows, t, digest):
     )
     yield dict(
         lead=f"<h1>{source} · " + t("Public clips", "公开录音") + "</h1>",
-        definition=f'<a href="{FDB_SOURCE}">Full-Duplex-Bench · v1.0 / v1.5</a>'
+        definition=f'<a href="{FDB_SOURCE}">Full-Duplex-Bench · v1.0 / v1.5</a><p>' + t("Hashes identify interrupt.wav or backchannel.wav, not the complete input.wav. Offsets start at the first blue click. The user_interruption (v1.5) and synthetic_user_interruption (v1.0) sets use identical cut-ins for matching IDs.", "表中校验值对应插话或附和的短片段。偏移是从首次点击蓝键到播放片段的间隔。两组插话中，user_interruption 对应 v1.5，synthetic_user_interruption 对应 v1.0，同编号的插话片段完全相同。") + '</p>'
         if fdb
         else f'<a href="https://huggingface.co/datasets/cekura/turn-taking-bench/tree/{PIN}">Cekura · f629c591 · CC BY 4.0</a>',
         inventory=table(
             [t("Event", "事件"), t("Offset (s)", "偏移（秒）"), "WAV · SHA-256"],
-            [[f'<a href="{case_link(r)}">{r["id"]}</a>', r["offset"], r["sha"]] for r in rows],
+            [[f'<a href="{case_link(r)}">{r["id"]}</a>', round(r["offset"], 3), r["sha"]] for r in rows],
         ),
     )
     yield dict(
@@ -404,7 +404,7 @@ def sections(rows, t, digest):
         + "</h1><p>"
         + t(
             "The unit is one scheduled caller event. The separate voice study measures audible playback.",
-            "每条记录对应一次预定的来电语音事件。语音专项报告单独衡量音频播放。",
+            "每条记录对应一次预定的插话或附和。语音专项报告单独衡量音频播放。",
         )
         + "</p>"
     )
