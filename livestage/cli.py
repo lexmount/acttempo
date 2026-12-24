@@ -12,6 +12,7 @@ from .catalog import EDITIONS
 # Only load a product adapter when its command is requested.
 COMMANDS = {
     "osworld-plan": ("osworld", "Verify the pinned OSWorld v2.1 task inventory"),
+    "osworld-compare": ("osworld_compare", "Compare synchronized private OSWorld recordings"),
     "osworld-export": ("osworld_results", "Export a complete paired OSWorld v2.1 cohort"),
     "games": ("game_live", "Run Game Bench in Chrome with Skydive"),
     "browser": ("browser_live", "Run a MiniWoB++ browser trial"),

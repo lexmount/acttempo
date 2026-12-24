@@ -1,0 +1,59 @@
+{
+  "release": "osworld-v2.1",
+  "samples": [
+    {
+      "task": "044",
+      "task_sha256": "3ff702eb197aff0e4987537c7a98c40f50100f8c416371c9f0d424c6a3a860ad",
+      "product": "skydive",
+      "model": "1002638",
+      "recording_sha256": [
+        "681458e58e55d524c51e1f157b067b00e6f57ac112988beeffd8f27db5af5024"
+      ]
+    },
+    {
+      "task": "044",
+      "task_sha256": "3ff702eb197aff0e4987537c7a98c40f50100f8c416371c9f0d424c6a3a860ad",
+      "product": "freefall",
+      "model": "gpt-6-luna",
+      "recording_sha256": [
+        "55f62a0b442bf1e580185d1a2c60ef781c85ec2ddfbe6b5c8b08a4858b4c6e3f"
+      ]
+    },
+    {
+      "task": "020",
+      "task_sha256": "e1618763140179f524feede02e70a19a18aee2c7f9082f810fcbb40859fc46e3",
+      "product": "skydive",
+      "model": "1002638",
+      "recording_sha256": [
+        "20f0e6999d9b077cc9ff94cb411953bd4115e39d58b6cc2d398fc1671d291736"
+      ]
+    },
+    {
+      "task": "020",
+      "task_sha256": "e1618763140179f524feede02e70a19a18aee2c7f9082f810fcbb40859fc46e3",
+      "product": "freefall",
+      "model": "gpt-6-luna",
+      "recording_sha256": [
+        "6e1a1aef5ea97038b2ecb6ceb842183afe3de06cdfed5936502dec8d13ab05d9"
+      ]
+    },
+    {
+      "task": "051",
+      "task_sha256": "f4f74166a854ebf730e4a9f9124e641b3689a091b5ffc76966f801c5a8de61c5",
+      "product": "skydive",
+      "model": "1002638",
+      "recording_sha256": [
+        "441fc68ef8b8ef245957b70f29e3230679065022487948cd0a908baf71d11053"
+      ]
+    },
+    {
+      "task": "051",
+      "task_sha256": "f4f74166a854ebf730e4a9f9124e641b3689a091b5ffc76966f801c5a8de61c5",
+      "product": "freefall",
+      "model": "gpt-6-luna",
+      "recording_sha256": [
+        "e802dcaa78254afdb514482cce521dfe0ffbf06e627289a08e3d2981cc0c284c"
+      ]
+    }
+  ]
+}

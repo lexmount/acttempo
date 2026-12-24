@@ -1,5 +1,11 @@
 # LiveStage releases
 
+## 0.5.0 (minor)
+
+Stream selected OSWorld 2.1 desktops while agents work. Record the guest display
+and use `livestage osworld-compare` to view matched runs side by side, with
+optional scores from the original screenshot trials.
+
 ## 0.4.0 (minor)
 
 Run OSWorld v2.1 with Skydive and Freefall on separate Ubuntu desktops.

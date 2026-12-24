@@ -13,14 +13,14 @@ from pathlib import Path
 from livestage.osworld import pending
 
 
-def schedule(jobs, invoke, pipeline=None):
+def schedule(jobs, invoke, pipeline=None, *, attempts=2):
     # Both clients share web fixtures. Never reset one while its peer is using it.
     locks = {uid: threading.Lock() for ids in jobs.values() for uid in ids}
     gitlab = threading.Lock()
 
     def worker(product, ids):
         todo = list(ids)
-        for _ in range(2):
+        for _ in range(attempts):
             if not todo:
                 break
             if pipeline and product == "skydive":
@@ -42,6 +42,7 @@ def schedule(jobs, invoke, pipeline=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--live", type=Path)
     parser.add_argument("checkout", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("host")
@@ -50,7 +51,7 @@ def main():
     os.umask(0o077)
     out = args.output.resolve()
     plan = json.loads((out / "plan.json").read_bytes())
-    root = out / "runs"
+    root = out / ("live-runs" if args.live else "runs")
     grant = os.getenv("OSWORLD_CONFIRM_GUEST") == "1"
     jobs = {
         p: pending(plan, root, p, args.ids, confirm_guest=grant) for p in ("skydive", "freefall")
@@ -83,6 +84,8 @@ def main():
             "--launcher",
             out / "build/launcher",
         ]
+        if args.live:
+            cmd.extend(["--live", args.live.resolve(strict=True)])
         if product == "freefall" and grant:
             cmd.append("--confirm-guest")
         with tempfile.NamedTemporaryFile(
@@ -94,7 +97,12 @@ def main():
             print(product, uid, "interrupted", flush=True)
         return pending(plan, root, product, ids, confirm_guest=grant)
 
-    missing = schedule(jobs, lambda product, uid: not invoke_many(product, [uid]), invoke_many)
+    missing = schedule(
+        jobs,
+        lambda product, uid: not invoke_many(product, [uid]),
+        invoke_many,
+        attempts=1 if args.live else 2,
+    )
     if any(missing.values()):
         raise SystemExit(f"Unscored trials: {missing}")
 

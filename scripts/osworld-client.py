@@ -16,6 +16,7 @@ from collections import Counter
 from pathlib import Path
 
 from livestage.osworld import REVISION, check_checkout, numeric_score, pending
+from livestage.osworld_live import DesktopFeed, freefall_display
 from livestage.worker import device_lock
 
 here = Path(__file__).resolve().parent
@@ -88,7 +89,7 @@ def guest_pixels(cmd):
     return " ".join([match[1], *pixels])
 
 
-def panel():
+def panel(live=False):
     template = (here / "desktop/remote.html").read_text()
     events = (
         template[template.index("<script>") :]
@@ -97,6 +98,12 @@ def panel():
         .replace('"up "', '"scrollup "')
         .replace('"down "', '"scrolldown "')
     )
+    if live:
+        # Let the stream own the image even if a command reply arrives late.
+        paint = 'img.src="data:image/jpeg;base64,"+data;await img.decode();'
+        if events.count(paint) != 1:
+            raise ValueError("Unexpected screenshot handler")
+        events = events.replace(paint, "")
     keys = "enter tab esc backspace delete ctrl+a ctrl+c ctrl+v ctrl+s ctrl+z ctrl+l ctrl+o ctrl+f ctrl+t ctrl+w alt+tab up down left right super".split()
     return (
         """<!doctype html><meta charset="utf-8"><title>LiveStage · Ubuntu</title>
@@ -257,7 +264,7 @@ async def run(a, uid, gate, prepare, released):
         "ServerAliveInterval=15",
         "--",
         a.host,
-        f"cd acttempo/osworld-v21 && OSWORLD_STANDBY={int(standby)} OSWORLD_LOCAL_JUDGE=1 bash osworld-host.sh "
+        f"cd acttempo/osworld-v21 && OSWORLD_STANDBY={int(standby)} OSWORLD_LOCAL_JUDGE=1 OSWORLD_LIVE={int(bool(a.live))} bash osworld-host.sh "
         + uid,
         env={"PATH": os.defpath, "HOME": str(Path.home())},
         stdin=asyncio.subprocess.PIPE,
@@ -266,12 +273,16 @@ async def run(a, uid, gate, prepare, released):
         limit=64 * 1024**2,
     )
 
+    feed = DesktopFeed()
+    receiver = asyncio.create_task(feed.pump(proc.stdout))
+    recordings = []
+    observations = []
+
     async def read(timeout):
         while True:
-            data = await asyncio.wait_for(proc.stdout.readline(), timeout)
-            if not data:
+            response = await asyncio.wait_for(feed.replies.get(), timeout)
+            if response is None:
                 raise RuntimeError(f"Guest ended, see {work}/env.log")
-            response = json.loads(data)
             if "model_request" not in response:
                 return response
             request = response["model_request"]
@@ -354,13 +365,13 @@ async def run(a, uid, gate, prepare, released):
                             ]
                         )
                         print(uid, len(steps), cmd.split()[0], flush=True)
-                        return result["frame"]
+                        return True if a.live else result["frame"]
                     except Exception as ex:
                         failure.append(ex)
                         raise
 
                 await page.expose_binding("remote", act)
-                await page.set_content(panel())
+                await page.set_content(panel(bool(a.live)))
                 await page.evaluate(
                     """async r=>{document.querySelector('#goal').textContent=r.instruction;img.src='data:image/jpeg;base64,'+r.frame;await img.decode()}""",
                     first,
@@ -382,84 +393,95 @@ async def run(a, uid, gate, prepare, released):
                     if launch("check") != "ready":
                         raise RuntimeError("Composer unavailable")
                     await page.bring_to_front()
-                start = time.monotonic()
-                deadline = start + 605
+                capture = (
+                    feed.capture(page, work / f"desktop-{len(phases)}.mp4", a.live, recordings)
+                    if a.live
+                    else contextlib.nullcontext()
+                )
                 try:
-                    if sky:
-                        if launch("remote") != "submitted":
-                            raise RuntimeError("Not submitted")
-                        try:
-                            end = SessionEnd()
-                            stopped = False
-                            observed = None
-                            for tick in range(605):
-                                if failure:
-                                    raise failure[0]
-                                if await page.evaluate("window.done"):
-                                    break
-                                if len(steps) - offset >= 200 or time.monotonic() > deadline:
-                                    break
-                                if tick % 5 == 0:
-                                    try:
-                                        state = await asyncio.to_thread(launch, "state")
-                                    except subprocess.SubprocessError:
-                                        state = "unknown"
-                                    if state != observed:
-                                        print(uid, "composer", state, flush=True)
-                                        observed = state
-                                    now = time.monotonic()
-                                    last = (
-                                        start + steps[-1][0] - total
-                                        if len(steps) > offset
-                                        else None
-                                    )
-                                    if end.observe(state, now, last):
-                                        stopped = True
+                    async with capture:
+                        start = time.monotonic()
+                        deadline = start + 605
+                        if sky:
+                            if launch("remote") != "submitted":
+                                raise RuntimeError("Not submitted")
+                            try:
+                                end = SessionEnd()
+                                stopped = False
+                                observed = None
+                                for tick in range(605):
+                                    if failure:
+                                        raise failure[0]
+                                    if await page.evaluate("window.done"):
                                         break
-                                await asyncio.sleep(1)
-                            if await page.evaluate("window.done"):
-                                status = "finish"
-                            elif stopped:
-                                status = "stopped"
-                            elif len(steps) - offset >= 200:
-                                status = "step_limit"
-                            else:
-                                status = "timeout"
-                        except asyncio.CancelledError:
-                            raise
-                        except Exception as e:
-                            from playwright.async_api import TimeoutError as PWTimeout
-
-                            if not isinstance(e, PWTimeout):
+                                    if len(steps) - offset >= 200 or time.monotonic() > deadline:
+                                        break
+                                    if tick % 5 == 0:
+                                        try:
+                                            state = await asyncio.to_thread(launch, "state")
+                                        except subprocess.SubprocessError:
+                                            state = "unknown"
+                                        if state != observed:
+                                            print(uid, "composer", state, flush=True)
+                                            observed = state
+                                        now = time.monotonic()
+                                        last = (
+                                            start + steps[-1][0] - total
+                                            if len(steps) > offset
+                                            else None
+                                        )
+                                        if end.observe(state, now, last):
+                                            stopped = True
+                                            break
+                                    await asyncio.sleep(1)
+                                if await page.evaluate("window.done"):
+                                    status = "finish"
+                                elif stopped:
+                                    status = "stopped"
+                                elif len(steps) - offset >= 200:
+                                    status = "step_limit"
+                                else:
+                                    status = "timeout"
+                            except asyncio.CancelledError:
                                 raise
-                            status = "timeout"
-                    else:
+                            except Exception as e:
+                                from playwright.async_api import TimeoutError as PWTimeout
 
-                        async def confirm(command, verdict):
-                            accepted = await confirm_guest(page, verdict.action)
-                            approvals.append([len(steps), command.verb, accepted])
-                            return accepted
+                                if not isinstance(e, PWTimeout):
+                                    raise
+                                status = "timeout"
+                        else:
 
-                        status = await run_freefall(
-                            remote.free,
-                            page,
-                            "The remote desktop is Ubuntu. Use only its visible GUI through this page. "
-                            + first["instruction"]
-                            + (
-                                " Use the text field and Ask user for clarification."
-                                if first.get("interactive")
-                                else ""
-                            ),
-                            confirm=confirm if a.confirm_guest else None,
+                            async def confirm(command, verdict):
+                                accepted = await confirm_guest(page, verdict.action)
+                                approvals.append([len(steps), command.verb, accepted])
+                                return accepted
+
+                            observer = (
+                                freefall_display(observations) if a.live else contextlib.nullcontext()
+                            )
+                            async with observer as observe:
+                                status = await run_freefall(
+                                    remote.free,
+                                    page,
+                                    "The remote desktop is Ubuntu. Use only its visible GUI through this page. "
+                                    + first["instruction"]
+                                    + (
+                                        " Use the text field and Ask user for clarification."
+                                        if first.get("interactive")
+                                        else ""
+                                    ),
+                                    confirm=confirm if a.confirm_guest else None,
+                                    observe=observe,
+                                )
+                        elapsed = time.monotonic() - start
+                        await asyncio.wait_for(
+                            page.evaluate("()=>{window.done=true;return window.queue}"), 45
                         )
-                    elapsed = time.monotonic() - start
-                    await asyncio.wait_for(
-                        page.evaluate("()=>{window.done=true;return window.queue}"), 45
-                    )
-                    if failure:
-                        raise failure[0]
-                    if page.url != "about:blank" or page.context.pages != [page]:
-                        raise RuntimeError("Left page")
+                        if failure:
+                            raise failure[0]
+                        if page.url != "about:blank" or page.context.pages != [page]:
+                            raise RuntimeError("Left page")
                 finally:
                     if sky:
                         stop_phase(work, launch)
@@ -499,6 +521,10 @@ async def run(a, uid, gate, prepare, released):
             release=plan["release"],
             trace=work.name,
         )
+        if a.live:
+            result["recordings"] = recordings
+            if not sky:
+                result["observations"] = observations
         if not sky:
             result["max_tokens"] = 16384
             if a.confirm_guest:
@@ -515,7 +541,11 @@ async def run(a, uid, gate, prepare, released):
             os.link(work / "result.json", work / "promote")
             os.replace(work / "promote", index)
     finally:
-        await close_guest(proc, graded=(work / "result.json").is_file())
+        try:
+            await close_guest(proc, graded=(work / "result.json").is_file())
+        finally:
+            receiver.cancel()
+            await asyncio.gather(receiver, return_exceptions=True)
 
 
 async def close_guest(proc, *, graded):
@@ -539,6 +569,9 @@ if __name__ == "__main__":
             del os.environ[name]
     os.environ["PATH"] = os.defpath
     parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--live", type=Path, help="Absolute path to FFmpeg for continuous desktop capture"
+    )
     parser.add_argument("host")
     parser.add_argument("plan", type=Path)
     parser.add_argument("output", type=Path)

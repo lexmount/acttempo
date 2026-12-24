@@ -7,6 +7,7 @@ import importlib
 import io
 import json
 import os
+import queue
 import re
 import select
 import selectors
@@ -412,6 +413,25 @@ shutil.rmtree("/tmp/LIBERO.git")
 
         # Verify input readiness without clicking or changing the task desktop.
         execute("import pyautogui as g; assert tuple(g.size()) == (1920, 1080)")
+        if os.getenv("OSWORLD_LIVE") == "1":
+            if not env.controller.recording_enabled or getattr(task, "disable_recording", False):
+                raise ValueError("Task prohibits recording")
+            stop = threading.Event()
+            frame_requests = queue.Queue()
+            video = threading.Thread(
+                target=stream_desktop, args=(env.controller, stop, frame_requests), daemon=True
+            )
+            video.start()
+            stack.callback(video.join, 3)
+            stack.callback(stop.set)
+
+            def snap():
+                # Acknowledge a command with the next live frame. A second HTTP
+                # screenshot can block the display server during video capture.
+                response = queue.Queue()
+                frame_requests.put(response)
+                return response.get(timeout=8)
+
         interact(task, env, snap, execute)
 
 
@@ -556,8 +576,25 @@ def action(cmd):
     return f"g.{fn}({x},{y})"
 
 
+write_lock = threading.Lock()
+
+
 def reply(data):
-    print(json.dumps(data), file=sys.__stdout__, flush=True)
+    with write_lock:
+        print(json.dumps(data), file=sys.__stdout__, flush=True)
+
+
+def stream_desktop(controller, stop, frame_requests):
+    with controller.open_stream(fps=10, image_format="jpeg", quality=85, queue_size=1) as stream:
+        while not stop.is_set():
+            event = stream.recv_event(timeout=1)
+            if event and event["type"] == "frame":
+                frame = base64.b64encode(event["data"]).decode()
+                reply({"live": frame})
+                with contextlib.suppress(queue.Empty):
+                    frame_requests.get_nowait().put(frame)
+            elif event and event["type"] == "stream_error":
+                raise RuntimeError("Desktop stream lost")
 
 
 @contextlib.contextmanager

@@ -14,6 +14,13 @@ shift 4
 [[ "$host" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.@-]*$ ]] || exit 2
 mkdir -p "$out"
 full=0
+ffmpeg=
+runs=runs
+if [[ ${OSWORLD_LIVE:-0} == 1 ]]; then
+  [[ $# -gt 0 ]] || { echo "Specify task IDs for a live capture" >&2; exit 2; }
+  [[ " $* " != *" 050 "* ]] || { echo "Task 050 disables recording" >&2; exit 2; }
+  runs=live-runs
+fi
 if [[ $# == 0 ]]; then
   full=1
   set -- $(seq -f '%03g' 1 108)
@@ -27,6 +34,10 @@ fi
 }
 mv "$out/plan.tmp" "$out/plan.json"
 finish() {
+  if [[ "$runs" == live-runs ]]; then
+    "$worker" -I -m livestage.osworld_compare "$out" "$@"
+    return
+  fi
   "$worker" -I "$base/scripts/osworld-progress.py" "$out"
   if [[ $full == 1 ]];then
     "$worker" -I "$base/scripts/osworld-progress.py" "$out" --require-complete --review >"$out/review.tmp"
@@ -35,21 +46,25 @@ finish() {
     mv "$out/osworld-v21.tmp" "$out/osworld-v21.json"
   fi
 }
-if "$worker" -I - "$out" "$@" <<'PY'
+if "$worker" -I - "$out" "$runs" "$@" <<'PY'
 import json,os,sys
 from pathlib import Path
 from livestage.osworld import pending
 root=Path(sys.argv[1])
 plan=json.loads((root/"plan.json").read_bytes())
-remaining=[pending(plan,root/"runs",p,sys.argv[2:],confirm_guest=os.getenv("OSWORLD_CONFIRM_GUEST")=="1") for p in ("skydive","freefall")]
+remaining=[pending(plan,root/sys.argv[2],p,sys.argv[3:],confirm_guest=os.getenv("OSWORLD_CONFIRM_GUEST")=="1") for p in ("skydive","freefall")]
 print("Remaining trials",sum(map(len,remaining)))
 sys.exit(3 if any(remaining) else 0)
 PY
 then
-  finish
+  finish "$@"
   exit 0
 else
   [[ $? == 3 ]] || exit 1
+fi
+if [[ "$runs" == live-runs ]]; then
+  ffmpeg=$(command -v "${OSWORLD_FFMPEG:-ffmpeg}") || { echo "Install FFmpeg" >&2; exit 2; }
+  "$ffmpeg" -hide_banner -encoders 2>/dev/null | grep ' libx264 ' >/dev/null
 fi
 : "${OPENAI_API_KEY:?Set OPENAI_API_KEY for the evaluator and Freefall}"
 "$worker" -I "$base/scripts/osworld-fetch.py" "$checkout" "$out"
@@ -75,5 +90,5 @@ fi
 rsync -rt --checksum --exclude='*.part' "$out/assets/" "$host:$remote/assets/"
 rsync -rt --checksum "$out"/tasks/task_*.py "$host:$remote/v21/evaluation_examples/task_class/"
 rsync -rt --checksum "$base/scripts/osworld-guest.py" "$base/scripts/osworld-host.sh" "$host:$remote/"
-"$worker" -I "$base/scripts/osworld-batch.py" "$checkout" "$out" "$host" "$@"
-finish
+"$worker" -I "$base/scripts/osworld-batch.py" ${ffmpeg:+--live "$ffmpeg"} "$checkout" "$out" "$host" "$@"
+finish "$@"
