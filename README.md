@@ -45,7 +45,7 @@ Before comparing products, keep in mind:
 - The Game Bench result comes from that benchmark's official run on its Chinese page.
 - Lexmount maintains LiveStage and also develops Glide, which had practised the MiniWoB++ tasks with other seeds.
 
-For the story behind the numbers, read [Freefall vs. Skydive](https://yours.lexmount.com/artifact-site/s/XEw5CvmHiuOE).
+For the story behind the numbers, read [Freefall vs. Skydive](https://yours.page/s/XEw5CvmHiuOE).
 
 ## For agents
 
