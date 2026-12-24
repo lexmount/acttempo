@@ -8,7 +8,7 @@ import unittest
 from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from livestage.osworld_live import guest_keyboard, osworld_planner, relay_input
 
@@ -140,7 +140,9 @@ class KeyboardTests(unittest.IsolatedAsyncioTestCase):
     @unittest.skipUnless(importlib.util.find_spec("freefall"), "requires the Mac worker")
     async def test_executor_to_guest_through_real_browser(self):
         from freefall.brain import Brain
-        from freefall.commands import Command
+        from freefall.clock import ActionTiming
+        from freefall.commands import Command, parse_line
+        from freefall.decide.local import LocalDecider
         from playwright.async_api import async_playwright
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -160,6 +162,17 @@ class KeyboardTests(unittest.IsolatedAsyncioTestCase):
             async def execute(verb, **args):
                 return await brain.executor.execute(Command(verb, args, ""), brain.ring.newest())
 
+            brain.gate.decider = LocalDecider()
+            brain.task = request
+            for index, key in enumerate(("f2", "ctrl+right", "volumeup", "left")):
+                raw = "press " + key
+                await brain._dispatch(
+                    parse_line(raw), ActionTiming(1, index, raw), brain.ring.newest()
+                )
+            self.assertEqual(sent, ["f2", "ctrl+right", "left"])
+            self.assertTrue(any("Unsupported Ubuntu" in entry for entry in brain.feedback))
+            self.assertFalse(brain.killswitch.stopped)
+            sent.clear()
             down = await execute("hold", key="shift")
             self.assertFalse(down.error)
             self.assertEqual(brain.executor.held.keys, ["shift"])
@@ -186,6 +199,8 @@ class KeyboardTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(sent[-1].startswith("wheel "))
             self.assertEqual(int(sent[-2].split()[-1]), -1)
             self.assertGreater(int(sent[-1].split()[-1]), 1)
+            brain._stop_on_refused(parse_line("press f2"), "press denied")
+            self.assertTrue(brain.killswitch.stopped)
             await page.evaluate("window.done=true")
             return SimpleNamespace(status="done")
 
@@ -199,6 +214,9 @@ class KeyboardTests(unittest.IsolatedAsyncioTestCase):
                     patch.object(Brain, "run", actions),
                     patch.dict(os.environ, OPENAI_API_KEY="test"),
                 ):
-                    self.assertEqual(await free(page, "test", relay=relay), "finish")
+                    self.assertEqual(
+                        await free(page, "test", relay=relay, confirm=AsyncMock(return_value=True)),
+                        "finish",
+                    )
             finally:
                 await browser.close()

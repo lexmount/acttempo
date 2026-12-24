@@ -57,9 +57,10 @@ the original. These runs changed several settings together and do not replace
 any of the 108 published trials.
 
 From 0.5.1, Freefall sends approved shortcuts and text through the same queue
-as clicks. Short, printable ASCII input goes through keyboard events so typing
-in a video editor cannot paste a clip. Longer or multilingual text uses the
-guest clipboard. The guest accepts only supported keys. It holds modifiers
+as clicks. Short, printable ASCII input goes through keyboard events to avoid
+pasting clips in video editors. Text containing `<`, longer input and
+multilingual text use the guest clipboard. An unmapped key gives the planner
+feedback to try another control. A safety refusal still stops the agent. The guest accepts only supported keys. It holds modifiers
 during clicks and drags, then releases them. Scroll distance scales with the
 desktop image and rounds to whole wheel ticks, up to 20 ticks per axis. The panel text box still
 handles questions for the simulated user. Each private Freefall trace includes

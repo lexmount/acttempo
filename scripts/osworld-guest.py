@@ -438,16 +438,19 @@ shutil.rmtree("/tmp/LIBERO.git")
 
 # Advertise the same shortcuts we accept. The host never sends raw key names
 # to the VM's Python interpreter.
-GUEST_KEYS = frozenset(
-    "enter tab esc backspace delete up down left right home end space f5 "
-    "alt+tab shift+tab alt+f4 super pageup pagedown ctrl+alt+o ctrl+enter "
-    "ctrl+home ctrl+end shift+left shift+right shift+up shift+down "
-    "shift+home shift+end".split()
-) | {
-    f"{modifier}+{letter}"
-    for modifier in ("ctrl", "alt", "ctrl+shift")
-    for letter in string.ascii_lowercase
-}
+NAMED_KEYS = set(
+    "enter tab esc backspace delete up down left right home end space pageup pagedown".split()
+) | {f"f{i}" for i in range(1, 13)}
+GUEST_KEYS = (
+    NAMED_KEYS
+    | {"super", "ctrl+alt+o"}
+    | {
+        f"{modifier}+{key}"
+        for modifier in ("ctrl", "alt", "shift", "ctrl+shift", "alt+shift")
+        for key in NAMED_KEYS | set(string.ascii_lowercase + string.digits + "-=.,/;[]")
+        if (modifier, key) != ("alt", "f2")
+    }
+)
 
 
 def interact(task, env, snap, execute):
@@ -553,8 +556,13 @@ def action(cmd):
     if cmd.startswith("text "):
         return paste(f"{cmd[5:]!r}.encode()")
     if re.fullmatch(r"write [ -~]{1,256}", cmd):
+        # The pinned PyAutoGUI X11 keymap turns < into >.
+        if "<" in cmd[6:]:
+            return paste(f"{cmd[6:]!r}.encode()")
         return f"g.write({cmd[6:]!r}, interval=0.005)"
     if re.fullmatch(r"key [ -~]", cmd):
+        if cmd[-1] == "<":
+            return paste("b'<'")
         return f"g.press({cmd[-1]!r})"
     if cmd in GUEST_KEYS:
         return f"g.hotkey(*{cmd.split('+')!r})"

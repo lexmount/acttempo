@@ -54,6 +54,16 @@ digest = execute("import hashlib,subprocess;print(hashlib.sha256(subprocess.chec
 if digest != hashlib.sha256(text.encode()).hexdigest():
     sys.exit("Guest clipboard corruption")
 print("Long clipboard transfer verified")
+# Check what an actual X11 entry received, not the runner's command string.
+for commands in (["write a<b>c"], ["key a", "key <", "key b", "key >", "key c"]):
+    lines = ["import subprocess, time, pyautogui as g",
+             "p = subprocess.Popen(['zenity','--entry'], stdout=subprocess.PIPE)",
+             "time.sleep(2)"]
+    lines.extend(guest["action"](cmd) for cmd in commands)
+    lines.extend(["g.press('enter')", "print(p.communicate(timeout=5)[0].decode().strip())"])
+    if execute("\n".join(lines)) != "a<b>c":
+        sys.exit("Guest keyboard input mismatch")
+print("X11 text and individual keys verified")
 PYTHON
     if [[ -n "${2:-}" ]]; then
       python3 "$here/osworld-web-probe.py" "$cid" "$port" "$2" "${3:?pass absolute Caddyfile path}"

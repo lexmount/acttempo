@@ -224,7 +224,7 @@ _KEY_NAMES = {
 
 
 def guest_modifiers(held):
-    return {_KEY_NAMES.get(k, k) for k in held}
+    return {_KEY_NAMES.get(k, k) for k in held} & {"ctrl", "shift", "alt"}
 
 
 def guest_keyboard(events, allowed, held=()):
@@ -253,8 +253,8 @@ async def relay_input(page, result, allowed, held=()):
     if result.command.verb in ("hold", "release") and result.command.args["key"] != "mouse":
         # Freefall tracks the held keys. Apply them atomically at each guest
         # action so a cancelled session cannot leave a physical key down.
-        if not set(held) <= {"ctrl", "shift", "alt"}:
-            result.error = "Only keyboard modifiers can be held in Ubuntu."
+        if any(e.kind == "key_down" and not guest_modifiers([e.key]) for e in result.events):
+            result.error = UNMAPPED_KEY
             result.injected = False
         return not any(e.kind == "mouse_up" for e in result.events)
     if result.command.verb not in ("type", "press", "scroll"):
@@ -291,11 +291,29 @@ async def relay_input(page, result, allowed, held=()):
         return False
     command = guest_keyboard(result.events, allowed, held)
     if command is None:
-        result.error = "Unsupported Ubuntu shortcut. Use the visible desktop controls."
+        result.error = UNMAPPED_KEY
         result.injected = False
     else:
         await page.evaluate("cmd => { act(cmd); return window.queue }", command)
     return True
+
+
+UNMAPPED_KEY = "Unsupported Ubuntu shortcut. Use the visible desktop controls."
+
+
+def osworld_brain(base):
+    class UbuntuBrain(base):
+        def _stop_on_refused(self, cmd, why):
+            # Brain has already recorded failure and given the planner feedback.
+            # Only an adapter mapping miss is recoverable. Gate refusals still stop.
+            if (
+                cmd.verb in ("hold", "press", "type")
+                and why == f"{cmd.verb} failed: {UNMAPPED_KEY}"
+            ):
+                return
+            super()._stop_on_refused(cmd, why)
+
+    return UbuntuBrain
 
 
 def osworld_planner(provider):
