@@ -45,7 +45,7 @@ OSWorld 是平均得分，做到一部分也有分。其余都是通过率。“
 - Game Bench 的成绩来自该题库的官方测试，用的是中文页面。
 - LiveStage 由揽岳智能（Lexmount）维护，Glide 也是我们开发的。Glide 此前用其他随机种子练习过 MiniWoB++ 的题目。
 
-想看完整分析，请读[《OpenAI Skydive 对战 4 万星开源对手 Freefall》](https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_)。
+想看完整分析，请读[《4 万星 Freefall vs OpenAI Skydive》](https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_)。
 
 ## 面向 Agent 的入口
 
