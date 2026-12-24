@@ -1,7 +1,7 @@
 # OSWorld v2.1
 
 LiveStage runs 108 Ubuntu tasks twice, once with Skydive and once with Freefall.
-Each product sees a browser panel with a screenshot, controls and the task instruction.
+Each product sees the Ubuntu desktop, controls and the task instruction in a browser panel.
 Clicks and keystrokes go to a fresh KVM guest. The official evaluator grades the
 resulting desktop and can award partial credit. Report the mean score over matched
 tasks separately from the fraction of tasks completed in full.
@@ -64,6 +64,50 @@ root="$HOME/acttempo/osworld-v21"
 bash scripts/run-osworld.sh "$root/v21" "$root/v21-web" "$root/private" HOST 052
 bash scripts/run-osworld.sh "$root/v21" "$root/v21-web" "$root/private" HOST
 ```
+
+### Live display and private recordings
+
+The published 108-task run used a screenshot after each command. To run a
+small comparison with continuous screen updates, install FFmpeg with libx264
+on the Mac. Use the same setup and environment variables as above. Set
+`OSWORLD_FFMPEG` if the executable is outside PATH. Supply task IDs explicitly.
+
+```sh
+OSWORLD_LIVE=1 bash scripts/run-osworld.sh "$root/v21" "$root/v21-web" "$root/private" HOST 044 020 051
+open "$root/private/comparison.html"
+```
+
+The VM sends JPEG frames through OSWorld's WebSocket at a target of 10 fps.
+SSH carries the frames and command replies. Screen updates continue while the
+agent waits. The recorder encodes the displayed guest feed as H.264 using
+arrival times. It excludes the Mac desktop, microphone and browser controls.
+Task 050 disables recording. The runner rejects it in live mode.
+The [pilot manifest](osworld-live-samples.json) lists task and video hashes for
+the three pairs above. Keep the recordings on the authorized test machines.
+
+[Skydive](https://openai.com/index/meet-skydive/) sees the browser on the Mac.
+Freefall samples its isolated page continuously and after commands. Its native
+capturer checks for changes at a target of 4 fps and keeps a heartbeat frame
+on a static screen. The trial records the number of samples and retained frames.
+Neither count measures how often the model receives frames. The browser controls,
+network delay and time budget remain part of the measurement. OpenAI has not
+published enough settings to establish an exact match to its OSWorld run.
+
+Live results go under `private/live-runs`. Keep the entire folder private.
+Live mode makes one attempt per missing trial. A failed recording cannot supply
+a score. Resume with the same IDs to skip verified trials.
+Rebuild the local player without launching either agent:
+
+```sh
+livestage osworld-compare "$root/private" 044 020 051 --baseline ../livestage-site/results/osworld-v21.json
+```
+
+The optional baseline adds prior scores, action counts and times. The player aligns the
+two recordings at agent handoff for each phase. A shorter clip holds its last
+frame. If the grader ended one run at a phase boundary, only the agent that
+advanced has a video for the next phase. The scores apply to the entire task.
+
+### Screenshot runs
 
 The first run with a task ID fetches and verifies the complete release
 before running that pair. The full run reuses intact results. Each phase allows

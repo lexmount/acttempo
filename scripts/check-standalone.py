@@ -73,6 +73,7 @@ with tempfile.TemporaryDirectory() as tmp:
         )
     for cli in (
         "osworld",
+        "osworld_compare",
         "osworld_results",
         "interruption",
         "browser_live",

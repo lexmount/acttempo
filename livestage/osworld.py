@@ -128,6 +128,10 @@ def pending(plan, root, product, ids, *, confirm_guest=False):
             raise ValueError(f"Missing evidence for {product} {uid}")
         if json.loads((trace / "result.json").read_bytes()) != result:
             raise ValueError(f"Result differs from trial record for {product} {uid}")
+        if root.name == "live-runs" or "recordings" in result:
+            from .osworld_live import verify_recordings
+
+            verify_recordings(trace, result)
         if "guest_confirmations" in result:
             entries = json.loads((trace / "confirmations.json").read_bytes())
             if (

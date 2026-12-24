@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>LiveStage · OSWorld 2.1</title>
+<style>
+body{background:#f7fbf9;color:#123c32;margin:3vw;font:16px/1.45 system-ui}
+header,main,footer{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}
+h1{font-size:1.55rem;margin:.5em 0} header{justify-content:space-between}
+section{flex:1;min-width:300px}video{width:100%;aspect-ratio:16/9;background:#17211d;border-radius:8px}
+h2{margin:0;font-size:1.15rem}section+section h2{color:#9a4800}
+button,select{font:inherit;border-radius:6px;padding:7px 12px;color:inherit;background:white;border:1px solid #9cb9b0}
+button{background:#006752;color:white;min-width:80px}input{flex:1;accent-color:#006752}
+output,small{font-variant-numeric:tabular-nums}small{display:block;white-space:pre-line;margin:6px 0;color:#446356}
+footer{margin-top:16px}p{max-width:94ch;color:#45645c}
+</style>
+<header><h1>LiveStage · OSWorld 2.1</h1><select id="cases" aria-label="Task"></select></header>
+<p>Private Ubuntu screen recordings. Both clocks start at the agent handoff. The shorter run holds its final frame. These desktop tasks have no voice track.</p>
+<main>
+<section><h2>Skydive</h2><small></small><video muted playsinline preload="auto"></video></section>
+<section><h2>Freefall</h2><small></small><video muted playsinline preload="auto"></video></section>
+</main>
+<footer><button disabled>Play</button><input aria-label="Time" type="range" min="0" step=".01" value="0"><output></output>
+<select id="rate" aria-label="Speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></footer>
+<p role="alert"></p>
+<script>
+const {report,pairs}=__TRIALS__;
+const videos=[...document.querySelectorAll('video')], labels=document.querySelectorAll('small');
+const button=document.querySelector('button'),seek=document.querySelector('input'),clock=document.querySelector('output');
+const cases=document.querySelector('#cases'),speed=document.querySelector('#rate');
+let clips,master,playing=false;
+function pause(){playing=false;videos.forEach(v=>v.pause());button.textContent='Play'}
+function sync(t,force=false){
+  seek.value=t;
+  clock.textContent=t.toFixed(1)+' / '+Number(seek.max).toFixed(1)+' s';
+  videos.forEach((v,i)=>{
+    const c=clips[i]; if(!c||!Number.isFinite(v.duration))return;
+    const target=Math.min(v.duration,t+c.offset);
+    if(force||(!v.seeking&&Math.abs(v.currentTime-target)>.15))v.currentTime=target;
+    if(t>=c.seconds)v.pause();
+    else if(playing&&v.paused&&!v.ended)v.play().catch(fail);
+  });
+}
+function fail(e){if(e.name==='AbortError')return;pause();document.querySelector('[role=alert]').textContent='Recording unavailable. Check the original MP4 files.'}
+function load(){
+  pause();button.disabled=true;
+  document.querySelector('[role=alert]').textContent='';
+  const pair=pairs[+cases.value],row=report.rows.find(r=>r.id===pair.id);
+  clips=pair.clips;
+  videos.forEach((v,i)=>{
+    const r=row[i?'freefall':'skydive'], c=clips[i];
+    const summary=x=>(x.score*100).toFixed(1)+'% · '+x.actions+' actions · '+x.status+' · '+(x.elapsed_ms/1000).toFixed(1)+' s';
+    labels[i].textContent=c?'Live feed · '+summary(r)+(r.previous?'\nPrevious · '+summary(r.previous):''):'Phase not reached';
+    v.hidden=!c;
+    if(!c){v.removeAttribute('src');v.load();return}
+    v.onerror=fail;
+    v.onloadedmetadata=()=>{
+      if(videos.every((other,j)=>!clips[j]||other.readyState>=1)){
+        const lengths=videos.map((other,j)=>clips[j]?Math.min(clips[j].seconds,other.duration-clips[j].offset):0);
+        seek.max=Math.max(...lengths);master=videos[lengths.indexOf(+seek.max)];
+        sync(0,true);button.disabled=false;
+      }
+    };
+    v.src=c.src;
+  });
+}
+function tick(){
+  if(playing){
+    const t=Math.max(0,master.currentTime-clips[videos.indexOf(master)].offset);
+    sync(t);
+    if(master.ended||t>=+seek.max)pause();
+  }
+  requestAnimationFrame(tick);
+}
+pairs.forEach(({id,phase},i)=>cases.add(new Option('Task '+id+' · Phase '+phase,i)));
+cases.onchange=load;
+seek.oninput=()=>{if(!button.disabled)sync(+seek.value,true)};
+button.onclick=()=>{
+  if(playing)return pause();
+  playing=true;button.textContent='Pause';
+  videos.forEach(v=>v.playbackRate=+speed.value);
+  sync(+seek.value>=+seek.max-.05?0:+seek.value,true);
+};
+speed.onchange=()=>videos.forEach(v=>v.playbackRate=+speed.value);
+load();tick();
+</script>
+</html>
