@@ -810,3 +810,35 @@ class ClipboardTests(unittest.TestCase):
             self.assertEqual(clip.call_args.kwargs["input"], value.encode())
             gui.hotkey.assert_called_once_with("ctrl", "v")
             self.assertLess(max(sizes), 131072)
+
+
+class ExportProtocolTests(unittest.TestCase):
+    def test_guest_budget_stop_is_not_a_policy_refusal(self):
+        from livestage.osworld_results import public_trial
+
+        result = dict(product="freefall", actions=200, seconds=410, score=0,
+                      status="stopped", model="gpt-6-luna", keyboard="guest-v1")
+        steps = [[i, "click 10 20", "hash"] for i in range(1, 201)]
+        self.assertEqual(public_trial(result, steps)["status"], "step_limit")
+        self.assertEqual(public_trial(dict(result, actions=199), steps[:-1])["status"], "stopped")
+        self.assertEqual(public_trial(dict(result, status="policy_refusal"), steps)["status"], "policy_refusal")
+
+
+    def test_distinguish_original_video_pilot_from_repaired_input(self):
+        from livestage.osworld_results import public_trial
+
+        result = dict(
+            product="freefall", actions=0, seconds=10, score=0.0, status="done",
+            recordings=[{"file": "private.mp4"}], model="gpt-6-luna", max_tokens=16384,
+        )
+        self.assertNotIn("input_mode", public_trial(result, []))
+        result.update(keyboard="guest-v1", decider="openai:gpt-6-luna")
+        trial = public_trial(result, [])
+        self.assertEqual(trial["input_mode"], "live-guest-v1")
+        self.assertNotIn("private.mp4", str(trial))
+        self.assertNotIn("decision_errors", trial)
+        for counts, errors in [({"step_done": 3, "CancelledError": 2}, 0), ({"errors": 2}, 2)]:
+            sample = public_trial(dict(result, decisions=counts), [])
+            self.assertEqual(sample["decision_errors"], errors)
+        with self.assertRaises(ValueError):
+            public_trial(dict(result, decisions={"errors": -1}), [])

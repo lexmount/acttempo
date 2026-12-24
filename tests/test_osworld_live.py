@@ -178,3 +178,79 @@ class LiveTests(unittest.IsolatedAsyncioTestCase):
             clip.unlink()
             with self.assertRaisesRegex(ValueError, "Invalid recording"):
                 compare(root, ["044"])
+
+
+class DecisionTransportTests(unittest.IsolatedAsyncioTestCase):
+    @unittest.skipUnless(importlib.util.find_spec("httpx"), "requires worker HTTP client")
+    async def test_retry_only_transient_decision_failures(self):
+        import httpx
+        from livestage.osworld_live import osworld_decider
+
+        class Provider:
+            async def decide(self, *args, **kwargs):
+                return await request(*args, **kwargs)
+
+        telemetry = Mock()
+        client = osworld_decider(Provider, telemetry)()
+        request = AsyncMock(side_effect=[httpx.ReadError("private"), "ok"])
+        self.assertEqual(await client.decide(["step_done"]), "ok")
+        self.assertEqual(request.await_count, 2)
+        self.assertNotIn("private", str(telemetry.mock_calls))
+        for error in (asyncio.CancelledError(), ValueError(), httpx.HTTPStatusError(
+            "denied", request=Mock(), response=Mock(status_code=403)
+        )):
+            request = AsyncMock(side_effect=error)
+            with self.assertRaises(type(error)):
+                await client.decide(["risk"])
+            self.assertEqual(request.await_count, 1)
+
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "requires worker image decoder")
+    async def test_wait_for_visible_desktop_before_handoff(self):
+        import base64
+        from PIL import Image, ImageDraw
+
+        def frame(ready):
+            im = Image.new("RGB", (1920, 1080), "#222222")
+            draw = ImageDraw.Draw(im)
+            draw.rectangle((12, 12, 18, 18), fill="white")
+            if ready:
+                draw.rectangle((120, 150, 960, 800), fill="white")
+            buf = io.BytesIO()
+            im.save(buf, "JPEG")
+            return base64.b64encode(buf.getvalue()).decode()
+
+        feed = DesktopFeed()
+        blank, desktop = frame(False), frame(True)
+        pending = asyncio.create_task(feed.visible_start(blank))
+        await asyncio.sleep(0)
+        self.assertFalse(pending.done())
+        feed.latest = desktop
+        feed.updated.set()
+        self.assertEqual(await asyncio.wait_for(pending, 1), desktop)
+        self.assertEqual(await feed.visible_start(desktop), desktop)
+
+    @unittest.skipUnless(importlib.util.find_spec("httpx"), "requires worker HTTP client")
+    async def test_stalled_read_reconnects_without_extending_brain_deadline(self):
+        from livestage.osworld_live import osworld_decider
+
+        class Provider:
+            calls = 0
+
+            async def decide(self):
+                self.calls += 1
+                if self.calls == 1:
+                    await asyncio.Event().wait()
+                return "ok"
+
+        telemetry = Mock()
+        client = osworld_decider(Provider, telemetry, first_timeout=0.01)()
+        async with asyncio.timeout(0.5):
+            self.assertEqual(await client.decide(), "ok")
+        self.assertEqual(client.calls, 2)
+        self.assertEqual(telemetry.event.call_args.kwargs["reason"], "TimeoutError")
+        self.assertTrue(telemetry.event.call_args.kwargs["retry"])
+        client.calls = 0
+        with self.assertRaises(TimeoutError):
+            async with asyncio.timeout(0.001):
+                await client.decide()
+        self.assertEqual(client.calls, 1)

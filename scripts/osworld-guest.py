@@ -154,6 +154,25 @@ assert all(socket.gethostbyname(name)=="127.0.0.1" for name in {names!r})
 """
 
 
+def install_flatpak(execute, command, *args, **kwargs):
+    """Keep the same VM and downloaded runtimes across a dropped connection."""
+    deadline = time.monotonic() + 4200
+    for attempt in range(3):
+        remaining = int(deadline - time.monotonic())
+        if remaining <= 0:
+            raise TimeoutError("Flatpak setup exceeded 70 minutes")
+        kwargs.update(timeout=remaining, check=True)
+        try:
+            return execute(command, *args, **kwargs)
+        except Exception as exc:
+            # OSWorld wraps command failures in a plain Exception.
+            if attempt == 2 or not any(
+                reason in str(exc) for reason in ("Connection reset by peer", "Connection timed out")
+            ):
+                raise
+            time.sleep(2)
+
+
 def serve(cid, port, web_port, caddy, task_id, cache):
     bridge = json.loads(subprocess.check_output(["docker", "inspect", cid]))[0]["NetworkSettings"]
     guest = bridge["Networks"]["bridge"]
@@ -327,9 +346,11 @@ test -x "$HOME/.local/bin/Slicer"
 
             def install(command, *args, **kwargs):
                 text = " ".join(command)
+                if task_id == "061" and "flatpak install" in text:
+                    return install_flatpak(setup_execute, command, *args, **kwargs)
                 if any(
                     marker in text
-                    for marker in ("pip install opencv-python", "flatpak install", "SLICER_BIN=")
+                    for marker in ("pip install opencv-python", "SLICER_BIN=")
                 ):
                     kwargs.update(timeout=900, check=True)
                 return setup_execute(command, *args, **kwargs)

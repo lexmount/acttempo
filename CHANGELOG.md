@@ -1,5 +1,12 @@
 # LiveStage releases
 
+## 0.5.2 (patch)
+
+Live OSWorld trials wait for the Ubuntu desktop before handing control to the
+agent. Task 061 can resume a broken Flatpak download in the same VM.
+A stalled Freefall decision request can retry once within the original
+deadline. Task reports identify runs with live video and direct keyboard input.
+
 ## 0.5.1 (patch)
 
 Freefall can now type and use keyboard shortcuts in the OSWorld guest.

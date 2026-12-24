@@ -30,6 +30,14 @@ def check_trial(record, product):
     keys = {"score", "actions", "first_ms", "elapsed_ms", "status", "model"}
     if product == "freefall":
         keys.add("max_tokens")
+        if isinstance(record, dict) and "input_mode" in record:
+            if record["input_mode"] != "live-guest-v1":
+                raise ValueError("Unknown input mode")
+            keys.add("input_mode")
+            if "decision_errors" in record:
+                keys.add("decision_errors")
+                if type(record["decision_errors"]) is not int or record["decision_errors"] < 0:
+                    raise ValueError("Invalid decision error count")
         if isinstance(record, dict) and "guest_confirmations" in record:
             keys.add("guest_confirmations")
             count = record["guest_confirmations"]
@@ -65,7 +73,10 @@ def public_trial(result, steps):
         None,
     )
     status = result["status"]
-    if result["product"] == "skydive" and status == "timeout" and len(steps) == 200:
+    if len(steps) == 200 and (
+        (result["product"] == "skydive" and status == "timeout")
+        or (result["product"] == "freefall" and status == "stopped" and result.get("keyboard") == "guest-v1")
+    ):
         status = "step_limit"
     record = dict(
         score=numeric_score(result),
@@ -77,6 +88,15 @@ def public_trial(result, steps):
     )
     if result["product"] == "freefall":
         # Early trials used the original 4,096-token executor before explicit logging.
+        if (
+            result.get("keyboard") == "guest-v1"
+            and result.get("decider") == "openai:gpt-6-luna"
+            and result.get("recordings")
+        ):
+            record["input_mode"] = "live-guest-v1"
+            counts = result.get("decisions", {})
+            if any(name in counts for name in ("step_done", "needs_replan", "errors")):
+                record["decision_errors"] = counts.get("errors", 0)
         record["max_tokens"] = result.get("max_tokens", 4096)
         if "guest_confirmations" in result:
             record["guest_confirmations"] = result["guest_confirmations"]

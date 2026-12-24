@@ -220,3 +220,20 @@ class KeyboardTests(unittest.IsolatedAsyncioTestCase):
                     )
             finally:
                 await browser.close()
+
+
+class FixtureTests(unittest.TestCase):
+    def test_resume_interrupted_install_but_not_bad_packages(self):
+        from unittest.mock import Mock
+
+        install = GUEST["install_flatpak"]
+        command = ["flatpak", "install", "app"]
+        execute = Mock(side_effect=[Exception("Connection reset by peer"), None])
+        with patch("time.sleep"), patch("time.monotonic", side_effect=[0, 1, 3100]):
+            install(execute, command)
+        self.assertEqual(execute.call_count, 2)
+        execute.assert_called_with(command, check=True, timeout=1100)
+        invalid = Mock(side_effect=Exception("Invalid signature"))
+        with self.assertRaisesRegex(Exception, "Invalid signature"):
+            install(invalid, command)
+        invalid.assert_called_once()
