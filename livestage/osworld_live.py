@@ -28,6 +28,22 @@ class DesktopFeed:
         finally:
             await self.replies.put(None)
 
+    async def visible_start(self, frame):
+        """Do not hand over a flat boot screen with only a cursor."""
+        import io
+
+        from PIL import Image, ImageStat
+
+        async with asyncio.timeout(45):
+            while True:
+                with Image.open(io.BytesIO(base64.b64decode(frame, validate=True))) as image:
+                    image.thumbnail((160, 90))
+                    if max(ImageStat.Stat(image).stddev) >= 3:
+                        return frame
+                await self.updated.wait()
+                self.updated.clear()
+                frame = self.latest
+
     async def paint(self, page, encoder, times):
         while True:
             await asyncio.wait_for(self.updated.wait(), 5)
@@ -339,3 +355,36 @@ def osworld_planner(provider):
                     await asyncio.sleep(2**attempt)
 
     return Planner
+
+
+def osworld_decider(provider, telemetry, *, first_timeout=4.5):
+    """Retry transient read-only checks within Freefall's own decision deadline."""
+    class Decisions(provider):
+        async def decide(self, *args, **kwargs):
+            import httpx
+
+            for attempt in range(2):
+                start = time.monotonic()
+                try:
+                    # Brain owns the 8 s deadline. Reserve time for a new
+                    # connection if a read stalls, without extending that budget.
+                    async with asyncio.timeout(first_timeout if not attempt else None):
+                        return await super().decide(*args, **kwargs)
+                except (Exception, asyncio.CancelledError) as exc:
+                    status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+                    retry = not attempt and (
+                        isinstance(exc, (TimeoutError, httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError))
+                        or status in (502, 503, 504)
+                    )
+                    if telemetry is not None:
+                        telemetry.event(
+                            "decision_failure",
+                            reason=f"http_{status}" if status else type(exc).__name__,
+                            elapsed_ms=round((time.monotonic() - start) * 1000),
+                            retry=retry,
+                        )
+                    if not retry:
+                        raise
+                    await asyncio.sleep(0.25)
+
+    return Decisions

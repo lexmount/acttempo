@@ -12,11 +12,11 @@ sed -e 's/embedded remote Mac/embedded remote Ubuntu desktop/' \
     -e 's/last = history\[-1\] if history else ""/last = next((line for line in reversed(history) if " (denied: " in line), "")/' \
     -e 's/from freefall.decide.local import LocalDecider/from freefall.decide.openai_decisions import OpenAIDecisions/' \
     -e '/from freefall.providers.openai_responses import OpenAIResponses/a\
-    from livestage.osworld_live import osworld_brain, osworld_planner
+    from livestage.osworld_live import osworld_brain, osworld_planner, osworld_decider
 ' \
     -e 's/brain = Brain(/brain = osworld_brain(Brain)(/' \
     -e 's/provider=OpenAIResponses(/provider=osworld_planner(OpenAIResponses)(/' \
-    -e 's/d = LocalDecider()/d = OpenAIDecisions()/' \
+    -e 's/d = LocalDecider()/d = osworld_decider(OpenAIDecisions, telemetry)()/' \
     -e 's/async def free(page, request):/async def free(page, request, *, relay, confirm=None, observe=None, telemetry=None):/' \
     -e '/^    async def frame():$/a\
         if observe:\
@@ -40,4 +40,4 @@ grep -q 'max_tokens=16384' "$out/ubuntu_executor.py"
 grep -q 'SafetyGate(d, live=True, confirm=confirm)' "$out/ubuntu_executor.py"
 grep -q 'return await observe(page, ring, clock)' "$out/ubuntu_executor.py"
 grep -q 'await relay(result, self.held.keys)' "$out/ubuntu_executor.py"
-grep -q 'd = OpenAIDecisions()' "$out/ubuntu_executor.py"
+grep -q 'd = osworld_decider(OpenAIDecisions, telemetry)()' "$out/ubuntu_executor.py"

@@ -136,7 +136,13 @@ class DecisionCounts:
         self.counts = Counter()
 
     def event(self, type_, **fields):
-        if type_ == "decision_error":
+        if type_ == "decision_failure":
+            reason = fields["reason"]
+            self.counts[reason] += 1
+            if fields["retry"]:
+                self.counts["retries"] += 1
+            print("Decision request", reason, fields["elapsed_ms"], "ms", flush=True)
+        elif type_ == "decision_error":
             self.counts["errors"] += 1
         elif type_ == "decision":
             for answer in fields["answers"]:
@@ -323,7 +329,7 @@ async def run(a, uid, gate, prepare, released):
             await proc.stdin.drain()
         version = launch("version") if sky else remote.MODEL
         # Some fixtures allow a ten-minute install followed by a 90 s service warmup.
-        first = await read(3800 if uid == "047" else 1200)
+        first = await read({"047": 3800, "061": 4500}.get(uid, 1200))
         if sky:
             # Begin the next fresh guest now. Its first screenshot is taken
             # only after the previous agent releases the foreground.
@@ -337,6 +343,8 @@ async def run(a, uid, gate, prepare, released):
             offset = len(steps)
             if first["id"] != uid:
                 raise ValueError("Guest task does not match trial")
+            if a.live:
+                first["frame"] = await feed.visible_start(first["frame"])
             print(uid, "ready", flush=True)
             (work / ("initial.jpg" if not phases else f"phase-{len(phases) + 1}.jpg")).write_bytes(
                 base64.b64decode(first["frame"])

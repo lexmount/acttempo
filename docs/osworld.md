@@ -38,7 +38,7 @@ runner. Reserve loopback port 32768 for the web stack and ports 38921 and 38922 
 after seven days. Keep the gitlab directory private. Use a fresh fixture for
 a new evaluation.
 
-## Reading earlier Freefall results
+## Which Freefall results changed?
 
 The original 108-task run and the first three live recordings used a browser
 panel that forwarded clicks but dropped direct keyboard input aimed at the
@@ -47,14 +47,30 @@ trials with confirmation logs, 40 approved at least one keystroke or text
 entry. In 37 of those 40 the guest received neither. The remaining 33 trials
 lack confirmation logs. The original Freefall score includes this limitation.
 
-On the three selected live tasks, Freefall originally scored zero on each.
-With guest input and OpenAI Decisions, it earned 0.1 on 020 for reaching
-checkout. The plan selection was incorrect. On 044 the agent appended the
-export path to an existing filename and dismissed the save error. On 051
-it saved a project with overlapping layers. Both scored zero. The [recording
-hashes](osworld-live-samples.json) distinguish this diagnostic sample from
-the original. These runs changed several settings together and do not replace
-any of the 108 published trials.
+The revised table replaces 52 Freefall trials. It keeps all 108 Skydive
+scores and 56 Freefall scores. The public JSON marks each replacement with
+`input_mode: live-guest-v1`. Each task keeps one score, even if it fell.
+
+* All 40 trials with approved keyboard actions qualified. The other three
+  (019, 030 and 057) received some panel input but lost direct keystrokes.
+* Of the 33 without confirmation logs, three opened on a blank screen
+  (003, 049, 063). Five reached the message limit without typing on editing
+  tasks (012, 037, 059, 064, 078). Two showed long stretches without input
+  (062, 104). Trial 002 repeated the same click during account setup.
+  Screens and actions gave no comparable reason to replace the other 22.
+* Two follow-up trials logged eight decision errors each. Task 051 already
+  qualified. Task 020 adds one case. We kept the corrected run of 044.
+
+Freefall's mean rose from 0.22 to 1.23 out of 100. It received partial
+credit on ten tasks and full credit on none. All 806 confirmation requests
+in the 52 replacements were approved. The planning service declined one
+prompt (094) after ten approved operations. Decision logs cover 51 replacements.
+They show five failed checks, including one on 020 and none on 051.
+The first corrected trial of 044 has no decision counters.
+
+The [first live recordings](osworld-live-samples.json) show the old input path.
+The replacements combine live video, repaired input and OpenAI Decisions.
+Their score change cannot measure the effect of any one setting in isolation.
 
 From 0.5.1, Freefall sends approved shortcuts and text through the same queue
 as clicks. Short, printable ASCII input goes through keyboard events to avoid
@@ -194,6 +210,12 @@ field counts completion checks, screen-change checks, requests to replan and
 decision errors when available. A transport failure before any planner output
 allows up to two retries within the same time budget. The runner never replays
 a request that has already produced output.
+
+For a decision check, the upstream [eight-second deadline](https://github.com/walidboulanouar/freefall/blob/9f629e494186bab87a19731037c3d03981a15d91/src/freefall/brain/loop.py#L575-L587)
+covers both attempts. From 0.5.2 a stalled first request can retry once
+after 4.5 seconds. Retrying a check never repeats a desktop action. The
+brain can cancel a check when the screen changes. Only `decision_error`
+counts as a failed check. Earlier logs saved counts without exception types.
 
 ## Review and export
 

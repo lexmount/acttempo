@@ -56,7 +56,10 @@ def reproduce(site, output, *, baseline=False):
         (site / "results/osworld-v21.json").exists()
         or (metadata.exists() and "osworld-v21" in json.loads(metadata.read_bytes())["reports"])
     ):
-        inputs["osworld-v21"] = "2627b369cdb10a58987b4f0e5830432679c6411d039f6cd0f320162142dac1ff"
+        original = "2627b369cdb10a58987b4f0e5830432679c6411d039f6cd0f320162142dac1ff"
+        revised = "95556ed0c60202915095c173b4f556065e84e7bf8576e4f9e35e4e9a34ca68a0"
+        study = site / "results/osworld-v21.json"
+        inputs["osworld-v21"] = original if hashlib.sha256(study.read_bytes()).hexdigest() == original else revised
     if baseline:
         inputs["mac-desktop"] = budget.BASELINES["macosworld-1"]
         inputs["standalone"] = budget.BASELINES["standalone-1"]
