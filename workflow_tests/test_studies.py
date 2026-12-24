@@ -84,6 +84,7 @@ class UbuntuTests(unittest.TestCase):
         )
         rows = [dict(id=f"{i:03}", skydive=a, freefall=b) for i in range(1, 109)]
         rows[0]["freefall"] = dict(b, guest_confirmations=11, status="asked")
+        rows[1]["freefall"] = dict(b, status="max_turns")
         raw = json.dumps(dict(edition="osworld-v2.1", rows=rows)).encode()
         study = Study(raw)
         snapshot = study.snapshot()
@@ -100,6 +101,10 @@ class UbuntuTests(unittest.TestCase):
                 self.assertIn(
                     "Confirmation required" if language == "en" else "操作需要人工确认",
                     (folder / "ubuntu-108.html").read_text(),
+                )
+                self.assertIn(
+                    "Planner turn limit" if language == "en" else "达到规划轮数上限",
+                    (folder / "ubuntu-002.html").read_text(),
                 )
                 self.assertIn("25.0", (folder / "index.html").read_text())
                 self.assertIn(

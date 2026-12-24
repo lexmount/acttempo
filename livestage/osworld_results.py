@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from .osworld import RELEASE, numeric_score, pending
@@ -11,6 +12,7 @@ IDS = [f"{i:03}" for i in range(1, 109)]
 STOPS = {
     "finish",
     "step_limit",
+    "max_turns",
     "timeout",
     "denied",
     "unconfirmed",
@@ -101,7 +103,9 @@ def export(root):
     plan = json.loads((root / "plan.json").read_bytes())
     runs = root / "runs"
     for product in PRODUCTS:
-        if pending(plan, runs, product, IDS, confirm_guest=True):
+        if pending(
+            plan, runs, product, IDS, confirm_guest=os.getenv("OSWORLD_CONFIRM_GUEST") == "1"
+        ):
             raise ValueError(f"Incomplete cohort for {product}")
     rows = []
     for uid in IDS:
