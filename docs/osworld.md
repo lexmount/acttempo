@@ -38,6 +38,40 @@ runner. Reserve loopback port 32768 for the web stack and ports 38921 and 38922 
 after seven days. Keep the gitlab directory private. Use a fresh fixture for
 a new evaluation.
 
+## Reading earlier Freefall results
+
+The original 108-task run and the first three live recordings used a browser
+panel that forwarded clicks but dropped direct keyboard input aimed at the
+desktop image. The panel’s own buttons and text box still worked. Of the 75
+trials with confirmation logs, 40 approved at least one keystroke or text
+entry. In 37 of those 40 the guest received neither. The remaining 33 trials
+lack confirmation logs. The original Freefall score includes this limitation.
+
+On the three selected live tasks, Freefall originally scored zero on each.
+With guest input and OpenAI Decisions, it earned 0.1 on 020 for reaching
+checkout. The plan selection was incorrect. On 044 the agent appended the
+export path to an existing filename and dismissed the save error. On 051
+it saved a project with overlapping layers. Both scored zero. The [recording
+hashes](osworld-live-samples.json) distinguish this diagnostic sample from
+the original. These runs changed several settings together and do not replace
+any of the 108 published trials.
+
+From 0.5.1, Freefall sends approved shortcuts and text through the same queue
+as clicks. Short, printable ASCII input goes through keyboard events to avoid
+pasting clips in video editors. Text containing `<`, longer input and
+multilingual text use the guest clipboard. An unmapped key gives the planner
+feedback to try another control. A safety refusal still stops the agent. The guest accepts only supported keys. It holds modifiers
+during clicks and drags, then releases them. Scroll distance scales with the
+desktop image and rounds to whole wheel ticks, up to 20 ticks per axis. The panel text box still
+handles questions for the simulated user. Each private Freefall trace includes
+`executor.jsonl`. For each command it records the guest action count before
+local playback, the verb, an error flag and the count after input forwarding.
+A rejected shortcut can include its key names. Check `steps.json` for the
+actions the guest acknowledged and the video for their effect on the app.
+
+Use a fresh private directory for a new comparison. Resume keeps completed
+trials, including those from earlier versions. Keep their scores separate.
+
 ## Mac controller
 
 Use a dedicated logged-in Mac with Chrome, Swift, Accessibility and screen
@@ -144,7 +178,22 @@ Run `.venv/worker/bin/python -I scripts/osworld-progress.py "$root/private"`
 from the repository to verify evidence, list missing IDs and compute both means on
 the same tasks. Add `--require-complete` to reject a partial run before publication.
 The reference setup uses Skydive build 1002633 and the Freefall revision in
-`playback.txt` with gpt-6-luna.
+`playback.txt` with gpt-6-luna for planning. This is a text-driven run of
+Freefall’s Python agent in a browser panel. The desktop app’s accessibility
+tree and voice input are unavailable. The planner, 200-turn limit, ten-minute
+budget and token limit differ from the [upstream defaults](https://github.com/walidboulanouar/freefall/blob/9f629e494186bab87a19731037c3d03981a15d91/src/freefall/config.py).
+
+The original adapter used Freefall’s [offline decision rule](https://github.com/walidboulanouar/freefall/blob/9f629e494186bab87a19731037c3d03981a15d91/src/freefall/decide/local.py).
+It always returns 0.1 for `needs_replan`, below the 0.6 threshold that interrupts
+a turn after an unexpected screen change. Version 0.5.1 uses the upstream
+OpenAI Decisions client for those checks and risk decisions. It sends task
+context and screen images to OpenAI using the same key as the planner.
+
+The private result records the configured decision service. The `decisions`
+field counts completion checks, screen-change checks, requests to replan and
+decision errors when available. A transport failure before any planner output
+allows up to two retries within the same time budget. The runner never replays
+a request that has already produced output.
 
 ## Review and export
 

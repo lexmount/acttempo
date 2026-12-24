@@ -204,3 +204,138 @@ async def freefall_display(stats):
     if not worker or not capturer.stats["kept"]:
         raise RuntimeError("Missing Freefall observations")
     stats.append({key: capturer.stats[key] for key in ("grabs", "kept")})
+
+
+# The panel is a JPEG, not a focusable remote desktop. Only the panel's
+# own text box should receive local keystrokes (e.g. Ask user).
+_KEY_NAMES = {
+    "return": "enter",
+    "escape": "esc",
+    "delete": "backspace",
+    "forwarddelete": "delete",
+    "cmd": "ctrl",
+    "control": "ctrl",
+    "option": "alt",
+    "rightcmd": "ctrl",
+    "rightcontrol": "ctrl",
+    "rightoption": "alt",
+    "rightshift": "shift",
+}
+
+
+def guest_modifiers(held):
+    return {_KEY_NAMES.get(k, k) for k in held} & {"ctrl", "shift", "alt"}
+
+
+def guest_keyboard(events, allowed, held=()):
+    if not held and events and all(e.kind == "unicode" for e in events):
+        text = "".join(e.text for e in events)
+        # Ctrl+V can paste a media clip into Shotcut even with no text field.
+        if 0 < len(text) <= 256 and text.isascii() and text.isprintable():
+            return "write " + text
+        return "text " + text
+    keys = [_KEY_NAMES.get(e.key, e.key) for e in events if e.kind == "key_down"]
+    keys.extend(held)
+    modifiers = ("ctrl", "alt", "shift")
+    keys = [k for k in modifiers if k in keys] + [k for k in keys if k not in modifiers]
+    chord = "+".join(keys)
+    if chord in allowed:
+        return chord
+    if len(chord) == 1 and chord.isascii() and chord.isprintable():
+        return "key " + chord
+    return None
+
+
+async def relay_input(page, result, allowed, held=()):
+    """Return True when local Playwright event replay must be skipped."""
+    if result.error:
+        return True
+    if result.command.verb in ("hold", "release") and result.command.args["key"] != "mouse":
+        # Freefall tracks the held keys. Apply them atomically at each guest
+        # action so a cancelled session cannot leave a physical key down.
+        if any(e.kind == "key_down" and not guest_modifiers([e.key]) for e in result.events):
+            result.error = UNMAPPED_KEY
+            result.injected = False
+        return not any(e.kind == "mouse_up" for e in result.events)
+    if result.command.verb not in ("type", "press", "scroll"):
+        return False
+    if page.url != "about:blank" or page.context.pages != [page]:
+        raise RuntimeError("Left guest")
+    local = await page.evaluate("""() => {
+        if (window.done || window.frames.length || document.title !== 'LiveStage · Ubuntu')
+            throw Error('Inactive guest');
+        return document.activeElement === field;
+    }""")
+    if result.command.verb == "scroll":
+        # Freefall reports signed lines of 40 viewport pixels. Chrome on
+        # the Ubuntu guest moves roughly 120 desktop pixels per wheel tick.
+        event = next(e for e in result.events if e.kind == "scroll")
+        sent = await page.evaluate(
+            """async ([x,y,dx,dy]) => {
+            const box = img.getBoundingClientRect();
+            if (document.elementFromPoint(x,y) !== img) return false;
+            const scale = 1920 / box.width;
+            const ticks = n => Math.sign(n)*Math.min(20,Math.max(1,Math.round(Math.abs(n)*scale/3)));
+            const px = Math.floor((x-box.left)*scale);
+            const py = Math.floor((y-box.top)*1080/box.height);
+            act(['wheel',px,py,ticks(dx),ticks(dy)].join(' '));
+            await window.queue;
+            return true;
+        }""",
+            [event.x, event.y, event.dx, event.dy],
+        )
+        if not sent:
+            return False
+        return True
+    if local:
+        return False
+    command = guest_keyboard(result.events, allowed, held)
+    if command is None:
+        result.error = UNMAPPED_KEY
+        result.injected = False
+    else:
+        await page.evaluate("cmd => { act(cmd); return window.queue }", command)
+    return True
+
+
+UNMAPPED_KEY = "Unsupported Ubuntu shortcut. Use the visible desktop controls."
+
+
+def osworld_brain(base):
+    class UbuntuBrain(base):
+        def _stop_on_refused(self, cmd, why):
+            # Brain has already recorded failure and given the planner feedback.
+            # Only an adapter mapping miss is recoverable. Gate refusals still stop.
+            if (
+                cmd.verb in ("hold", "press", "type")
+                and why == f"{cmd.verb} failed: {UNMAPPED_KEY}"
+            ):
+                return
+            super()._stop_on_refused(cmd, why)
+
+    return UbuntuBrain
+
+
+def osworld_planner(provider):
+    """Recover transient transport failures only before the first output."""
+
+    class Planner(provider):
+        async def stream(self, *args, **kwargs):
+            from contextlib import aclosing
+
+            import httpx
+
+            for attempt in range(3):
+                started = False
+                try:
+                    async with aclosing(super().stream(*args, **kwargs)) as response:
+                        async for chunk in response:
+                            started = True
+                            yield chunk
+                    return
+                except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError):
+                    if started or attempt == 2:
+                        raise
+                    await asyncio.sleep(2**attempt)
+
+    return Planner

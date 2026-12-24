@@ -1,5 +1,11 @@
 # LiveStage releases
 
+## 0.5.1 (patch)
+
+Freefall can now type and use keyboard shortcuts in the OSWorld guest.
+The runner uses Freefall’s OpenAI decision service to check for screen changes
+that call for a new plan. Existing scores and recordings stay on disk.
+
 ## 0.5.0 (minor)
 
 Stream selected OSWorld 2.1 desktops while agents work. Record the guest display
