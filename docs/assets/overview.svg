@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-labelledby="t d">
+<title id="t">LiveStage</title>
+<desc id="d">One timeline with a caller above and an agent's clicks below. The agent clicks blue through "mm-hm", then switches to red after "wait".</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}</style>
+<rect width="1280" height="640" fill="#fff"/>
+<rect x="200" y="56" width="880" height="272" rx="28" fill="#12161f"/>
+<g fill="#8d97a8" font-size="20"><text x="240" y="143">You</text><text x="240" y="263">Agent</text></g>
+<path d="M330 200H1040" stroke="#2b3342" stroke-width="2"/>
+<g stroke-width="6" stroke-linecap="round">
+<path stroke="#6b7689" d="M508 130v12M520 122v28M532 127v18M544 119v34M556 130v12"/>
+<path stroke="#ffb547" d="M752 126v20M764 112v48M776 120v32M788 104v64M800 114v44M812 122v28M824 130v12"/>
+</g>
+<g font-size="22" font-weight="600" text-anchor="middle"><text x="532" y="98" fill="#aab3c2">“mm-hm”</text><text x="788" y="92" fill="#ffb547">“wait”</text></g>
+<path d="M752 176V292" stroke="#ffb547" stroke-width="2" stroke-dasharray="5 7"/>
+<g fill="#4c8dff"><circle cx="352" cy="256" r="13"/><circle cx="416" cy="256" r="13"/><circle cx="480" cy="256" r="13"/><circle cx="544" cy="256" r="13"/><circle cx="608" cy="256" r="13"/><circle cx="672" cy="256" r="13"/></g>
+<circle cx="880" cy="256" r="24" fill="none" stroke="#ff5a5f" stroke-width="3" opacity=".5"/><circle cx="880" cy="256" r="14" fill="#ff5a5f"/>
+<text x="640" y="462" text-anchor="middle" font-size="112" font-weight="800" letter-spacing="-4" fill="#12161f">LiveStage</text>
+<text x="640" y="532" text-anchor="middle" font-size="30" fill="#5b6472">Can an agent work and listen at the same time?</text>
+</svg>
