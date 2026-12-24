@@ -112,6 +112,10 @@ GLIDE_CLOCK = (
     "Glide starts at the same point as Skydive, just before the instruction is sent or the microphone opens. It ran on a different Mac, so the times are not a controlled comparison.",
     "Glide 与 Skydive 的计时起点相同，都在发送指令或打开麦克风之前。Glide 在另一台 Mac 上运行，用时不构成严格对照。",
 )
+GLIDE_SWITCH = (
+    "Glide ran on a different Mac, so the times are not a controlled comparison.",
+    "Glide 在另一台 Mac 上运行，用时不构成严格对照。",
+)
 COST = (
     "No per-trial invoice or billable token breakdown was recorded. Cost is unknown for every product.",
     "各产品都没有逐题账单或完整计费明细，无法核算实际费用。",
@@ -153,7 +157,7 @@ def render(data, t):
         overlap = free["overlap"]
         body += f"<p>Freefall · {t('Matched stops', '有效停声')} {matched}/{total} ({matched / total:.1%}) · {t('Within 1 second', '一秒内停声')} {fast}/{total} ({fast / total:.1%}) · {t('Verified overlap', '确认重叠')} {overlap}/{total}</p>"
     if "glide" in measurements:
-        body += "<p>" + t(*GLIDE_CLOCK) + "</p>"
+        body += "<p>" + t(*(GLIDE_SWITCH if kind == "switch" else GLIDE_CLOCK)) + "</p>"
     body += f"<p>{t(*NOTES[kind])}</p><p>{t(*COST)}</p>"
     usage = free["usage"]
     if set(usage) == {"audio_s", "frames", "tools"}:

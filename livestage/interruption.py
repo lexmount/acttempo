@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import signal
 import subprocess
 import tempfile
@@ -17,6 +18,10 @@ START = "999106a0f53507608fb8d58aa074674b059843f4281deda4b436fc65608b8d9d"
 BUILD = "1002552"
 FDB_BUILD = "1002610"
 PIN = "f629c591adcd0a94e223e6ea72654400aa9cb8c5"
+# The published Glide trials. That adapter drove the same page through the same three commands.
+GLIDE_HISTORY = {
+    "cekura": ("175fa57ee03051e1dba00862ccd10cb38bac7710b1a32b45b812ca2eb3553597",),
+}
 
 
 def sha(path):
@@ -124,18 +129,24 @@ def check_legacy_fdb(kind, trace, revision, metrics):
 
 
 def versions(product, suite="cekura", *, build=BUILD):
-    if build not in (BUILD, FDB_BUILD):
+    sky, glide = product == "skydive", product == "glide"
+    if not glide and build not in (BUILD, FDB_BUILD):
         raise ValueError("Unsupported Skydive build")
-    sky = product == "skydive"
     files = ["interruption.py", "action_live.py", "interruptions.tsv", "batch.py"]
     if suite == "fdb":
         files += ["fdb_events.tsv"]
     if sky:
         files += ["Launcher.swift", "browser_live.py"]
+    if glide:
+        files += ["browser_live.py"]
     digests = {name: sha(HERE / name) for name in files}
     revision = hashlib.sha256(
         json.dumps(digests, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
+    if glide:  # `build` is the full Glide revision
+        dataset = sha(HERE / "fdb_events.tsv") if suite == "fdb" else PIN
+        profile = dict(product=product, build=build, dataset=dataset, start=START)
+        return profile, revision, GLIDE_HISTORY.get(suite, ())
     profile = dict(
         product=product,
         build=(FDB_BUILD if suite == "fdb" else build) if sky else "9f629e4 gpt-realtime-2.1",
@@ -198,16 +209,24 @@ def run(args, cancelled=lambda: False):
     if args.limit:
         items = dict(list(items.items())[: args.limit])
     paths = inputs(args.audio, items)
-    sky = args.product == "skydive"
-    profile, revision, history = versions(args.product, args.suite, build=FDB_BUILD)
+    sky, glide = args.product == "skydive", args.product == "glide"
+    native = sky or glide
+    build = FDB_BUILD
+    if glide:
+        from .browser_live import glide_build, glide_halt
+
+        build = args.build if args.offline else glide_build()
+        if not re.fullmatch("[a-f0-9]{40}", build or ""):
+            raise ValueError("Expected a committed Glide revision")
+    profile, revision, history = versions(args.product, args.suite, build=build)
     env = {"HOME": str(Path.home()), "PATH": os.defpath}
-    if sky and os.getenv("LIVESTAGE_FOREGROUND") == "1":
+    if native and os.getenv("LIVESTAGE_FOREGROUND") == "1":
         env["LIVESTAGE_FOREGROUND"] = "1"
     args.output.mkdir(exist_ok=True, parents=True)
     with (
         (args.output / (args.product + ".lock")).open("a") as lock,
         tempfile.TemporaryDirectory() as folder,
-        device_lock() if sky and not args.offline else nullcontext(),
+        device_lock() if native and not args.offline else nullcontext(),
     ):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         launcher = Path(folder) / "launcher" if sky else None
@@ -224,7 +243,7 @@ def run(args, cancelled=lambda: False):
         def execute(key):
             if args.offline:
                 raise ValueError("Missing result")
-            if not sky:
+            if not native:
                 env["OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY"]
             kind, offset, _, _ = items[key]
             with tempfile.TemporaryDirectory() as cwd:
@@ -232,7 +251,13 @@ def run(args, cancelled=lambda: False):
                     raw = subprocess.check_output(
                         [args.worker.absolute(), "-I", "-m", "livestage.action_live"],
                         input=json.dumps(
-                            [revision, key, args.audio.absolute(), launcher, args.suite],
+                            [
+                                revision,
+                                key,
+                                args.audio.absolute(),
+                                "glide" if glide else launcher,
+                                args.suite,
+                            ],
                             default=str,
                         ),
                         text=True,
@@ -243,6 +268,8 @@ def run(args, cancelled=lambda: False):
                 finally:
                     if launcher and (Path(cwd) / "skydive.active").exists():
                         subprocess.run([launcher, "stop"], check=True, timeout=10)
+                    if (Path(cwd) / "glide.active").exists():
+                        glide_halt()  # the worker was killed and Glide outlives it
             data = json.loads(raw)
             measure(data, kind, offset)
             return data
@@ -268,7 +295,7 @@ def run(args, cancelled=lambda: False):
                     try:
                         return execute(key)
                     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-                        if attempt or sky or cancelled():
+                        if attempt or native or cancelled():
                             raise
                         time.sleep(3)
 
@@ -296,7 +323,7 @@ def run(args, cancelled=lambda: False):
                     return measure(load(), *items[key][:2])
             return metrics
 
-        if sky or args.offline:
+        if native or args.offline:
             return {k: score(k) for k in items}
         # At most two independent headless Freefall sessions. Stop dispatching after an error.
         keys = list(items)
@@ -312,12 +339,13 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("audio", type=Path)
     p.add_argument("output", type=Path)
-    p.add_argument("product", choices=["skydive", "freefall"])
+    p.add_argument("product", choices=["skydive", "freefall", "glide"])
     p.add_argument("--case")
     p.add_argument("--limit", type=int)
     p.add_argument("--suite", choices=("cekura", "fdb"), default="cekura")
     p.add_argument("--worker", type=Path)
     p.add_argument("--offline", action="store_true")
+    p.add_argument("--build", help="Full Glide revision of saved records, with --offline")
     args = p.parse_args()
     if args.limit is not None and args.limit < 1:
         p.error("Positive --limit required")

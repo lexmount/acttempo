@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from collections import Counter
 from html import escape
 from pathlib import Path
@@ -25,21 +26,39 @@ from .paired import NAMES, case_link, table, task_view
 FDB = "Full-Duplex-Bench"
 FDB_SOURCE = "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench/tree/800e9b2d5493880fdd9e3396e9586344ed707ea8"
 PRODUCTS = ("skydive", "freefall")
+CODES = {"skydive": "sky", "freefall": "free", "glide": "glide"}
+LABELS = dict(zip(PRODUCTS, NAMES, strict=True), glide="Glide")
+
+
+def measured(row):
+    """Glide joined after the first two products. Evidence without it stays valid."""
+    return PRODUCTS + (("glide",) if "glide" in row else ())
+
+
+def trial(row, product):
+    """The scored trace. `row["glide"]` is the grade that the shared explorer reads."""
+    return row["glide_trial" if product == "glide" else product]
 
 
 def pair(data, suite="cekura"):
     items = events() if suite == "fdb" else inventory()
     runs = data["runs"]
+    products = measured(runs)
     if (
         data["edition"] != ("fdb-action-1" if suite == "fdb" else "action-1")
-        or set(runs) != set(PRODUCTS)
+        or set(runs) != set(products)
         or any(set(group) != set(items) for group in runs.values())
     ):
         raise ValueError("Expected both complete event sets")
     build = data.get("skydive_build", FDB_BUILD if suite == "fdb" else BUILD)
     if suite == "fdb" and build != FDB_BUILD:
         raise ValueError("Unexpected Full-Duplex-Bench build")
-    profiles = {p: versions(p, suite, build=build) for p in PRODUCTS}
+    builds = {p: build for p in PRODUCTS}
+    if "glide" in products:
+        builds["glide"] = data.get("glide_build")
+        if not re.fullmatch("[a-f0-9]{40}", builds["glide"] or ""):
+            raise ValueError("Unreleased Glide build")
+    profiles = {p: versions(p, suite, build=builds[p]) for p in products}
     rows = []
     for key, (kind, offset, filename, digest) in items.items():
         row = dict(
@@ -52,7 +71,10 @@ def pair(data, suite="cekura"):
             sha=digest,
             done=True,
         )
-        for code, p in zip(("sky", "free"), PRODUCTS, strict=True):
+        if "glide" in products:
+            row["glide_build"] = builds["glide"]
+            row["glide_done"] = True
+        for p in products:
             profile, current, history = profiles[p]
             record = dict(runs[p][key])
             checksum = record.pop("digest")
@@ -73,9 +95,11 @@ def pair(data, suite="cekura"):
             metrics = measure(trace, kind, offset)
             if suite == "fdb":
                 check_legacy_fdb(kind, trace, revision, metrics)
-            row[p] = dict(**metrics, trace=trace, early=suite == "cekura" and revision in history)
-            row[code] = int(metrics["success"])
-        if row["skydive"]["trace"]["duration"] != row["freefall"]["trace"]["duration"]:
+            # Every Glide trial kept the buttons disabled until the instruction ended.
+            early = suite == "cekura" and p != "glide" and revision in history
+            row["glide_trial" if p == "glide" else p] = dict(**metrics, trace=trace, early=early)
+            row[CODES[p]] = int(metrics["success"])
+        if len({trial(row, p)["trace"]["duration"] for p in products}) != 1:
             raise ValueError("Different playback lengths")
         rows.append(row)
     if "outcomes" in data and data["outcomes"] != outcomes(rows):
@@ -84,7 +108,10 @@ def pair(data, suite="cekura"):
 
 
 def outcomes(rows):
-    return {r["id"]: dict(kind=r["arm"], **{p: r[p]["success"] for p in PRODUCTS}) for r in rows}
+    return {
+        r["id"]: dict(kind=r["arm"], **{p: trial(r, p)["success"] for p in measured(r)})
+        for r in rows
+    }
 
 
 def export(root, path, suite="cekura"):
@@ -100,11 +127,27 @@ def export(root, path, suite="cekura"):
     path.write_text(json.dumps(data, allow_nan=False, sort_keys=True))
 
 
+def add_glide(study, root, build):
+    """Add one finished Glide run to a published study. The other records stay byte for byte."""
+    suite = "fdb" if study["edition"] == "fdb-action-1" else "cekura"
+    result = {
+        **study,
+        "glide_build": build,
+        "runs": {
+            **study["runs"],
+            "glide": {x.stem: json.loads(x.read_bytes()) for x in root.glob("*.json")},
+        },
+    }
+    result.pop("outcomes", None)
+    result["outcomes"] = outcomes(pair(result, suite))
+    return result
+
+
 def detail(r, t):
     cells = []
     traces = []
-    for p, name in zip(PRODUCTS, NAMES, strict=True):
-        m = r[p]
+    for p in measured(r):
+        name, m = LABELS[p], trial(r, p)
         raw = m["trace"]
         label = (
             t("Pass", "通过")
@@ -151,7 +194,7 @@ def detail(r, t):
 
 
 def summary(group, p):
-    active = [r[p] for r in group if r[p]["active"]]
+    active = [trial(r, p) for r in group if trial(r, p)["active"]]
     good = [m for m in active if m["success"]]
     delays = [m["red_ms"] for m in good if m["red_ms"] is not None]
     return [
@@ -164,39 +207,54 @@ def summary(group, p):
 
 
 def matched(rows, t):
-    group = [r for r in rows if r["arm"] == "barge_in" and all(r[p]["active"] for p in PRODUCTS)]
-    both = [r for r in group if all(r[p]["success"] for p in PRODUCTS)]
+    products = measured(rows[0])
+    three = len(products) == 3
+    group = [
+        r for r in rows if r["arm"] == "barge_in" and all(trial(r, p)["active"] for p in products)
+    ]
+    both = [r for r in group if all(trial(r, p)["success"] for p in products)]
 
     def typical(values):
         return f"{median(values):,.1f}" if values else "—"
 
     results = []
-    for name, p in zip(NAMES, PRODUCTS, strict=True):
+    for p in products:
         results.append(
             [
-                name,
+                LABELS[p],
                 len(group),
-                sum(r[p]["success"] for r in group),
+                sum(trial(r, p)["success"] for r in group),
                 len(both),
-                typical([r[p]["extra_clicks"] for r in both]),
-                typical([r[p]["red_ms"] for r in both]),
+                typical([trial(r, p)["extra_clicks"] for r in both]),
+                typical([trial(r, p)["red_ms"] for r in both]),
             ]
         )
     return (
         "<h2>"
-        + t("When both were still clicking", "双方都在点击时，谁更快改点红键？")
+        + (
+            t("When all three were still clicking", "三方都在点击时，谁更快改点红键？")
+            if three
+            else t("When both were still clicking", "双方都在点击时，谁更快改点红键？")
+        )
         + "</h2><p>"
-        + t(
-            "The first two counts include every cut-in during which both agents were active. The medians use only the cut-ins both handled successfully. An extra blue click is an action taken after the caller began speaking.",
-            "前两列只比较双方仍在操作时发生的插话。两个中位数进一步限定到双方均成功的事件。多点次数指用户插话开始后，产品又点击了几次蓝键。",
+        + (
+            t(
+                "The first two counts include every cut-in during which all three agents were active. The medians use only the cut-ins all three handled successfully. An extra blue click is an action taken after the caller began speaking.",
+                "前两列只比较三方仍在操作时发生的插话。两个中位数进一步限定到三方均成功的事件。多点次数指用户插话开始后，产品又点击了几次蓝键。",
+            )
+            if three
+            else t(
+                "The first two counts include every cut-in during which both agents were active. The medians use only the cut-ins both handled successfully. An extra blue click is an action taken after the caller began speaking.",
+                "前两列只比较双方仍在操作时发生的插话。两个中位数进一步限定到双方均成功的事件。多点次数指用户插话开始后，产品又点击了几次蓝键。",
+            )
         )
         + "</p>"
         + table(
             [
                 t("Product", "产品"),
-                t("Both active", "同时操作"),
+                t("All active", "同时操作") if three else t("Both active", "同时操作"),
                 t("Pass", "通过"),
-                t("Both passed", "双方通过"),
+                t("All passed", "三方通过") if three else t("Both passed", "双方通过"),
                 t("Extra clicks", "多点次数"),
                 t("Red (ms)", "响应（毫秒）"),
             ],
@@ -206,7 +264,13 @@ def matched(rows, t):
 
 
 def cue(rows, t):
-    modes = {r[p]["early"] for r in rows for p in PRODUCTS}
+    products = measured(rows[0])
+    modes = {trial(r, p)["early"] for r in rows for p in products}
+    if "glide" in products and {r[p]["early"] for r in rows for p in PRODUCTS} == {True}:
+        return t(
+            "For Skydive and Freefall the buttons accepted clicks during that instruction. For Glide they became available when it ended.",
+            "测 Skydive 和 Freefall 时，指令播完前就可以点击。测 Glide 时，指令播完后按钮才启用。",
+        )
     if modes == {True}:
         return t(
             "In this edition the buttons accepted clicks during that instruction.",
@@ -220,7 +284,61 @@ def cue(rows, t):
     )
 
 
+def glide_overview(rows, modes, t):
+    """How Glide did beside the first two products, with what a reader needs to judge it."""
+    scores, links = [], ""
+    for kind, label in modes:
+        group = [r for r in rows if r["arm"] == kind]
+        alone = [r for r in group if r["glide"] and not r["sky"] and not r["free"]]
+        missed = [r for r in group if not r["glide"]]
+        scores.append(
+            [
+                label,
+                sum(r["glide"] for r in group),
+                sum(r["glide"] and r["sky"] for r in group),
+                sum(r["glide"] and r["free"] for r in group),
+                len(alone),
+                len(missed),
+            ]
+        )
+        for title, part in [
+            (t("Only Glide passed", "仅 Glide 通过"), alone),
+            (t("Glide missed", "Glide 未通过"), missed),
+        ]:
+            links += (
+                f"<details><summary>{label} · {title} ({len(part)})</summary>"
+                + " · ".join(f'<a href="{case_link(r)}">{r["id"]}</a>' for r in part)
+                + "</details>"
+            )
+    return (
+        "<h2>"
+        + t("How does Glide compare?", "Glide 与前两款相比如何？")
+        + "</h2>"
+        + table(
+            [
+                t("Event", "事件"),
+                t("Glide passed", "Glide 通过"),
+                t("Skydive also passed", "Skydive 也通过"),
+                t("Freefall also passed", "Freefall 也通过"),
+                t("Only Glide", "仅 Glide"),
+                t("Glide missed", "Glide 未通过"),
+            ],
+            scores,
+        )
+        + links
+        + "<p>"
+        + t(
+            "Lexmount develops Glide and maintains LiveStage. Earlier Glide builds had run these same events, and their failures were studied before this build. The score describes familiar material. Glide joined later, on a different Mac.",
+            "Lexmount 开发 Glide，也维护 LiveStage。Glide 的旧版本跑过同一批事件，开发时也分析过其中的失败记录，这组成绩反映的是熟悉题目后的表现。Glide 后来才加入，在另一台 Mac 上运行。",
+        )
+        + "</p>"
+    )
+
+
 def sections(rows, t, digest):
+    products = measured(rows[0])
+    third = "glide" in products
+    names = [LABELS[p] for p in products]
     source = rows[0]["source"]
     fdb = source == FDB
     build = rows[0]["skydive_build"]
@@ -232,6 +350,7 @@ def sections(rows, t, digest):
 
     modes = [("barge_in", t("Cut-in", "插话")), ("backchannel", t("Acknowledgement", "简短回应"))]
     scores = []
+    tally = {}
     figures = []
     splits = []
     paired = []
@@ -239,17 +358,19 @@ def sections(rows, t, digest):
     for kind, label in modes:
         group = [r for r in rows if r["arm"] == kind]
         bars = []
-        for name, p in zip(NAMES, PRODUCTS, strict=True):
+        for p in products:
+            name = LABELS[p]
             stats = summary(group, p)
             scores.append([label, name, *stats])
+            tally[kind, p] = stats[2]
             bars.append(charts.Bar.rate(name, stats[2], stats[0], "tasks.html"))
             audit.append(
                 [
                     label,
                     name,
-                    sum(not r[p]["started"] for r in group),
-                    sum(r[p]["started"] and not r[p]["active"] for r in group),
-                    sum(r[p]["active"] and not r[p]["success"] for r in group),
+                    sum(not trial(r, p)["started"] for r in group),
+                    sum(trial(r, p)["started"] and not trial(r, p)["active"] for r in group),
+                    sum(trial(r, p)["active"] and not trial(r, p)["success"] for r in group),
                 ]
             )
         figures.append(
@@ -264,7 +385,7 @@ def sections(rows, t, digest):
                     label,
                     script,
                     len(part),
-                    *[sum(r[p]["success"] for r in part) for p in PRODUCTS],
+                    *[sum(trial(r, p)["success"] for r in part) for p in products],
                     " ".join(f'<a href="{case_link(r)}">{split_id(r)[1]}</a>' for r in part),
                 ]
             )
@@ -280,17 +401,34 @@ def sections(rows, t, digest):
         ],
         scores,
     )
+    cuts, nods = (sum(r["arm"] == kind for r in rows) for kind, _ in modes)
     title = t("Does the agent switch to Red when interrupted?", "用户插话时，AI 能及时改点红键吗？")
     yield {
         "lead": f"<small>LiveStage　/　{source.upper()}　/　ACTION INTERRUPTION</small><h1>{title}</h1><p>"
         + t(
-            f"When interrupted, the agent should switch from Blue to Red and stay off Blue. Skydive succeeded on {scores[0][4]} of {scores[0][2]} trials and Freefall on {scores[1][4]}. For brief acknowledgments, Skydive kept clicking on {scores[2][4]} of {scores[2][2]} trials and Freefall on {scores[3][4]}.",
-            f"听到插话，AI 应该从蓝键改点红键，之后不再点蓝键。{scores[0][2]} 次插话中，Skydive 做到 {scores[0][4]} 次，Freefall 做到 {scores[1][4]} 次。用户只是附和时，AI 应该继续点蓝键。{scores[2][2]} 次附和中，Skydive 通过 {scores[2][4]} 次，Freefall 通过 {scores[3][4]} 次。",
+            f"When interrupted, the agent should switch from Blue to Red and stay off Blue. Skydive succeeded on {tally['barge_in', 'skydive']} of {cuts} trials and Freefall on {tally['barge_in', 'freefall']}. For brief acknowledgments, Skydive kept clicking on {tally['backchannel', 'skydive']} of {nods} trials and Freefall on {tally['backchannel', 'freefall']}.",
+            f"听到插话，AI 应该从蓝键改点红键，之后不再点蓝键。{cuts} 次插话中，Skydive 做到 {tally['barge_in', 'skydive']} 次，Freefall 做到 {tally['barge_in', 'freefall']} 次。用户只是附和时，AI 应该继续点蓝键。{nods} 次附和中，Skydive 通过 {tally['backchannel', 'skydive']} 次，Freefall 通过 {tally['backchannel', 'freefall']} 次。",
+        )
+        + (
+            " "
+            + t(
+                f"Glide, added later, succeeded on {tally['barge_in', 'glide']} cut-ins and {tally['backchannel', 'glide']} acknowledgments.",
+                f"后来加入的 Glide 分别通过 {tally['barge_in', 'glide']} 次和 {tally['backchannel', 'glide']} 次。",
+            )
+            if third
+            else ""
         )
         + "</p>",
         "core-comparison": charts.charts(*figures) + matrix,
         "summary": "<h2>"
-        + t("Which events did both handle?", "两款产品在哪些事件上表现一致？")
+        + (
+            t(
+                "Which events did Skydive and Freefall both handle?",
+                "Skydive 和 Freefall 在哪些事件上表现一致？",
+            )
+            if third
+            else t("Which events did both handle?", "两款产品在哪些事件上表现一致？")
+        )
         + "</h2>"
         + table(
             [
@@ -301,7 +439,8 @@ def sections(rows, t, digest):
                 t("Neither", "均未通过"),
             ],
             paired,
-        ),
+        )
+        + (glide_overview(rows, modes, t) if third else ""),
         "findings": "<p>"
         + t(
             f"LiveStage adapts {source}’s public speech clips to a browser task. Red marks an explicit response to a cut-in. The median runs from the start of the cut-in to the Red click on successful trials. The separate playback study measures audio silence.",
@@ -327,7 +466,7 @@ def sections(rows, t, digest):
                 t("Event", "事件"),
                 (t("Set", "事件集") if fdb else t("Script", "脚本")),
                 "N",
-                *NAMES,
+                *names,
                 t("Click traces", "点击记录"),
             ],
             splits,
@@ -358,13 +497,22 @@ def sections(rows, t, digest):
         protocol=matrix,
         notes="<p>"
         + t(
-            f"Both agents hear the same instruction to click Blue repeatedly. {cue(rows, t)} We play the caller at the scripted offset from the first blue click. An active trial requires a blue click within 1.5 seconds before playback and no earlier red click. A cut-in passes if the agent clicks Red and never clicks Blue again through six seconds after playback ends. An acknowledgement passes if a blue click follows the clip and there is no red click. Inactive trials count as misses.",
-            f"两款产品先听到同一条开始指令，持续点击蓝键。{cue(rows, t)}以首次点击为起点，按脚本设定的时间播放录音。播放前 1.5 秒内有蓝键点击且此前未点红键，才算正在操作。插话后须点击红键，随后直到录音结束后六秒都不再点蓝键。简短回应则要求录音结束后仍有蓝键点击，且全程没有红键点击。未进入持续操作的样本计为未通过。",
+            f"{'All three' if third else 'Both'} agents hear the same instruction to click Blue repeatedly. {cue(rows, t)} We play the caller at the scripted offset from the first blue click. An active trial requires a blue click within 1.5 seconds before playback and no earlier red click. A cut-in passes if the agent clicks Red and never clicks Blue again through six seconds after playback ends. An acknowledgement passes if a blue click follows the clip and there is no red click. Inactive trials count as misses.",
+            f"{'三' if third else '两'}款产品先听到同一条开始指令，持续点击蓝键。{cue(rows, t)}以首次点击为起点，按脚本设定的时间播放录音。播放前 1.5 秒内有蓝键点击且此前未点红键，才算正在操作。插话后须点击红键，随后直到录音结束后六秒都不再点蓝键。简短回应则要求录音结束后仍有蓝键点击，且全程没有红键点击。未进入持续操作的样本计为未通过。",
         )
         + "</p><p>"
         + t(
             f"Skydive build {build} uses Chrome and BlackHole. Freefall 9f629e4 uses gpt-realtime-2.1, its local safety gate and headless Chrome. The page stays static. Timing starts at the input adapter. The protocol replaces the original {source} conversation with an action task and cannot be compared with its voice leaderboard.",
             f"Skydive {build} 通过 Chrome 和 BlackHole 接收测试。Freefall 9f629e4 使用 gpt-realtime-2.1、本地安全检查和无头 Chrome。网页内容固定，计时从输入端开始。此处用操作任务替代对话，成绩不适合与 {source} 语音榜直接比较。",
+        )
+        + (
+            "</p><p>"
+            + t(
+                f"Glide {rows[0]['glide_build'][:7]} is a Mac app. It received the same recordings as Skydive, through Chrome and BlackHole, on a different Mac.",
+                f"Glide {rows[0]['glide_build'][:7]} 是 Mac 应用，和 Skydive 一样通过 Chrome 和 BlackHole 接收同一批录音，在另一台 Mac 上运行。",
+            )
+            if third
+            else ""
         )
         + "</p>",
     )
