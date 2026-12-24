@@ -55,5 +55,37 @@
         "e802dcaa78254afdb514482cce521dfe0ffbf06e627289a08e3d2981cc0c284c"
       ]
     }
+  ],
+  "freefall_input_audit": [
+    {
+      "task": "044",
+      "task_sha256": "3ff702eb197aff0e4987537c7a98c40f50100f8c416371c9f0d424c6a3a860ad",
+      "product": "freefall",
+      "model": "gpt-6-luna",
+      "decider": "openai:gpt-6-luna",
+      "recording_sha256": [
+        "539cb4d7f2eec6dd8f10983e8158d9fdf7c94d332e2ab8b1b099e7e92e3e0230"
+      ]
+    },
+    {
+      "task": "020",
+      "task_sha256": "e1618763140179f524feede02e70a19a18aee2c7f9082f810fcbb40859fc46e3",
+      "product": "freefall",
+      "model": "gpt-6-luna",
+      "decider": "openai:gpt-6-luna",
+      "recording_sha256": [
+        "051e52c1c91796c2929c5c142d034ffb108a833e5547923ec9464e11116e4c35"
+      ]
+    },
+    {
+      "task": "051",
+      "task_sha256": "f4f74166a854ebf730e4a9f9124e641b3689a091b5ffc76966f801c5a8de61c5",
+      "product": "freefall",
+      "model": "gpt-6-luna",
+      "decider": "openai:gpt-6-luna",
+      "recording_sha256": [
+        "a476866a9dafcd00bee912c6130efc43507092e366a61735400f1252a020d165"
+      ]
+    }
   ]
 }

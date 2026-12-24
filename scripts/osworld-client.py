@@ -16,7 +16,7 @@ from collections import Counter
 from pathlib import Path
 
 from livestage.osworld import REVISION, check_checkout, numeric_score, pending
-from livestage.osworld_live import DesktopFeed, freefall_display
+from livestage.osworld_live import DesktopFeed, freefall_display, guest_modifiers, relay_input
 from livestage.worker import device_lock
 
 here = Path(__file__).resolve().parent
@@ -127,6 +127,23 @@ async def confirm_guest(page, action):
             document.title === 'LiveStage · Ubuntu' &&
             document.querySelector('img')?.src.startsWith('data:image/jpeg;base64,')""")
     )
+
+
+class DecisionCounts:
+    """Keep decision outcomes without prompts, screenshots or model responses."""
+
+    def __init__(self):
+        self.counts = Counter()
+
+    def event(self, type_, **fields):
+        if type_ == "decision_error":
+            self.counts["errors"] += 1
+        elif type_ == "decision":
+            for answer in fields["answers"]:
+                if answer["name"] in ("needs_replan", "step_done"):
+                    self.counts[answer["name"]] += 1
+                    if answer["name"] == "needs_replan" and (answer.get("probability") or 0) >= 0.6:
+                        self.counts["replan_requested"] += 1
 
 
 async def run_freefall(free, page, instruction, **options):
@@ -277,6 +294,7 @@ async def run(a, uid, gate, prepare, released):
     receiver = asyncio.create_task(feed.pump(proc.stdout))
     recordings = []
     observations = []
+    decisions = DecisionCounts()
 
     async def read(timeout):
         while True:
@@ -336,6 +354,8 @@ async def run(a, uid, gate, prepare, released):
                 await page.context.route("**/*", lambda r: r.abort())
                 await page.context.route_web_socket("**/*", lambda w: w.close())
 
+                modifiers = set()
+
                 async def act(source, cmd):
                     try:
                         if (
@@ -347,6 +367,13 @@ async def run(a, uid, gate, prepare, released):
                         if time.monotonic() >= deadline or len(steps) - offset >= 200:
                             return None
                         cmd = guest_pixels(cmd)
+                        if modifiers and cmd.split()[0] in {
+                            "click",
+                            "double",
+                            "rightclick",
+                            "drag",
+                        }:
+                            cmd = "with " + "+".join(sorted(modifiers)) + " " + cmd
                         result = await rpc(cmd)
                         if cmd.startswith("ask "):
                             await page.evaluate(
@@ -457,8 +484,38 @@ async def run(a, uid, gate, prepare, released):
                                 approvals.append([len(steps), command.verb, accepted])
                                 return accepted
 
+                            async def relay(result, keys):
+                                nonlocal modifiers
+                                modifiers = guest_modifiers(keys)
+                                before = len(steps)
+                                handled = await relay_input(
+                                    page, result, first["keyboard"], modifiers
+                                )
+                                if (
+                                    handled
+                                    and result.command.verb in ("type", "press", "scroll")
+                                    and not result.error
+                                    and len(steps) == before
+                                ):
+                                    result.error = "Guest input budget exhausted"
+                                    result.injected = False
+                                entry = [
+                                    before,
+                                    result.command.verb,
+                                    bool(result.error),
+                                    len(steps),
+                                ]
+                                if result.error and result.command.verb == "press":
+                                    keys = result.command.args["keys"]
+                                    entry.append(keys if len(keys) > 1 else ["single"])
+                                with (work / "executor.jsonl").open("a") as log:
+                                    print(json.dumps(entry), file=log)
+                                return handled
+
                             observer = (
-                                freefall_display(observations) if a.live else contextlib.nullcontext()
+                                freefall_display(observations)
+                                if a.live
+                                else contextlib.nullcontext()
                             )
                             async with observer as observe:
                                 status = await run_freefall(
@@ -473,6 +530,8 @@ async def run(a, uid, gate, prepare, released):
                                     ),
                                     confirm=confirm if a.confirm_guest else None,
                                     observe=observe,
+                                    relay=relay,
+                                    telemetry=decisions,
                                 )
                         elapsed = time.monotonic() - start
                         await asyncio.wait_for(
@@ -527,6 +586,9 @@ async def run(a, uid, gate, prepare, released):
                 result["observations"] = observations
         if not sky:
             result["max_tokens"] = 16384
+            result["decider"] = "openai:gpt-6-luna"
+            result["keyboard"] = "guest-v1"
+            result["decisions"] = dict(decisions.counts)
             if a.confirm_guest:
                 result["guest_confirmations"] = sum(ok for _, _, ok in approvals)
                 (work / "confirmations.json").write_text(json.dumps(approvals))

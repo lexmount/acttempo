@@ -14,6 +14,7 @@ import selectors
 import signal
 import socket
 import socketserver
+import string
 import subprocess
 import sys
 import tempfile
@@ -435,6 +436,20 @@ shutil.rmtree("/tmp/LIBERO.git")
         interact(task, env, snap, execute)
 
 
+# Advertise the same shortcuts we accept. The host never sends raw key names
+# to the VM's Python interpreter.
+GUEST_KEYS = frozenset(
+    "enter tab esc backspace delete up down left right home end space f5 "
+    "alt+tab shift+tab alt+f4 super pageup pagedown ctrl+alt+o ctrl+enter "
+    "ctrl+home ctrl+end shift+left shift+right shift+up shift+down "
+    "shift+home shift+end".split()
+) | {
+    f"{modifier}+{letter}"
+    for modifier in ("ctrl", "alt", "ctrl+shift")
+    for letter in string.ascii_lowercase
+}
+
+
 def interact(task, env, snap, execute):
     phases = getattr(task, "get_phases", lambda: [])()
     scores = []
@@ -454,6 +469,7 @@ def interact(task, env, snap, execute):
                 frame=snap(),
                 id=task.id,
                 interactive=simulator is not None,
+                keyboard=sorted(GUEST_KEYS),
                 final_phase=not phases or i + 1 == len(phases),
             )
         )
@@ -521,43 +537,26 @@ def paste(value):
 
 
 def action(cmd):
+    if cmd.startswith("wheel "):
+        x, y, dx, dy = map(int, cmd.split()[1:])
+        if not (0 <= x < 1920 and 0 <= y < 1080 and max(abs(dx), abs(dy)) <= 20):
+            raise ValueError("Invalid wheel input")
+        return f"g.moveTo({x},{y}); g.hscroll({-dx}); g.scroll({dy})"
+    if cmd.startswith("with "):
+        _, modifiers, pointer = cmd.split(" ", 2)
+        keys = modifiers.split("+")
+        if not set(keys) <= {"ctrl", "shift", "alt"} or len(keys) > 3:
+            raise ValueError("Invalid modifiers")
+        if pointer.split()[0] not in {"click", "double", "rightclick", "drag"}:
+            raise ValueError("Expected pointer input")
+        return f"with g.hold({keys!r}):\n    {action(pointer)}"
     if cmd.startswith("text "):
         return paste(f"{cmd[5:]!r}.encode()")
-    keys = {
-        "enter",
-        "tab",
-        "esc",
-        "backspace",
-        "delete",
-        "up",
-        "down",
-        "left",
-        "right",
-        "home",
-        "end",
-        "space",
-        "f5",
-        "ctrl+a",
-        "ctrl+c",
-        "ctrl+v",
-        "ctrl+s",
-        "ctrl+z",
-        "ctrl+l",
-        "alt+tab",
-        "ctrl+shift+s",
-        "ctrl+f",
-        "ctrl+o",
-        "ctrl+n",
-        "ctrl+t",
-        "ctrl+w",
-        "ctrl+b",
-        "ctrl+i",
-        "ctrl+x",
-        "shift+tab",
-        "alt+f4",
-        "super",
-    }
-    if cmd in keys:
+    if re.fullmatch(r"write [ -~]{1,256}", cmd):
+        return f"g.write({cmd[6:]!r}, interval=0.005)"
+    if re.fullmatch(r"key [ -~]", cmd):
+        return f"g.press({cmd[-1]!r})"
+    if cmd in GUEST_KEYS:
         return f"g.hotkey(*{cmd.split('+')!r})"
     op, *pts = cmd.split()
     coords = list(map(int, pts))
