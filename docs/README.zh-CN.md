@@ -41,8 +41,8 @@ OSWorld 是平均得分，做到一部分也有分。其余都是通过率。“
 比较产品前，请留意：
 
 - 成绩只代表各份报告里写明的版本和设置。Freefall 测的是核心程序，搭配指定的 OpenAI 模型，没有走完整的 Mac 客户端。
-- 题目和录音都是英文。每道题在每种输入方式下只计一次成绩，差距很小时，换一次测试结果可能不同。
-- Game Bench 的成绩来自该题库的官方测试。
+- 除 Game Bench 外，题目和录音都是英文。每道题在每种输入方式下只计一次成绩，差距很小时，换一次测试结果可能不同。
+- Game Bench 的成绩来自该题库的官方测试，用的是中文页面。
 - LiveStage 由揽岳智能（Lexmount）维护，Glide 也是我们开发的。Glide 此前用其他随机种子练习过 MiniWoB++ 的题目。
 
 想看完整分析，请读[《OpenAI Skydive 对战 4 万星开源对手 Freefall》](https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_)。

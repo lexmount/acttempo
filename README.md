@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/overview.png" alt="LiveStage: an agent keeps clicking through “mm-hm” and changes course after “wait”" width="640">
+<img src="https://raw.githubusercontent.com/lexmount/livestage/main/docs/assets/overview.png" alt="LiveStage: an agent keeps clicking through “mm-hm” and changes course after “wait”" width="640">
 
 **English** · [简体中文](docs/README.zh-CN.md)
 
@@ -18,7 +18,7 @@
 
 LiveStage is an open-source framework for evaluating real-time computer-use agents such as OpenAI's Skydive and the open-source Freefall. It brings several benchmarks together to answer two questions: does the agent finish the job, and when you speak up halfway through, does it know whether to stop or carry on?
 
-![Skydive and Freefall side by side. Each clicks Blue until the caller interrupts. Skydive switches to Red and Freefall keeps clicking Blue.](docs/assets/interruption.gif)
+![Skydive and Freefall side by side. Each clicks Blue until the caller interrupts. Skydive switches to Red and Freefall keeps clicking Blue.](https://raw.githubusercontent.com/lexmount/livestage/main/docs/assets/interruption.gif)
 
 *Both agents were told to click Blue and switch to Red when interrupted. Orange rings mark clicks. This is a real-time example recording and does not count toward the scores.*
 
@@ -41,8 +41,8 @@ OSWorld is a mean score with partial credit. The other figures are pass rates. A
 Before comparing products, keep in mind:
 
 - Scores apply to the versions and settings recorded in each report. Freefall was tested through its core program with specific OpenAI models, not through its full Mac app.
-- Tasks and recordings are in English. Each task was scored once per input mode, so small gaps may not hold up in another run.
-- The Game Bench result comes from that benchmark's official run.
+- Tasks and recordings are in English, except for Game Bench. Each task was scored once per input mode, so small gaps may not hold up in another run.
+- The Game Bench result comes from that benchmark's official run on its Chinese page.
 - Lexmount maintains LiveStage and also develops Glide, which had practised the MiniWoB++ tasks with other seeds.
 
 For the story behind the numbers, read [Skydive vs. Freefall](https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_).
