@@ -2,15 +2,15 @@
 
 <img src="https://raw.githubusercontent.com/lexmount/livestage/main/docs/assets/overview.png" alt="LiveStage: an agent keeps clicking through “mm-hm” and changes course after “wait”" width="640">
 
-**English** · [简体中文](docs/README.zh-CN.md)
+**English** · [简体中文](https://github.com/lexmount/livestage/blob/main/docs/README.zh-CN.md)
 
 [![CI](https://github.com/lexmount/livestage/actions/workflows/check.yml/badge.svg)](https://github.com/lexmount/livestage/actions/workflows/check.yml)
 [![PyPI](https://img.shields.io/pypi/v/livestage?color=356a91)](https://pypi.org/project/livestage/)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-356a91)](pyproject.toml)
-[![License: Apache 2.0](https://img.shields.io/badge/code-Apache--2.0-51735b)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-356a91)](https://github.com/lexmount/livestage/blob/main/pyproject.toml)
+[![License: Apache 2.0](https://img.shields.io/badge/code-Apache--2.0-51735b)](https://github.com/lexmount/livestage/blob/main/LICENSE)
 [![Leaderboard](https://img.shields.io/badge/Leaderboard-livestage.lexmount.io-51735b)](https://livestage.lexmount.io/)
 
-[Results](#results) · [Quickstart](#quickstart) · [Tracks](#evaluation-tracks) · [Approach](#evaluation-approach) · [Live runs](#prepare-a-new-live-run) · [Submit results](#submit-results) · [Contributing](CONTRIBUTING.md)
+[Results](#results) · [Quickstart](#quickstart) · [Tracks](#evaluation-tracks) · [Approach](#evaluation-approach) · [Live runs](#prepare-a-new-live-run) · [Submit results](#submit-results) · [Contributing](https://github.com/lexmount/livestage/blob/main/CONTRIBUTING.md)
 
 </div>
 
@@ -90,17 +90,17 @@ uv pip install --python .venv/controller/bin/python -r workflow.txt .
 .venv/controller/bin/python -I scripts/reproduce.py ../livestage-site ../reports
 ```
 
-`../reports/summary.json` holds the counts. Each study has a report at `../reports/<study>/en/index.html`. This confirms how the saved trials were scored. To see how an agent performs today, start a [new live run](#prepare-a-new-live-run). [More on reproducing results](docs/reproduce.md)
+`../reports/summary.json` holds the counts. Each study has a report at `../reports/<study>/en/index.html`. This confirms how the saved trials were scored. To see how an agent performs today, start a [new live run](#prepare-a-new-live-run). [More on reproducing results](https://github.com/lexmount/livestage/blob/main/docs/reproduce.md)
 
 ## Evaluation tracks
 
 | Track | Question | Benchmarks | Run it |
 | --- | --- | --- | --- |
-| Computer tasks | Can it finish the job? | [macOSWorld](https://github.com/showlab/macosworld), [MiniWoB++](https://github.com/Farama-Foundation/miniwob-plusplus), [OSWorld v2.1](https://github.com/xlang-ai/OSWorld-V2) | [Mac](scripts/desktop/README.md) · [Browser](docs/running.md#run-a-paired-browser-evaluation) · [Ubuntu](docs/osworld.md) |
-| Games | Can it keep up with a moving screen? | [Game Bench](https://yours.lexmount.com/artifact-site/s/ALJn_HAWlm4P) | [Guide](docs/running.md#run-game-bench) |
-| Interruptions | Does it stop for “wait” and carry on through “mm-hm”? | [Full-Duplex-Bench](https://github.com/DanielLin94144/Full-Duplex-Bench), [Cekura](https://huggingface.co/datasets/cekura/turn-taking-bench) | [Full-Duplex-Bench](docs/running.md#full-duplex-bench-caller-events) · [Cekura](docs/running.md#action-interruption) |
+| Computer tasks | Can it finish the job? | [macOSWorld](https://github.com/showlab/macosworld), [MiniWoB++](https://github.com/Farama-Foundation/miniwob-plusplus), [OSWorld v2.1](https://github.com/xlang-ai/OSWorld-V2) | [Mac](https://github.com/lexmount/livestage/blob/main/scripts/desktop/README.md) · [Browser](https://github.com/lexmount/livestage/blob/main/docs/running.md#run-a-paired-browser-evaluation) · [Ubuntu](https://github.com/lexmount/livestage/blob/main/docs/osworld.md) |
+| Games | Can it keep up with a moving screen? | [Game Bench](https://yours.lexmount.com/artifact-site/s/ALJn_HAWlm4P) | [Guide](https://github.com/lexmount/livestage/blob/main/docs/running.md#run-game-bench) |
+| Interruptions | Does it stop for “wait” and carry on through “mm-hm”? | [Full-Duplex-Bench](https://github.com/DanielLin94144/Full-Duplex-Bench), [Cekura](https://huggingface.co/datasets/cekura/turn-taking-bench) | [Full-Duplex-Bench](https://github.com/lexmount/livestage/blob/main/docs/running.md#full-duplex-bench-caller-events) · [Cekura](https://github.com/lexmount/livestage/blob/main/docs/running.md#action-interruption) |
 
-The interruption tests adapt the original recordings to a task with two buttons, so their scores are not comparable with those benchmarks' own leaderboards. [TRACKS.md](TRACKS.md) explains how each track is scored and which benchmarks we considered.
+The interruption tests adapt the original recordings to a task with two buttons, so their scores are not comparable with those benchmarks' own leaderboards. [TRACKS.md](https://github.com/lexmount/livestage/blob/main/TRACKS.md) explains how each track is scored and which benchmarks we considered.
 
 ## Evaluation approach
 
@@ -125,11 +125,11 @@ flowchart LR
 
 A live run drives a real product. It can control the keyboard and pointer, record the screen and incur API charges, so use a dedicated Mac or a macOS virtual machine with no personal files.
 
-[Live evaluation guide](docs/running.md) covers machine setup, input downloads and the command for each benchmark. OSWorld v2.1 also needs an [Ubuntu host](docs/osworld.md).
+[Live evaluation guide](https://github.com/lexmount/livestage/blob/main/docs/running.md) covers machine setup, input downloads and the command for each benchmark. OSWorld v2.1 also needs an [Ubuntu host](https://github.com/lexmount/livestage/blob/main/docs/osworld.md).
 
 ### Add your own agent
 
-Adding an agent currently takes code. You need a driver that sends it a typed or spoken task, stops it, and records its version. The Glide driver in [browser_live.py](livestage/browser_live.py) is a compact example, and [worker.py](livestage/worker.py) shows how drivers are launched. The paired reports are built around Skydive and Freefall, so [open an issue](https://github.com/lexmount/livestage/issues/new/choose) before you start and we can agree on how your results will appear.
+Adding an agent currently takes code. You need a driver that sends it a typed or spoken task, stops it, and records its version. The Glide driver in [browser_live.py](https://github.com/lexmount/livestage/blob/main/livestage/browser_live.py) is a compact example, and [worker.py](https://github.com/lexmount/livestage/blob/main/livestage/worker.py) shows how drivers are launched. The paired reports are built around Skydive and Freefall, so [open an issue](https://github.com/lexmount/livestage/issues/new/choose) before you start and we can agree on how your results will appear.
 
 ## Submit results
 
@@ -137,7 +137,7 @@ Send scores and evidence to the [website repository](https://github.com/lexmount
 
 ## Data and licenses
 
-LiveStage code is licensed under [Apache 2.0](LICENSE). Upstream tasks and recordings keep their own terms, including [macOSWorld's noncommercial license](https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/LICENSE). OSWorld v2.1 tasks require access from their authors. See [third-party notices](NOTICE).
+LiveStage code is licensed under [Apache 2.0](https://github.com/lexmount/livestage/blob/main/LICENSE). Upstream tasks and recordings keep their own terms, including [macOSWorld's noncommercial license](https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/LICENSE). OSWorld v2.1 tasks require access from their authors. See [third-party notices](https://github.com/lexmount/livestage/blob/main/NOTICE).
 
 | Repository | What it holds |
 | --- | --- |
@@ -147,13 +147,13 @@ LiveStage code is licensed under [Apache 2.0](LICENSE). Upstream tasks and recor
 
 ## Contribute
 
-Bug reports, scoring corrections, new agents and harder tasks are all welcome. Start with [CONTRIBUTING](CONTRIBUTING.md) or [open an issue](https://github.com/lexmount/livestage/issues/new/choose).
+Bug reports, scoring corrections, new agents and harder tasks are all welcome. Start with [CONTRIBUTING](https://github.com/lexmount/livestage/blob/main/CONTRIBUTING.md) or [open an issue](https://github.com/lexmount/livestage/issues/new/choose).
 
-[Development guide](docs/development.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+[Development guide](https://github.com/lexmount/livestage/blob/main/docs/development.md) · [Changelog](https://github.com/lexmount/livestage/blob/main/CHANGELOG.md) · [Security](https://github.com/lexmount/livestage/blob/main/SECURITY.md)
 
 ## Cite LiveStage
 
-Cite the software with [CITATION.cff](CITATION.cff) or the entry below. For a published score, add the report link and date. Please also cite the original benchmarks you used.
+Cite the software with [CITATION.cff](https://github.com/lexmount/livestage/blob/main/CITATION.cff) or the entry below. For a published score, add the report link and date. Please also cite the original benchmarks you used.
 
 ```bibtex
 @software{livestage_2026,
