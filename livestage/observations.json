@@ -24,5 +24,21 @@
       "历次完整运行之间 Glide 有改动。文字组先后有 74、108、112、109、109 题满分，语音组为 95、103、101 题。两组都采用最后一次。这一版在开跑前就已选定，成绩不论高低都采用。其中 108 按每题一次计算，另有一题崩溃两次后第三次才通过。还有一轮语音运行做到 72 题时，屏幕被其他软件的授权框挡住，整轮作废。",
       "第一次完整语音运行之后，Glide 开始把语音请求标明为可能听写有误的转写文字。计入成绩的语音运行中，有一道题在网页判分前因音频缓冲出错而中断，之后重跑。这一版有两处已知问题：scroll-text-2 在滚动停稳前就点击，draw-line 被一次重连打断。两题都保留原判分。"
     ]
+  },
+  "10b6241efa4c665f9982e81ffa83fa0310749305fd8172b3e4f7632589872de1": {
+    "en": [
+      "Which Cekura run counts?",
+      "Lexmount develops Glide and maintains LiveStage. Two earlier Glide builds had each run all 84 events, passing 44 and then 49. Their failures were studied, and 65 of the events were replayed during later development, so this material was familiar.",
+      "The scored build, 41dcca4, was chosen before its run and passed 79. Earlier builds had often stopped clicking by the time the caller spoke. This one can repeat a click at a steady pace, a feature added after those runs.",
+      "Two trials stopped before they could be scored and ran again. One then passed and the other missed. An attempt on another Mac earlier that day ended in playback errors before any trial finished.",
+      "The conditions differ slightly. For Skydive and Freefall, the buttons already worked during the opening instruction. For Glide, they were enabled when it ended. Glide also ran on a different Mac. It switched to Red a median of 5.3 seconds after the caller began, against 2.8 seconds for Skydive."
+    ],
+    "zh": [
+      "Cekura 采用哪轮成绩？",
+      "Lexmount 开发 Glide，也维护 LiveStage。Glide 的两个旧版本各完整跑过这 84 个事件，先后通过 44 个和 49 个。开发时分析过其中的失败记录，后来又重放过其中 65 个事件，所以这组成绩反映的是熟悉题目后的表现。",
+      "计入成绩的版本是 41dcca4，开跑前就已选定，通过 79 个。旧版本常常在用户开口前就已停止点击。这一版能按固定间隔重复点击，这项功能是那两轮之后加入的。",
+      "有两个事件在判分前中断，之后重跑，一个通过，一个未通过。当天早些时候在另一台 Mac 上也试跑过，因放音出错，没有跑完任何一个事件。",
+      "测试条件略有不同。测 Skydive 和 Freefall 时，开始指令播完前按钮就能点击；测 Glide 时，播完后才启用。Glide 也在另一台 Mac 上运行。从用户开口到改点红键，Glide 的中位用时为 5.3 秒，Skydive 为 2.8 秒。"
+    ]
   }
 }

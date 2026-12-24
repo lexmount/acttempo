@@ -149,10 +149,114 @@ class EvidenceTests(unittest.TestCase):
                 record["digest"] = sign(record)
             expected = "mixes" if product == "skydive" else "accepted clicks"
             self.assertIn(expected, cue(pair(data), english))
+        self.check_glide(data)
         keys = list(inventory())
         runs[keys[1]] = runs[keys[0]]
         with self.assertRaises(ValueError):
             pair(data)
+
+
+    def check_glide(self, data):
+        import json
+
+        from harness.record_io import canonical_json_sha256 as sign
+
+        from livestage.action_report import add_glide, cue, pair
+        from livestage.interruption import versions
+        from livestage.paired import build
+        from livestage.performance import timings
+
+        revision = "a" * 40
+        profile, current, history = versions("glide", build=revision)
+        missed = next(k for k, v in inventory().items() if v[0] == "barge_in")
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "glide"
+            root.mkdir()
+            for i, (key, (_, _, _, sha)) in enumerate(inventory().items()):
+                trace = dict(data["runs"]["skydive"][key]["result"], frames=None, audio_s=None)
+                if key == missed:  # stopped, but never pressed Red
+                    trace["events"] = trace["events"][:2]
+                used = current if i % 2 else history[0]
+                row = dict(revision=used, binding=sign([used, profile, key, sha]), result=trace)
+                (root / (key + ".json")).write_text(json.dumps(dict(row, digest=sign(row))))
+            study = add_glide(data, root, revision)
+            for product, records in data["runs"].items():
+                self.assertEqual(study["runs"][product], records)
+            rows = pair(study)
+            self.assertEqual([r["id"] for r in rows if not r["glide"]], [missed])
+            self.assertFalse(study["outcomes"][missed]["glide"])
+            self.assertTrue(study["outcomes"][missed]["skydive"])
+            self.assertEqual(timings(study)["glide"]["times"]["switch"]["n"], 38)
+            self.assertNotIn("glide", pair(data)[0])
+            for bad in ("b" * 40, "a" * 7, revision + "-dirty", None):
+                with self.assertRaises(ValueError):
+                    pair(dict(study, glide_build=bad))
+            source = Path(tmp) / "paired.json"
+            source.write_text(json.dumps(study))
+            build(source, Path(tmp) / "report")
+            for lang in ("en", "zh"):
+                folder = Path(tmp) / "report" / lang
+                self.assertIn("Glide", (folder / "index.html").read_text())
+                self.assertIn("aaaaaaa", (folder / "methods.html").read_text())
+                self.assertIn("Glide", (folder / f"barge_in-{missed}.html").read_text())
+            (root / (missed + ".json")).unlink()
+            with self.assertRaises(ValueError):
+                add_glide(data, root, revision)
+        self.assertNotIn("Glide", cue(pair(data), lambda en, _zh: en))
+
+
+class GlideRunnerTests(unittest.TestCase):
+    def test_a_killed_worker_never_leaves_glide_running(self):
+        import argparse
+        import subprocess
+        from unittest.mock import patch
+
+        from livestage import interruption
+
+        for active in (True, False):
+            calls = []
+
+            def worker(argv, *, cwd, active=active, **_kwargs):
+                if active:
+                    (Path(cwd) / "glide.active").touch()
+                raise subprocess.TimeoutExpired(argv, 85)
+
+            with TemporaryDirectory() as tmp:
+                clip = Path(tmp) / "clip.wav"
+                clip.write_bytes(b"sound")
+                args = argparse.Namespace(
+                    suite="cekura",
+                    case="NB-21-x1-f-us",
+                    limit=None,
+                    audio=Path(tmp),
+                    output=Path(tmp) / "out",
+                    product="glide",
+                    offline=False,
+                    build=None,
+                    worker=Path(tmp) / "python",
+                )
+                with (
+                    patch(
+                        "livestage.interruption.inputs",
+                        lambda _root, items, clip=clip: dict.fromkeys(items, clip),
+                    ),
+                    patch("livestage.browser_live.glide_build", lambda: "a" * 40),
+                    patch("livestage.worker.device_lock", interruption.nullcontext),
+                    patch("subprocess.check_output", worker),
+                    patch(
+                        "livestage.browser_live.glide_call",
+                        lambda route, body=None, calls=calls: calls.append(route),
+                    ),
+                    self.assertRaises(subprocess.TimeoutExpired),
+                ):
+                    interruption.run(args)
+                self.assertEqual(calls, ["/listen", "/stop"] if active else [])
+                with (
+                    patch("livestage.browser_live.glide_build", lambda: "a" * 40 + "-dirty"),
+                    patch("livestage.interruption.inputs", lambda _root, items: {}),
+                    self.assertRaisesRegex(ValueError, "committed Glide revision"),
+                ):
+                    interruption.run(args)
 
 
 class RevisionTests(unittest.TestCase):
@@ -161,7 +265,7 @@ class RevisionTests(unittest.TestCase):
 
         from livestage.interruption import sha, versions
 
-        for product in ("skydive", "freefall"):
+        for product in ("skydive", "freefall", "glide"):
             _, original, _ = versions(product)
             with patch(
                 "livestage.interruption.sha",

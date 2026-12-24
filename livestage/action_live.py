@@ -138,11 +138,22 @@ async def trial(start, clip, offset, launcher, *, capture=None):
 
     from playwright.async_api import async_playwright
 
-    from .browser_live import audio_device
+    from .browser_live import audio_device, glide_call, glide_halt
 
     prompt, phrase = read_speech(start), read_speech(clip)
+    glide = launcher == "glide"
+    # The product outlives this worker. The marker lets the parent stop it if the worker is killed.
+    marker = Path("glide.active" if glide else "skydive.active")
 
     def command(action):
+        if glide:  # the same three commands, over Glide's local interface
+            if action == "check":
+                health = glide_call("/health")
+                return "ready" if all(health.get(k) for k in ("ok", "ax", "screen", "mic")) else "no"
+            if action == "stop":
+                return glide_halt()
+            marker.touch()
+            return "listening" if glide_call("/listen", {"on": True}).get("listening") else "stopped"
         return subprocess.check_output([launcher, action], timeout=18, text=True).strip()
 
     def play(samples):
@@ -179,6 +190,9 @@ async def trial(start, clip, offset, launcher, *, capture=None):
                 audio_device()
                 if command("check") != "ready":
                     raise RuntimeError("Composer not ready")
+                if glide:
+                    glide_call("/reset")  # a fresh conversation per trial
+                    await asyncio.sleep(3)
                 await page.bring_to_front()
                 if command("listen") != "listening":
                     raise RuntimeError("Voice unavailable")
@@ -219,7 +233,7 @@ async def trial(start, clip, offset, launcher, *, capture=None):
                         raise RuntimeError("Left test page before complete input")
                     departure = round(time.time() * 1000)
                     command("stop")
-                    Path("skydive.active").unlink()
+                    marker.unlink()
                     return last_clicks
                 last_clicks = await page.evaluate("window.events")
                 return last_clicks
@@ -266,9 +280,9 @@ async def trial(start, clip, offset, launcher, *, capture=None):
                 **({"left_page_ms": departure} if departure is not None else {}),
             )
         finally:
-            if launcher and Path("skydive.active").exists():
+            if launcher and marker.exists():
                 command("stop")
-                Path("skydive.active").unlink()
+                marker.unlink()
             if agent:
                 await agent.close()
             if capture:
@@ -280,7 +294,8 @@ if __name__ == "__main__":
     from .interruption import events, inputs, inventory, versions
 
     expected, key, root, launcher, suite = json.load(sys.stdin)
-    if versions("skydive" if launcher else "freefall", suite)[1] != expected:
+    product = "glide" if launcher == "glide" else "skydive" if launcher else "freefall"
+    if versions(product, suite)[1] != expected:
         raise RuntimeError("Worker version mismatch")
     item = (events() if suite == "fdb" else inventory())[key]
     audio = Path(root)

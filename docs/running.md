@@ -169,6 +169,15 @@ done
 
 The first blue click starts the script clock. Input begins at the annotated offset. A blue click within the previous 1.5 seconds and no earlier red click establish activity. Without a first click the recording starts ten seconds after the cue ends and the trial counts as a miss. Cut-ins require an explicit red click with no subsequent blue click through six seconds after playback. Acknowledgements require another blue click after playback and no red click. Timing uses the audio adapter and browser events. It does not measure audible silence.
 
+To add Glide to a published action study, prepare the Mac as described in [Add Glide to a published study](#add-glide-to-a-published-study). Glide hears the same recordings through the same audio route as Skydive.
+
+```sh
+LIVESTAGE_FOREGROUND=1 .venv/controller/bin/python -I -m livestage.interruption ../audio ../actions glide \
+  --worker .venv/worker/bin/python
+.venv/controller/bin/python -I scripts/add-glide.py ../livestage-site/results/actions.json \
+  ../actions/glide ../actions.json --build "$GLIDE_REVISION"
+```
+
 ## Full-Duplex-Bench caller events
 
 Unpack the public [Full-Duplex-Bench](https://github.com/DanielLin94144/Full-Duplex-Bench) folders under a common directory. Keep the original filenames and numeric subdirectories. Supply OPENAI_API_KEY for Freefall. Use the dedicated macOS VM and BlackHole input from the Cekura action study.
