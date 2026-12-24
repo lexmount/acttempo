@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import tempfile
 import time
 from http.client import IncompleteRead
@@ -250,7 +251,10 @@ def metadata(state):
         ):
             raise ValueError("Inconsistent publication receipts")
         item["evidenceSha256"] = digest
-        item["urls"][lang] = BASE + "/s/" + r["slug"]
+        url = r.get("share_url")
+        if not isinstance(url, str) or not re.fullmatch(re.escape(BASE) + r"/[sv]/[A-Za-z0-9_-]+", url):
+            raise ValueError("Invalid public Yours link")
+        item["urls"][lang] = url
         item["versions"][lang] = r["versionId"]
     if len(editions) != 1:
         raise ValueError("Mismatched report editions")
