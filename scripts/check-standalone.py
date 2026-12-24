@@ -51,6 +51,10 @@ with tempfile.TemporaryDirectory() as tmp:
     from livestage.worker import device_lock, invoke
 
     for tool in (
+        "osworld-fetch.py",
+        "osworld-client.py",
+        "osworld-batch.py",
+        "osworld-progress.py",
         "desktop/remote.py",
         "retry-limits.py",
         "add-glide.py",
@@ -68,6 +72,8 @@ with tempfile.TemporaryDirectory() as tmp:
             timeout=30,
         )
     for cli in (
+        "osworld",
+        "osworld_results",
         "interruption",
         "browser_live",
         "game_live",
@@ -137,3 +143,61 @@ print('{"ok":true}')
     ):
         if not (installed / name).stat().st_size:
             raise RuntimeError(f"Empty asset {name}")
+
+# Exercise the installed OSWorld reader and exporter with no CLI tools, credentials or network.
+with tempfile.TemporaryDirectory() as tmp:
+    from livestage.osworld import RELEASE
+
+    base = Path(tmp)
+    trials = []
+    for i in range(1, 109):
+        for product in ("skydive", "freefall"):
+            uid = f"{i:03}"
+            trial = dict(id=uid, product=product, sha256="a" * 64)
+            trials.append(trial)
+            trace = base / "runs" / product / uid / "trace"
+            trace.mkdir(parents=True)
+            result = dict(
+                trial,
+                release=RELEASE,
+                score=0.5,
+                seconds=3,
+                actions=0,
+                trace="trace",
+                status="finish",
+                model="1002633" if product == "skydive" else "gpt-6-luna",
+            )
+            (trace / "initial.jpg").write_bytes(b"private test frame")
+            (trace / "steps.json").write_text("[]")
+            (trace / "result.json").write_text(json.dumps(result))
+            (trace.parent / "result.json").hardlink_to(trace / "result.json")
+    (base / "plan.json").write_text(
+        json.dumps(dict(tasks_verified=True, release=RELEASE, trials=trials))
+    )
+
+    def offline(*args):
+        return subprocess.run(
+            [sys.executable, "-I", *args],
+            cwd=tmp,
+            env={"PATH": tmp, "HOME": tmp},
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+
+    summary = offline(
+        str(Path(__file__).with_name("osworld-progress.py").resolve()),
+        tmp,
+        "--require-complete",
+        "--review",
+    )
+    summary.check_returncode()
+    if len(json.loads(summary.stdout)["paired"]) != 108:
+        raise RuntimeError("Paired coverage mismatch")
+    output = offline("-m", "livestage.osworld_results", tmp)
+    output.check_returncode()
+    if len(json.loads(output.stdout)["rows"]) != 108 or "private" in output.stdout:
+        raise RuntimeError("Unexpected OSWorld export")
+    (base / "runs/freefall/052/result.json").unlink()
+    if not offline("-m", "livestage.osworld_results", tmp).returncode:
+        raise RuntimeError("Export accepted a missing counterpart")

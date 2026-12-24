@@ -5,6 +5,7 @@ import hashlib
 import json
 import tempfile
 from pathlib import Path
+from statistics import fmean
 
 from . import budget, paired
 from .studies import Study
@@ -24,6 +25,9 @@ def totals(study):
     if study.kind == "games":
         return dict(trials=len(rows), metric="passes", skydive=sum(r["skydive"] for r in rows),
                     points=study.snapshot()["points"])
+    if study.kind == "ubuntu":
+        return dict(trials=len(rows),metric="mean score",
+                    skydive=fmean(r["skydive"] for r in rows),freefall=fmean(r["freefall"] for r in rows))
     if study.kind == "playback":
         return dict(
             trials=len(rows),
@@ -48,6 +52,11 @@ def reproduce(site, output, *, baseline=False):
         or (metadata.exists() and "game-bench" in json.loads(metadata.read_bytes())["reports"])
     ):
         inputs["game-bench"] = "075eacea652b77806d89a0c884672a7437e7dd2dbb16073d88101f3e2e5ba7b2"
+    if not baseline and (
+        (site / "results/osworld-v21.json").exists()
+        or (metadata.exists() and "osworld-v21" in json.loads(metadata.read_bytes())["reports"])
+    ):
+        inputs["osworld-v21"] = "2627b369cdb10a58987b4f0e5830432679c6411d039f6cd0f320162142dac1ff"
     if baseline:
         inputs["mac-desktop"] = budget.BASELINES["macosworld-1"]
         inputs["standalone"] = budget.BASELINES["standalone-1"]

@@ -51,6 +51,8 @@ jobs:
       - run: swiftc scripts/desktop/Guest.swift -o "$RUNNER_TEMP/guest"
       - run: sh -n scripts/desktop/ssh.sh && sh -n scripts/desktop/run.sh
       - run: swiftc livestage/Launcher.swift -o "$RUNNER_TEMP/launcher"
+      - run: bash scripts/osworld-build.sh "$RUNNER_TEMP/osworld"
+      - run: for script in scripts/*osworld*.sh; do bash -n "$script" || exit 1; done
       - run: swiftc livestage/Voice.swift -o "$RUNNER_TEMP/player"
       - run: swiftc scripts/measure-output.swift -o "$RUNNER_TEMP/activity"
       - run: swiftc scripts/clear-blank.swift -o "$RUNNER_TEMP/recover"
