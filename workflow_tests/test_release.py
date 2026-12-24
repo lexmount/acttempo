@@ -63,7 +63,12 @@ class TestRelease(unittest.TestCase):
                 receipt.update(title=title, versionId="ver_2", archive_sha256=pub.file_sha256(track.archive))
                 track.receipt.write_text(json.dumps(receipt))
             report = pub.metadata(root)["reports"]["miniwob-v1"]
-            self.assertEqual(report["urls"], {lang: f"{pub.BASE}/s/{lang}" for lang in ("en", "zh")})
+            self.assertEqual(report["urls"], {lang: f"{pub.BASE}/v/{lang}" for lang in ("en", "zh")})
+
+            for bad in ("https://example.org/v/zh", pub.BASE + "/v/../admin", pub.BASE + "/v/zh?token=x", ""):
+                track.receipt.write_text(json.dumps(dict(receipt, share_url=bad)))
+                with self.assertRaises(ValueError):
+                    pub.metadata(root)
 
     def test_changed_archive(self):
         with TemporaryDirectory() as tmp:
