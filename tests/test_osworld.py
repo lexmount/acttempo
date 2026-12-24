@@ -676,6 +676,38 @@ except KeyboardInterrupt:
 
 
 class ReviewTests(unittest.TestCase):
+    def test_two_phases_share_a_guest_but_never_overlap_sessions(self):
+        import runpy
+        import tempfile
+
+        stop = runpy.run_path(str(Path(__file__).parents[1] / "scripts/osworld-client.py"))[
+            "stop_phase"
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            active = work / "skydive.active"
+            events = []
+
+            def launch(cmd):
+                events.append(cmd)
+                if cmd == "remote":
+                    active.touch(exist_ok=False)
+                elif cmd == "stop":
+                    self.assertTrue(active.exists())
+
+            for _ in range(2):
+                launch("remote")
+                stop(work, launch)
+            stop(work, launch)
+            self.assertEqual(events, ["remote", "stop"] * 2)
+            launch("remote")
+            with self.assertRaises(RuntimeError):
+                stop(work, self.fail_stop)
+            self.assertTrue(active.exists())
+
+    def fail_stop(self, cmd):
+        raise RuntimeError(cmd)
+
     def test_graded_guest_exits_normally_but_interrupted_setup_gets_eof(self):
         import asyncio
         import runpy

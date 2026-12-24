@@ -181,6 +181,13 @@ class SessionEnd:
         return now - self.idle >= 15
 
 
+def stop_phase(work, launch):
+    marker = work / "skydive.active"
+    if marker.exists():
+        launch("stop")
+        marker.unlink()
+
+
 async def pipeline(ids, trial):
     """Allow one clean VM to boot while the previous desktop is still in use."""
     import traceback
@@ -454,8 +461,8 @@ async def run(a, uid, gate, prepare, released):
                     if page.url != "about:blank" or page.context.pages != [page]:
                         raise RuntimeError("Left page")
                 finally:
-                    if sky and (work / "skydive.active").exists():
-                        launch("stop")
+                    if sky:
+                        stop_phase(work, launch)
                     await browser.close()
             return status, elapsed
 
