@@ -167,6 +167,8 @@ with tempfile.TemporaryDirectory() as tmp:
                 status="finish",
                 model="1002633" if product == "skydive" else "gpt-6-luna",
             )
+            if product == "freefall" and i <= 4:
+                result["status"] = ("unconfirmed", "unknown_focus", "denied", "max_turns")[i - 1]
             (trace / "initial.jpg").write_bytes(b"private test frame")
             (trace / "steps.json").write_text("[]")
             (trace / "result.json").write_text(json.dumps(result))
@@ -198,6 +200,9 @@ with tempfile.TemporaryDirectory() as tmp:
     output.check_returncode()
     if len(json.loads(output.stdout)["rows"]) != 108 or "private" in output.stdout:
         raise RuntimeError("Unexpected OSWorld export")
+    reasons = [r["freefall"]["status"] for r in json.loads(output.stdout)["rows"][:4]]
+    if reasons != ["unconfirmed", "unknown_focus", "denied", "max_turns"]:
+        raise RuntimeError("Terminal reasons changed during export")
     (base / "runs/freefall/052/result.json").unlink()
     if not offline("-m", "livestage.osworld_results", tmp).returncode:
         raise RuntimeError("Export accepted a missing counterpart")

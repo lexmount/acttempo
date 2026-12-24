@@ -15,6 +15,7 @@ REASONS = {
     "finish": ("Selected Finish", "点击结束"),
     "done": ("Agent reported completion", "产品报告完成"),
     "timeout": ("Time limit", "达到时间上限"),
+    "max_turns": ("Planner turn limit", "达到规划轮数上限"),
     "step_limit": ("Step limit", "达到步数上限"),
     "asked": ("Agent requested clarification", "产品请求澄清"),
     "unconfirmed": ("Confirmation required", "操作需要人工确认"),
