@@ -10,6 +10,10 @@ A spoken request can fail before the planner sees it. It can also produce the ri
 | Can it use the desktop? | [macOSWorld](https://github.com/showlab/macosworld) for Mac apps and [OSWorld v2](https://github.com/xlang-ai/OSWorld-V2) for long workflows | Binary state checks, partial credit, elapsed time and safety violations | [MiniWoB++](https://github.com/Farama-Foundation/miniwob-plusplus) for browser controls |
 | Can it keep working through a spoken correction? | [DuplexWorld-Omni computer use](https://github.com/duplexworld/duplexworld-benchmark/tree/main/omni) | All three stages passed on a single call, by task | Paired typed and spoken runs on the same initial state |
 
+## Ubuntu desktop
+
+[OSWorld v2.1](docs/osworld.md) measures how much of each of 108 tasks an agent completes on a remote Ubuntu desktop. The mean includes partial credit. The full-credit rate counts only tasks that earned one point.
+
 ## Play Games
 
 [Game Bench](https://yours.lexmount.com/artifact-site/s/ALJn_HAWlm4P) measures real-time

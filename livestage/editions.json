@@ -99,5 +99,16 @@
       "en": "Skydive and Freefall on 217 of 231 macOSWorld tasks · LiveStage",
       "zh": "Skydive 与 Freefall 的 macOSWorld 评测 · 共同实测 217/231 题"
     }
+  },
+  "osworld-v2.1": {
+    "kind": "ubuntu",
+    "suite": "OSWorld v2.1",
+    "benchmark": "osworld",
+    "key": "osworld-v21",
+    "summary": "Compare partial credit and full task completion on 108 Ubuntu tasks.",
+    "titles": {
+      "en": "Skydive and Freefall on 108 Ubuntu tasks · LiveStage",
+      "zh": "Skydive 与 Freefall 的 108 道 Ubuntu 任务对比 · LiveStage"
+    }
   }
 }

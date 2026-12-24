@@ -15,6 +15,7 @@ from . import (
     desktop_overview,
     desktop_report,
     games,
+    osworld_report,
     paired,
     performance,
 )
@@ -33,6 +34,7 @@ class Adapter:
 
 ADAPTERS = {
     "games": Adapter("games", games, games.read, ("Seed 1", "局面编号 1"), timing=False),
+    "ubuntu": Adapter("desktop", osworld_report, osworld_report.rows, ("Ubuntu", "Ubuntu")),
     "legacy": Adapter("computer-use", paired, paired.validate, ("Legacy", "早期版"), timing=False),
     "browser": Adapter(
         "computer-use", cohort_report, cohort.pair, ("Standalone", "独立运行版"), "browser"
@@ -85,6 +87,9 @@ class Study:
             group = row["arm"]
             if self.kind == "games":
                 yield dict(group=group, skydive=row["passed"])
+                continue
+            if self.kind == "ubuntu":
+                yield dict(group=group, skydive=row["skydive"]["score"], freefall=row["freefall"]["score"])
                 continue
             if self.kind == "playback":
                 yield dict(

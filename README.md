@@ -12,7 +12,7 @@ LiveStage benchmarks real-time computer-use agents. We test whether they finish 
 
 [Webstone](https://github.com/lexmount/webstone) evaluates browsers and web tools. LiveStage uses its scheduling, evidence and reporting tools for desktop and voice tasks.
 
-[Reproduce results](#reproduce-the-published-comparison) · [Evaluation tracks](TRACKS.md) · [Website](https://livestage.lexmount.io/) · [Website source](https://github.com/lexmount/livestage-site) · [Report generator](livestage/paired.py)
+[Reproduce results](#reproduce-the-published-comparison) · [Evaluation tracks](TRACKS.md) · [OSWorld v2.1 setup](docs/osworld.md) · [Website](https://livestage.lexmount.io/) · [Website source](https://github.com/lexmount/livestage-site) · [Report generator](livestage/paired.py)
 
 Live desktop and device commands check the Mac model before opening a window or playing audio. By default, run them inside a macOS VM with its own login and audio devices. For Tart, start the provisioned VM with `tart run livestage-tahoe --no-graphics --no-clipboard` and run the commands over SSH. Headless Freefall browser trials and offline scoring can run on the host.
 

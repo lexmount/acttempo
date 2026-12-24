@@ -63,3 +63,49 @@ class StudyTests(unittest.TestCase):
                 for label in ("v1.5", "v1.0"):
                     self.assertIn(label, (output / lang / "findings.html").read_text())
                 self.assertEqual((output / lang / "paired.json").read_bytes(), source.read_bytes())
+
+
+class UbuntuTests(unittest.TestCase):
+    def test_partial_credit_survives_site_snapshot_and_bilingual_report(self):
+        from livestage.paired import build
+        from livestage.reproduce import totals
+
+        a = dict(
+            score=0.25, actions=1, first_ms=350, elapsed_ms=9300, status="finish", model="1002633"
+        )
+        b = dict(
+            score=0,
+            actions=0,
+            first_ms=None,
+            elapsed_ms=1800,
+            status="unconfirmed",
+            model="gpt-6-luna",
+            max_tokens=16384,
+        )
+        rows = [dict(id=f"{i:03}", skydive=a, freefall=b) for i in range(1, 109)]
+        rows[0]["freefall"] = dict(b, guest_confirmations=11, status="asked")
+        raw = json.dumps(dict(edition="osworld-v2.1", rows=rows)).encode()
+        study = Study(raw)
+        snapshot = study.snapshot()
+        self.assertEqual(snapshot["samples"][0]["skydive"], 0.25)
+        self.assertEqual(snapshot["performance"]["freefall"]["times"]["first"]["n"], 0)
+        self.assertEqual(totals(study)["skydive"], 0.25)
+        with TemporaryDirectory() as name:
+            root = Path(name)
+            source = root / "input.json"
+            source.write_bytes(raw)
+            build(source, root / "report")
+            for language in ("en", "zh"):
+                folder = root / "report" / language
+                self.assertIn(
+                    "Confirmation required" if language == "en" else "操作需要人工确认",
+                    (folder / "ubuntu-108.html").read_text(),
+                )
+                self.assertIn("25.0", (folder / "index.html").read_text())
+                self.assertIn(
+                    "11 requests" if language == "en" else "11 次操作",
+                    (folder / "index.html").read_text(),
+                )
+                self.assertIn("ubuntu-108.html", (folder / "tasks.html").read_text())
+                self.assertIn("0.250", (folder / "ubuntu-108.html").read_text())
+                self.assertEqual((folder / "paired.json").read_bytes(), raw)

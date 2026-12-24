@@ -53,6 +53,9 @@ def timings(data):
                             record["inputAudioReferenceUsd"] = round(
                                 sum(values) * 10 * 32 / 1_000_000, 4
                             )
+        elif edition == "osworld-v2.1":
+            times["session"]=distribution(r[product]["elapsed_ms"] for r in data["rows"])
+            times["first"]=distribution(r[product]["first_ms"] for r in data["rows"] if r[product]["first_ms"] is not None)
         elif edition == "macosworld-1":
             times["first"] = distribution(
                 round(first * 1000)
@@ -78,6 +81,7 @@ def timings(data):
 
 
 LABELS = {
+    "session": ("Session duration", "会话耗时"),
     "typed": ("Typed session", "文字会话"),
     "audio": ("Spoken session", "语音会话"),
     "switch": ("Cue to correct switch", "提示开始至正确切换"),
@@ -85,6 +89,8 @@ LABELS = {
     "silence": ("Speech onset to silence", "插话开始至停声"),
 }
 NOTES = {
+    "session": ("Session time includes early stops and timeouts. First action measures time to the first returned desktop change or input frame. Trials with no input have no first action time.",
+                "会话耗时包括提前停止和超时的任务。首次操作计时到执行输入后画面传回为止。没有操作的任务不计入首次操作耗时。"),
     "typed": (
         "All sessions, including failures. Skydive starts before submission or dictation. Freefall starts after the initial frame. These clocks cannot rank model speed.",
         "含未通过的会话。Skydive 从提交或语音输入前计时，Freefall 从首帧就绪后计时。起点不同，不能据此比较模型速度。",
