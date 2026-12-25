@@ -21,11 +21,11 @@ For the dashboard, run `npm ci && npm run build` in the site checkout with Node 
 The dashboard links to the public reports on Yours. The copies in
 `../reports` open offline.
 
-[Game Bench](https://yours.lexmount.com/artifact-site/s/ALJn_HAWlm4P) is a separate
-official Skydive run on 50 games. Run `livestage snapshot ../livestage-site/results/game-bench.json`
+[Game Bench](https://yours.lexmount.com/artifact-site/s/ALJn_HAWlm4P) has separate
+official runs of Skydive, Freefall and Glide on 50 games. Run `livestage snapshot ../livestage-site/results/game-bench.json`
 to rescore its public details offline. The [Play Games track](https://livestage.lexmount.io/?track=games)
 shows the clear rate. The Game Bench score also credits partial progress.
-The source gives the date, language and seed but omits the desktop build and raw recordings.
+The source gives the date, language and seed of each run but omits the Skydive build and the raw recordings.
 
 In the paired studies, Skydive and Freefall each have 1,567 trials. Glide has 260, all on MiniWoB++. The desktop study covers 217 of the 231 English
 tasks. The audio study uses published acoustic observations and trace hashes.

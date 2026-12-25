@@ -3,7 +3,7 @@ import unittest
 from collections import Counter
 from copy import deepcopy
 
-from livestage.games import GAMES, SOURCE
+from livestage.games import GAMES, PAIRED, RESULTS, SOURCE
 from livestage.studies import Study
 
 
@@ -54,6 +54,58 @@ class GameBenchTests(unittest.TestCase):
             lambda d: d["rows"][0].update(result="interrupted"),
         ):
             data = deepcopy(self.run)
+            change(data)
+            with self.assertRaises(ValueError):
+                Study(json.dumps(data).encode())
+
+
+class ProductComparisonTests(unittest.TestCase):
+    def setUp(self):
+        def run(result):
+            return dict(rows=[dict(id=i, name=n, result=result) for i, (n, _) in enumerate(GAMES, 1)])
+
+        self.data = dict(
+            edition=PAIRED,
+            source=SOURCE,
+            results=RESULTS,
+            seed=1,
+            runs=dict(
+                skydive=run("Gave up, 0% done"),
+                freefall=run("Time up, 0% done"),
+                glide=run("Time up, 10% done"),
+            ),
+        )
+        self.data["runs"]["skydive"]["rows"][0]["result"] = "14.7 s, 15 steps"
+        self.data["runs"]["glide"]["rows"][0]["result"] = "1:07, 20 steps"
+        self.data["runs"]["glide"]["rows"][1]["result"] = "Gave up, 20% done"
+
+    def test_each_product_keeps_its_own_clears_and_points(self):
+        study = Study(json.dumps(self.data).encode())
+        snapshot = study.snapshot()
+        self.assertEqual(snapshot["points"], dict(skydive=2, freefall=0, glide=7))
+        self.assertEqual(
+            snapshot["samples"][0],
+            dict(group="reflexes", skydive=True, freefall=False, glide=True),
+        )
+        for language in (lambda a, b: a, lambda a, b: b):
+            home, tasks, *_ = study.pages(language)
+            for text in ("1/50 (2.0%)", "0/50 (0.0%)", "7.0/100"):
+                self.assertIn(text, home["lead"])
+            self.assertIn("Lexmount", home["summary"])
+            for name in ("Skydive", "Freefall", "Glide"):
+                self.assertIn(name, tasks["inventory"])
+
+    def test_missing_products_other_sources_and_incomplete_runs_are_rejected(self):
+        for change in (
+            lambda d: d["runs"].pop("glide"),
+            lambda d: d["runs"].update(other=d["runs"]["glide"]),
+            lambda d: d.update(seed=2),
+            lambda d: d.update(results="https://example.com"),
+            lambda d: d["runs"]["glide"]["rows"].pop(),
+            lambda d: d["runs"]["freefall"]["rows"][3].update(result="Not played"),
+            lambda d: d["runs"]["freefall"]["rows"][3].update(result="3:01, 2 steps"),
+        ):
+            data = deepcopy(self.data)
             change(data)
             with self.assertRaises(ValueError):
                 Study(json.dumps(data).encode())

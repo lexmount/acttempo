@@ -179,7 +179,7 @@ def verify(output, mode, record):
     graded = games.read(record)
     return dict(
         mode=mode,
-        passed=sum(r["passed"] for r in graded),
+        passed=sum(r["runs"]["skydive"]["passed"] for r in graded),
         games=len(rows),
         points=games.points(graded),
     )

@@ -718,7 +718,9 @@ def edition(output, language, other, study, sample):
     names = NAMES + (("Glide",) if rows and "glide" in rows[0] else ())
 
     if study.kind == "games":
-        names = ("Skydive",)
+        from . import games
+
+        names = tuple(games.LABELS[p] for p in games.products(study.rows))
 
     links = [
         (page.route, t(page.title, label))

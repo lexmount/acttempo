@@ -86,7 +86,7 @@ class Study:
         for row in self.rows:
             group = row["arm"]
             if self.kind == "games":
-                yield dict(group=group, skydive=row["passed"])
+                yield dict(group=group, **{p: run["passed"] for p, run in row["runs"].items()})
                 continue
             if self.kind == "ubuntu":
                 yield dict(group=group, skydive=row["skydive"]["score"], freefall=row["freefall"]["score"])
@@ -112,7 +112,7 @@ class Study:
     def snapshot(self):
         return dict(
             edition=self.edition,
-            **({"points": {"skydive": games.points(self.rows)}} if self.kind == "games" else {}),
+            **({"points": {p: games.points(self.rows, p) for p in games.products(self.rows)}} if self.kind == "games" else {}),
             sha256=self.digest,
             benchmark=self.spec["benchmark"],
             samples=list(self.samples()),
