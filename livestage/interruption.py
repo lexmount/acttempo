@@ -21,6 +21,7 @@ PIN = "f629c591adcd0a94e223e6ea72654400aa9cb8c5"
 # The published Glide trials. That adapter drove the same page through the same three commands.
 GLIDE_HISTORY = {
     "cekura": ("175fa57ee03051e1dba00862ccd10cb38bac7710b1a32b45b812ca2eb3553597",),
+    "fdb": ("42c4a5f160cef5b47839ad78447f4eeeb0a744422108fbdaa565aaf9cd7105a2",),
 }
 
 

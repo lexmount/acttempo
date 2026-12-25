@@ -178,6 +178,8 @@ LIVESTAGE_FOREGROUND=1 .venv/controller/bin/python -I -m livestage.interruption 
   ../actions/glide ../actions.json --build "$GLIDE_REVISION"
 ```
 
+For Full-Duplex-Bench, add `--suite fdb` to the first command and pass `results/fdb-action.json` to the second.
+
 ## Full-Duplex-Bench caller events
 
 Unpack the public [Full-Duplex-Bench](https://github.com/DanielLin94144/Full-Duplex-Bench) folders under a common directory. Keep the original filenames and numeric subdirectories. Supply OPENAI_API_KEY for Freefall. Use the dedicated macOS VM and BlackHole input from the Cekura action study.
