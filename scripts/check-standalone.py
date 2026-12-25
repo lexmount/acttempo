@@ -59,6 +59,7 @@ with tempfile.TemporaryDirectory() as tmp:
         "retry-limits.py",
         "add-glide.py",
         "desktop/coverage.py",
+        "desktop/inputs.py",
         "check-voice.py",
         "record-example.py",
         "render-comparisons.py",

@@ -10,6 +10,9 @@ worker="$root/.venv/worker/bin/python"
 controller="$root/.venv/controller/bin/python"
 suite=${4:-navigation}
 if [ "$suite" = all ]; then
+  if [ "$3" != --offline ]; then
+    "$controller" -I "$scripts/inputs.py" "$1"
+  fi
   unset LIVESTAGE_CASE
   export LIVESTAGE_FRESH=1
   for inventory in "$(dirname "$0")"/*.tsv; do
@@ -22,6 +25,9 @@ if [ "$suite" = all ]; then
   exit 0
 fi
 case "$suite" in navigation|settings|chess|reminders|contacts|notes|music|editor|dock|calculator|notebooks|finder|quicktime|transfers|dialogs|lookup|assets|cold|authoring|sharing|web|feeds|handoff|signin|workspace) ;; *) exit 2 ;; esac
+if [ "$suite" = workspace ] && [ -n "${LIVESTAGE_WORKSPACE_BASE:-}" ]; then
+  export LIVESTAGE_BASE="$LIVESTAGE_WORKSPACE_BASE"
+fi
 checkout=$1
 output=$2
 case "$suite" in cold|authoring|sharing|web|feeds|handoff|signin|workspace) disposable=1 ;; *) disposable=${LIVESTAGE_FRESH:-0} ;; esac
