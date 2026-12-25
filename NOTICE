@@ -69,3 +69,12 @@ https://github.com/xlang-ai/OSWorld-V2
 https://huggingface.co/datasets/xlangai/osworld_v2_tasks
 https://huggingface.co/datasets/xlangai/osworld_v2_assets_gated
 Obtain access from the authors. Task content and assets remain outside this repository.
+
+macOSWorld by Pei Yang, Hai Ci and Mike Zheng Shou (2025)
+https://github.com/showlab/macosworld/tree/e2ca8334b3765537e5c1c428ce57990248a1bb5f
+Creative Commons Attribution-NonCommercial 4.0 International
+https://creativecommons.org/licenses/by-nc/4.0/
+
+LiveStage selects English tasks and adapts their setup, remote controls and
+checks for local Tart guests. The LiveStage license does not relicense
+upstream material, macOS or third-party applications.

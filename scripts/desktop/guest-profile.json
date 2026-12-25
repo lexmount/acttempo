@@ -1,0 +1,27 @@
+{
+  "tart": "2.43.0",
+  "disk_format": "raw",
+  "disk_bytes": {
+    "base": 50000000000,
+    "workspace": 64000000000
+  },
+  "network": "host-only",
+  "guest": {
+    "macos": "15.7.7",
+    "build": "24G720",
+    "model": "VirtualMac2,1",
+    "cpus": 2,
+    "memory_bytes": 4294967296,
+    "arch": "arm64",
+    "login": "admin",
+    "language": "en-US",
+    "display_px": "1024 768"
+  },
+  "workspace": {
+    "Pages": "14.3",
+    "Numbers": "14.3",
+    "Keynote": "14.3",
+    "Xcode": "16.2",
+    "developer_dir": "/Applications/Xcode.app/Contents/Developer"
+  }
+}

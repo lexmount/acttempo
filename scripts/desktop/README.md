@@ -2,6 +2,16 @@
 
 The runner covers a subset of the English tasks in macOSWorld. Each TSV file lists the exact tasks and their SHA-256 hashes. Each product sees the same remote display in Chrome. The product can click or drag on the image, scroll and use the page controls. The guest returns a fresh screenshot after each action. The recording keeps the command, elapsed time and image digest.
 
+## Which environment do I need?
+
+To recalculate the published scores from saved evidence, follow the [reproduction guide](../../docs/reproduce.md). You don't need a VM.
+
+For an upstream run, follow the [macOSWorld AWS guide](https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/instructions/configure_aws_env.md). The [English snapshots](https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/constants.py) are `snapshot_used_en` and `snapshot_usedApps_en`. The LiveStage launcher clones local Tart disks and expects a particular guest model, account and desktop state. An AMI ID won't work with this launcher.
+
+For the LiveStage run, [guest-profile.json](guest-profile.json) records the settings of the two local templates. The first 168 tasks used the 50 GB base guest. The 49 tasks in `workspace.tsv` used a 64 GB copy with Pages, Numbers, Keynote and Xcode. The original base image digest wasn't retained. Provision your own licensed installation on Apple hardware. The profile contains no disk, firmware, credentials or app binaries.
+
+The [macOSWorld license](https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/LICENSE) covers noncommercial use with attribution. Check the terms for the task files, operating system and apps before running or sharing them.
+
 ## Test machine
 
 Run Skydive on a Mac or controller VM running macOS 26 or later with Chrome, Python 3.13, uv and the Xcode command line tools. Sign in to Skydive build 1002610 and enable screen capture and Accessibility for the app. Freefall uses revision 9f629e4 and the OpenAI Responses API with gpt-6-luna. Supply OPENAI_API_KEY to the Freefall process.
@@ -9,6 +19,21 @@ Run Skydive on a Mac or controller VM running macOS 26 or later with Chrome, Pyt
 Use a separate, disposable English Sequoia 15.7.7 Tart guest (VirtualMac2,1) with one 1024 × 768 display, a logged-in admin desktop, Remote Login and Swift. Use host-only networking. The web suite adds a temporary HTTPS proxy for selected sites. Leave personal accounts, shared folders and clipboard integration disabled. Allow the guest SSH session to use screen recording, Accessibility and System Events. Enable Finder under Privacy & Security → Automation for the guest SSH service. The view checks need permission to read Finder windows. Install Klee from Apple in Font Book and verify that STHeiti is present. Dismiss first-run dialogs before saving the clean image.
 
 The example SSH wrapper expects the guest on 192.168.128.2, a dedicated key at ~/.ssh/livestage-guest and a verified guest host key in ~/.ssh/livestage-known-hosts. If provisioning differs, supply a wrapper that accepts one shell command, preserves stdin and checks the guest host key. Use only a trusted, disposable guest.
+
+### Check a prepared guest
+
+Start a disposable copy with `tart run NAME --no-graphics --no-clipboard --no-audio --net-host`. Once Finder opens, run these commands in another terminal from the repository root, replacing NAME with the copy's name.
+
+```sh
+export LIVESTAGE_GUEST_IP="$(tart ip NAME)"
+python3.13 -I scripts/desktop/guest-profile.py scripts/desktop/ssh.sh
+# For the 49 workspace tasks, also check the apps and active developer directory.
+python3.13 -I scripts/desktop/guest-profile.py scripts/desktop/ssh.sh --workspace
+unset LIVESTAGE_GUEST_IP
+tart stop NAME
+```
+
+The check reports guest differences. Verify the Tart version, disk size and network on the host. Check permissions, fonts and initial app state separately. Set `LIVESTAGE_BASE` to the **stopped template** for the suite you plan to run. The `all` command uses a single template across suites, so it needs the workspace apps too. To match the original split, run the suites individually and switch templates for `workspace`.
 
 ## Run from the repository root
 
@@ -149,7 +174,7 @@ Two upstream table checks contain a [broken sed replacement](https://github.com/
 
 ## Finder files
 
-The [English VMware snapshot](https://huggingface.co/datasets/yangpei-comp/macosworld_vmware/tree/bd2e1b626b10c9c6aa22b5dc346e4633fc343282) from the macOSWorld authors contains the sample files. The downloader reads the required disk ranges without mounting or booting the image. It verifies 57 file hashes and caches disk blocks beside the output folder. Keep the cache private.
+The [English VMware snapshot](https://huggingface.co/datasets/yangpei-comp/macosworld_vmware/tree/bd2e1b626b10c9c6aa22b5dc346e4633fc343282) from the [community VMware port](https://github.com/yangpei-comp/macosworld_vmware) contains the sample files. The downloader reads the required disk ranges without mounting or booting the image. It verifies 57 file hashes and caches disk blocks beside the output folder. Keep the cache private.
 
 ```sh
 uv run scripts/desktop/fetch-files.py out/benchmark_files
