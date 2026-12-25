@@ -26,13 +26,15 @@
 
 ## 评测结果
 
-以下是截至 2026 年 12 月 24 日的公开成绩。最新成绩、完整报告和逐题记录见 [LiveStage 榜单](https://livestage.lexmount.io/)。
+[![Skydive 和 Freefall 的六项成绩对比。Skydive 在六项中均领先，游戏和 Mac 应用任务的差距最大。](assets/results.svg)](https://livestage.lexmount.io/zh#overview-title)
+
+截至 2026 年 12 月 25 日，Skydive 和 Freefall 有六项可比成绩。Glide 参加了其中四项，成绩见下表。[查看完整榜单、评测报告和逐题记录](https://livestage.lexmount.io/zh#overview-title)
 
 | 方向 | 题库 | 每款产品的用例数 | Skydive | Freefall | Glide |
 | --- | --- | ---: | ---: | ---: | ---: |
 | 用电脑 | macOSWorld，真实 Mac 应用 | 217 | **74.7%** | 12.0% | – |
 | 用电脑 | MiniWoB++，网页小任务 | 260 | **86.9%** | 63.1% | 80.8% |
-| 用电脑 | OSWorld v2.1，Ubuntu 长任务 | 108 | **10.7 / 100** | 0.2 / 100 | – |
+| 用电脑 | OSWorld v2.1，Ubuntu 长任务 | 108 | **10.7 / 100** | 1.2 / 100 | – |
 | 玩游戏 | Game Bench，限时网页游戏 | 50 | **72.0%** | 6.0% | 28.0% |
 | 插话 | Full-Duplex-Bench，操作 | 498 | **95.4%** | 75.3% | 84.7% |
 | 插话 | Cekura，操作 | 84 | 88.1% | 67.9% | **94.0%** |

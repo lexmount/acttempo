@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="570" viewBox="0 0 800 570" font-family="Arial, sans-serif">
+  <title>Skydive and Freefall on six shared benchmarks, December 25, 2026</title>
+  <rect width="800" height="570" fill="white"/>
+  <polygon points="400.00,112.00 568.01,209.00 568.01,403.00 400.00,500.00 231.99,403.00 231.99,209.00" fill="none" stroke="#c6d4da" stroke-width="1.4"/>
+  <polygon points="400.00,160.50 526.01,233.25 526.01,378.75 400.00,451.50 273.99,378.75 273.99,233.25" fill="none" stroke="#c6d4da" stroke-width="1.4"/>
+  <polygon points="400.00,209.00 484.00,257.50 484.00,354.50 400.00,403.00 316.00,354.50 316.00,257.50" fill="none" stroke="#c6d4da" stroke-width="1.4"/>
+  <polygon points="400.00,257.50 442.00,281.75 442.00,330.25 400.00,354.50 358.00,330.25 358.00,281.75" fill="none" stroke="#c6d4da" stroke-width="1.4"/>
+  <polyline points="400.00,112.00 400.00,500.00" stroke="#c6d4da"/>
+  <polyline points="568.01,209.00 231.99,403.00" stroke="#c6d4da"/>
+  <polyline points="568.01,403.00 231.99,209.00" stroke="#c6d4da"/>
+  <path d="M232 27h46" stroke="#006f66" stroke-width="3.5"/>
+  <text x="331" y="34" fill="#006f66" font-size="22" font-weight="600" text-anchor="middle">Skydive</text>
+  <polygon points="400.00,137.41 525.50,233.54 417.98,316.38 400.00,445.68 251.98,391.46 239.72,213.46" fill="#006f66" fill-opacity="0.11" stroke="#006f66" stroke-width="3.5"/>
+  <circle cx="255.0" cy="27.0" r="6" fill="#006f66" stroke="white" stroke-width="1.8"/>
+  <circle cx="400.0" cy="137.41" r="6" fill="#006f66" stroke="white" stroke-width="1.8"/>
+  <circle cx="525.5" cy="233.54" r="6" fill="#006f66" stroke="white" stroke-width="1.8"/>
+  <circle cx="417.98" cy="316.38" r="6" fill="#006f66" stroke="white" stroke-width="1.8"/>
+  <circle cx="400.0" cy="445.68" r="6" fill="#006f66" stroke="white" stroke-width="1.8"/>
+  <circle cx="251.98" cy="391.46" r="6" fill="#006f66" stroke="white" stroke-width="1.8"/>
+  <circle cx="239.72" cy="213.46" r="6" fill="#006f66" stroke="white" stroke-width="1.8"/>
+  <path d="M419 27h46" stroke="#b44518" stroke-width="3.5" stroke-dasharray="8 5"/>
+  <text x="518" y="34" fill="#b44518" font-size="22" font-weight="600" text-anchor="middle">Freefall</text>
+  <polygon points="400.00,183.59 420.16,294.36 402.02,307.16 400.00,317.64 285.92,371.86 273.49,232.96" fill="#b44518" fill-opacity="0.11" stroke="#b44518" stroke-width="3.5" stroke-dasharray="8 5"/>
+  <rect x="436.5" y="21.5" width="11" height="11" fill="#b44518" stroke="white" stroke-width="1.8"/>
+  <rect x="394.5" y="178.09" width="11" height="11" fill="#b44518" stroke="white" stroke-width="1.8"/>
+  <rect x="414.66" y="288.86" width="11" height="11" fill="#b44518" stroke="white" stroke-width="1.8"/>
+  <rect x="396.52" y="301.66" width="11" height="11" fill="#b44518" stroke="white" stroke-width="1.8"/>
+  <rect x="394.5" y="312.14" width="11" height="11" fill="#b44518" stroke="white" stroke-width="1.8"/>
+  <rect x="280.42" y="366.36" width="11" height="11" fill="#b44518" stroke="white" stroke-width="1.8"/>
+  <rect x="267.99" y="227.46" width="11" height="11" fill="#b44518" stroke="white" stroke-width="1.8"/>
+  <text x="381" y="270.5" fill="#405561" font-size="15" font-weight="400" text-anchor="middle">25</text>
+  <text x="381" y="222.0" fill="#405561" font-size="15" font-weight="400" text-anchor="middle">50</text>
+  <text x="381" y="173.5" fill="#405561" font-size="15" font-weight="400" text-anchor="middle">75</text>
+  <text x="381" y="125.0" fill="#405561" font-size="15" font-weight="400" text-anchor="middle">100</text>
+  <text x="400" y="73" fill="#192f36" font-size="21" font-weight="600" text-anchor="middle">MiniWoB++</text>
+  <text x="364" y="98" fill="#006f66" font-size="19" font-weight="600" text-anchor="middle">86.9%</text>
+  <text x="436" y="98" fill="#b44518" font-size="19" font-weight="600" text-anchor="middle">63.1%</text>
+  <text x="674" y="201" fill="#192f36" font-size="21" font-weight="600" text-anchor="middle">macOSWorld</text>
+  <text x="638" y="226" fill="#006f66" font-size="19" font-weight="600" text-anchor="middle">74.7%</text>
+  <text x="710" y="226" fill="#b44518" font-size="19" font-weight="600" text-anchor="middle">12.0%</text>
+  <text x="674" y="404" fill="#192f36" font-size="21" font-weight="600" text-anchor="middle">OSWorld v2.1</text>
+  <text x="638" y="429" fill="#006f66" font-size="19" font-weight="600" text-anchor="middle">10.7</text>
+  <text x="710" y="429" fill="#b44518" font-size="19" font-weight="600" text-anchor="middle">1.2</text>
+  <text x="400" y="530" fill="#192f36" font-size="21" font-weight="600" text-anchor="middle">Game Bench</text>
+  <text x="364" y="555" fill="#006f66" font-size="19" font-weight="600" text-anchor="middle">72.0%</text>
+  <text x="436" y="555" fill="#b44518" font-size="19" font-weight="600" text-anchor="middle">6.0%</text>
+  <text x="126" y="404" fill="#192f36" font-size="21" font-weight="600" text-anchor="middle">Cekura</text>
+  <text x="90" y="429" fill="#006f66" font-size="19" font-weight="600" text-anchor="middle">88.1%</text>
+  <text x="162" y="429" fill="#b44518" font-size="19" font-weight="600" text-anchor="middle">67.9%</text>
+  <text x="126" y="201" fill="#192f36" font-size="21" font-weight="600" text-anchor="middle">FDB · Actions</text>
+  <text x="90" y="226" fill="#006f66" font-size="19" font-weight="600" text-anchor="middle">95.4%</text>
+  <text x="162" y="226" fill="#b44518" font-size="19" font-weight="600" text-anchor="middle">75.3%</text>
+</svg>
