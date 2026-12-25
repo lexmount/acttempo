@@ -14,9 +14,11 @@
 
 </div>
 
-**One stage for agents that use a computer while you talk to them.**
+**LiveStage is an open-source evaluation framework for real-time computer-use agents.**
 
-LiveStage is an open-source framework for evaluating real-time computer-use agents such as OpenAI's Skydive and the open-source Freefall. It brings several benchmarks together to answer two questions: does the agent finish the job, and when you speak up halfway through, does it know whether to stop or carry on?
+It covers desktop and browser tasks, timed games, and full-duplex voice interactions. Can an agent finish the task? If you speak while it works, does it know when to stop and when to keep going?
+
+Watch OpenAI’s Skydive and the open-source Freefall respond to the same interruption.
 
 ![Skydive and Freefall side by side. Each clicks Blue until the caller interrupts. Skydive switches to Red and Freefall keeps clicking Blue.](https://raw.githubusercontent.com/lexmount/livestage/main/docs/assets/interruption.gif)
 
@@ -158,7 +160,7 @@ Cite the software with [CITATION.cff](https://github.com/lexmount/livestage/blob
 ```bibtex
 @software{livestage_2026,
   author = {{LiveStage contributors}},
-  title = {{LiveStage}: A Benchmark for Real-Time Computer-Use Agents},
+  title = {{LiveStage}: An Evaluation Framework for Real-Time Computer-Use Agents},
   year = {2026},
   url = {https://github.com/lexmount/livestage}
 }

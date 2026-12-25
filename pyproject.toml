@@ -4,7 +4,7 @@ version = "0.5.2"
 dependencies = ["webstone==0.12.0"]
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-description = "Benchmark for real-time computer-use agents"
+description = "Evaluation framework for real-time computer-use agents"
 requires-python = ">=3.11"
 
 readme = "README.md"

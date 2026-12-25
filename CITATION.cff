@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use LiveStage, please cite this repository."
 type: software
-title: "LiveStage: A Benchmark for Real-Time Computer-Use Agents"
+title: "LiveStage: An Evaluation Framework for Real-Time Computer-Use Agents"
 authors:
   - name: LiveStage contributors
 repository-code: "https://github.com/lexmount/livestage"
