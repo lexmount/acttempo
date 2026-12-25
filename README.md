@@ -26,13 +26,15 @@ Watch OpenAI’s Skydive and the open-source Freefall respond to the same interr
 
 ## Results
 
-Published results as of December 24, 2026. The [leaderboard](https://livestage.lexmount.io/) has the current scores, with a report and evidence for every task.
+[![Skydive leads Freefall on all six shared benchmarks, with the widest gaps in games and Mac app tasks.](https://raw.githubusercontent.com/lexmount/livestage/main/docs/assets/results.svg)](https://livestage.lexmount.io/#overview-title)
+
+As of December 25, 2026, Skydive and Freefall have scores on all six axes. The table also shows Glide’s four results. [Explore the full leaderboard, reports and trial records](https://livestage.lexmount.io/#overview-title).
 
 | Track | Benchmark | Trials per agent | Skydive | Freefall | Glide |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Computer tasks | macOSWorld, Mac apps | 217 | **74.7%** | 12.0% | – |
 | Computer tasks | MiniWoB++, browser tasks | 260 | **86.9%** | 63.1% | 80.8% |
-| Computer tasks | OSWorld v2.1, long Ubuntu tasks | 108 | **10.7 / 100** | 0.2 / 100 | – |
+| Computer tasks | OSWorld v2.1, long Ubuntu tasks | 108 | **10.7 / 100** | 1.2 / 100 | – |
 | Games | Game Bench, timed browser games | 50 | **72.0%** | 6.0% | 28.0% |
 | Interruptions | Full-Duplex-Bench, actions | 498 | **95.4%** | 75.3% | 84.7% |
 | Interruptions | Cekura, actions | 84 | 88.1% | 67.9% | **94.0%** |
