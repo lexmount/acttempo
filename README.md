@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/lexmount/livestage/main/docs/assets/overview.png" alt="LiveStage: an agent keeps clicking through “mm-hm” and changes course after “wait”" width="640">
+<h1>LiveStage</h1>
 
 **English** · [简体中文](https://github.com/lexmount/livestage/blob/main/docs/README.zh-CN.md)
 
@@ -14,42 +14,17 @@
 
 </div>
 
-**LiveStage is an open-source evaluation framework for real-time computer-use agents.**
-
-It covers desktop and browser tasks, timed games, and full-duplex voice interactions. Can an agent finish the task? If you speak while it works, does it know when to stop and when to keep going?
-
-Watch OpenAI’s Skydive and the open-source Freefall respond to the same interruption.
-
-![Skydive and Freefall side by side. Each clicks Blue until the caller interrupts. Skydive switches to Red and Freefall keeps clicking Blue.](https://raw.githubusercontent.com/lexmount/livestage/main/docs/assets/interruption.gif)
-
-*Both agents were told to click Blue and switch to Red when interrupted. Orange rings mark clicks. This is a real-time example recording and does not count toward the scores.*
+**LiveStage is an open-source evaluation framework for real-time computer-use agents.** It brings together benchmarks for desktop and browser tasks, timed games and full-duplex voice interactions.
 
 ## Results
 
-[![Skydive leads Freefall on all six shared benchmarks, with the widest gaps in games and Mac app tasks.](https://raw.githubusercontent.com/lexmount/livestage/main/docs/assets/results.svg)](https://livestage.lexmount.io/#overview-title)
+<p align="center">
+  <a href="https://livestage.lexmount.io/#overview-title"><img src="https://raw.githubusercontent.com/lexmount/livestage/main/docs/assets/results.svg" width="560" alt="Skydive leads Freefall on all six shared benchmarks, with the widest gaps in games and Mac app tasks."></a>
+</p>
 
-As of December 25, 2026, Skydive and Freefall have scores on all six axes. The table also shows Glide’s four results. [Explore the full leaderboard, reports and trial records](https://livestage.lexmount.io/#overview-title).
+Dec 25, 2026 · OSWorld shows the mean score out of 100. The other five axes show pass rates.
 
-| Track | Benchmark | Trials per agent | Skydive | Freefall | Glide |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Computer tasks | macOSWorld, Mac apps | 217 | **74.7%** | 12.0% | – |
-| Computer tasks | MiniWoB++, browser tasks | 260 | **86.9%** | 63.1% | 80.8% |
-| Computer tasks | OSWorld v2.1, long Ubuntu tasks | 108 | **10.7 / 100** | 1.2 / 100 | – |
-| Games | Game Bench, timed browser games | 50 | **72.0%** | 6.0% | 28.0% |
-| Interruptions | Full-Duplex-Bench, actions | 498 | **95.4%** | 75.3% | 84.7% |
-| Interruptions | Cekura, actions | 84 | 88.1% | 67.9% | **94.0%** |
-| Interruptions | Full-Duplex-Bench, audio | 400 | no speech detected | 62.0% | – |
-
-OSWorld is a mean score with partial credit. The other figures are pass rates. A dash means there is no published result.
-
-Before comparing products, keep in mind:
-
-- Scores apply to the versions and settings recorded in each report. Freefall was tested through its core program with specific OpenAI models, not through its full Mac app.
-- Tasks and recordings are in English, except for Game Bench. Each task was scored once per input mode, so small gaps may not hold up in another run.
-- The Game Bench results come from that benchmark's official runs. Skydive and Freefall used its Chinese page and Glide its English page. An earlier Glide build scored 42.3 points against 37.2 now.
-- Lexmount maintains LiveStage and also develops Glide. Glide had practised the MiniWoB++ tasks with other seeds. Earlier builds had run the same Cekura events, passing 44 and 49 of 84, and the same Full-Duplex-Bench events, passing 351 and 268 of 498. Their failures were studied.
-
-For the story behind the numbers, read [Freefall vs. Skydive](https://yours.page/s/XEw5CvmHiuOE).
+**[Full leaderboard, reports and trial records](https://livestage.lexmount.io/#overview-title)** · [Freefall vs. Skydive](https://yours.page/s/XEw5CvmHiuOE)
 
 ## For agents
 
@@ -124,6 +99,15 @@ flowchart LR
 2. **Grade what happened.** Scores come from the page, the application state, the click record or the captured audio. An agent saying “done” earns nothing. Some OSWorld tasks use that benchmark's own model judge.
 3. **Keep the failures.** A finished trial that failed stays in the total. An interrupted run resumes only its missing trials. If a setup problem forces a rerun, the report identifies the replaced trials.
 4. **Measure one thing at a time.** Understanding speech, stopping an action and falling silent are separate results. A missing measurement is reported as missing.
+
+<details>
+<summary>Watch Skydive and Freefall respond to an interruption</summary>
+
+![Skydive and Freefall side by side. Each clicks Blue until the caller interrupts. Skydive switches to Red and Freefall keeps clicking Blue.](https://raw.githubusercontent.com/lexmount/livestage/main/docs/assets/interruption.gif)
+
+*Both agents were told to click Blue and switch to Red when interrupted. Orange rings mark clicks. This is a real-time example recording and does not count toward the scores.*
+
+</details>
 
 ## Prepare a new live run
 
