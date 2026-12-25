@@ -40,5 +40,21 @@
       "有两个事件在判分前中断，之后重跑，一个通过，一个未通过。当天早些时候在另一台 Mac 上也试跑过，因放音出错，没有跑完任何一个事件。",
       "测试条件略有不同。测 Skydive 和 Freefall 时，开始指令播完前按钮就能点击；测 Glide 时，播完后才启用。Glide 也在另一台 Mac 上运行。从用户开口到改点红键，Glide 的中位用时为 5.3 秒，Skydive 为 2.8 秒。"
     ]
+  },
+  "d961c83a792d5d85c57099d672d058d9600de81bf9895a62a1268e556a88a6d2": {
+    "en": [
+      "Which Full-Duplex-Bench run counts?",
+      "Lexmount develops Glide and maintains LiveStage. Two earlier Glide builds had each run all 498 events, passing 351 and then 268. Their failures were studied, and 110 of the events were replayed during later development, so this material was familiar.",
+      "The scored build, 41dcca4, was chosen before its run and passed 422. In 71 of its 76 misses, Glide was still clicking when the caller cut in but never pressed Red. About half of those times it stopped clicking, and the other half it went back to Blue.",
+      "Thirteen trials stopped, one of them twice, while a recording was being played and before they could be scored. The error messages were not kept. All 13 passed when run again. Counting them as misses would leave 409.",
+      "Glide ran on a different Mac. It switched to Red a median of 6.9 seconds after the caller began, against 3.3 seconds for Skydive."
+    ],
+    "zh": [
+      "Full-Duplex-Bench 采用哪轮成绩？",
+      "Lexmount 开发 Glide，也维护 LiveStage。Glide 的两个旧版本各完整跑过这 498 个事件，先后通过 351 个和 268 个。开发时分析过其中的失败记录，后来又重放过其中 110 个事件，所以这组成绩反映的是熟悉题目后的表现。",
+      "计入成绩的版本是 41dcca4，开跑前就已选定，通过 422 个。没通过的 76 个里，有 71 个是用户插话时 Glide 还在点击，却始终没有点红键。其中约一半停下了点击，另一半又接着点蓝键。",
+      "有 13 个事件在播放录音时中断，还没判分，其中一个中断了两次。当时的报错没有保留。这 13 个重跑后都通过了。如果全按未通过计算，成绩是 409 个。",
+      "Glide 在另一台 Mac 上运行。从用户开口到改点红键，Glide 的中位用时为 6.9 秒，Skydive 为 3.3 秒。"
+    ]
   }
 }

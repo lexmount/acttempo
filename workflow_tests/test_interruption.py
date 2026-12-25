@@ -435,3 +435,28 @@ class FullDuplexReportTests(unittest.TestCase):
                 text = " ".join(p.read_text() for p in folder.glob("*.html"))
                 self.assertNotIn("cekura", text.lower())
                 self.assertIn("synthetic_user_interruption/200/interrupt.wav", text)
+            self.check_glide(data, Path(tmp))
+
+    def check_glide(self, data, tmp):
+        import json
+
+        from harness.record_io import canonical_json_sha256 as sign
+
+        from livestage.action_report import add_glide, pair
+        from livestage.interruption import events, versions
+
+        root = tmp / "glide"
+        root.mkdir()
+        revision = "a" * 40
+        profile, current, history = versions("glide", "fdb", build=revision)
+        self.assertNotEqual(profile, versions("glide", build=revision)[0])
+        for i, (key, (_, _, _, sha)) in enumerate(events().items()):
+            trace = dict(data["runs"]["skydive"][key]["result"], frames=None, audio_s=None)
+            used = current if i % 2 else history[0]
+            row = dict(revision=used, binding=sign([used, profile, key, sha]), result=trace)
+            (root / (key + ".json")).write_text(json.dumps(dict(row, digest=sign(row))))
+        rows = pair(add_glide(data, root, revision), "fdb")
+        self.assertEqual(sum(r["glide"] for r in rows), 498)
+        next(root.glob("*.json")).unlink()
+        with self.assertRaises(ValueError):
+            add_glide(data, root, revision)

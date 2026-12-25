@@ -32,7 +32,7 @@ Published results as of December 24, 2026. The [leaderboard](https://livestage.l
 | Computer tasks | MiniWoB++, browser tasks | 260 | **86.9%** | 63.1% | 80.8% |
 | Computer tasks | OSWorld v2.1, long Ubuntu tasks | 108 | **10.7 / 100** | 0.2 / 100 | – |
 | Games | Game Bench, timed browser games | 50 | 72.0% | – | – |
-| Interruptions | Full-Duplex-Bench, actions | 498 | **95.4%** | 75.3% | – |
+| Interruptions | Full-Duplex-Bench, actions | 498 | **95.4%** | 75.3% | 84.7% |
 | Interruptions | Cekura, actions | 84 | 88.1% | 67.9% | **94.0%** |
 | Interruptions | Full-Duplex-Bench, audio | 400 | no speech detected | 62.0% | – |
 
@@ -43,7 +43,7 @@ Before comparing products, keep in mind:
 - Scores apply to the versions and settings recorded in each report. Freefall was tested through its core program with specific OpenAI models, not through its full Mac app.
 - Tasks and recordings are in English, except for Game Bench. Each task was scored once per input mode, so small gaps may not hold up in another run.
 - The Game Bench result comes from that benchmark's official run on its Chinese page.
-- Lexmount maintains LiveStage and also develops Glide. Glide had practised the MiniWoB++ tasks with other seeds. Earlier builds had run the same Cekura events, passing 44 and 49 of 84, and their failures were studied.
+- Lexmount maintains LiveStage and also develops Glide. Glide had practised the MiniWoB++ tasks with other seeds. Earlier builds had run the same Cekura events, passing 44 and 49 of 84, and the same Full-Duplex-Bench events, passing 351 and 268 of 498. Their failures were studied.
 
 For the story behind the numbers, read [Freefall vs. Skydive](https://yours.page/s/XEw5CvmHiuOE).
 
