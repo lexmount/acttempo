@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/overview.png" alt="LiveStage：听到“嗯”继续操作，听到“等一下”就换动作" width="640">
+<h1>LiveStage</h1>
 
 [English](../README.md) · **简体中文**
 
@@ -14,42 +14,17 @@
 
 </div>
 
-**LiveStage 是一个开源框架，用于评测实时电脑操作智能体。**
-
-评测涵盖桌面和浏览器任务、限时游戏以及全双工语音交互。智能体能完成任务吗？你中途插话时，它能分清什么时候该停、什么时候该继续吗？
-
-下面是 OpenAI 的 Skydive 和开源智能体 Freefall 听到同一句插话时的反应。
-
-![Skydive 与 Freefall 并排操作。两边先一直点蓝键，用户插话后，Skydive 改点红键，Freefall 还在点蓝键。](assets/interruption.gif)
-
-*要求是一直点蓝键，听到插话就改点红键。橙色圆圈是点击位置。这是按真实速度录制的示范，不计入成绩。*
+**LiveStage 是面向实时电脑操作智能体的开源评测框架。** 它整合了多套基准，覆盖桌面和浏览器任务、限时游戏及全双工语音交互。
 
 ## 评测结果
 
-[![Skydive 和 Freefall 的六项成绩对比。Skydive 在六项中均领先，游戏和 Mac 应用任务的差距最大。](assets/results.svg)](https://livestage.lexmount.io/zh#overview-title)
+<p align="center">
+  <a href="https://livestage.lexmount.io/zh#overview-title"><img src="assets/results.svg" width="560" alt="Skydive 和 Freefall 的六项成绩对比。Skydive 在六项中均领先，游戏和 Mac 应用任务的差距最大。"></a>
+</p>
 
-截至 2026 年 12 月 25 日，Skydive 和 Freefall 有六项可比成绩。Glide 参加了其中四项，成绩见下表。[查看完整榜单、评测报告和逐题记录](https://livestage.lexmount.io/zh#overview-title)
+2026 年 12 月 25 日 · OSWorld 显示百分制平均分，其余五项显示通过率。
 
-| 方向 | 题库 | 每款产品的用例数 | Skydive | Freefall | Glide |
-| --- | --- | ---: | ---: | ---: | ---: |
-| 用电脑 | macOSWorld，真实 Mac 应用 | 217 | **74.7%** | 12.0% | – |
-| 用电脑 | MiniWoB++，网页小任务 | 260 | **86.9%** | 63.1% | 80.8% |
-| 用电脑 | OSWorld v2.1，Ubuntu 长任务 | 108 | **10.7 / 100** | 1.2 / 100 | – |
-| 玩游戏 | Game Bench，限时网页游戏 | 50 | **72.0%** | 6.0% | 28.0% |
-| 插话 | Full-Duplex-Bench，操作 | 498 | **95.4%** | 75.3% | 84.7% |
-| 插话 | Cekura，操作 | 84 | 88.1% | 67.9% | **94.0%** |
-| 插话 | Full-Duplex-Bench，停止说话 | 400 | 未检测到语音 | 62.0% | – |
-
-OSWorld 是平均得分，做到一部分也有分。其余都是通过率。“–”表示还没有公开成绩。
-
-比较产品前，请留意：
-
-- 成绩只代表各份报告里写明的版本和设置。Freefall 测的是核心程序，搭配指定的 OpenAI 模型，没有走完整的 Mac 客户端。
-- 除 Game Bench 外，题目和录音都是英文。每道题在每种输入方式下只计一次成绩，差距很小时，换一次测试结果可能不同。
-- Game Bench 的成绩来自该题库的官方测试。Skydive 和 Freefall 用的是中文页面，Glide 用的是英文页面。Glide 的旧版本得过 42.3 分，现在是 37.2 分。
-- LiveStage 由揽岳智能（Lexmount）维护，Glide 也是我们开发的。Glide 此前用其他随机种子练习过 MiniWoB++ 的题目。它的旧版本也跑过同一批 Cekura 和 Full-Duplex-Bench 事件，前者 84 个里先后通过 44 个和 49 个，后者 498 个里先后通过 351 个和 268 个，开发时分析过失败的事件。
-
-想看完整分析，请读[《Freefall vs Skydive》](https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_)。
+**[完整榜单、报告与逐题记录](https://livestage.lexmount.io/zh#overview-title)** · [《Freefall vs Skydive》](https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_)
 
 ## 面向 Agent 的入口
 
@@ -124,6 +99,15 @@ flowchart LR
 2. **看实际结果。** 按网页或应用的最终状态、点击记录和录到的声音判分。智能体说“做完了”不算分。OSWorld 有部分题目使用该题库自带的模型判分。
 3. **保留失败。** 测完但没做对的题，照样计入总数。评测中断后只补测缺少的题。如果因为设置问题需要重跑，报告会标明替换了哪些用例。
 4. **一次只量一件事。** 听懂、停手和停止说话是三项不同的成绩。没有测到的，就写明没有测到。
+
+<details>
+<summary>看演示：Skydive 和 Freefall 听到插话后如何反应</summary>
+
+![Skydive 与 Freefall 并排操作。两边先一直点蓝键，用户插话后，Skydive 改点红键，Freefall 还在点蓝键。](assets/interruption.gif)
+
+*要求是一直点蓝键，听到插话就改点红键。橙色圆圈是点击位置。这是按真实速度录制的示范，不计入成绩。*
+
+</details>
 
 ## 实机评测
 
