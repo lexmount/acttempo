@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: lexmount/livestage-site
-          ref: 9398e693728cbaa4b38557b4b4398dc6625b974e
+          ref: 324e4e07facc4730bda6a7eaa99f1e52b0cb7a60
           path: .published
           persist-credentials: false
           sparse-checkout: results
