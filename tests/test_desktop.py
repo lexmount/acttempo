@@ -11,6 +11,23 @@ DESKTOP = Path(__file__).resolve().parents[1] / "scripts" / "desktop"
 
 
 class DesktopTests(unittest.TestCase):
+    def test_guest_requirements_depend_on_suite(self):
+        import json
+
+        check = runpy.run_path(str(DESKTOP / "guest-profile.py"))["check"]
+        profile = json.loads((DESKTOP / "guest-profile.json").read_bytes())
+        base = "15.7.7\n24G720\nVirtualMac2,1\n2\n4294967296\narm64\nadmin\nen-US\n1024 768\n"
+        apps = "14.3\n14.3\n14.3\n16.2\n/Applications/Xcode.app/Contents/Developer\n"
+        with patch("subprocess.check_output", return_value=base) as probe:
+            self.assertEqual(check(profile, "ssh.sh", False), [])
+            with self.assertRaises(ValueError):
+                check(profile, "ssh.sh", True)
+            probe.return_value = base + apps
+            self.assertEqual(check(profile, "ssh.sh", True), [])
+            probe.return_value = base.replace("admin", "guest") + apps.replace("14.3", "missing", 1)
+            errors = check(profile, "ssh.sh", True)
+            self.assertEqual([item.split(":")[0] for item in errors], ["login", "Pages"])
+
     def test_foreground_requires_opt_in_and_keeps_exclusive_access(self):
         import os
 

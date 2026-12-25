@@ -2,6 +2,16 @@
 
 The runner covers a subset of the English tasks in macOSWorld. Each TSV file lists the exact tasks and their SHA-256 hashes. Each product sees the same remote display in Chrome. The product can click or drag on the image, scroll and use the page controls. The guest returns a fresh screenshot after each action. The recording keeps the command, elapsed time and image digest.
 
+## Which environment do I need?
+
+To recalculate the published scores from saved evidence, follow the [reproduction guide](../../docs/reproduce.md). You don't need a VM.
+
+For an upstream run, follow the [macOSWorld AWS guide](https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/instructions/configure_aws_env.md). The [English snapshots](https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/constants.py) are `snapshot_used_en` and `snapshot_usedApps_en`. The LiveStage launcher clones local Tart disks and expects a particular guest model, account and desktop state. An AMI ID won't work with this launcher.
+
+For the LiveStage run, [guest-profile.json](guest-profile.json) records the settings of the two local templates. The first 168 tasks used the 50 GB base guest. The 49 tasks in `workspace.tsv` used a 64 GB copy with Pages, Numbers, Keynote and Xcode. The original base image digest wasn't retained. Provision your own licensed installation on Apple hardware. The profile contains no disk, firmware, credentials or app binaries.
+
+The [macOSWorld license](https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/LICENSE) covers noncommercial use with attribution. Check the terms for the task files, operating system and apps before running or sharing them.
+
 ## Test machine
 
 Run Skydive on a Mac or controller VM running macOS 26 or later with Chrome, Python 3.13, uv and the Xcode command line tools. Sign in to Skydive build 1002610 and enable screen capture and Accessibility for the app. Freefall uses revision 9f629e4 and the OpenAI Responses API with gpt-6-luna. Supply OPENAI_API_KEY to the Freefall process.
@@ -10,17 +20,50 @@ Use a separate, disposable English Sequoia 15.7.7 Tart guest (VirtualMac2,1) wit
 
 The example SSH wrapper expects the guest on 192.168.128.2, a dedicated key at ~/.ssh/livestage-guest and a verified guest host key in ~/.ssh/livestage-known-hosts. If provisioning differs, supply a wrapper that accepts one shell command, preserves stdin and checks the guest host key. Use only a trusted, disposable guest.
 
-## Run from the repository root
+### Check a prepared guest
+
+Start a disposable copy with `tart run NAME --no-graphics --no-clipboard --no-audio --net-host`. Once Finder opens, run these commands in another terminal from the repository root, replacing NAME with the copy's name.
+
+```sh
+export LIVESTAGE_GUEST_IP="$(tart ip NAME)"
+python3.13 -I scripts/desktop/guest-profile.py scripts/desktop/ssh.sh
+# For the 49 workspace tasks, also check the apps and active developer directory.
+python3.13 -I scripts/desktop/guest-profile.py scripts/desktop/ssh.sh --workspace
+unset LIVESTAGE_GUEST_IP
+tart stop NAME
+```
+
+The check reports guest differences. Verify the Tart version, disk size and network on the host. Check permissions, fonts and initial app state separately. Set `LIVESTAGE_BASE` to the **stopped template** for the suite you plan to run. Set `LIVESTAGE_WORKSPACE_BASE` to the second template. If omitted, `workspace` uses the same template as the other suites and requires the editor apps there.
+
+## Run all 217 tasks without AWS
+
+[Browse the 217 tasks](tasks.csv) by template, suite, ID and upstream source. The 14 other upstream tasks are outside this comparison. Each row links to the exact task revision. The suite TSVs drive execution. The launcher checks them against this index before a full live run.
+
+Use Tart 2.43.0 on an Apple Silicon Mac with APFS. Start with a licensed English Sequoia 15.7.7 raw guest named `livestage-sequoia`. Set automatic login for the disposable admin account. With the guest stopped, run `tart set livestage-sequoia --cpu 2 --memory 4096 --display 1024x768`. Configure the base guest as described above and complete the suite setup below, including the sign-in helper. Shut it down, clone it locally with `tart clone livestage-sequoia livestage-office`, then run `tart set livestage-office --disk-size 64` before booting the copy. Install the [workspace apps](#pages-numbers-keynote-and-xcode) from licensed sources on the copy. Use the names of your own templates below if they differ.
+
+Run these commands from the repository root. No AWS account or EC2 instance is needed. The fixture downloader reads the pinned community snapshot over HTTPS. Keep both fixture directories beside the upstream checkout.
 
 ```sh
 sh scripts/setup-standalone.sh
 git clone https://github.com/showlab/macosworld.git out/macosworld
 git -C out/macosworld checkout e2ca8334b3765537e5c1c428ce57990248a1bb5f
+uv run scripts/desktop/fetch-files.py out/benchmark_files
+uv run scripts/desktop/fetch-files.py --project out/BenchmarkApp
+.venv/controller/bin/python -I scripts/desktop/inputs.py out/macosworld
+export LIVESTAGE_BASE=livestage-sequoia
+export LIVESTAGE_WORKSPACE_BASE=livestage-office
 export TART_HOME="$HOME/.tart"
 export LIVESTAGE_TART="$(command -v tart)"
 ```
 
-Keep the base VM stopped. The `all` command starts a disposable copy for each missing trial across all registered suites. Offline verification needs neither Tart nor a provider credential. The final argument selects `freefall`, `skydive` or `both`. The default is `both`. Only the Freefall run needs an API key. The default Skydive controller runs in its own VM. To use the signed-in app on the host Mac, prefix the Skydive command below with `LIVESTAGE_FOREGROUND=1`. This gives Skydive control of the foreground Chrome window. Leave the keyboard and pointer idle until the command exits. The guest still runs headless and needs no ChatGPT login. Run one product at a time per guest.
+The input check runs offline. It verifies the full upstream task tree, the selected tasks, 57 sample files and the clean Xcode project with its history. Reuse verified directories on restart. To populate an empty workspace guest backup, boot only the workspace guest, set its IP as above and run the following before saving the template.
+
+```sh
+COPYFILE_DISABLE=1 tar -C out -cf - BenchmarkApp benchmark_files | sh scripts/desktop/ssh.sh \
+  'set -eu; mkdir -p ~/Benchmark_Backup; cd ~/Benchmark_Backup; test ! -e BenchmarkApp; test ! -e benchmark_files; tar -xf -'
+```
+
+Shut down both templates. The `all` command starts a disposable copy for each missing trial across all registered suites. Offline verification needs neither Tart nor a provider credential. The final argument selects `freefall`, `skydive` or `both`. The default is `both`. Only the Freefall run needs an API key. The default Skydive controller runs in its own VM. To use the signed-in app on the host Mac, prefix the Skydive command below with `LIVESTAGE_FOREGROUND=1`. This gives Skydive control of the foreground Chrome window. Leave the keyboard and pointer idle until the command exits. The guest still runs headless and needs no ChatGPT login. Run one product at a time per guest.
 
 ```sh
 sh scripts/desktop/run.sh out/macosworld out/results scripts/desktop/ssh.sh all freefall
@@ -120,7 +163,7 @@ The upstream score uses the saved value. Entering a number directly can leave th
 
 The `workspace` suite adds 49 tasks. Set BlackHole 2ch as the default input on the Mac running Skydive. The runner uses Samantha to play a fixed instruction through that device. The task itself appears on screen. Allow microphone access for Skydive before starting. On the disposable guest, install Pages, Numbers and Keynote 14.3 and Xcode 16.2 under `/Applications`. Open each app, finish first launch and close any sample windows. Select Xcode with `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`. Check that the SSH session can create a document in each editor without a permission prompt.
 
-Use the same snapshot as the file tasks. From the repository root, fetch the project and the PDF fixtures. Skip the second command if you already have those files.
+Use the workspace template. From the repository root, fetch the project and the PDF fixtures. Skip both downloads if you already verified the inputs above.
 
 ```sh
 uv run scripts/desktop/fetch-files.py --project out/BenchmarkApp
@@ -149,7 +192,7 @@ Two upstream table checks contain a [broken sed replacement](https://github.com/
 
 ## Finder files
 
-The [English VMware snapshot](https://huggingface.co/datasets/yangpei-comp/macosworld_vmware/tree/bd2e1b626b10c9c6aa22b5dc346e4633fc343282) from the macOSWorld authors contains the sample files. The downloader reads the required disk ranges without mounting or booting the image. It verifies 57 file hashes and caches disk blocks beside the output folder. Keep the cache private.
+The [English VMware snapshot](https://huggingface.co/datasets/yangpei-comp/macosworld_vmware/tree/bd2e1b626b10c9c6aa22b5dc346e4633fc343282) from the [community VMware port](https://github.com/yangpei-comp/macosworld_vmware) contains the sample files. The downloader reads the required disk ranges without mounting or booting the image. It verifies 57 file hashes and caches disk blocks beside the output folder. Keep the cache private.
 
 ```sh
 uv run scripts/desktop/fetch-files.py out/benchmark_files
