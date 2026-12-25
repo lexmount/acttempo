@@ -31,7 +31,7 @@ LiveStage 是一个开源评测框架，面向实时电脑操作智能体，比�
 | 用电脑 | macOSWorld，真实 Mac 应用 | 217 | **74.7%** | 12.0% | – |
 | 用电脑 | MiniWoB++，网页小任务 | 260 | **86.9%** | 63.1% | 80.8% |
 | 用电脑 | OSWorld v2.1，Ubuntu 长任务 | 108 | **10.7 / 100** | 0.2 / 100 | – |
-| 玩游戏 | Game Bench，限时网页游戏 | 50 | 72.0% | – | – |
+| 玩游戏 | Game Bench，限时网页游戏 | 50 | **72.0%** | 6.0% | 28.0% |
 | 插话 | Full-Duplex-Bench，操作 | 498 | **95.4%** | 75.3% | 84.7% |
 | 插话 | Cekura，操作 | 84 | 88.1% | 67.9% | **94.0%** |
 | 插话 | Full-Duplex-Bench，停止说话 | 400 | 未检测到语音 | 62.0% | – |
@@ -42,7 +42,7 @@ OSWorld 是平均得分，做到一部分也有分。其余都是通过率。“
 
 - 成绩只代表各份报告里写明的版本和设置。Freefall 测的是核心程序，搭配指定的 OpenAI 模型，没有走完整的 Mac 客户端。
 - 除 Game Bench 外，题目和录音都是英文。每道题在每种输入方式下只计一次成绩，差距很小时，换一次测试结果可能不同。
-- Game Bench 的成绩来自该题库的官方测试，用的是中文页面。
+- Game Bench 的成绩来自该题库的官方测试。Skydive 和 Freefall 用的是中文页面，Glide 用的是英文页面。Glide 的旧版本得过 42.3 分，现在是 37.2 分。
 - LiveStage 由揽岳智能（Lexmount）维护，Glide 也是我们开发的。Glide 此前用其他随机种子练习过 MiniWoB++ 的题目。它的旧版本也跑过同一批 Cekura 和 Full-Duplex-Bench 事件，前者 84 个里先后通过 44 个和 49 个，后者 498 个里先后通过 351 个和 268 个，开发时分析过失败的事件。
 
 想看完整分析，请读[《Freefall vs Skydive》](https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_)。

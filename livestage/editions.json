@@ -10,6 +10,17 @@
       "zh": "Skydive 游戏实测"
     }
   },
+  "game-bench-2": {
+    "kind": "games",
+    "suite": "Game Bench",
+    "benchmark": "game-bench",
+    "key": "game-bench",
+    "summary": "One published run per product, seed 1. Skydive and Freefall used the Chinese page. Glide used the English page.",
+    "titles": {
+      "en": "Skydive, Freefall and Glide on 50 timed browser games",
+      "zh": "Skydive、Freefall 与 Glide 挑战 50 款限时网页游戏"
+    }
+  },
   "game-bench-1": {
     "kind": "games",
     "suite": "Game Bench",

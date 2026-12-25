@@ -20,6 +20,10 @@ GROUPS = {
 
 
 LIVE = "game-bench-live-1"
+PAIRED = "game-bench-2"
+COMMIT = "41527ffbd3991bb4e8936b626d0ff83b599c741d"
+RESULTS = f"https://github.com/waple0820/skydive-game-bench/tree/{COMMIT}/results"
+LABELS = {"skydive": "Skydive", "freefall": "Freefall", "glide": "Glide"}
 REVISION = "ver_9e2c7730e6f44178b9e74fe0ec1c757e"
 RULES = "dc3a515ce3b69d1cff105dc3aafb456daf7b8bb376758df417423b75d5240518"
 
@@ -29,6 +33,8 @@ def limit(i):
 
 
 def read(data):
+    if data.get("edition") == PAIRED:
+        return compare(data)
     profile = dict(
         source=SOURCE,
         revision="ver_2f916896b8624ed7812dce2fba9616f0",
@@ -56,7 +62,39 @@ def read(data):
             raise ValueError("Missing run provenance")
     if type(data.get("seed")) is not int or any(data.get(k) != v for k, v in profile.items()):
         raise ValueError("Different Game Bench run")
-    rows = data.get("rows")
+    return merge(
+        {"skydive": grade(data.get("rows"), live=live, timeouts=live)},
+        str(data["build"]) if live else None,
+    )
+
+
+def compare(data):
+    """One run per product, copied from the result files at a fixed Game Bench commit."""
+    runs = data.get("runs")
+    if (
+        type(data.get("seed")) is not int
+        or any(data.get(k) != v for k, v in dict(source=SOURCE, results=RESULTS, seed=1).items())
+        or not isinstance(runs, dict)
+        or list(runs) != list(LABELS)
+    ):
+        raise ValueError("Different Game Bench run")
+    return merge({p: grade(run.get("rows"), timeouts=p != "skydive") for p, run in runs.items()})
+
+
+def merge(runs, build=None):
+    return [
+        dict(
+            id=str(i + 1),
+            build=build,
+            arm=next(key for key, (end, *_) in GROUPS.items() if i < end),
+            names=names,
+            runs={p: graded[i] for p, graded in runs.items()},
+        )
+        for i, names in enumerate(GAMES)
+    ]
+
+
+def grade(rows, *, live=False, timeouts=False):
     if not isinstance(rows, list) or len(rows) != len(GAMES):
         raise ValueError("Expected the complete Game Bench inventory")
     graded = []
@@ -68,7 +106,6 @@ def read(data):
             or row.get("name") != names[0]
         ):
             raise ValueError(f"Wrong game at position {i}")
-        group = next(key for key, (end, *_) in GROUPS.items() if i <= end)
         # The public details show time and steps only for clears.
         result = row.get("result")
         if not isinstance(result, str):
@@ -76,7 +113,7 @@ def read(data):
         if live:
             result = terminal(result, i)
         failure = re.fullmatch(r"(Gave up|Time up), (100|[1-9]?[0-9])% done", result)
-        if failure and (live or failure[1] == "Gave up"):
+        if failure and (timeouts or failure[1] == "Gave up"):
             credit = int(failure[2])
         else:
             clear = re.fullmatch(
@@ -89,17 +126,7 @@ def read(data):
             if not 0 < seconds <= limit(i):
                 raise ValueError(f"Invalid time for game {i}")
             credit = 200
-        graded.append(
-            dict(
-                id=str(i),
-                build=str(data["build"]) if live else None,
-                arm=group,
-                names=names,
-                result=result,
-                passed=credit == 200,
-                hundredths=credit,
-            )
-        )
+        graded.append(dict(result=result, passed=credit == 200, hundredths=credit))
     return graded
 
 
@@ -120,28 +147,77 @@ def terminal(text, i):
     raise ValueError("Missing game outcome")
 
 
-def points(rows):
-    return ((sum(r["hundredths"] for r in rows) + 5) // 10) / 10
+def products(rows):
+    return list(rows[0]["runs"])
 
 
-def outcome(r, t):
-    if r["passed"]:
+def points(rows, product="skydive"):
+    return ((sum(r["runs"][product]["hundredths"] for r in rows) + 5) // 10) / 10
+
+
+def cleared(rows, product):
+    passed = sum(r["runs"][product]["passed"] for r in rows)
+    return f"{passed}/{len(rows)} ({passed / len(rows):.1%})"
+
+
+def outcome(run, t):
+    if run["passed"]:
         return t("Cleared", "通关")
-    label = t("Time up", "超时") if r["result"].startswith("Time up") else t("Gave up", "放弃")
-    return label + f" ({r['hundredths']}%)"
+    label = t("Time up", "超时") if run["result"].startswith("Time up") else t("Gave up", "放弃")
+    return label + f" ({run['hundredths']}%)"
 
 
 def detail(r, t):
+    runs = r["runs"].items()
+    single = len(r["runs"]) == 1
     return dict(
         lead=f'<a href="tasks.html">{t("All games", "全部游戏")}</a><h1>{t(*r["names"])}</h1>',
         comparison=table(
-            ["Skydive", t("Points", "得分")], [[outcome(r, t), r["hundredths"] / 100]]
+            [t("Product", "产品"), t("Outcome", "结果"), t("Points", "得分")],
+            [[LABELS[p], outcome(run, t), run["hundredths"] / 100] for p, run in runs],
         ),
-        notes=f"<p>{t('Original entry', '原始记录')} · {r['result']}</p>",
+        notes="".join(
+            f"<p>{'' if single else LABELS[p] + ' · '}{t('Original entry', '原始记录')} · {run['result']}</p>"
+            for p, run in runs
+        ),
+    )
+
+
+def conditions(t):
+    """What differed between the three runs. A reader needs this to judge the gap."""
+    return (
+        "<ul><li>"
+        + t(
+            "Skydive ran in the ChatGPT desktop app on the Chinese page on December 23. The app build was not disclosed.",
+            "Skydive 通过 ChatGPT 桌面端运行，使用中文页面，测试日期为 12 月 23 日，应用版本号未公布。",
+        )
+        + "</li><li>"
+        + t(
+            "Freefall 0.3.0 ran with gpt-6-luna in its own headless Chrome on the Chinese page on December 23.",
+            "Freefall 0.3.0 使用 gpt-6-luna，在自带的无界面 Chrome 中打开中文页面，测试日期为 12 月 23 日。",
+        )
+        + "</li><li>"
+        + t(
+            "Glide ran its December 24 build with gpt-realtime-2.1 on the English page and on a different Mac. "
+            "Its limit per task was raised to 300 minutes. Six games ended as given up. An earlier build scored 42.3 points on another Mac. "
+            "During development, the log of a run probably with the same seed was read.",
+            "Glide 使用 12 月 24 日的版本和 gpt-realtime-2.1，在另一台 Mac 上打开英文页面。"
+            "单次任务上限调高到 300 分钟，有 6 款以放弃结束。更早的版本在另一台 Mac 上得过 42.3 分。"
+            "开发期间查看过一次测试的日志，那次很可能是同一局面。",
+        )
+        + "</li></ul><p>"
+        + t(
+            "Lexmount develops Glide and maintains LiveStage.",
+            "Lexmount 开发 Glide，也维护 LiveStage。",
+        )
+        + "</p>"
     )
 
 
 def sections(rows, t, digest):
+    names = products(rows)
+    single = len(names) == 1
+
     def heading(en, zh):
         return f"<h1>{t(en, zh)}</h1>"
 
@@ -151,13 +227,27 @@ def sections(rows, t, digest):
     groups = [
         (t(en, zh), [r for r in rows if r["arm"] == key]) for key, (_, en, zh) in GROUPS.items()
     ]
-    passed = sum(r["passed"] for r in rows)
-    bars = [
-        charts.Bar.rate(name, sum(r["passed"] for r in items), len(items), "tasks.html")
-        for name, items in groups
+    figures = [
+        charts.ranked_bars(
+            [
+                charts.Bar.rate(
+                    name, sum(r["runs"][p]["passed"] for r in items), len(items), "tasks.html"
+                )
+                for name, items in groups
+            ],
+            title=("" if single else LABELS[p] + " · ") + t("Pass rate by skill", "各项能力通关率"),
+            caption=t("Each game counts once", "按游戏数量统计"),
+        )
+        for p in names
     ]
-    rate = f"{passed}/{len(rows)} ({passed / len(rows):.1%})"
+    rate = cleared(rows, "skydive")
     score = f"{t('Game Bench points', 'Game Bench 得分')} · {points(rows):.1f}/100"
+    lead = f"<h1>Skydive · {t('Games cleared', '通关率')} {rate}</h1><p>{score}</p>"
+    if not single:
+        lead = heading("Who clears more games in time?", "限时内谁通关更多？") + table(
+            [t("Product", "产品"), t("Games cleared", "通关率"), t("Game Bench points", "Game Bench 得分")],
+            [[LABELS[p], cleared(rows, p), f"{points(rows, p):.1f}/100"] for p in names],
+        )
     source = f'<p><a href="{SOURCE}">Game Bench</a> · Skydive · 2026-12-23</p>'
     context = (
         "<p>"
@@ -179,6 +269,17 @@ def sections(rows, t, digest):
             )
             + "</p>"
         )
+    if not single:
+        source = f'<p><a href="{SOURCE}">Game Bench</a> · <a href="{RESULTS}">{t("Result files", "成绩文件")}</a></p>'
+        context = (
+            "<p>"
+            + t(
+                "The Game Bench team ran each agent once with seed 1. LiveStage rescored the published details.",
+                "Game Bench 团队对每款智能体各测一次，局面编号均为 1。LiveStage 根据公开明细复算。",
+            )
+            + "</p>"
+            + conditions(t)
+        )
     rules = (
         "<p>"
         + t(
@@ -191,31 +292,35 @@ def sections(rows, t, digest):
         + "</p>"
     )
     yield {
-        "lead": f"<h1>Skydive · {t('Games cleared', '通关率')} {rate}</h1><p>{score}</p>",
-        "core-comparison": charts.charts(
-            charts.ranked_bars(
-                bars,
-                title=t("Pass rate by skill", "各项能力通关率"),
-                caption=t("Each game counts once", "按游戏数量统计"),
-            )
-        ),
+        "lead": lead,
+        "core-comparison": charts.charts(*figures),
         "summary": context,
         "findings": rules,
     }
     yield dict(
         lead=heading("All games", "逐局成绩"),
         inventory=table(
-            [t("Game", "游戏"), "Skydive", t("Points", "得分")],
-            [[link(r), outcome(r, t), r["hundredths"] / 100] for r in rows],
+            [t("Game", "游戏")]
+            + [h for p in names for h in (LABELS[p], t("Points", "得分"))],
+            [
+                [link(r)]
+                + [c for run in r["runs"].values() for c in (outcome(run, t), run["hundredths"] / 100)]
+                for r in rows
+            ],
         ),
     )
     yield dict(
         lead=heading("Pass rates by skill", "各项能力通关率"),
         summary=table(
-            [t("Skill", "能力"), t("Cleared", "通关数")],
-            [[name, f"{sum(r['passed'] for r in items)}/{len(items)}"] for name, items in groups],
+            [t("Skill", "能力")]
+            + ([t("Cleared", "通关数")] if single else [LABELS[p] for p in names]),
+            [
+                [name]
+                + [f"{sum(r['runs'][p]['passed'] for r in items)}/{len(items)}" for p in names]
+                for name, items in groups
+            ],
         ),
-        findings=f"<p>{rate} · {score}</p>",
+        findings=f"<p>{rate} · {score}</p>" if single else "",
         notes=rules,
     )
     yield dict(
@@ -230,8 +335,12 @@ def sections(rows, t, digest):
     yield dict(
         summary=heading("Partial credit", "未通关得分")
         + table(
-            [t("Game", "游戏"), t("Progress", "进度")],
-            [[link(r), outcome(r, t)] for r in rows if not r["passed"]],
+            [t("Game", "游戏")] + ([t("Progress", "进度")] if single else [LABELS[p] for p in names]),
+            [
+                [link(r)] + [outcome(run, t) for run in r["runs"].values()]
+                for r in rows
+                if not all(run["passed"] for run in r["runs"].values())
+            ],
         ),
         notes=rules,
     )

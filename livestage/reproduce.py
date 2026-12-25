@@ -23,8 +23,9 @@ EVIDENCE = {
 def totals(study):
     rows = list(study.samples())
     if study.kind == "games":
-        return dict(trials=len(rows), metric="passes", skydive=sum(r["skydive"] for r in rows),
-                    points=study.snapshot()["points"])
+        points = study.snapshot()["points"]
+        return dict(trials=len(rows), metric="passes",
+                    **{p: sum(r[p] for r in rows) for p in points}, points=points)
     if study.kind == "ubuntu":
         return dict(trials=len(rows),metric="mean score",
                     skydive=fmean(r["skydive"] for r in rows),freefall=fmean(r["freefall"] for r in rows))
@@ -51,7 +52,10 @@ def reproduce(site, output, *, baseline=False):
         (site / "results/game-bench.json").exists()
         or (metadata.exists() and "game-bench" in json.loads(metadata.read_bytes())["reports"])
     ):
-        inputs["game-bench"] = "075eacea652b77806d89a0c884672a7437e7dd2dbb16073d88101f3e2e5ba7b2"
+        original = "075eacea652b77806d89a0c884672a7437e7dd2dbb16073d88101f3e2e5ba7b2"
+        revised = "06ddfd5d4dc4b9473b0fc42f2d33d43a043b1973df362f7d93ff0e7ee0d74317"
+        study = site / "results/game-bench.json"
+        inputs["game-bench"] = original if hashlib.sha256(study.read_bytes()).hexdigest() == original else revised
     if not baseline and (
         (site / "results/osworld-v21.json").exists()
         or (metadata.exists() and "osworld-v21" in json.loads(metadata.read_bytes())["reports"])
