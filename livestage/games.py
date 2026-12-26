@@ -24,7 +24,7 @@ PAIRED = "game-bench-2"
 COMMIT = "41527ffbd3991bb4e8936b626d0ff83b599c741d"
 RESULTS = f"https://github.com/waple0820/skydive-game-bench/tree/{COMMIT}/results"
 LABELS = {"skydive": "Skydive", "freefall": "Freefall", "glide": "Glide"}
-REVISION = "ver_9e2c7730e6f44178b9e74fe0ec1c757e"
+REVISION = "ver_b8094db17c7c4dd1a05092c8062f89f5"
 RULES = "dc3a515ce3b69d1cff105dc3aafb456daf7b8bb376758df417423b75d5240518"
 
 
