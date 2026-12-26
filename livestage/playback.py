@@ -82,7 +82,18 @@ def measure(row, onset, cutoff=CUTOFF):
     }
 
 
-def score(key, row, manifest):
+def check_profile(row, route):
+    from .freefall_profile import DUPLEX, LIVE, REV
+
+    if route is None:
+        if "backend" in row or "revision" in row:
+            raise ValueError("Select the recording's Live or Duplex route")
+    elif route not in (LIVE, DUPLEX) or row.get("backend") != route or row.get("revision") != REV:
+        raise ValueError("Recording backend or Freefall revision mismatch")
+
+
+def score(key, row, manifest, *, route=None):
+    check_profile(row, route)
     digest, onset = manifest[key]
     if row["id"] != key or row["sha"] != digest:
         raise ValueError("Wrong recording")
@@ -93,8 +104,9 @@ def score(key, row, manifest):
         "trace": canonical_json_sha256(row, allow_nan=False),
         **measure(row, onset),
     }
-    if "backend" in row and onset is not None:
-        result["backend"] = row["backend"]
+    if route:
+        result.update(backend=route, revision=row["revision"])
+    if route and onset is not None:
         result["acoustic_stop_ms"] = acoustic_stop(row["frames"], onset)
     return result
 
@@ -115,6 +127,8 @@ def acoustic_stop(frames, onset):
 def summary(rows):
     if len({r["id"] for r in rows}) != len(rows) or not rows:
         raise ValueError("Invalid cohort")
+    if len({(r.get("backend"), r.get("revision")) for r in rows}) != 1:
+        raise ValueError("Mixed playback profiles")
     stops = sorted(r["stop_ms"] for r in rows if r["status"] == "matched")
     return dict(
         total=len(rows),
@@ -204,12 +218,20 @@ def main():
     folder = args.output / args.suite
     if args.mode == "score":
         values = [
-            score(k, json.loads((folder / (k.split("/")[1] + ".json")).read_bytes()), manifest)
+            score(
+                k,
+                json.loads((folder / (k.split("/")[1] + ".json")).read_bytes()),
+                manifest,
+                route=args.route,
+            )
             for k in keys
         ]
     else:
         if args.audio is None or args.worker is None:
             parser.error("run requires --worker and --audio")
+        for saved in folder.glob("*.json"):
+            if saved.stem.isdigit():
+                check_profile(json.loads(saved.read_bytes()), args.route)
         inputs = {k.split("/")[1]: args.audio / k / "input.wav" for k in keys}
         for key, path in inputs.items():
             if file_sha256(path) != manifest[args.suite + "/" + key][0]:
@@ -249,13 +271,13 @@ def main():
                 data = invoke(
                     args.worker, "playback", path=path.absolute(), player=player, route=args.route
                 )
-                score(args.suite + "/" + path.parent.name, data, manifest)
+                score(args.suite + "/" + path.parent.name, data, manifest, route=args.route)
                 return data
 
             raw = replay(inputs, folder / "cache", profile, execute, revision=revision, workers=1)
         values = []
         for number, row in raw.items():
-            values.append(score(args.suite + "/" + number, row, manifest))
+            values.append(score(args.suite + "/" + number, row, manifest, route=args.route))
             (folder / (number + ".json")).write_text(json.dumps(row))
     print(json.dumps(summary(values), allow_nan=False))
 

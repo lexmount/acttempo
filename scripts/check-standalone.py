@@ -40,6 +40,25 @@ with tempfile.TemporaryDirectory() as tmp:
         raise RuntimeError(result.stderr)
     if not check().returncode:
         raise RuntimeError("partial cohort accepted")
+    from livestage.freefall_profile import DUPLEX, LIVE, REV
+
+    live = dict(row, backend=LIVE, revision=REV)
+    path.write_text(json.dumps(live))
+    if check("--ids", "2", "--route", LIVE).returncode:
+        raise RuntimeError("Matching Live recording failed offline")
+    if not check("--ids", "2", "--route", DUPLEX).returncode or not check("--ids", "2").returncode:
+        raise RuntimeError("Live recording accepted under a different profile")
+    for other in (
+        {"backend": DUPLEX, "revision": REV},
+        {"backend": LIVE, "revision": "old"},
+        {"backend": LIVE},
+        {"revision": REV},
+        {},
+    ):
+        second = dict(row, id=suite + "/1", sha=inventory()[suite + "/1"][0], **other)
+        (folder / "1.json").write_text(json.dumps(second))
+        if not check("--ids", "1", "2", "--route", LIVE).returncode:
+            raise RuntimeError("Mixed playback profiles accepted")
     row["sha"] = "0" * 64
     path.write_text(json.dumps(row))
     if not check("--ids", "2").returncode:
@@ -96,7 +115,10 @@ with tempfile.TemporaryDirectory() as tmp:
         )
     invalid = subprocess.run(
         [sys.executable, "-I", "-m", "livestage.cli", "games", tmp, "--check"],
-        cwd=tmp, env={"PATH": tmp, "HOME": tmp}, capture_output=True, timeout=20,
+        cwd=tmp,
+        env={"PATH": tmp, "HOME": tmp},
+        capture_output=True,
+        timeout=20,
     )
     if invalid.returncode == 0 or b"Interrupted" not in invalid.stderr:
         raise RuntimeError("Game Bench accepted an incomplete directory")

@@ -94,6 +94,14 @@ LIVE=gemini-live:gemini-live-1
 "$C" -I -m livestage.playback run user_interruption "$OUT/audio" --ids 1 --worker "$W" --audio "$FDB" --route "$LIVE"
 ```
 
+For offline grading, pass the same route to `playback score`. The scorer
+checks the backend and Freefall revision on every clip. Omitting the route
+selects the historical unversioned recordings only.
+
+```sh
+"$C" -I -m livestage.playback score user_interruption "$OUT/audio" --ids 1 --route "$LIVE"
+```
+
 Use `gemini-duplex:gemini-live-duplex-1` in separate directories for the
 Duplex comparison. Both routes consume 24 kHz audio through LiveAgent.
 Direct and delegated tasks share the same two-button page. Only single left clicks and waits can change the interaction. Target resolution uses button geometry first, then the configured Gemini 3.5 Flash Lite grounder. The trace counts actual calls.
