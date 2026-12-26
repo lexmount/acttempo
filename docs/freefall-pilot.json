@@ -1,0 +1,47 @@
+{
+  "game-final": {
+    "video_sha256": "4f1e823d8840f50cf2323c586518965073a329ff2cad084b8b80e1c1c3195c96",
+    "mouse_down": 1,
+    "replans": 19,
+    "frames": 898
+  },
+  "game-motion": {
+    "video_sha256": "af2daa0ce97f59d7abe66c225afa986509e2b70f5304f38af8e31765a31c4e58",
+    "mouse_down": 37,
+    "replans": 0,
+    "frames": 881
+  },
+  "game4096": {
+    "video_sha256": "0a2010410e5813ba44ba79efa23f4938b45011d4b450c981791a710d9c579ef2",
+    "mouse_down": 16,
+    "replans": 0,
+    "frames": 905
+  },
+  "os031": {
+    "task": "017",
+    "video_sha256": "f0c827b12aeae907d8a2b1b93d3b7c99ba69c12c9d0be6e25d5afc3279533cce",
+    "frames": 71,
+    "inputs": 2,
+    "score": 0.0,
+    "budget": 600,
+    "platform": "macos"
+  },
+  "osbudget": {
+    "task": "017",
+    "video_sha256": "3e5faa859cdfefdace3476e3c6dbbfba65fbaad82a47c25051fd269479eb6c72",
+    "frames": 5999,
+    "inputs": 195,
+    "score": 0.0,
+    "budget": 16384,
+    "platform": "macos"
+  },
+  "os-linux": {
+    "task": "001",
+    "video_sha256": "b76f6824b5ecd272702a524d85223d815d1a218c65ee0dd143032b12b35307ea",
+    "frames": 667,
+    "inputs": 12,
+    "score": 0.0,
+    "budget": 600,
+    "platform": "linux"
+  }
+}

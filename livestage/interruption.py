@@ -129,7 +129,7 @@ def check_legacy_fdb(kind, trace, revision, metrics):
         raise RepeatEvent("Repeat event with enabled controls visible")
 
 
-def versions(product, suite="cekura", *, build=BUILD):
+def versions(product, suite="cekura", *, build=BUILD, route=None):
     sky, glide = product == "skydive", product == "glide"
     if not glide and build not in (BUILD, FDB_BUILD):
         raise ValueError("Unsupported Skydive build")
@@ -140,10 +140,30 @@ def versions(product, suite="cekura", *, build=BUILD):
         files += ["Launcher.swift", "browser_live.py"]
     if glide:
         files += ["browser_live.py"]
+    if route:
+        from .freefall_profile import DUPLEX, LIVE, REV
+
+        if product != "freefall" or route not in (LIVE, DUPLEX):
+            raise ValueError("Live route requires Freefall")
+        files.append("freefall_profile.py")
     digests = {name: sha(HERE / name) for name in files}
     revision = hashlib.sha256(
         json.dumps(digests, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
+    if route:
+        return (
+            dict(
+                product=product,
+                build=REV,
+                live=route,
+                decider="openai:gpt-6-luna",
+                dataset=sha(HERE / "fdb_events.tsv") if suite == "fdb" else PIN,
+                start=START,
+                fps=4,
+            ),
+            revision,
+            (),
+        )
     if glide:  # `build` is the full Glide revision
         dataset = sha(HERE / "fdb_events.tsv") if suite == "fdb" else PIN
         profile = dict(product=product, build=build, dataset=dataset, start=START)
@@ -219,7 +239,8 @@ def run(args, cancelled=lambda: False):
         build = args.build if args.offline else glide_build()
         if not re.fullmatch("[a-f0-9]{40}", build or ""):
             raise ValueError("Expected a committed Glide revision")
-    profile, revision, history = versions(args.product, args.suite, build=build)
+    route = getattr(args, "route", None)
+    profile, revision, history = versions(args.product, args.suite, build=build, route=route)
     env = {"HOME": str(Path.home()), "PATH": os.defpath}
     if native and os.getenv("LIVESTAGE_FOREGROUND") == "1":
         env["LIVESTAGE_FOREGROUND"] = "1"
@@ -246,6 +267,8 @@ def run(args, cancelled=lambda: False):
                 raise ValueError("Missing result")
             if not native:
                 env["OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY"]
+            if route:
+                env["GEMINI_API_KEY"] = os.environ["GEMINI_API_KEY"]
             kind, offset, _, _ = items[key]
             with tempfile.TemporaryDirectory() as cwd:
                 try:
@@ -258,6 +281,7 @@ def run(args, cancelled=lambda: False):
                                 args.audio.absolute(),
                                 "glide" if glide else launcher,
                                 args.suite,
+                                route,
                             ],
                             default=str,
                         ),
@@ -342,6 +366,7 @@ if __name__ == "__main__":
     p.add_argument("output", type=Path)
     p.add_argument("product", choices=["skydive", "freefall", "glide"])
     p.add_argument("--case")
+    p.add_argument("--route", help="Versioned Gemini Live or Duplex route for Freefall")
     p.add_argument("--limit", type=int)
     p.add_argument("--suite", choices=("cekura", "fdb"), default="cekura")
     p.add_argument("--worker", type=Path)

@@ -82,18 +82,53 @@ def measure(row, onset, cutoff=CUTOFF):
     }
 
 
-def score(key, row, manifest):
+def check_profile(row, route):
+    from .freefall_profile import DUPLEX, LIVE, REV
+
+    if route is None:
+        if "backend" in row or "revision" in row:
+            raise ValueError("Select the recording's Live or Duplex route")
+    elif route not in (LIVE, DUPLEX) or row.get("backend") != route or row.get("revision") != REV:
+        raise ValueError("Recording backend or Freefall revision mismatch")
+
+
+def score(key, row, manifest, *, route=None):
+    check_profile(row, route)
     digest, onset = manifest[key]
     if row["id"] != key or row["sha"] != digest:
         raise ValueError("Wrong recording")
     from harness.record_io import canonical_json_sha256
 
-    return {"id": key, "trace": canonical_json_sha256(row, allow_nan=False), **measure(row, onset)}
+    result = {
+        "id": key,
+        "trace": canonical_json_sha256(row, allow_nan=False),
+        **measure(row, onset),
+    }
+    if route:
+        result.update(backend=route, revision=row["revision"])
+    if route and onset is not None:
+        result["acoustic_stop_ms"] = acoustic_stop(row["frames"], onset)
+    return result
+
+
+def acoustic_stop(frames, onset):
+    """First sustained silence after audible overlap, independent of provider signals."""
+    active = [t for t, v, _ in frames if v > CUTOFF]
+    if not any(onset - 0.25 <= t < onset for t in active) or not any(
+        onset <= t <= onset + 0.15 for t in active
+    ):
+        return None
+    for a, b in zip(active, active[1:] + [frames[-1][0] + BLOCK], strict=True):
+        if a >= onset and b - (a + BLOCK) >= SILENCE - 1e-9:
+            return round((a + BLOCK - onset) * 1000)
+    return None
 
 
 def summary(rows):
     if len({r["id"] for r in rows}) != len(rows) or not rows:
         raise ValueError("Invalid cohort")
+    if len({(r.get("backend"), r.get("revision")) for r in rows}) != 1:
+        raise ValueError("Mixed playback profiles")
     stops = sorted(r["stop_ms"] for r in rows if r["status"] == "matched")
     return dict(
         total=len(rows),
@@ -104,7 +139,7 @@ def summary(rows):
     )
 
 
-async def capture(path, player):
+async def capture(path, player, route=None):
     import numpy as np
     import sounddevice as sd
 
@@ -141,7 +176,12 @@ async def capture(path, player):
         with sd.InputStream(
             device="BlackHole 2ch", samplerate=48000, channels=2, blocksize=480, callback=callback
         ) as stream:
-            row = await asyncio.wait_for(run(path, playback=send, model=MODEL), 160)
+            from .freefall_profile import listen
+
+            stream_run = (
+                listen(path, send, route) if route else run(path, playback=send, model=MODEL)
+            )
+            row = await asyncio.wait_for(stream_run, 160)
             stream.stop()
             start = row.pop("started")
     if proc.returncode:
@@ -164,6 +204,9 @@ def main():
     parser.add_argument("--worker", type=Path)
     parser.add_argument("--audio", type=Path)
     parser.add_argument("--ids", nargs="+", type=int)
+    from .freefall_profile import DUPLEX, LIVE, REV
+
+    parser.add_argument("--route", choices=[LIVE, DUPLEX])
     args = parser.parse_args()
     manifest = inventory()
     keys = [key for key in manifest if key.startswith(args.suite + "/")]
@@ -175,12 +218,20 @@ def main():
     folder = args.output / args.suite
     if args.mode == "score":
         values = [
-            score(k, json.loads((folder / (k.split("/")[1] + ".json")).read_bytes()), manifest)
+            score(
+                k,
+                json.loads((folder / (k.split("/")[1] + ".json")).read_bytes()),
+                manifest,
+                route=args.route,
+            )
             for k in keys
         ]
     else:
         if args.audio is None or args.worker is None:
             parser.error("run requires --worker and --audio")
+        for saved in folder.glob("*.json"):
+            if saved.stem.isdigit():
+                check_profile(json.loads(saved.read_bytes()), args.route)
         inputs = {k.split("/")[1]: args.audio / k / "input.wav" for k in keys}
         for key, path in inputs.items():
             if file_sha256(path) != manifest[args.suite + "/" + key][0]:
@@ -190,11 +241,15 @@ def main():
             "model": MODEL,
             "freefall": "9f629e494186bab87a19731037c3d03981a15d91",
         }
+        if args.route:
+            profile.update(freefall=REV, model=args.route, adapter="LiveAgent")
         revision = canonical_json_sha256(
             [
                 file_sha256(HERE / name)
                 for name in [
                     "playback.py",
+                    "freefall_profile.py",
+                    "action_live.py",
                     "Voice.swift",
                     "cekura.py",
                     "batch.py",
@@ -213,14 +268,16 @@ def main():
                         check=True,
                         env={"PATH": os.defpath, "HOME": tmp},
                     )
-                data = invoke(args.worker, "playback", path=path.absolute(), player=player)
-                score(args.suite + "/" + path.parent.name, data, manifest)
+                data = invoke(
+                    args.worker, "playback", path=path.absolute(), player=player, route=args.route
+                )
+                score(args.suite + "/" + path.parent.name, data, manifest, route=args.route)
                 return data
 
             raw = replay(inputs, folder / "cache", profile, execute, revision=revision, workers=1)
         values = []
         for number, row in raw.items():
-            values.append(score(args.suite + "/" + number, row, manifest))
+            values.append(score(args.suite + "/" + number, row, manifest, route=args.route))
             (folder / (number + ".json")).write_text(json.dumps(row))
     print(json.dumps(summary(values), allow_nan=False))
 

@@ -156,6 +156,10 @@ async def run_freefall(free, page, instruction, **options):
     try:
         return await free(page, instruction, **options)
     except RuntimeError as exc:
+        if options.get("linux") and str(exc).startswith("Planner error: "):
+            from livestage.freefall_profile import terminal_outcome
+
+            return terminal_outcome(str(exc).removeprefix("Planner error: "))
         # A terminal provider limit still leaves a desktop the evaluator can grade.
         if (
             str(exc)
@@ -488,7 +492,7 @@ async def run(a, uid, gate, prepare, released):
                         else:
 
                             async def confirm(command, verdict):
-                                accepted = await confirm_guest(page, verdict.action)
+                                accepted = not getattr(verdict,"force",False) and await confirm_guest(page, verdict.action)
                                 approvals.append([len(steps), command.verb, accepted])
                                 return accepted
 
@@ -521,7 +525,7 @@ async def run(a, uid, gate, prepare, released):
                                 return handled
 
                             observer = (
-                                freefall_display(observations)
+                                ubuntu_display(observations) if a.official else freefall_display(observations)
                                 if a.live
                                 else contextlib.nullcontext()
                             )
@@ -540,6 +544,7 @@ async def run(a, uid, gate, prepare, released):
                                     observe=observe,
                                     relay=relay,
                                     telemetry=decisions,
+                                    **({"tokens":a.tokens,"linux":True} if a.official else {}),
                                 )
                         elapsed = time.monotonic() - start
                         await asyncio.wait_for(
@@ -593,7 +598,10 @@ async def run(a, uid, gate, prepare, released):
             if not sky:
                 result["observations"] = observations
         if not sky:
-            result["max_tokens"] = 16384
+            result["max_tokens"] = a.tokens if a.official else 16384
+            if a.official:
+                result["freefall_revision"] = a.official
+                result["platform"] = "linux"
             result["decider"] = "openai:gpt-6-luna"
             result["keyboard"] = "guest-v1"
             result["decisions"] = dict(decisions.counts)
@@ -651,7 +659,30 @@ if __name__ == "__main__":
     parser.add_argument("--checkout", type=Path, required=True)
     parser.add_argument("--judge-python", type=Path, required=True)
     parser.add_argument("--confirm-guest", action="store_true")
+    parser.add_argument("--official",action="store_true")
+    parser.add_argument("--tokens",type=int,choices=[600,16384])
     args = parser.parse_args()
+    if args.tokens and not args.official:
+        parser.error("--tokens requires --official")
+    if args.official and not args.tokens:
+        args.tokens=600
+    if args.official:
+        from livestage.freefall_profile import REV, settings, ubuntu_display
+
+        if args.product != "freefall" or not args.live or not args.confirm_guest or "050" in args.ids:
+            parser.error("The 0.3.1 pilot requires recorded Freefall tasks with guest confirmation")
+        settings()
+        args.official=REV
+    if args.product == "freefall":
+        for uid in args.ids:
+            if not re.fullmatch("[0-9]{3}",uid):
+                parser.error("Invalid task ID")
+            file=args.output / args.product / uid / "result.json"
+            if not file.exists():
+                continue
+            saved=json.loads(file.read_bytes())
+            if saved.get("freefall_revision",False)!=args.official or (args.official and (saved.get("max_tokens")!=args.tokens or saved.get("platform")!="linux")):
+                parser.error("Use a separate output for each Freefall version")
     plan = json.loads(args.plan.read_bytes())
     with device_lock() if args.product == "skydive" else contextlib.nullcontext():
         jobs = pending(plan, args.output, args.product, args.ids, confirm_guest=args.confirm_guest)

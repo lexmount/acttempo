@@ -177,7 +177,9 @@ async def glide_trial(page, path, reference, arm, wav):
         marker.unlink()
 
 
-async def trial(path, arm, wav, model, launcher=None, *, capture=None, glide=False):
+async def trial(path, arm, wav, model, launcher=None, *, capture=None, glide=False, official=False):
+    if official and (launcher or glide):
+        raise ValueError("Freefall only")
     if launcher or glide:
         from .worker import require_vm
 
@@ -196,7 +198,8 @@ async def trial(path, arm, wav, model, launcher=None, *, capture=None, glide=Fal
         )
         page = await browser.new_page(
             **(capture.options() if capture else {}),
-            viewport=dict(width=900, height=600),
+            viewport=dict(width=450, height=300) if official else dict(width=900, height=600),
+            device_scale_factor=2 if official else 1,
             accept_downloads=False,
             service_workers="block",
         )
@@ -214,7 +217,8 @@ async def trial(path, arm, wav, model, launcher=None, *, capture=None, glide=Fal
             "window.WOB_TASK_READY && window.core && core.cover_div", timeout=5000
         )
         await page.evaluate(
-            "Math.seedrandom(1);core.EPISODE_MAX_TIME=65000;core.startEpisodeReal();document.body.style.zoom='2'"
+            "Math.seedrandom(1);core.EPISODE_MAX_TIME=65000;core.startEpisodeReal();"
+            + ("" if official else "document.body.style.zoom='2'")
         )
         reference = (
             await page.locator("#query").inner_text(timeout=3000)
@@ -236,12 +240,18 @@ async def trial(path, arm, wav, model, launcher=None, *, capture=None, glide=Fal
         else:
             await page.context.close()
         task = reference
+        stt_ms = 0
         if arm == "audio":
             from freefall.audio.local_speech import LocalTranscription
             from freefall.audio.sources import read_wav
 
             pcm, rate = read_wav(wav)
-            task = await LocalTranscription("whisper:small").transcribe(pcm, rate)
+            if official:
+                from .freefall_profile import transcription
+
+                task, stt_ms = await transcription(wav)
+            else:
+                task = await LocalTranscription("whisper:small").transcribe(pcm, rate)
             if not task.strip():
                 raise ValueError("Empty transcription")
         provider = OpenAIResponses(model, api_key=os.environ["OPENAI_API_KEY"])
@@ -251,8 +261,11 @@ async def trial(path, arm, wav, model, launcher=None, *, capture=None, glide=Fal
             dict(reference=reference, task=task),
             True,
             live=provider,
+            official=official,
             page=page if capture else None,
         )
+        if official:
+            row["stt_ms"] = stt_ms
         return dict(id=path.stem, arm=arm, reference=reference, task=task, model=model, **row)
 
 
@@ -283,7 +296,12 @@ def main():
     )
     parser.add_argument("--worker", type=Path)
     parser.add_argument("--audio", type=Path)
+    parser.add_argument("--official", action="store_true")
     args = parser.parse_args()
+    from .freefall_profile import LUNA, REV, STT
+
+    if args.official and (args.skydive or args.glide or args.model != LUNA or args.prior_revision):
+        parser.error("--official requires --model gpt-6-luna and a separate result folder")
     if not args.worker:
         parser.error("Specify --worker")
 
@@ -340,6 +358,7 @@ def main():
             arm=arm,
             wav=path.absolute(),
             model=args.model,
+            official=args.official,
         )
 
     revision = canonical_json_sha256(
@@ -348,6 +367,7 @@ def main():
             for name in [
                 "Launcher.swift",
                 "browser_trial.py",
+                "freefall_profile.py",
                 "browser_live.py",
                 "miniwob.py",
                 "batch.py",
@@ -386,6 +406,19 @@ def main():
                     raise ValueError("Wrong scope prompt")
         else:
             profile["freefall"] = "9f629e494186bab87a19731037c3d03981a15d91"
+            if args.official:
+                profile["zoom"] = 1
+                profile.update(
+                    css_zoom=1,
+                    device_scale_factor=2,
+                    freefall=REV,
+                    decider=LUNA,
+                    stt=STT if args.audio else None,
+                    fps=4,
+                    max_tokens=600,
+                    max_turns=16,
+                    max_seconds=60,
+                )
         folder = (
             args.output / "skydive"
             if args.skydive

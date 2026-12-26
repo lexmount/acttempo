@@ -77,6 +77,19 @@ while let line = readLine() {
       key(53)
       usleep(250000)
     }
+  case "focus":
+    let sys = AXUIElementCreateSystemWide()
+    var elem: CFTypeRef?
+    var role: CFTypeRef?
+    if let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+       AXUIElementCopyAttributeValue(sys,kAXFocusedUIElementAttribute as CFString,&elem) == .success,
+       let el = elem, CFGetTypeID(el) == AXUIElementGetTypeID(),
+       AXUIElementCopyAttributeValue(el as! AXUIElement,kAXRoleAttribute as CFString,&role) == .success,
+       let name = role as? String {
+      print(app + " " + name)
+    } else { print("unknown") }
+    fflush(stdout)
+    continue
   case "screen": print(try picture()); fflush(stdout); continue
   case "apps", "utilities":
     NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == "com.apple.finder" })?.activate(options: [])
@@ -160,11 +173,17 @@ while let line = readLine() {
       line.dropFirst(5).allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || " .:-".contains($0)) })
     {
       for ch in line.dropFirst(5) { key(0, [], String(ch)) }
-    } else if args.count == 3, ["click","double","up","down"].contains(args[0]), let x = Int(args[1]), let y = Int(args[2]),
+    } else if args.count == 3, ["click","double","up","down","right","move"].contains(args[0]), let x = Int(args[1]), let y = Int(args[2]),
       (0..<1024).contains(x), (0..<768).contains(y)
     {
       let pt = CGPoint(x:x,y:y)
-      if args[0]=="up" || args[0]=="down" {
+      if args[0]=="move" || args[0]=="right" {
+        let events: [CGEventType] = args[0]=="move" ? [.mouseMoved] : [.rightMouseDown,.rightMouseUp]
+        for kind in events {
+          guard let e = CGEvent(mouseEventSource:nil,mouseType:kind,mouseCursorPosition:pt,mouseButton:.right) else {exit(7)}
+          e.post(tap:.cghidEventTap)
+        }
+      } else if args[0]=="up" || args[0]=="down" {
         CGEvent(mouseEventSource:nil,mouseType:.mouseMoved,mouseCursorPosition:pt,mouseButton:.left)?.post(tap:.cghidEventTap)
         usleep(50000)
         CGEvent(scrollWheelEvent2Source:nil,units:.pixel,wheelCount:1,wheel1:args[0]=="up" ? 300 : -300,wheel2:0,wheel3:0)?.post(tap:.cghidEventTap)
