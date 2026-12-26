@@ -93,10 +93,6 @@ async def run(output, mode, launcher=None, build=None):
             start = frame.get_by_text("Start test", exact=True)
             await start.wait_for(timeout=60000)
             validate_menu(await frame.locator("body").inner_text())
-            seed = frame.locator('input[type="number"]')
-            await seed.fill("1")
-            if await seed.input_value() != "1":
-                raise ValueError("Seed not set")
             if not check and (command("version") != build or command("check") != "ready"):
                 raise RuntimeError("Skydive is not ready")
             # All games are bundled. Keep leaderboard submission and navigation offline.
