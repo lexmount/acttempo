@@ -1,5 +1,7 @@
 # Run live evaluations
 
+[Freefall 0.3.1 pilot profiles](freefall.md) use a separate worker and output directory.
+
 These commands drive real products. They can control the keyboard and pointer, record the screen, play audio and incur provider charges. Read the [security policy](../SECURITY.md) first. To rebuild published scores without a product, see [reproducing results](reproduce.md).
 
 | Evaluation | Start here |

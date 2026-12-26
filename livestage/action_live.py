@@ -36,7 +36,7 @@ def conflicts(agent):
     return len(errors)
 
 
-async def freefall(page, capture=None):
+async def freefall(page, capture=None, *, route=None):
     from freefall.commands import parse_line
     from freefall.config import Config
     from freefall.decide.local import LocalDecider
@@ -47,11 +47,32 @@ async def freefall(page, capture=None):
     from freefall.server.session import Session
     from freefall.types import DisplayGeometry, Frame
 
-    decider = LocalDecider()
+    if route:
+        from freefall.live import ProviderGrounder, make_backend
+
+        from .freefall_profile import DUPLEX, LIVE, Screens, decisions, settings
+
+        if route not in (DUPLEX, LIVE):
+            raise ValueError("Unsupported Live model")
+        cfg = settings()
+        cfg.live_provider = route
+        decider = decisions()
+    else:
+        decider = LocalDecider()
     gate = SafetyGate(decider, live=True)
 
     class Local(Session):
         async def emit(self, *args, **kwargs):
+            if route and args and args[0] == "error":
+                code = kwargs["code"]
+                if code == "error":
+                    from .freefall_profile import terminal_outcome
+
+                    try:
+                        code = terminal_outcome(kwargs.get("message", "").split("): ", 1)[-1])
+                    except RuntimeError:
+                        code = "provider_error"
+                self.stops.append(code)
             if capture and kwargs.get("interrupted"):
                 capture.flush()
 
@@ -60,9 +81,32 @@ async def freefall(page, capture=None):
                 capture.output(data)
 
         async def start(self, *args, **kwargs):
-            raise RuntimeError("No delegation on the local page")
+            if not route:
+                raise RuntimeError("No delegation on the local page")
+            result = await super().start(*args, **kwargs)
+            self.delegations += 1
+            return result
+
+        async def request(self, key, kind, timeout, **data):
+            # Both delegated plans and direct actions reach the same isolated client.
+            if not route or kind != "computer.commands" or len(data["cmds"]) != 1:
+                return None
+            if page.url != "about:blank" or page.context.pages != [page]:
+                raise RuntimeError("Fixture navigation")
+            cmd = parse_line(data["cmds"][0]["line"], width=900, height=600)
+            if cmd.verb == "click" and cmd.args["button"] == "left" and cmd.args["count"] == 1:
+                await page.mouse.click(cmd.args["x"], cmd.args["y"])
+            elif cmd.verb == "wait":
+                await asyncio.sleep(cmd.args["ms"] / 1000)
+            elif cmd.verb not in ("box", "done", "say", "inspect", "task"):
+                self.rejected.append(cmd.verb)
+                return dict(ok=False, error="Only two-button input is available")
+            await self.capture_fixture()
+            return dict(ok=True)
 
         async def capture_fixture(self):
+            if route:
+                return await self.screens.sample()
             jpg = await page.screenshot(type="jpeg", quality=90)
             self.ring.push(
                 Frame(
@@ -75,6 +119,8 @@ async def freefall(page, capture=None):
             const r=e.getBoundingClientRect();return {role:'AXButton',title:e.textContent,x:r.x,y:r.y,w:r.width,h:r.height}})""")
 
         async def live_act(self, lines):
+            if route:
+                return await super().live_act(lines)
             result = []
             for line in lines:
                 cmd = parse_line(line, width=900, height=600)
@@ -89,13 +135,44 @@ async def freefall(page, capture=None):
                 result.append(line + " (ok)")
             return result
 
-    s = Local(Config(decider="local"))
-    await s.capture_fixture()
-    backend = OpenAIRealtimeBackend(
-        api_key=os.environ["OPENAI_API_KEY"], model="gpt-realtime-2.1", speak=True
-    )
-    s.live = LiveAgent(s, backend, Resolver(s.query, None, s.ring.newest), decider, speak=True)
-    await s.live.start()
+    if route:
+        s = Local(cfg)
+        s.local = False
+        s.modes = {"background"}
+        s.mode = "background"
+        s.delegations = 0
+        s.rejected = []
+        s.stops = []
+
+        async def grab():
+            if page.url != "about:blank" or page.context.pages != [page]:
+                raise RuntimeError("Fixture navigation")
+            return await page.screenshot(type="png")
+
+        s.screens = Screens(grab, s.ring, s.clock, cfg)
+        backend = make_backend(route, cfg, silence_ms=cfg.live_silence_ms)
+        resolver = Resolver(
+            s.query,
+            ProviderGrounder(cfg.grounder, cfg),
+            s.ring.newest,
+            chooser=decider,
+            ring=s.ring,
+        )
+    else:
+        s = Local(Config(decider="local"))
+        await s.capture_fixture()
+        backend = OpenAIRealtimeBackend(
+            api_key=os.environ["OPENAI_API_KEY"], model="gpt-realtime-2.1", speak=True
+        )
+        resolver = Resolver(s.query, None, s.ring.newest)
+    s.live = LiveAgent(s, backend, resolver, decider, speak=True)
+    try:
+        await s.live.start()
+        if route:
+            await s.capture_fixture()
+    except BaseException:
+        await s.live.close()
+        raise
     return s.live
 
 
@@ -130,7 +207,7 @@ def read_speech(path):
     return pcm
 
 
-async def trial(start, clip, offset, launcher, *, capture=None):
+async def trial(start, clip, offset, launcher, *, capture=None, route=None):
     if launcher:
         from .worker import require_vm
 
@@ -149,11 +226,15 @@ async def trial(start, clip, offset, launcher, *, capture=None):
         if glide:  # the same three commands, over Glide's local interface
             if action == "check":
                 health = glide_call("/health")
-                return "ready" if all(health.get(k) for k in ("ok", "ax", "screen", "mic")) else "no"
+                return (
+                    "ready" if all(health.get(k) for k in ("ok", "ax", "screen", "mic")) else "no"
+                )
             if action == "stop":
                 return glide_halt()
             marker.touch()
-            return "listening" if glide_call("/listen", {"on": True}).get("listening") else "stopped"
+            return (
+                "listening" if glide_call("/listen", {"on": True}).get("listening") else "stopped"
+            )
         return subprocess.check_output([launcher, action], timeout=18, text=True).strip()
 
     def play(samples):
@@ -172,7 +253,11 @@ async def trial(start, clip, offset, launcher, *, capture=None):
         return onset
 
     async with async_playwright() as pw:
-        browser = await pw.chromium.launch(channel="chrome", headless=not launcher)
+        browser = await pw.chromium.launch(
+            channel="chrome",
+            headless=not launcher,
+            **({"env": {"PATH": os.defpath, "HOME": os.environ["HOME"]}} if route else {}),
+        )
         page = await browser.new_page(
             **(capture.options() if capture else {}),
             viewport={"width": 900, "height": 600},
@@ -184,6 +269,7 @@ async def trial(start, clip, offset, launcher, *, capture=None):
         await page.set_content(PAGE)
         if capture:
             await capture.observe(page)
+        sampler = None
         agent = None
         try:
             if launcher:
@@ -197,7 +283,11 @@ async def trial(start, clip, offset, launcher, *, capture=None):
                 if command("listen") != "listening":
                     raise RuntimeError("Voice unavailable")
             else:
-                agent = await freefall(page, capture) if capture else await freefall(page)
+                if route:
+                    agent = await freefall(page, capture, route=route)
+                    sampler = asyncio.create_task(agent.s.screens.pump())
+                else:
+                    agent = await freefall(page, capture) if capture else await freefall(page)
             next_sample = time.monotonic()
 
             async def pause(seconds):
@@ -267,7 +357,34 @@ async def trial(start, clip, offset, launcher, *, capture=None):
                 await events()
                 await pause(0.1)
             clicks = await events()
+            if route and (
+                agent.closed
+                or agent.metrics.errors
+                or any(
+                    code in ("provider_error", "task", "agent_acting", "acting_lock")
+                    for code in agent.s.stops
+                )
+                or not agent.metrics.frames_sent
+                or any(t.done() for t in agent.loops)
+            ):
+                raise RuntimeError("Incomplete LiveAgent session")
             return dict(
+                **(
+                    {
+                        "capture": agent.s.screens.stats,
+                        "backend": agent.backend.name,
+                        "resolution": agent.resolver.stats,
+                        "grounder_calls": agent.resolver.grounder.calls,
+                        "delegations": agent.s.delegations,
+                        "rejected": agent.s.rejected,
+                        "delegated_stops": agent.s.stops,
+                        "tool_outcomes": [
+                            dict(name=t["name"], ok=t["ok"]) for t in agent.metrics.tool_calls
+                        ],
+                    }
+                    if route
+                    else {}
+                ),
                 conflicts=conflicts(agent),
                 audio_s=agent.metrics.audio_s if agent else None,
                 frames=agent.metrics.frames_sent if agent else None,
@@ -284,7 +401,16 @@ async def trial(start, clip, offset, launcher, *, capture=None):
                 command("stop")
                 marker.unlink()
             if agent:
-                await agent.close()
+                try:
+                    if sampler:
+                        sampler.cancel()
+                        await asyncio.gather(sampler, return_exceptions=True)
+                        if not sampler.cancelled():
+                            sampler.result()
+                finally:
+                    if route:
+                        await agent.s.stop(notify=False)
+                    await agent.close()
             if capture:
                 await page.context.close()
             await browser.close()
@@ -293,15 +419,17 @@ async def trial(start, clip, offset, launcher, *, capture=None):
 if __name__ == "__main__":
     from .interruption import events, inputs, inventory, versions
 
-    expected, key, root, launcher, suite = json.load(sys.stdin)
+    expected, key, root, launcher, suite, *extra = json.load(sys.stdin)
+    route = extra[0] if extra else None
     product = "glide" if launcher == "glide" else "skydive" if launcher else "freefall"
-    if versions(product, suite)[1] != expected:
+    if versions(product, suite, route=route)[1] != expected:
         raise RuntimeError("Worker version mismatch")
     item = (events() if suite == "fdb" else inventory())[key]
     audio = Path(root)
     clip = inputs(audio, {key: item})[key]
     print(
         json.dumps(
-            asyncio.run(trial(audio / "start.wav", clip, item[1], launcher)), allow_nan=False
+            asyncio.run(trial(audio / "start.wav", clip, item[1], launcher, route=route)),
+            allow_nan=False,
         )
     )

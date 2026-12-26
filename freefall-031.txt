@@ -1,0 +1,7 @@
+freefall[voice] @ https://github.com/walidboulanouar/freefall/archive/88520b21c6afdb85ad616d3486ca6cf988a40eeb.zip
+soundfile==0.14.0
+numpy==2.5.5
+playwright==1.66.0
+
+asyncvnc==1.3.0
+pillow==13.0.0

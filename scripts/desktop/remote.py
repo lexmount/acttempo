@@ -1146,7 +1146,7 @@ async def voice_start(launcher, launch):
             await player.wait()
 
 
-async def drive(browser, guest, task, launcher, suite):
+async def drive(browser, guest, task, launcher, suite, *, metrics=None):
     station = suite == "handoff" and task["id"].startswith("252f44")
     calc = suite == "calculator"
     page = await browser.new_page(
@@ -1179,13 +1179,21 @@ async def drive(browser, guest, task, launcher, suite):
     closed = False
     deadline = float("inf")
 
+    channel = asyncio.Lock()
+
     async def rpc(source, cmd):
+        async with channel:
+            return await dispatch(source,cmd)
+
+    async def dispatch(source, cmd):
         if (
             closed
             or source["frame"] != page.main_frame
             or page.url != "about:blank"
             or not valid(
-                cmd.replace("hover ", "click ", 1)
+                "click " + cmd.split(" ",1)[1]
+                if metrics is not None and cmd.startswith(("right ", "move "))
+                else cmd.replace("hover ", "click ", 1)
                 if signin and isinstance(cmd, str) and cmd.startswith("hover ")
                 else cmd,
                 web=suite == "web" or station,
@@ -1246,7 +1254,8 @@ async def drive(browser, guest, task, launcher, suite):
                 return None
             if result != "ok":
                 raise RuntimeError("Rejected guest operation")
-            await asyncio.sleep(0.8)
+            if metrics is None:
+                await asyncio.sleep(0.8)
         if signin:
             data = await guest.console.picture()
         else:
@@ -1347,6 +1356,42 @@ async def drive(browser, guest, task, launcher, suite):
                 if not isinstance(exc, BrowserTimeout):
                     raise
                 status = "timeout"
+        elif metrics is not None:
+            from livestage.freefall_mac import drive as direct
+
+            async def grab():
+                guest.check_lease()
+                camera.stdin.write(b"screen\n")
+                raw=await asyncio.wait_for(camera.stdout.readline(),4)
+                if not raw:
+                    raise RuntimeError("Guest capture closed")
+                return base64.b64decode(raw.strip(),validate=True)
+
+            async def focus():
+                async with channel:
+                    guest.check_lease()
+                    pipe.stdin.write(b"focus\n")
+                    info=(await read()).split(" ")
+                    if len(info)==2 and info[1].startswith("AX"):
+                        return dict(app=info[0],role=info[1],focused=True)
+
+            async def send(cmd):
+                return bool(await rpc({"frame":page.main_frame},cmd))
+
+            # Typing can occupy the input pipe for seconds. Do not block observation.
+            camera=await asyncio.create_subprocess_exec(
+                "/bin/sh",guest.ssh,"~/livestage/guest",env=ENV,
+                stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,limit=5_000_000)
+            try:
+                deadline=time.monotonic()+105
+                status=await direct(task["task"]["en"],grab,send,focus,metrics)
+            finally:
+                camera.stdin.close()
+                try:
+                    await asyncio.wait_for(camera.wait(),5)
+                except TimeoutError:
+                    camera.kill()
+                    await camera.wait()
         else:
             deadline = time.monotonic() + 105
             status = await free(page, task["task"]["en"])
@@ -1380,7 +1425,7 @@ async def drive(browser, guest, task, launcher, suite):
                 await page.context.close()
 
 
-def build_profile(suite, product):
+def build_profile(suite, product, *, official=False):
     sky = product == "skydive"
     src = HERE.parents[1] / "livestage" / "Launcher.swift"
     assets = [HERE / x for x in ("Guest.swift", "remote.html", "remote.py", suite + ".tsv")]
@@ -1414,6 +1459,15 @@ def build_profile(suite, product):
         code={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in assets},
     )
 
+    if official:
+        from livestage.freefall_profile import REV
+
+        if sky or suite=="signin":
+            raise ValueError("Expected logged-in Freefall guest")
+        profile.update(version=REV+" "+MODEL,input="guest-direct",decider=MODEL,
+                       fps=4,max_turns=25,max_seconds=100,max_tokens=600)
+        for name in ("freefall_mac.py","freefall_profile.py"):
+            profile["code"][name]=hashlib.sha256(src.with_name(name).read_bytes()).hexdigest()
     return profile
 
 
@@ -1640,7 +1694,8 @@ end tell'""")
             if guest.front() != expected:
                 raise ValueError("Wrong initial application")
         with distraction(guest, task.get("in_process")) as event:
-            status, actions = await drive(browser, guest, task, launcher, suite)
+            metrics = {} if profile.get("input") == "guest-direct" else None
+            status, actions = await drive(browser, guest, task, launcher, suite,metrics=metrics)
         await asyncio.sleep(task["before_grading_delay_seconds"])
         if suite == "dock":
             guest.dock_items()
@@ -1689,6 +1744,8 @@ end tell'""")
         if suite == "signin":
             matched = guest.call("stat -f %Su /dev/console") == "ec2-user"
             row.update(test_account=matched, upstream_score=grade, score=grade if matched else 0)
+        if metrics is not None:
+            row["metrics"]=metrics
         row.update(event)
         row["digest"] = sign(row)
         path.with_suffix(".tmp").write_text(json.dumps(row, indent=2))
@@ -1730,6 +1787,10 @@ async def main(args):
     folder.mkdir(exist_ok=True, parents=True)
     src = HERE.parents[1] / "livestage" / "Launcher.swift"
     profile = build_profile(args.suite, args.product)
+    if getattr(args,"official",False):
+        if sky or not args.case or args.suite=="signin" or args.prior_profile:
+            raise ValueError("Requires a single disposable logged-in guest with Freefall")
+        profile=build_profile(args.suite,args.product,official=True)
     print("Profile", sign(profile), flush=True)
     with ExitStack() as stack:
         lock = stack.enter_context((root / "desktop.lock").open("a"))
@@ -1824,6 +1885,7 @@ if __name__ == "__main__":
     p.add_argument("output", type=Path)
     p.add_argument("product", choices=["skydive", "freefall"])
     p.add_argument("--ssh", type=Path)
+    p.add_argument("--official",action="store_true")
     p.add_argument("--case")
     p.add_argument(
         "--suite",

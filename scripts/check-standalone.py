@@ -51,6 +51,7 @@ with tempfile.TemporaryDirectory() as tmp:
     from livestage.worker import device_lock, invoke
 
     for tool in (
+        "freefall-games.py",
         "osworld-fetch.py",
         "osworld-client.py",
         "osworld-batch.py",

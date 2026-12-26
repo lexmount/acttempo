@@ -58,6 +58,8 @@ def invoke(python, kind, **kwargs):
         env["LIVESTAGE_FOREGROUND"] = "1"
     if not native:
         env["OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY"]
+    if kind == "playback" and kwargs.get("route"):
+        env["GEMINI_API_KEY"] = os.environ["GEMINI_API_KEY"]
     timeout = 230
     if kind == "games":
         timeout = 14400 if kwargs.get("mode") == "test" else 300
@@ -98,7 +100,7 @@ async def main():
     if kind == "playback":
         from .playback import capture
 
-        return await capture(Path(kw["path"]), Path(kw["player"]))
+        return await capture(Path(kw["path"]), Path(kw["player"]), kw.get("route"))
     if kind == "skydive":
         from .browser_live import trial
 
@@ -110,7 +112,13 @@ async def main():
     if kind == "browser":
         from .browser_live import trial
 
-        return await trial(Path(kw["path"]), kw["arm"], Path(kw["wav"]), kw["model"])
+        return await trial(
+            Path(kw["path"]),
+            kw["arm"],
+            Path(kw["wav"]),
+            kw["model"],
+            official=kw.get("official", False),
+        )
     raise ValueError("Unknown runner")
 
 
